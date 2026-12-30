@@ -1700,6 +1700,69 @@ class Worker(unittest.TestCase):
             packed()
         self.assertEqual(ambiguous.exception.code, "NESTED_CLOCK")
 
+    def test_direct_second_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        source = case.direct_seconds_fixture(shared=True)
+        req = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(req, source)
+        self.assertEqual(json.loads(editable), worker.archive_model.unpack(source, worker.require))
+        self.failure(dict(req, options=dict(resolveClipTiming=True)), source, "unsupported", "RESOLVE_NOTES")
+        self.failure(dict(req, options=dict(resolveNotes=True)), source, "unsupported", "RESOLVE_CLIP_TIMING")
+        model = json.loads(editable)
+        _, root = worker.archive_model.pack(model, worker.require)
+        lane = root.find("Arrangement/Lanes/Lanes")
+        notes = lane.find("Notes")
+        lane.remove(notes)
+        clip = lane.find("Clips/Clip")
+        del clip.attrib["reference"]
+        lane.find("Clips").set("timeUnit", "beats")
+        clip.set("contentTimeUnit", "beats")
+        ET.SubElement(clip, "Lanes").append(notes)
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
+                     "unsupported", "NOTE_SECONDS_CLOCK")
+
+    def test_direct_second_notes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for shared in (False, True):
+                source = case.direct_seconds_fixture(score_only=core, shared=shared)
+                h, out = convert(req, source)
+                counts = h["report"]["secondNotes"]
+                self.assertEqual((counts["lanes"], counts["notes"], counts["references"]),
+                                 (1, 1 + int(shared), int(shared)))
+                self.assertIn("NOTE_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                raw = out
+                if not core:
+                    with ZipFile(BytesIO(out)) as z:
+                        raw = z.read("score.ostf")
+                clips = json.loads(raw)["tracks"][0]["clips"]
+                gates = sorted((c["start"] + n["start"], n["duration"]) for c in clips for n in c["notes"])
+                self.assertEqual(gates, [(2640, 415), (4560, 350)][:1+int(shared)])
+                _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                _, again = convert(req, daw)
+                if core:
+                    self.assertEqual(projection(out), projection(again))
+                else:
+                    case.verify(out, again)
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for data in (source, daw):
+                        with ZipFile(BytesIO(data)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
     def test_daw_second_notes(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

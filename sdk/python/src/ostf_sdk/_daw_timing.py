@@ -97,8 +97,6 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
     direct_groups = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
     second_notes = dict(clips=0, notes=0, loops=0, references=0, visits=0)
-    require(not any(n.get("timeUnit") == "seconds" for n in root.findall(".//Lanes/Notes")),
-            "unsupported", "TIME_UNIT", "/project/Arrangement/Lanes/Notes")
     nested = nested_lanes = warp_loops = seconds_fades = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
@@ -203,7 +201,36 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
-    if second_notes["clips"]:
+    # Keep the seconds source intact until every referring clip has been resolved.
+    referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
+    arrangement = root.find("Arrangement/Lanes")
+    top = set()
+    if arrangement is not None and arrangement.get("id") not in referenced:
+        top.update(arrangement.findall("Notes"))
+        for lane in arrangement.findall("Lanes"):
+            if lane.get("id") not in referenced:
+                top.update(lane.findall("Notes"))
+    for i, notes in enumerate(root.findall(".//Lanes/Notes"), 1):
+        if notes.get("timeUnit") != "seconds":
+            continue
+        path = f"project.xml//Lanes/Notes[{i}]"
+        require(notes in top, "unsupported", "NOTE_SECONDS_CLOCK", path)
+        if not resolve:
+            continue
+        require(resolve_notes, "unsupported", "RESOLVE_NOTES", "/options/resolveNotes")
+        if beat is None:
+            beat, seconds = clock(root)
+        second_notes["visits"] += 1 + len(notes)
+        require(second_notes["visits"] <= 32768, "limit", "EXPANSION", path)
+        for note in notes:
+            start = Fraction(note.attrib["time"])
+            attack = beat(start)
+            end = beat(start + Fraction(note.attrib["duration"]))
+            note.attrib.update(time=decimal(attack), duration=decimal(end-attack))
+        notes.set("timeUnit", "beats")
+        second_notes["notes"] += len(notes)
+        second_notes["lanes"] = second_notes.get("lanes", 0) + 1
+    if second_notes["clips"] or "lanes" in second_notes:
         result["secondNotes"] = second_notes
     direct = sum(len(lane.findall("Notes")) for lane in root.iter("Lanes"))
     overrides = sum(1 for el in root.iter() if el.tag in ("Notes", "Audio", "Clips", "Warps")

@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionDirectSecondNotesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "159e16961d6258a1c6ae9c0843f86d357d37d28e",
+    "localImportZipSha256": "f6932ab328076fd231c13c5a6cff4a62660a06e7665da1683897db9ac0037f90",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py and conversion_worker.py add directSecondNotes for absolute DAWproject 1.0 Notes under arrangement and track Lanes. Shared clips use the original seconds before conversion. No release.",
+    "checks": [
+      "Windows x64 Python source: 50 focused worker tests and 13 catalog tests passed. Worker.test_direct_second_notes in sdk/python/tests/test_conversion_worker.py exercised six Core 6 and OSTFP 1.2/2.0 round trips, XSDs and preview equality. Worker.test_direct_second_guards checked archive preservation, options and unsupported nested clocks.",
+      "examples/sdk/conversion-host/check_production_daw.py direct_seconds_fixture: isolated Studio tests/sdk_conversion.py with src/ui/sdk_conversion.py and C++20 client each matched four OSTFP 2.0 import/export outputs by SHA-256. At 960 PPQ, 120 to 87.5 BPM, lane [2640,3055) and shared reference [4560,4910)."
+    ],
+    "remaining": "Independent beat notes on re-export. No shared editing, nested seconds content or inherited seconds from Lanes. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare nested note seconds against parent clip trimming in _clip_tree.py. Recheck with python sdk/python/tests/test_conversion_worker.py Worker.test_direct_second_notes Worker.test_direct_second_guards."
+  },
   "conversionSecondNotesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "114d9426f4b00bf3235b6b06f2ef81f093aa24c3",

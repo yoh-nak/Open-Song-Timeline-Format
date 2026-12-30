@@ -203,6 +203,24 @@ def nested_seconds_fixture(*, score_only=False, routed=False, derived=False, loo
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def direct_seconds_fixture(*, score_only=False, shared=False):
+    """One absolute lane note across a tempo change, optionally reused later."""
+    model = worker.archive_model.unpack(seconds_gate_fixture(score_only=score_only), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    group = lane.find("Clips")
+    notes = group[0].find("Notes")
+    notes[0].set("time", "1.375")
+    lane.append(notes)
+    if shared:
+        del group[0]
+        group[0].attrib.update(playStart="1.375", playStop="1.625")
+    else:
+        lane.remove(group)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def seconds_gate_fixture(*, score_only=False, loop=False, placement="seconds"):
     """The same quarter-second note before, across and after a tempo change."""
     data = seconds_note_fixture(score_only=score_only)

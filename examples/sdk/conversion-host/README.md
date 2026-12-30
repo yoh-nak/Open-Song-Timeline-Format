@@ -1317,6 +1317,19 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="lane-seconds"></a>
+#### Lane notes · レーン直下の音符 · Notas de carril · 泳道音符
+
+- 日本語　レーン直下の音符は曲頭からの秒数で指定します。別のクリップから参照する場合も元の秒数で計算します。変換後は拍単位の独立した音符になります。
+- English · Lane times are absolute seconds. References use the original seconds. Conversion produces independent beat notes.
+- Español · Los tiempos del carril se miden desde el inicio en segundos. Las referencias usan los tiempos originales. Se generan notas independientes en pulsos.
+- 中文　泳道音符按歌曲起点计算秒数。引用沿用原始秒数，转换后为独立的拍单位音符。
+
+Check `directSecondNotes` and set `Notes timeUnit="seconds"` directly under the arrangement or track Lanes. Use the [same options and tempo map](#note-content-seconds).
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_direct_second_notes Worker.test_direct_second_guards`.
+[direct_seconds_fixture](check_production_daw.py) at 960 PPQ gives [2640, 3055) for the lane and [4560, 4910) for the reference.
+Expect `report.secondNotes.lanes=1` and `NOTE_SECONDS_RESOLVED`. Preserve the archive for shared editing.
+
 <a id="note-content-seconds"></a>
 #### Note times in seconds · 音符の秒指定 · Notas en segundos · 秒单位音符
 
