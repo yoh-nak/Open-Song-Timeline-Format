@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedSecondListsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "783810a6a4b5cf471d6d34367e863f1ee07754bd",
+    "localImportZipSha256": "c31d800b27b93ec63628694a43352b6bf23e0ca3f0d4f1a8af79fb24219cbd6a",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py and conversion_worker.py resolve sharedSecondLists for DAWproject 1.0 import. _score_daw.py generates note IDs in Structure order for interleaved lanes. No release.",
+    "checks": [
+      "Windows x64 Python source: 178 worker tests passed, one skipped. Worker.test_optional_pitch_and_warp then passed separately with the staged _stretch_v1.dll. 13 catalog tests OK. Worker.test_shared_second_lists in sdk/python/tests/test_conversion_worker.py checked 18 Core 6 and OSTFP 1.2/2.0 round trips with XSDs, forward references, beats, seconds and lanes. Worker.test_shared_second_lane_loops verified editable arrangement@1 retention, truncated repeated windows, options and expansion limit.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_list_fixture: isolated Studio tests/sdk_conversion.py and src/ui/sdk_conversion.py and C++20 client each matched six OSTFP 2.0 import/export outputs by SHA-256. Compared src/ui/DawProject.cpp:373-459."
+    ],
+    "remaining": "Materialized re-export writes independent notes. Inherited seconds from Lanes and further containers below seconds lists remain unsupported. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check Lanes clock inheritance and nested containers. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_second_lists Worker.test_shared_second_lane_loops."
+  },
   "conversionNestedSecondGatesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3f96af503b2c9825faef8246ff45ad56e241bc46",

@@ -1721,8 +1721,9 @@ class Worker(unittest.TestCase):
         clip.set("contentTimeUnit", "beats")
         ET.SubElement(clip, "Lanes").append(notes)
         model["project"] = worker.archive_model.tree(root)
-        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
-                     "unsupported", "NOTE_SECONDS_CLOCK")
+        _, nested = convert(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode())
+        h, _ = convert(dict(req, options=dict(resolveClipTiming=True, resolveNotes=True)), nested)
+        self.assertEqual(h["report"]["clipTiming"]["secondNotes"]["nested"], 1)
 
     def test_direct_second_notes(self):
         import sys
@@ -1865,20 +1866,78 @@ class Worker(unittest.TestCase):
             pack()
         self.assertEqual(conflict.exception.code, "NOTE_SECONDS_CLOCK")
 
-    def test_reused_top_seconds_list_guard(self):
+    def test_shared_second_lane_loops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
-        data = case.seconds_gate_fixture(score_only=True)
-        model = worker.archive_model.unpack(data, worker.require)
+        src = case.shared_list_fixture(score_only=True, kind="lane")
+        model = worker.archive_model.unpack(src, worker.require)
         _, root = worker.archive_model.pack(model, worker.require)
-        lane = root.find("Arrangement/Lanes/Lanes")
-        lane.find("Clips").set("id", "sharedTop")
-        ET.SubElement(ET.SubElement(lane, "Clips"), "Clip", time="12", duration="3",
-                      contentTimeUnit="beats", reference="sharedTop")
-        model["project"] = worker.archive_model.tree(root)
-        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
-                     "unsupported", "NOTE_SECONDS_CLOCK")
+        parent = root.find(".//Clip[@reference='sharedTop']")
+        parent.attrib.update(duration="0.5", playStart="2", loopStart="2", loopEnd="2.25")
+
+        def packed():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        source = packed()
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(archive, source)
+        _, restored = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(restored, worker.require), model)
+        self.failure(dict(archive, options=dict(resolveClipTiming=True)), source, "unsupported", "RESOLVE_NOTES")
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+        h, raw = convert(req, source)
+        gates = [(c["start"] + n["start"], n["duration"])
+                 for c in json.loads(raw)["tracks"][0]["clips"] for n in c["notes"]]
+        self.assertEqual(sorted(gates), [(2640, 415), (6725, 235), (6965, 235)])
+        self.assertEqual(h["report"]["secondNotes"]["nested"], 2)
+        parent.set("loopEnd", "2.000001")
+        self.failure(req, packed(), "limit", "EXPANSION")
+
+    def test_shared_second_lists(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for kind in ("seconds", "beats", "lane"):
+                for forward in (False, True):
+                    source = case.shared_list_fixture(score_only=core, kind=kind, forward=forward)
+                    h, out = convert(req, source)
+                    counts = h["report"]["secondNotes"]
+                    self.assertEqual((counts["nested"], counts["notes"]), (1, 2))
+                    self.assertEqual(counts.get("sourcePlacements", 0), int(kind != "lane"))
+                    self.assertIn("NOTE_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                    raw = out
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z:
+                            raw = z.read("score.ostf")
+                    clips = json.loads(raw)["tracks"][0]["clips"]
+                    gates = sorted((c["start"] + n["start"], n["duration"]) for c in clips for n in c["notes"])
+                    expected = {"seconds": [(2160, 480), (8295, 350)],
+                                "beats": [(2160, 480), (8880, 350)],
+                                "lane": [(2640, 415), (8645, 350)]}
+                    self.assertEqual(gates, expected[kind])
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(out), projection(again))
+                    else:
+                        case.verify(out, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for data in (source, daw):
+                            with ZipFile(BytesIO(data)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
 
     def test_nested_second_gate_windows(self):
         import sys

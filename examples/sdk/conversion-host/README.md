@@ -1317,6 +1317,29 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="shared-second-lists"></a>
+#### Shared lists · 共有クリップ一覧とレーン · Listas compartidas · 共享列表
+
+- 日本語　曲頭からの秒数を指定した音符を、クリップ一覧やレーンごと別の位置で再利用できます。配置ごとにテンポと親の再生範囲を使います。書き戻すと独立した音符になるため、共有編集には原本を残してください。
+- English · Reuse a list or lane at another tempo. Each placement uses its own parent window. Re-export creates independent notes. Keep the original for linked editing.
+- Español · Cada copia de la lista o del carril usa el tempo local y el intervalo del clip principal. Conserve el original para editar en conjunto las notas que se exportan por separado.
+- 中文　复用列表或泳道时，按每次放置的速度和父片段播放范围换算。导出后音符独立，需保留原件才能联动编辑。
+
+Check `sharedSecondLists`. Use [the seconds import options](#note-content-seconds).
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_second_lists Worker.test_shared_second_lane_loops`.
+[shared_list_fixture](check_production_daw.py) places a reference at beat 7.
+At 960 PPQ the tempo changes from 120 to 87.5 BPM at beat 3.
+The same 0.25 s note produces these half-open tick intervals with either XML reference order.
+
+| Source | Original | Reference |
+|---|---|---|
+| Clips, seconds placement | [2160, 2640) | [8295, 8645) |
+| Clips, beat placement | [2160, 2640) | [8880, 9230) |
+| Lanes, seconds Notes | [2640, 3055) | [8645, 8995) |
+
+With the parent looping beats [2, 2.25) twice, the lane produces [6725, 6960) and [6965, 7200).
+Check `NOTE_SECONDS_RESOLVED` and `report.secondNotes.nested`. Use `arrangement@1` without timing resolution to preserve the reference.
+
 <a id="nested-second-gates"></a>
 #### Nested note gates · 入れ子の音符の長さ · Duración en clips anidados · 嵌套片段中的音长
 

@@ -92,6 +92,7 @@ def capabilities(large=False):
             route["secondNotes"] = True
             route["directSecondNotes"] = True
             route["nestedSecondGates"] = True
+            route["sharedSecondLists"] = True
             route["noteLoopSnapshot"] = True
             route["noteLoopWindows"] = True
             route["noteLoopCursors"] = True

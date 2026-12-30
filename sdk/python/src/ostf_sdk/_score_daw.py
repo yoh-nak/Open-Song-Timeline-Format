@@ -289,6 +289,11 @@ def recover(model, root, ppq, require, warn, *, has_audio=False, clip_ids=None, 
                 if clip_ids is not None:
                     clip_ids[c] = clip["id"]
     visit(arrangement.find("Lanes"))
+    # Export groups lanes by Structure track. Keep generated IDs stable on readback
+    # even when different lanes of one track straddle another track in the XML.
+    ordered = (n for t in tracks.values() for c in t["clips"] for n in c["notes"])
+    for index, note in enumerate(ordered, 1):
+        note["id"] = f"n{index}"
     require(count or (has_audio and length > 0), "unsupported", "NO_NOTES", "/project/Arrangement")
     if minimum_duration > length:
         length = minimum_duration

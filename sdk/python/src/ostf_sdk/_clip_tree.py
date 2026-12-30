@@ -42,7 +42,7 @@ def passes(clip, visible_start, visible_end, require, path):
         offset = left
 
 
-def second_gates(clip, content, start, visible, span, beat, stats, require, path):
+def second_gates(clip, content, start, visible, span, beat, stats, require, path, *, virtual=False):
     """Convert the audible interval [visible, span) in source seconds to relative beats."""
     origin = beat(start + visible)
     looping = "loopStart" in clip.attrib
@@ -67,7 +67,7 @@ def second_gates(clip, content, start, visible, span, beat, stats, require, path
             end = beat(start + dest + right - offset)
             ET.SubElement(out, "Note", dict(n.attrib, time=str(float(attack-origin)), duration=str(float(end-attack))))
             stats["notes"] += 1
-    stats["clips"] += 1
+    stats["clips"] += int(not virtual)
     stats["loops"] += int(looping)
     stats["references"] += int("reference" in clip.attrib)
     out[:] = sorted(out, key=lambda n: Fraction(n.get("time")))
@@ -111,9 +111,8 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes):
+def expand(root, clock, require, report, second_notes, timelines):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
-    timelines = {e.get("id"): e for e in root.iter() if e.get("id")}
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
     outputs = []
@@ -155,7 +154,11 @@ def expand(root, clock, require, report, second_notes):
                 stop = max((Fraction(n.attrib["time"]) + Fraction(n.attrib["duration"])
                             for n in node), default=0)
                 if stop:
-                    ET.SubElement(group, "Clip", time="0", duration=str(float(stop))).append(node)
+                    wrapper = ET.SubElement(group, "Clip", time="0", duration=str(float(stop)))
+                    if node.get("timeUnit") == "seconds":
+                        group.set("timeUnit", "seconds")
+                        wrapper.set("contentTimeUnit", "seconds")
+                    wrapper.append(node)
                 wrappers[node] = group
                 virtual.add(group)
             yield wrappers[node], track
@@ -192,7 +195,7 @@ def expand(root, clock, require, report, second_notes):
                 base = seconds(start)
                 if "duration" not in clip.attrib:
                     end = beat(base + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
-        left, right = max(start, lower), min(end, upper)
+        left, right = max(start, lower), end if upper is None else min(end, upper)
         if right <= left:
             return
         enabled = enabled and clip.get("enable") != "false"
@@ -219,8 +222,12 @@ def expand(root, clock, require, report, second_notes):
         if second_content:
             visible = seconds(left) - base
             span = seconds(right) - base
-            notes = second_gates(clip, child, base, visible, span, beat, second_notes, require, path)
-            second_notes["nested"] = second_notes.get("nested", 0) + 1
+            notes = second_gates(clip, child, base, visible, span, beat, second_notes, require, path,
+                                 virtual=not parents and child in wrappers and not ref)
+            if parents:
+                second_notes["nested"] = second_notes.get("nested", 0) + 1
+            elif child not in wrappers:
+                second_notes["sourcePlacements"] = second_notes.get("sourcePlacements", 0) + 1
             notes.attrib.pop("track", None)
             result = ET.Element("Clip", time=str(float(left)), duration=str(float(right-left)),
                                 contentTimeUnit="beats")
@@ -318,9 +325,9 @@ def expand(root, clock, require, report, second_notes):
             outputs.append((group, original))
             out = original if track == inherited else routed.setdefault(track, [])
         for i, clip in enumerate(group):
-            end = Fraction(clip.attrib["time"]) + Fraction(clip.attrib["duration"])
             local = group.get("timeUnit") == "seconds"
-            emit(clip, 0, 0, beat(end) if local else end,
+            # No parent trim. Let emit derive the end from duration or playStop.
+            emit(clip, 0, 0, None,
                  True, None, f"project.xml//Clips/Clip[{i+1}]", out, track, local_seconds=local)
     for lane in root.iter("Lanes"):
         for notes in lane.findall("Notes"):
