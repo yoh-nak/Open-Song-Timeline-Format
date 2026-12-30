@@ -1895,6 +1895,79 @@ class Worker(unittest.TestCase):
         parent.set("loopEnd", "2.000001")
         self.failure(req, packed(), "limit", "EXPANSION")
 
+    def test_local_seconds_passes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.local_seconds_fixture(mode="hold")
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        first, repeat = root.find("Arrangement/Lanes/Lanes").findall("Clips")[-1]
+        first.set("enable", "false")
+        repeat.attrib.update(duration="1.5", playStart="1.125", loopStart="1.125", loopEnd="2.125")
+        opts = dict(resolveClipTiming=True, resolveLaneAutomation=True)
+        req = dict(source=worker.DAW, target="arrangement@1", options=opts)
+
+        def packed():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        source = packed()
+        h, flat = convert(req, source)
+        info = h["report"]["clipTiming"]
+        self.assertEqual(info["secondsAutomation"]["localWindows"], 4)
+        self.assertEqual((info["disabledPanWindows"], info["disabledVolumeWindows"]), (1, 1))
+        _, result = worker.archive_model.pack(json.loads(flat), worker.require)
+        for curve in result.iter("Points"):
+            ticks = [round(float(p.get("time"))*960) for p in curve.findall("RealPoint")]
+            self.assertEqual(ticks, [0, 4800, 5120, 5760, 6080, 6240])
+        _, editable = convert(dict(source=worker.DAW, target="arrangement@1"), source)
+        _, saved = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(saved, worker.require), model)
+        for point in first.iter("RealPoint"):
+            point.set("interpolation", "linear")
+        self.failure(req, packed(), "unsupported", "AUTOMATION_JUMP")
+        repeat.set("loopEnd", "1.125001")
+        self.failure(req, packed(), "limit", "EXPANSION")
+
+    def test_local_seconds_automation(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            opts = dict(profile="production-daw-v1", gainAutomation=True)
+            req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True, resolveLaneAutomation=True))
+            back = dict(source=fmt, target=worker.DAW, options=opts)
+            for inherited in (False, True):
+                for mode in ("hold", "linear"):
+                    data = case.local_seconds_fixture(inherited=inherited, mode=mode)
+                    h, pack = convert(req, data)
+                    counts = h["report"]["clipTiming"]["secondsAutomation"]
+                    self.assertEqual(counts, dict(curves=2, points=6, inserted=2 if mode == "linear" else 0,
+                                                  localCurves=2, localWindows=4))
+                    self.assertIn("AUTOMATION_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                    _, daw = convert(back, pack)
+                    _, again = convert(req, daw)
+                    case.verify(pack, again)
+                    for output in (pack, again):
+                        with ZipFile(BytesIO(output)) as z:
+                            rows = json.loads(z.read("session.json"))["automation"]
+                        curves = {r["target"]["parameter"]: [(p["atTick"], p["value"]) for p in r["points"]]
+                                  for r in rows}
+                        for key, base, peak, mid in (("pan", -.25, .5, .25), ("gainDb", -6, -12, -10)):
+                            expected = [(0, base), (1920, base)]
+                            if mode == "linear":
+                                expected.append((2880, mid))
+                            expected.extend([(3230, peak), (3580, base), (4800, base),
+                                             (5850, peak), (6200, base), (6720, base)])
+                            self.assertEqual(curves[key], expected)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        schema = etree.XMLSchema(etree.parse(str(Path(os.environ["OSTF_DAWPROJECT_XSD"])/"Project.xsd")))
+                        for source in (data, daw):
+                            with ZipFile(BytesIO(source)) as z:
+                                schema.assertValid(etree.fromstring(z.read("project.xml")))
+
     def test_seconds_automation(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1969,7 +2042,7 @@ class Worker(unittest.TestCase):
         ET.SubElement(parent, "Lanes").append(curve)
         self.failure(req, packed(), "unsupported", "LANE_CONTENT")
         opts["resolveLaneAutomation"] = True
-        self.failure(req, packed(), "unsupported", "LOCAL_SECONDS_POINTS")
+        self.failure(req, packed(), "unsupported", "AUTOMATION_SHAPE")
 
     def test_seconds_automation_routing(self):
         import sys

@@ -4,6 +4,16 @@ from fractions import Fraction
 from xml.etree import ElementTree as ET
 
 
+def tempo_changes(root):
+    """Yield only beat positions where the held rate actually changes."""
+    rate = Fraction(root.find("Transport/Tempo").get("value"))
+    for point in root.findall("Arrangement/TempoAutomation/RealPoint"):
+        new_rate = Fraction(point.get("value"))
+        if new_rate != rate:
+            yield Fraction(point.get("time"))
+        rate = new_rate
+
+
 def merge_matching(spans, require):
     """Compare exact affine functions on each shared half-open interval."""
     events = []
@@ -36,7 +46,9 @@ def merge_matching(spans, require):
 
 
 class LanePoints:
-    def __init__(self, root, require, charge):
+    def __init__(self, root, require, charge, beat, seconds, stats):
+        self.beat, self.seconds, self.stats = beat, seconds, stats
+        self.cuts = list(tempo_changes(root)) if stats and stats.get("localCurves") else []
         self.require = require
         self.charge = charge
         self.targets = {param.get("id"): (track.get("id"), param)
@@ -81,6 +93,36 @@ class LanePoints:
                 return values[i]
             ratio = (time-times[i]) / (times[i+1]-times[i])
             return values[i] + ratio * (values[i+1]-values[i])
+
+        if curve.get("timeUnit") == "seconds":
+            # Parent offsets are beats. Interpolate in local seconds before
+            # projecting each pass onto the song's absolute beat grid.
+            origin = self.seconds(start - offset)
+            left = self.seconds(start) - origin
+            right = self.seconds(start + length) - origin
+            points = [(start, at(left))]
+            i = bisect_right(times, left)
+            while i < len(times) and times[i] < right:
+                self.charge(path)
+                points.append((self.beat(origin + times[i]), values[i]))
+                i += 1
+            if mode == "linear":
+                k = bisect_right(self.cuts, start)
+                while k < len(self.cuts) and self.cuts[k] < start + length:
+                    self.charge(path)
+                    cut = self.cuts[k]
+                    local = self.seconds(cut) - origin
+                    i = bisect_right(times, local)
+                    if i < len(times) and times[i-1] != local and values[i-1] != values[i]:
+                        self.stats["inserted"] += 1
+                        self.require(self.stats["points"] + self.stats["inserted"] <= 32768,
+                                     "limit", "EXPANSION", path)
+                        points.append((cut, at(local)))
+                    k += 1
+                points.sort()
+            self.stats["localWindows"] = self.stats.get("localWindows", 0) + 1
+            self.windows.setdefault(target, []).append((start, start+length, mode, points, at(right), path))
+            return
 
         # Half-open passes. A point exactly on a loop end belongs to neither
         # the previous held segment nor the next pass's source start.

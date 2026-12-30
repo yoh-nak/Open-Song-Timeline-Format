@@ -1317,6 +1317,28 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="local-seconds-automation"></a>
+#### Clip automation · クリップ内のオートメーション · Automatización del clip · 片段内自动化
+
+- 日本語　秒単位のパンと音量を、クリップの配置ごとにトラックの制御点に変換します。テンポの変化をまたぐ直線には制御点を追加します。共有編集には展開前の原本を残してください。
+- English · Each clip placement maps local pan and gain to track points. Linear ramps gain a point at interior tempo changes. Preserve the original for linked edits.
+- Español · Cada posición convierte el panorama y el volumen locales en puntos de pista. Las rampas lineales añaden un punto en cada cambio de tempo interior. Conserve el original para editar las copias juntas.
+- 中文　逐次将片段的声像和增益转换为轨道控制点。线性变化跨越变速位置时会补点。保留原件以便联动编辑。
+
+Check `localSecondsAutomation`. Add `--resolve-lane-automation` to the [production import options](#seconds-automation).
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_local_seconds_automation Worker.test_local_seconds_passes`.
+The [local_seconds_fixture](check_production_daw.py) places the same two curves at beats 2 and 5. At 960 PPQ the tempo changes at beat 3 from 120 to 87.5 BPM.
+The linear case reports two local curves, four windows and two inserted points. The hold case omits the inserted row.
+
+| Local seconds | First tick | Second tick | Pan | Gain (dB) |
+|---|---|---|---|---|
+| 0 | 1920 | 4800 | −0.25 | −6 |
+| 0.5 (inserted) | 2880 | — | 0.25 | −10 |
+| 0.75 | 3230 | 5850 | 0.5 | −12 |
+| 1 | 3580 | 6200 | −0.25 | −6 |
+
+Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Export writes track points in beats. Use `arrangement@1` without timing resolution to preserve shared clip editing.
+
 <a id="seconds-automation"></a>
 #### Automation in seconds · 秒単位のオートメーション · Automatización en segundos · 秒单位自动化
 
@@ -1337,7 +1359,7 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 | 2.5 | 4280 | +0.75 | 0 |
 
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
-The hold case contains only the first and last rows. Clip-local seconds curves are unsupported.
+The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
 <a id="lane-clocks"></a>
 #### Lane clocks · レーンの時間単位 · Unidades de los carriles · 泳道时间单位

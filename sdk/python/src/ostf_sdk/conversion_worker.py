@@ -106,6 +106,7 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["audioLayoutSnapshot"] = True
                 route["secondsAutomation"] = True
+                route["localSecondsAutomation"] = True
                 route["warpSnapshot"] = True
                 route["audioLoopSnapshot"] = True
                 route["options"].extend(["drumChannels", "drumMapping", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "renderVolumeAutomation", "splitWarpMarkers",
@@ -124,6 +125,7 @@ def capabilities(large=False):
                 route["options"].extend(["resolveClipTiming", "resolveLaneAutomation"])
                 route["nestedPanModes"] = ["hold", "linear"]
                 route["secondsAutomation"] = True
+                route["localSecondsAutomation"] = True
                 route["nestedVolumeUnits"] = ["linear", "decibel", "normalized"]
                 route["matchingAutomationOverlap"] = True
             if route["target"] == DAW:

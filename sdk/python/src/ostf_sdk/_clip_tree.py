@@ -123,7 +123,7 @@ def expand(root, clock, require, report, second_notes, timelines):
         visits -= 1
         require(visits >= 0, "limit", "EXPANSION", path)
 
-    automation = LanePoints(root, require, charge)
+    automation = LanePoints(root, require, charge, beat, seconds, report.get("secondsAutomation"))
     locations = {node: f"project.xml//Points[{i}]" for i, node in enumerate(root.iter("Points"), 1)}
 
     def require_space(curve, path):

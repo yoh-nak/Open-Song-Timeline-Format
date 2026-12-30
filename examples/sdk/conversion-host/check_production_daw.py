@@ -218,6 +218,31 @@ def nested_gate_fixture(*, score_only=False, routed=False, derived=False, loop=F
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def local_seconds_fixture(*, inherited=True, mode="linear"):
+    """Repeat one seconds-based envelope on both sides of a tempo change."""
+    from xml.etree import ElementTree as ET
+    data = seconds_automation_fixture(inherited=False, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    group = ET.SubElement(lane, "Clips", timeUnit="beats")
+    first = ET.SubElement(group, "Clip", time="2", duration="3", contentTimeUnit="beats")
+    local = ET.SubElement(first, "Lanes", id="sharedAutomation")
+    if inherited:
+        local.set("timeUnit", "seconds")
+    for curve, base, peak in zip(lane.findall("Points"), ("0.375", "-6"), ("0.75", "-12")):
+        lane.remove(curve)
+        local.append(curve)
+        if inherited:
+            del curve.attrib["timeUnit"]
+        curve[1].attrib.update(time="0", value=base)
+        curve[2].attrib.update(time="0.75", value=peak)
+        ET.SubElement(curve, "RealPoint", time="1", value=base, interpolation=mode)
+    ET.SubElement(group, "Clip", time="5", duration="2", contentTimeUnit="beats", reference="sharedAutomation")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def seconds_automation_fixture(*, inherited=True, mode="linear"):
     """Pan and dB gain from 0.5 to 2.5 seconds across a tempo step at 1.5 s."""
     from xml.etree import ElementTree as ET

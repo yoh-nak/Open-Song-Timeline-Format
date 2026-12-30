@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLocalSecondsAutomationV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e2fca0f2c74b228472c7bc207f1e8051139473e8",
+    "localImportZipSha256": "3c1b80c7d87dbfe12805e9d69cbb0f043ea887369c7363c2599744fe4122a8b4",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py, _lane_points.py and conversion_worker.py support DAWproject 1.0 localSecondsAutomation with beat parents. No release.",
+    "checks": [
+      "Windows x64 Python source: 187 worker tests passed with the staged _stretch_v1.dll, no skips. 13 catalog tests passed. Worker.test_local_seconds_automation in sdk/python/tests/test_conversion_worker.py checked 8 OSTFP 1.2/2.0 round trips with Project.xsd, inherited and explicit seconds, hold and linear pan and dB volume. Worker.test_local_seconds_passes verified unresolved retention, offset and partial loops, disabled windows, jumps and expansion limits.",
+      "examples/sdk/conversion-host/check_production_daw.py local_seconds_fixture: isolated Studio tests/sdk_conversion.py and src/ui/sdk_conversion.py and C++20 client each matched eight OSTFP 2.0 import/export outputs by SHA-256. Studio src/ui/DawProject.cpp:346-352 warns on clip-local automation. SDK maps a shared peak at 0.75 s to 3230 and 5850 ticks at 960 PPQ."
+    ],
+    "remaining": "Export materializes track curves. Reused outer seconds curves, mixed local interpolation, shared implicit clocks and further containers under seconds lists remain unsupported. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check shared sources with implicit clocks and mixed automation. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_local_seconds_automation Worker.test_local_seconds_passes."
+  },
   "conversionSecondsAutomationV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "7f36f416168f4928b4308c65d05fda77c7119d1c",

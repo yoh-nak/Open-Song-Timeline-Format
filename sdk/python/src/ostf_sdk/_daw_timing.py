@@ -5,6 +5,7 @@ from fractions import Fraction
 from xml.etree import ElementTree as ET
 
 from . import _clip_tree
+from ._lane_points import tempo_changes
 from ._note_exchange import LIMIT
 
 
@@ -104,22 +105,23 @@ def lane_clocks(root, require):
 def _second_curves(root, curves, clock, referenced, require):
     """Map absolute automation to beats, preserving affine segments in real time."""
     beat, seconds = clock(root)
-    cuts = []
-    rate = Fraction(root.find("Transport/Tempo").get("value"))
-    for point in root.findall("Arrangement/TempoAutomation/RealPoint"):
-        new_rate = Fraction(point.get("value"))
-        if new_rate != rate:
-            cuts.append(seconds(Fraction(point.get("time"))))
-        rate = new_rate
+    cuts = [seconds(at) for at in tempo_changes(root)]
     allowed = set()
     arrangement = root.find("Arrangement/Lanes")
     if arrangement is not None and arrangement.get("id") not in referenced:
         for lane in (arrangement, *arrangement.findall("Lanes")):
             if lane.get("id") not in referenced:
                 allowed.update(lane.findall("Points"))
+    local = set(root.findall(".//Clip//Points"))
     stats = dict(curves=len(curves), points=0, inserted=0)
     for i, curve in enumerate(curves, 1):
         path = f"project.xml//Points[@timeUnit='seconds'][{i}]"
+        if curve in local:
+            # The same source may be visited under several tempo windows.
+            stats["localCurves"] = stats.get("localCurves", 0) + 1
+            stats["points"] += len(curve.findall("RealPoint"))
+            require(stats["points"] + stats["inserted"] <= 32768, "limit", "EXPANSION", path)
+            continue
         require(curve in allowed, "unsupported", "LOCAL_SECONDS_POINTS", path)
         points = curve.findall("RealPoint")
         modes = {p.get("interpolation") for p in points}
