@@ -253,7 +253,7 @@ def pack(model, require, large=False):
         for k in ("enable", "solo", "loaded") + (("value",) if tag in ("Mute", "Enable") else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
-            require(fields.get(k, "beats") in (("beats", "seconds") if tag in ("Clips", "Notes", "Lanes") or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
+            require(fields.get(k, "beats") in (("beats", "seconds") if tag in ("Clips", "Notes", "Lanes", "Points") or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag in ("Mute", "Enable") and key == "value"):
                 db = key == "value" and ((tag == "Volume" and fields.get("unit") == "decibel")
@@ -610,6 +610,9 @@ def convert(src, dst, data, require, options):
     info = timing.inspect(root, step_clock, require, resolve=resolved,
                           lane_automation=options.get("resolveLaneAutomation", False),
                           resolve_notes=options.get("resolveNotes", False))
+    if info.get("secondsAutomation") and resolved:
+        warnings.append(dict(code="AUTOMATION_SECONDS_RESOLVED", path="/project/Arrangement/Lanes"))
+        losses.append("seconds automation clock and original point grouping")
     if info.get("secondsLanes") and resolved:
         warnings.append(dict(code="LANE_SECONDS_RESOLVED", path="/project/Arrangement/Lanes"))
         losses.append("inherited seconds lane clocks")
@@ -635,7 +638,7 @@ def convert(src, dst, data, require, options):
         if info.get("nestedSecondsNotes"):
             warnings.append(dict(code="NESTED_NOTE_SECONDS", path="/project/Arrangement"))
             losses.append("nested seconds placement and shared editing")
-    if resolved and (info.get("secondsLanes") or info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
+    if resolved and (info.get("secondsAutomation") or info.get("secondsLanes") or info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
         model["project"] = tree(root)
         archive, root = pack(model, require, large)
         require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
@@ -646,7 +649,7 @@ def convert(src, dst, data, require, options):
             losses.append("playStop and unused clip tail")
         if info["secondsGroups"]:
             losses.append("seconds-based clip positions")
-    if not resolved and options and (info.get("secondsLanes") or info.get("directNotes") or info.get("trackOverrides") or
+    if not resolved and options and (info.get("secondsAutomation") or info.get("secondsLanes") or info.get("directNotes") or info.get("trackOverrides") or
                                      info.get("secondsFades") or info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")

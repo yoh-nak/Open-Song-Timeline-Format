@@ -130,7 +130,7 @@ def convert(req, data, budget, require):
     require(type(local_curves) is bool, "invalid", "OPTION", "/options/resolveLaneAutomation")
     require(not local_curves or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     lane_count = clip_timing.lane_clocks(root, require)
-    require(not lane_count or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
     if stops[1] or lane_count:
@@ -143,7 +143,7 @@ def convert(req, data, budget, require):
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
-        if "expandedClips" in timing_info or any(timing_info[k] for k in ("audioReferences", "playStops", "secondsGroups")):
+        if "secondsAutomation" in timing_info or "expandedClips" in timing_info or any(timing_info[k] for k in ("audioReferences", "playStops", "secondsGroups")):
             model["project"] = archive.tree(root)
             _, root = archive.pack(model, require, large)
             issues.append(dict(code="CLIP_TIMING_RESOLVED", path="/project/Arrangement"))
@@ -467,6 +467,9 @@ def convert(req, data, budget, require):
         warn("LANE_SECONDS_RESOLVED", "/project/Arrangement/Lanes")
     if timing_info:
         report["clipTiming"] = timing_info
+        if "secondsAutomation" in timing_info:
+            report["notPreserved"].append("seconds automation clock and original point grouping")
+            warn("AUTOMATION_SECONDS_RESOLVED", "/project/Arrangement/Lanes")
         if "secondNotes" in timing_info:
             report["secondNotes"] = timing_info["secondNotes"]
             report["notPreserved"].append("seconds note clock and source playback boundaries")

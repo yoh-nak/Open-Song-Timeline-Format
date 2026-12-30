@@ -1895,6 +1895,105 @@ class Worker(unittest.TestCase):
         parent.set("loopEnd", "2.000001")
         self.failure(req, packed(), "limit", "EXPANSION")
 
+    def test_seconds_automation(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            opts = dict(profile="production-daw-v1", gainAutomation=True)
+            req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True))
+            back = dict(source=fmt, target=worker.DAW, options=opts)
+            for inherited in (False, True):
+                for mode in ("hold", "linear"):
+                    data = case.seconds_automation_fixture(inherited=inherited, mode=mode)
+                    h, pack = convert(req, data)
+                    counts = h["report"]["clipTiming"]["secondsAutomation"]
+                    self.assertEqual(counts, dict(curves=2, points=4, inserted=2 if mode == "linear" else 0))
+                    self.assertIn("AUTOMATION_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                    _, daw = convert(back, pack)
+                    _, again = convert(req, daw)
+                    case.verify(pack, again)
+                    for output in (pack, again):
+                        with ZipFile(BytesIO(output)) as z:
+                            rows = json.loads(z.read("session.json"))["automation"]
+                        curves = {r["target"]["parameter"]: [(p["atTick"], p["value"]) for p in r["points"]]
+                                  for r in rows}
+                        mid = mode == "linear"
+                        self.assertEqual(curves["pan"], [(960, -.75)] + ([(2880, 0)] if mid else []) + [(4280, .75)])
+                        self.assertEqual(curves["gainDb"], [(960, -12)] + ([(2880, -6)] if mid else []) + [(4280, 0)])
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        schema = etree.XMLSchema(etree.parse(str(Path(os.environ["OSTF_DAWPROJECT_XSD"])/"Project.xsd")))
+                        for source in (data, daw):
+                            with ZipFile(BytesIO(source)) as z:
+                                schema.assertValid(etree.fromstring(z.read("project.xml")))
+
+    def test_seconds_automation_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.seconds_automation_fixture(inherited=False)
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(archive, data)
+        _, saved = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(saved, worker.require),
+                         worker.archive_model.unpack(data, worker.require))
+        h, flat = convert(dict(archive, options=dict(resolveClipTiming=True)), data)
+        self.assertEqual(h["report"]["clipTiming"]["secondsAutomation"]["inserted"], 2)
+        _, resolved = worker.archive_model.pack(json.loads(flat), worker.require)
+        self.assertEqual([c.get("timeUnit") for c in resolved.iter("Points")], ["beats", "beats"])
+        opts = dict(profile="production-daw-v1", ppq=960, gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        self.failure(req, data, "unsupported", "RESOLVE_CLIP_TIMING")
+        opts["resolveClipTiming"] = True
+        model = json.loads(editable)
+        _, root = worker.archive_model.pack(model, worker.require)
+        curve = root.find(".//Points")
+
+        def packed():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        curve[1].set("time", "0.50001")
+        self.failure(req, packed(), "unsupported", "OFF_GRID")
+        curve[1].set("time", "0.5")
+        curve[1].set("interpolation", "hold")
+        self.failure(req, packed(), "unsupported", "INTERPOLATION")
+        curve[1].set("interpolation", "linear")
+        curve[1].set("time", "1.5")
+        h, _ = convert(req, packed())
+        self.assertEqual(h["report"]["clipTiming"]["secondsAutomation"]["inserted"], 1)
+        lane = root.find("Arrangement/Lanes/Lanes")
+        lane.remove(curve)
+        parent = ET.SubElement(lane.find("Clips"), "Clip", time="1", duration="4")
+        ET.SubElement(parent, "Lanes").append(curve)
+        self.failure(req, packed(), "unsupported", "LANE_CONTENT")
+        opts["resolveLaneAutomation"] = True
+        self.failure(req, packed(), "unsupported", "LOCAL_SECONDS_POINTS")
+
+    def test_seconds_automation_routing(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.seconds_automation_fixture(inherited=False)
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        top = root.find("Arrangement/Lanes")
+        lane = top.find("Lanes")
+        for curve in lane.findall("Points"):
+            lane.remove(curve)
+            top.append(curve)
+        model["project"] = worker.archive_model.tree(root)
+        routed = worker.archive_model.pack(model, worker.require)[0]
+        opts = dict(profile="production-daw-v1", ppq=960, gainAutomation=True,
+                    resolveClipTiming=True, resolveLaneAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, out = convert(req, routed)
+        self.assertIn("AUTOMATION_ROUTED", {w["code"] for w in h["warnings"]})
+        with ZipFile(BytesIO(out)) as z, ZipFile(BytesIO(convert(req, data)[1])) as other:
+            self.assertEqual(json.loads(z.read("session.json"))["automation"],
+                             json.loads(other.read("session.json"))["automation"])
+
     def test_lane_clock_inheritance(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

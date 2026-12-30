@@ -87,7 +87,7 @@ def lane_clocks(root, require):
             if child.tag == "Lanes":
                 inherited.add(child)
                 continue
-            require(child.tag in ("Clips", "Notes"), "unsupported", "LANE_CLOCK", path)
+            require(child.tag in ("Clips", "Notes", "Points"), "unsupported", "LANE_CLOCK", path)
             child.set("timeUnit", "seconds")
             if child.tag == "Clips":
                 for clip in child:
@@ -99,6 +99,54 @@ def lane_clocks(root, require):
                     if "fadeTimeUnit" not in clip.attrib and ("fadeInTime" in clip.attrib or "fadeOutTime" in clip.attrib):
                         clip.set("fadeTimeUnit", "seconds")
     return count
+
+
+def _second_curves(root, curves, clock, referenced, require):
+    """Map absolute automation to beats, preserving affine segments in real time."""
+    beat, seconds = clock(root)
+    cuts = []
+    rate = Fraction(root.find("Transport/Tempo").get("value"))
+    for point in root.findall("Arrangement/TempoAutomation/RealPoint"):
+        new_rate = Fraction(point.get("value"))
+        if new_rate != rate:
+            cuts.append(seconds(Fraction(point.get("time"))))
+        rate = new_rate
+    allowed = set()
+    arrangement = root.find("Arrangement/Lanes")
+    if arrangement is not None and arrangement.get("id") not in referenced:
+        for lane in (arrangement, *arrangement.findall("Lanes")):
+            if lane.get("id") not in referenced:
+                allowed.update(lane.findall("Points"))
+    stats = dict(curves=len(curves), points=0, inserted=0)
+    for i, curve in enumerate(curves, 1):
+        path = f"project.xml//Points[@timeUnit='seconds'][{i}]"
+        require(curve in allowed, "unsupported", "LOCAL_SECONDS_POINTS", path)
+        points = curve.findall("RealPoint")
+        modes = {p.get("interpolation") for p in points}
+        require(len(modes) == 1, "unsupported", "INTERPOLATION", path)
+        stats["points"] += len(points)
+        require(stats["points"] + stats["inserted"] <= 32768, "limit", "EXPANSION", path)
+        output = []
+        previous = None
+        for point in points:
+            time = Fraction(point.get("time"))
+            value = Fraction(point.get("value"))
+            if previous is not None and modes == {"linear"} and value != last:
+                k = bisect_right(cuts, previous)
+                while k < len(cuts) and cuts[k] < time:
+                    stats["inserted"] += 1
+                    require(stats["points"] + stats["inserted"] <= 32768, "limit", "EXPANSION", path)
+                    at = cuts[k]
+                    v = last + (value-last) * (at-previous) / (time-previous)
+                    output.append(ET.Element("RealPoint", time=decimal(beat(at)), value=decimal(v),
+                                             interpolation="linear"))
+                    k += 1
+            point.set("time", decimal(beat(time)))
+            output.append(point)
+            previous, last = time, value
+        curve[:] = [curve.find("Target"), *output]
+        curve.set("timeUnit", "beats")
+    return stats
 
 
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False):
@@ -229,6 +277,10 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
     if lane_count:
         result["secondsLanes"] = lane_count
+    curves = root.findall(".//Points[@timeUnit='seconds']")
+    if curves:
+        result["secondsAutomation"] = (_second_curves(root, curves, clock, referenced, require)
+                                       if resolve else dict(curves=len(curves)))
     lane_seconds = [n for n in root.findall(".//Lanes/Notes") if n.get("timeUnit") == "seconds"]
     if lane_seconds and resolve:
         require(resolve_notes, "unsupported", "RESOLVE_NOTES", "/options/resolveNotes")

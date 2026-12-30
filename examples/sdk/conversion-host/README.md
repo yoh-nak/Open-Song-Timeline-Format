@@ -1317,6 +1317,28 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="seconds-automation"></a>
+#### Automation in seconds · 秒単位のオートメーション · Automatización en segundos · 秒单位自动化
+
+- 日本語　音量とパンの直線変化がテンポ変更をまたぐときは、変更位置に制御点を補います。値を保持する区間では追加しません。秒指定を残すには原本か、時間を展開していない編曲データを保管します。
+- English · A linear gain or pan ramp gains a point at each interior tempo change. Held values need no extra points. Keep the original or unresolved arrangement for editing in seconds.
+- Español · Las rampas de volumen o panorama añaden un punto en cada cambio de tempo interior. Los valores sostenidos no lo necesitan. Conserve el original para editar en segundos.
+- 中文　音量或声像线性变化跨越速度变化时，在变速处补点。保持值的区间无需补点。保留原件可继续按秒编辑。
+
+Check `secondsAutomation` on DAWproject 1.0 import. Use `--production-daw --resolve-clip-timing --gain-automation --ppq 960` for OSTFP 1.2 or 2.0 and `--production-daw --gain-automation` for export.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_seconds_automation Worker.test_seconds_automation_guards Worker.test_seconds_automation_routing`.
+[seconds_automation_fixture](check_production_daw.py) changes from 120 to 87.5 BPM at 1.5 s.
+The linear case reports two inserted points. Both explicit Points seconds and inherited lane seconds produce the same values.
+
+| Seconds | Tick | Pan | Gain (dB) |
+|---|---|---|---|
+| 0.5 | 960 | −0.75 | −12 |
+| 1.5 | 2880 | 0 | −6 |
+| 2.5 | 4280 | +0.75 | 0 |
+
+Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
+The hold case contains only the first and last rows. Clip-local seconds curves are unsupported.
+
 <a id="lane-clocks"></a>
 #### Lane clocks · レーンの時間単位 · Unidades de los carriles · 泳道时间单位
 

@@ -218,6 +218,31 @@ def nested_gate_fixture(*, score_only=False, routed=False, derived=False, loop=F
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def seconds_automation_fixture(*, inherited=True, mode="linear"):
+    """Pan and dB gain from 0.5 to 2.5 seconds across a tempo step at 1.5 s."""
+    from xml.etree import ElementTree as ET
+    _, data = worker.prepare(EXPORT, fixture())
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    if inherited:
+        lane.set("timeUnit", "seconds")
+        lane.find("Clips").set("timeUnit", "beats")
+    channel = root.find("Structure/Track/Channel")
+    channel.find("Volume").attrib.update(value="-6", unit="decibel")
+    for tag, values in (("Pan", ("0.125", "0.875")), ("Volume", ("-12", "0"))):
+        param = channel.find(tag)
+        param.set("id", "curve" + tag)
+        curve = ET.SubElement(lane, "Points", unit=param.get("unit"))
+        if not inherited:
+            curve.set("timeUnit", "seconds")
+        ET.SubElement(curve, "Target", parameter=param.get("id"))
+        for time, value in zip(("0.5", "2.5"), values):
+            ET.SubElement(curve, "RealPoint", time=time, value=value, interpolation=mode)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def lane_clock_fixture(*, score_only=False, kind="seconds", outer=False):
     """Move time units to a parent while keeping explicit beat siblings unchanged."""
     data = (direct_seconds_fixture(score_only=score_only) if kind == "lane" else
