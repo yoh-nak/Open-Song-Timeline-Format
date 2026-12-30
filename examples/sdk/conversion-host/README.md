@@ -1317,6 +1317,38 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="note-content-seconds"></a>
+#### Note times in seconds · 音符の秒指定 · Notas en segundos · 秒单位音符
+
+- 日本語　音符の開始位置と長さが秒単位の場合、反復するたびにその音の開始と終了をテンポ表で拍に換算します。秒数が同じでも、テンポが変わるとティック数は変わります。書き戻すと各音は拍単位で独立します。
+- English · Convert the absolute attack and release of each pass separately. A constant duration in seconds can span different tick counts. Re-export writes independent beat notes.
+- Español · Cada repetición convierte por separado el inicio y el fin de la nota. Una duración fija en segundos puede ocupar distintos números de pulsos. Se exportan notas independientes en pulsos.
+- 中文　每次重复都按速度表分别换算音符的起止时间。相同秒数可以对应不同的刻度数。重新导出时写入独立的拍单位音符。
+
+Check the DAWproject 1.0 import route for `secondNotes`. Use
+`--score-daw --ppq 960` for Core 6 and
+`--production-daw --resolve-clip-timing --resolve-notes --ppq 960`
+for OSTFP 1.2 or 2.0. Direct Clips may use beats or seconds for placement.
+Set Clip `contentTimeUnit="seconds"`. Notes must inherit that clock or set
+`timeUnit="seconds"`. Nested second-based note content is unsupported.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_second_notes Worker.test_daw_second_note_limits`.
+The [seconds_gate_fixture example](check_production_daw.py) repeats one
+0.25 s note across a change from 120 to 87.5 BPM at 1.5 s.
+The second placement shares the same source after the tempo change.
+
+| Pass | Song time (s) | Song ticks at 960 PPQ | Duration (ticks) |
+|---|---|---|---|
+| 1 | [1.125, 1.375) | [2160, 2640) | 480 |
+| 2 | [1.375, 1.625) | [2640, 3055) | 415 |
+| 3 | [1.625, 1.875) | [3055, 3405) | 350 |
+| Second placement, first pass | [2.7, 2.95) | [4560, 4910) | 350 |
+
+Keep the source archive for the seconds clock, loop boundaries, shared
+editing and unused material. The converted notes preserve the measured
+performance at the imported tempo. Subsequent tempo edits can change
+their duration in seconds.
+
 <a id="nested-note-seconds"></a>
 #### Nested note placement · 入れ子の音符配置 · Notas en clips anidados · 嵌套音符定位
 

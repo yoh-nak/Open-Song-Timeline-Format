@@ -47,11 +47,58 @@ def warp_window(clip, require, path, duration=None):
                 sampleRate=rate, warp=warp)
 
 
-def inspect(root, clock, require, *, resolve=False, lane_automation=False):
+def _second_notes(clip, content, in_seconds, beat, seconds, stats, require, path):
+    """Expand each audible second-based gate at its own absolute song position."""
+    at = Fraction(clip.get("time"))
+    start = at if in_seconds else seconds(at)
+    origin = beat(start)
+    play = Fraction(clip.get("playStart", "0"))
+    stop = Fraction(clip.get("playStop")) if "playStop" in clip.attrib else None
+    if "duration" in clip.attrib:
+        duration = Fraction(clip.get("duration"))
+        span = duration if in_seconds else seconds(at+duration)-start
+    else:
+        span = stop-play
+        clip.set("duration", decimal(span if in_seconds else beat(start+span)-origin))
+    looping = "loopStart" in clip.attrib
+    if stop is not None and not looping:
+        span = min(span, stop-play)
+    out = ET.Element("Notes", timeUnit="beats")
+    if "track" in content.attrib:
+        out.set("track", content.get("track"))
+    for dest, offset, length in _clip_tree.passes(clip, 0, span, require, path):
+        stats["visits"] += 1 + len(content)
+        require(stats["visits"] <= 32768, "limit", "EXPANSION", path)
+        for n in content:
+            onset = Fraction(n.get("time"))
+            release = onset + Fraction(n.get("duration"))
+            left = max(onset, offset)
+            right = min(release, offset+length)
+            if right <= left:
+                continue
+            attack = beat(start + dest + left - offset)
+            end = beat(start + dest + right - offset)
+            ET.SubElement(out, "Note", dict(n.attrib, time=decimal(attack-origin), duration=decimal(end-attack)))
+            stats["notes"] += 1
+    stats["clips"] += 1
+    stats["loops"] += int(looping)
+    stats["references"] += int("reference" in clip.attrib)
+    out[:] = sorted(out, key=lambda n: Fraction(n.get("time")))
+    clip[:] = [out]
+    for key in ("playStart", "playStop", "loopStart", "loopEnd", "reference"):
+        clip.attrib.pop(key, None)
+    clip.set("contentTimeUnit", "beats")
+
+
+def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False):
     """Validate references even on passthrough. Expand only on explicit request."""
     beat = seconds = None
     timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips", "Lanes") and e.get("id")}
     local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
+    direct_groups = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
+    second_notes = dict(clips=0, notes=0, loops=0, references=0, visits=0)
+    require(not any(n.get("timeUnit") == "seconds" for n in root.findall(".//Lanes/Notes")),
+            "unsupported", "TIME_UNIT", "/project/Arrangement/Lanes/Notes")
     nested = nested_lanes = warp_loops = seconds_fades = 0
     budget = LIMIT
     references = bounds = warped = seconds_groups = 0
@@ -73,6 +120,21 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False):
             nested_lanes += int(content.tag == "Lanes")
             seconds_fades += int(clip.get("fadeTimeUnit") == "seconds")
             audio = content.tag == "Audio"
+            if content.tag == "Notes" and (clip.get("contentTimeUnit") == "seconds"
+                                            or content.get("timeUnit") == "seconds"):
+                require(clips in direct_groups and clips not in local_seconds and
+                        clip.get("contentTimeUnit") == "seconds" and content.get("timeUnit", "seconds") == "seconds",
+                        "unsupported", "NOTE_SECONDS_CLOCK", path)
+                if "playStop" in clip.attrib:
+                    require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
+                            "invalid", "PLAY_STOP", path)
+                if not resolve:
+                    continue
+                require(resolve_notes, "unsupported", "RESOLVE_NOTES", "/options/resolveNotes")
+                if beat is None:
+                    beat, seconds = clock(root)
+                _second_notes(clip, content, in_seconds, beat, seconds, second_notes, require, path)
+                content = clip[0]
             if clips in local_seconds:
                 local_notes = (content.tag == "Notes" and clip.get("contentTimeUnit") == "beats"
                                and content.get("timeUnit", "beats") == "beats")
@@ -141,6 +203,8 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False):
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    if second_notes["clips"]:
+        result["secondNotes"] = second_notes
     direct = sum(len(lane.findall("Notes")) for lane in root.iter("Lanes"))
     overrides = sum(1 for el in root.iter() if el.tag in ("Notes", "Audio", "Clips", "Warps")
                     and "track" in el.attrib)

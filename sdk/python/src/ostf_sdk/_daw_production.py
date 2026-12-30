@@ -137,7 +137,7 @@ def convert(req, data, budget, require):
     timing_info = {}
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
-                                          lane_automation=local_curves)
+                                          lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
@@ -461,6 +461,10 @@ def convert(req, data, budget, require):
         timing.describe_layout(layouts, regular, descriptors, report, warn)
     if timing_info:
         report["clipTiming"] = timing_info
+        if "secondNotes" in timing_info:
+            report["secondNotes"] = timing_info["secondNotes"]
+            report["notPreserved"].append("seconds note clock and source playback boundaries")
+            warn("NOTE_SECONDS_RESOLVED", "/project/Arrangement")
         if timing_info.get("nestedSecondsNotes"):
             report["nestedSecondsNotes"] = timing_info["nestedSecondsNotes"]
             report["notPreserved"].append("nested seconds placement and shared editing")

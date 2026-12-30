@@ -330,7 +330,7 @@ def _detach_stopped_notes(root, require, issues):
     sources = {n.get("id"): n for n in root.iter("Notes") if "id" in n.attrib}
     affected = set()
     for clip in root.iter("Clip"):
-        if "playStop" in clip.attrib:
+        if "playStop" in clip.attrib and clip.get("contentTimeUnit") != "seconds":
             events = clip.find("Notes")
             affected.add(clip.get("reference") if events is None else events.get("id"))
     affected.intersection_update(sources)
@@ -599,7 +599,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
     def warn(code, path):
         warnings.setdefault(code, dict(code=code, path=path))
 
-    nested_windows = None
+    nested_windows = second_notes = None
     warn("SCORE_PROJECTION", "/")
     if exporting:
         original = ByteSequence.capture(data, LIMIT)
@@ -641,7 +641,8 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         candidates = loop_candidates(tree, ppq) if loops else {}
         if (tree.find(".//Clip/Clips") is not None or tree.find(".//Clip/Lanes") is not None or
                 tree.find(".//Lanes/Notes") is not None or
-                any(set(c.attrib) & {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
+                any(c.get("contentTimeUnit") == "seconds" or set(c.attrib) &
+                    {"playStart", "playStop", "reference", "loopStart"} for c in tree.iter("Clip"))
                 or any("track" in el.attrib or el.get("timeUnit") == "seconds"
                        for tag in ("Notes", "Clips") for el in tree.iter(tag))):
             meta, resolved = archive.convert(src, archive.MODEL, data_for_resolution, require,
@@ -649,6 +650,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
             for issue in meta["warnings"]:
                 warn(issue["code"], issue["path"])
             nested_windows = meta["report"].get("clipTiming", {}).get("nestedSecondsNotes")
+            second_notes = meta["report"].get("clipTiming", {}).get("secondNotes")
             raw = json.loads(resolved)
             _, tree = archive.pack(raw, require)
         clip_ids = {} if candidates else None
@@ -673,6 +675,9 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
     if not exporting:
         report_note_stops(report, stops, warn)
+        if second_notes:
+            report["secondNotes"] = second_notes
+            report["notPreserved"].append("seconds note clock and source playback boundaries")
         if nested_windows:
             report["nestedSecondsNotes"] = nested_windows
             report["notPreserved"].append("nested seconds placement and shared editing")

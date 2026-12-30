@@ -203,6 +203,27 @@ def nested_seconds_fixture(*, score_only=False, routed=False, derived=False, loo
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def seconds_gate_fixture(*, score_only=False, loop=False, placement="seconds"):
+    """The same quarter-second note before, across and after a tempo change."""
+    data = seconds_note_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = root.find("Arrangement/Lanes/Lanes/Clips")
+    group.set("timeUnit", placement)
+    first, second = group[:2]
+    for clip, pos in zip((first, second), ("1.125", "2.7") if placement == "seconds" else ("2.25", "4.75")):
+        clip.attrib.update(time=pos, contentTimeUnit="seconds", playStart="0", playStop="0.75")
+        clip.attrib.pop("duration")
+        if loop:
+            clip.attrib.update(loopStart="0", loopEnd="0.25")
+    notes = first.find("Notes")
+    notes.set("timeUnit", "seconds")
+    notes[0].attrib.update(time="0", duration="0.25")
+    del notes[1:]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),

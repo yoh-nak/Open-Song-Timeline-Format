@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSecondNotesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "114d9426f4b00bf3235b6b06f2ef81f093aa24c3",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "7b1575ef3532aae835fdf15dca21fe5d76fdd236edae9811898227cbfd4ab607",
+    "localImportZipSha256": "7a4d8cf70a869c8cb75a885e8637ab5fc6d483a7abaea278c24dce153c2cc9d4",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_daw_timing.py, _score_daw.py, _daw_production.py, _arrangement_archive.py and conversion_worker.py support direct Clip seconds content with inherited or explicit seconds Notes. secondNotes reports repeated gates at held tempo changes. No release.",
+    "checks": [
+      "Windows x64 wheel: 172 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_daw_second_notes verified 12 Core 6 and OSTFP 1.2/2.0 cases with shared notes, repeats, seconds and beat placements, WAV, regions and XSDs. Worker.test_daw_second_note_limits verified partial gates, contradictory clocks and bounded expansion. Additional Worker.test_daw_second_note_inheritance passed forward reference, inherited seconds, arrangement retention and option guards.",
+      "examples/sdk/conversion-host/check_production_daw.py seconds_gate_fixture: eight isolated host and C++20 import/export comparisons matched SDK. At 960 PPQ and 120 to 87.5 BPM the repeated 0.25 s notes span 480, 415 and 350 ticks. Compared Studio src/ui/DawProject.cpp:252-271 and 372-455."
+    ],
+    "remaining": "Materialized export uses independent beat notes. Nested seconds content, loose seconds Notes and restoration of shared editing not covered. Studio pins 6cd49f4f and retains native writers in MainComponent.cpp:5778-5786. GUI, external DAW and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare direct lane Notes and nested seconds content across parent windows."
+  },
   "conversionNestedSecondsNotesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b6c17b83f7505a8d906aa4eddbf478d0bc902904",

@@ -1700,6 +1700,108 @@ class Worker(unittest.TestCase):
             packed()
         self.assertEqual(ambiguous.exception.code, "NESTED_CLOCK")
 
+    def test_daw_second_notes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for placement in ("beats", "seconds"):
+                for loop in (False, True):
+                    source = case.seconds_gate_fixture(score_only=core, placement=placement, loop=loop)
+                    h, out = convert(req, source)
+                    counts = h["report"]["secondNotes"]
+                    self.assertEqual((counts["clips"], counts["notes"], counts["loops"], counts["references"]),
+                                     (2, 6 if loop else 2, 2 if loop else 0, 1))
+                    self.assertIn("NOTE_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                    raw = out
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z:
+                            raw = z.read("score.ostf")
+                    first, second = json.loads(raw)["tracks"][0]["clips"]
+                    self.assertEqual((first["start"], first["duration"]), (2160, 1245))
+                    self.assertEqual((second["start"], second["duration"]), (4560, 1050))
+                    def gates(c):
+                        return [(n["start"], n["duration"]) for n in c["notes"]]
+                    count = 3 if loop else 1
+                    self.assertEqual(gates(first), [(0, 480), (480, 415), (895, 350)][:count])
+                    self.assertEqual(gates(second), [(0, 350), (350, 350), (700, 350)][:count])
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(out), projection(again))
+                    else:
+                        case.verify(out, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for data in (source, daw):
+                            with ZipFile(BytesIO(data)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_daw_second_note_inheritance(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        source = case.seconds_gate_fixture(score_only=True, placement="beats")
+        model = worker.archive_model.unpack(source, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        group = root.find("Arrangement/Lanes/Lanes/Clips")
+        first, second = group[:2]
+        del first.find("Notes").attrib["timeUnit"]
+        for clip in (first, second):
+            del clip.attrib["playStart"]
+            del clip.attrib["playStop"]
+            clip.set("duration", "1")
+        group[:2] = [second, first]
+        model["project"] = worker.archive_model.tree(root)
+        data, _ = worker.archive_model.pack(model, worker.require)
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+        h, out = convert(req, data)
+        self.assertEqual(h["report"]["secondNotes"]["references"], 1)
+        self.assertEqual([c["notes"][0]["duration"] for c in json.loads(out)["tracks"][0]["clips"]], [350, 480])
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(archive, data)
+        _, restored = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(restored, worker.require), model)
+        self.failure(dict(archive, options=dict(resolveClipTiming=True)), data, "unsupported", "RESOLVE_NOTES")
+        self.failure(dict(archive, options=dict(resolveNotes=True)), data, "unsupported", "RESOLVE_CLIP_TIMING")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0",
+                   options=dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True))
+        self.failure(req, case.seconds_gate_fixture(), "unsupported", "RESOLVE_NOTES")
+
+    def test_daw_second_note_limits(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        source = case.seconds_gate_fixture(score_only=True, placement="beats", loop=True)
+        model = worker.archive_model.unpack(source, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        first = root.find(".//Clip[Notes]")
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+        def pack():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+        first.set("loopEnd", "0.00001")
+        self.failure(req, pack(), "limit", "EXPANSION")
+        first.set("loopEnd", "0.25")
+        first.set("playStart", "0.125")
+        first.set("duration", "0.5")
+        _, out = convert(req, pack())
+        clip = json.loads(out)["tracks"][0]["clips"][0]
+        self.assertEqual([(n["start"], n["duration"]) for n in clip["notes"]], [(0, 240), (240, 240)])
+        first.find("Notes").set("timeUnit", "beats")
+        with self.assertRaises(worker.Problem) as conflict:
+            pack()
+        self.assertEqual(conflict.exception.code, "NOTE_SECONDS_CLOCK")
+
     def test_nested_seconds_notes(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

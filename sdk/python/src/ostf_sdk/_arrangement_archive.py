@@ -254,7 +254,7 @@ def pack(model, require, large=False):
         for k in ("enable", "solo", "loaded") + (("value",) if tag in ("Mute", "Enable") else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
-            require(fields.get(k, "beats") in (("beats", "seconds") if tag == "Clips" or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
+            require(fields.get(k, "beats") in (("beats", "seconds") if tag in ("Clips", "Notes") or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag in ("Mute", "Enable") and key == "value"):
                 db = key == "value" and ((tag == "Volume" and fields.get("unit") == "decibel")
@@ -456,6 +456,8 @@ def resolve_notes(model, root, require, *, loop_notes_only=False):
             if not ref and not len(clip):
                 continue
             notes = shared[ref] if ref else clip.find("Notes")
+            require(clip.get("contentTimeUnit") != "seconds" and notes.get("timeUnit") != "seconds",
+                    "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
             start, size = Fraction(clip.get("time")), Fraction(clip.get("duration"))
             if unit == "seconds":
                 start, size = beat(start), beat(start+size) - beat(start)
@@ -607,7 +609,11 @@ def convert(src, dst, data, require, options):
     losses = ["ZIP layout", "XML formatting"]
     resolved = options.get("resolveClipTiming", False)
     info = timing.inspect(root, step_clock, require, resolve=resolved,
-                          lane_automation=options.get("resolveLaneAutomation", False))
+                          lane_automation=options.get("resolveLaneAutomation", False),
+                          resolve_notes=options.get("resolveNotes", False))
+    if "secondNotes" in info:
+        warnings.append(dict(code="NOTE_SECONDS_RESOLVED", path="/project/Arrangement"))
+        losses.append("seconds note clock and source playback boundaries")
     if "volumeTargets" in info:
         losses.append("clip-local volume automation, muted windows and original point grouping")
         warnings.append(dict(code="MATERIALIZED_VOLUME", path="/project/Arrangement/Lanes"))
