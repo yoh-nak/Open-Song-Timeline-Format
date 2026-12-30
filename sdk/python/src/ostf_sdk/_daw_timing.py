@@ -13,21 +13,26 @@ def decimal(value):
     return str(float(value))
 
 
-def warp_window(clip, require, path, duration=None):
-    """Interpolate the visible range, including trims between authored points."""
-    parent = clip.find("Warps")
-    audio = parent.find("Audio")
-    rate = int(audio.attrib["sampleRate"])
-    if duration is None:
-        duration = Fraction(clip.attrib["duration"])
-    left = Fraction(clip.get("playStart", "0"))
-    right = left + duration
+def _warp_coordinates(parent, require, path):
     xs, ys = [], []
     for i, point in enumerate(parent.findall("Warp")):
         x, y = Fraction(point.attrib["time"]), Fraction(point.attrib["contentTime"])
         require(not xs or (x > xs[-1] and y > ys[-1]), "invalid", "WARP_ORDER", f"{path}/Warps/Warp[{i+1}]")
         xs.append(x)
         ys.append(y)
+    return xs, ys
+
+
+def warp_window(clip, require, path, duration=None, *, rebase_from=None):
+    """Interpolate the visible range, including trims between authored points."""
+    parent = clip.find("Warps")
+    audio = parent.find("Audio")
+    rate = int(audio.attrib["sampleRate"])
+    if duration is None:
+        duration = Fraction(clip.attrib["duration"])
+    left = Fraction(clip.get("playStart", "0")) if rebase_from is None else rebase_from
+    right = left + duration
+    xs, ys = _warp_coordinates(parent, require, path)
     require(xs[0] <= left < right <= xs[-1], "invalid", "WARP_COVERAGE", path)
 
     def interpolate(pos):
@@ -43,6 +48,17 @@ def warp_window(clip, require, path, duration=None):
     require(len(markers) <= 128, "limit", "MARKERS", path)
     for a, b in zip([[0, 0]] + markers, markers + [[1, 1]]):
         require(a[0] < b[0] and a[1] < b[1], "unsupported", "WARP_PRECISION", path)
+    if rebase_from is not None:
+        # Only edit the detached visible pass. Preserve the original audio
+        # clock and all interior markers, interpolating both trim boundaries.
+        parent[:] = [audio]
+        visible = [(left, begin)]
+        visible.extend((x, y) for x, y in zip(xs, ys) if left < x < right)
+        visible.append((right, stop))
+        for x, y in visible:
+            ET.SubElement(parent, "Warp", time=decimal(x-left), contentTime=decimal(y))
+        clip.attrib.pop("playStart", None)
+        clip.attrib.pop("playStop", None)
     warp = dict(cycleBeats=float(duration), markers=markers, preservePitch=audio.get("algorithm") == "stretch")
     return dict(startBeat=float(clip.attrib["time"]), startFrame=first, frameCount=end-first,
                 sampleRate=rate, warp=warp)
@@ -220,6 +236,8 @@ def _second_curves(root, curves, clock, referenced, require, linearize_pan):
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False,
             linearize_pan=False, local_changes=None):
     """Validate references even on passthrough. Expand only on explicit request."""
+    original = root
+    relative_warps = 0
     lane_count = split = 0
     if root.find(".//Lanes[@timeUnit='seconds']") is not None:
         if not resolve:
@@ -280,16 +298,26 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                 local_notes = (content.tag == "Notes" and clip.get("contentTimeUnit") == "beats"
                                and content.get("timeUnit", "beats") == "beats")
                 local_group = content.tag in ("Clips", "Lanes") and clip.get("contentTimeUnit") == "beats"
-                require(audio or local_notes or local_group, "unsupported", "NESTED_CLOCK", path)
+                local_warp = content.tag == "Warps" and clip.get("contentTimeUnit") == "beats"
+                require(audio or local_notes or local_group or local_warp, "unsupported", "NESTED_CLOCK", path)
                 if local_group and "fadeTimeUnit" not in clip.attrib and any(
                         k in clip.attrib for k in ("fadeInTime", "fadeOutTime")):
                     require(False, "unsupported", "FADE_CLOCK", path)
-                if local_notes or local_group:
+                if local_warp:
+                    # Validate the shared source even if a parent silences all passes.
+                    points += len(content)-1
+                    require(points <= 32768, "limit", "WARP_POINTS", path)
+                    _warp_coordinates(content, require, path)
+                    relative_warps += 1
+                    warped += 1
+                    references += int(bool(ref))
+                    warp_loops += int("loopStart" in clip.attrib)
+                if local_notes or local_group or local_warp:
                     # Only the parent placement determines the applicable tempo.
                     if "playStop" in clip.attrib:
                         require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
                                 "invalid", "PLAY_STOP", path)
-                        require(not local_group or "loopStart" not in clip.attrib, "unsupported", "LOOP_STOP", path)
+                        require(local_notes or "loopStart" not in clip.attrib, "unsupported", "LOOP_STOP", path)
                         bounds += 1
                     continue
             is_warp = content.tag == "Warps"
@@ -361,6 +389,9 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     require(points <= 32768, "limit", "WARP_POINTS", path)
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
+    if relative_warps and not resolve:
+        # Preflight the same bounded placement walk without mutating the archive.
+        inspect(deepcopy(original), clock, require, resolve=True, lane_automation=True, resolve_notes=True)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
     if split and resolve:
         result["splitLaneReferences"] = split
@@ -390,7 +421,15 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     if nested or warp_loops or seconds_fades or direct or overrides:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
-            result["expandedClips"] = _clip_tree.expand(root, clock, require, result, second_notes, timelines, local_changes)
+            def resolve_warp(clip, offset, length, path):
+                nonlocal points
+                points += len(clip.find("Warps")) - 1
+                require(points <= 32768, "limit", "WARP_POINTS", path)
+                warp_window(clip, require, path, length, rebase_from=offset)
+                result["relativeWarpWindows"] = result.get("relativeWarpWindows", 0) + 1
+
+            result["expandedClips"] = _clip_tree.expand(root, clock, require, result, second_notes,
+                                                       timelines, local_changes, resolve_warp)
             if second_notes["clips"]:
                 result["secondNotes"] = second_notes
     return result

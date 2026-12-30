@@ -2274,32 +2274,116 @@ class Worker(unittest.TestCase):
                             for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
                                 etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
 
+    def test_relative_warp_frame_grid(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        # The trim intersects the two-point line at frame 8333 + 1/3.
+        source = case.relative_warp_fixture(trim=True, markers=False)
+        opts = dict(profile="production-daw-v1", resolveClipTiming=True, ppq=960)
+        self.failure(dict(source=worker.DAW, target="ostfp@2.0.0", options=opts),
+                     source, "unsupported", "FRAME_GRID")
+        _, editable = convert(dict(source=worker.DAW, target="arrangement@1"), source)
+        self.assertEqual(json.loads(editable), worker.archive_model.unpack(source, worker.require))
+
+    def test_relative_warp_passes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.relative_warp_fixture(), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clip[Warps]")
+        clip.attrib.update(loopStart="0", loopEnd="0.75", duration="0.45")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW),
+                     json.dumps(model).encode(), "unsupported", "LOOP_STOP")
+        del clip.attrib["playStop"]
+        model["project"] = worker.archive_model.tree(root)
+        data, _ = worker.archive_model.pack(model, worker.require)
+        opts = dict(profile="production-daw-v1", resolveClipTiming=True, splitWarpMarkers=True, ppq=960)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, out = convert(req, data)
+        self.assertEqual(h["report"]["clipTiming"]["relativeWarpWindows"], 3)
+        with ZipFile(BytesIO(out)) as z:
+            regions = json.loads(z.read("session.json"))["audioRegions"]
+        self.assertEqual([(r["startTick"], r["durationTicks"], r["sourceStartFrame"], r["sourceFrameCount"])
+                          for r in regions], [(960, 240, 3000, 6000), (1200, 480, 9000, 6000),
+                                              (1680, 144, 3000, 3600), (5500, 240, 3000, 6000),
+                                              (5740, 390, 9000, 4875)])
+
+    def test_relative_warp_bounds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.relative_warp_fixture(trim=True, forward=True)
+        req = dict(source=worker.DAW, target="arrangement@1")
+        h, editable = convert(req, data)
+        model = json.loads(editable)
+        self.assertEqual(model, worker.archive_model.unpack(data, worker.require))
+        self.assertNotIn("RELATIVE_WARPS_RESOLVED", {w["code"] for w in h["warnings"]})
+        export = dict(source="arrangement@1", target=worker.DAW)
+        _, restored = convert(export, editable)
+        self.assertEqual(worker.archive_model.unpack(restored, worker.require), model)
+        report, _ = convert(dict(req, options=dict(resolveClipTiming=True)), data)
+        self.assertIn("RELATIVE_WARPS_RESOLVED", {w["code"] for w in report["warnings"]})
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clip[Warps]")
+        clip.set("playStop", "0.8")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(export, json.dumps(model).encode(), "invalid", "WARP_COVERAGE")
+        clip.set("playStop", "0.75")
+        clip.find("Warps/Warp").set("time", "0.25")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(export, json.dumps(model).encode(), "invalid", "WARP_ORDER")
+
+    def test_relative_warp_placements(self):
+        self._warp_placements(relative=True)
+
     def test_seconds_warp_placements(self):
+        self._warp_placements(relative=False)
+
+    def _warp_placements(self, relative):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
-        for fmt, forward, cross, markers in product(("ostfp@1.2.0", "ostfp@2.0.0"), (False, True),
-                                                     (False, True), (False, True)):
-            with self.subTest(fmt=fmt, forward=forward, cross=cross, markers=markers):
-                source = case.shared_warp_fixture(forward=forward, cross=cross, markers=markers)
+        variants = [(c, m, False) for c, m in product((False, True), repeat=2)]
+        if relative:
+            variants.append((False, True, True))
+        for fmt, forward, (cross, markers, trim) in product(("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), variants):
+            with self.subTest(fmt=fmt, forward=forward, cross=cross, markers=markers, trim=trim):
+                source = (case.relative_warp_fixture(forward=forward, cross=cross, markers=markers, trim=trim)
+                          if relative else case.shared_warp_fixture(forward=forward, cross=cross, markers=markers))
                 with ZipFile(BytesIO(source)) as z:
                     original = z.read(next(n for n in z.namelist() if n.endswith(".wav")))
                 opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True,
                             resolveLaneAutomation=True, splitWarpMarkers=markers)
                 req = dict(source=worker.DAW, target=fmt, options=opts)
                 h, out = convert(req, source)
-                self.assertEqual(h["report"]["splitLaneReferences"], 1)
+                if relative:
+                    self.assertEqual(h["report"]["clipTiming"]["relativeWarpWindows"], 2)
+                    self.assertIn("RELATIVE_WARPS_RESOLVED", {w["code"] for w in h["warnings"]})
+                else:
+                    self.assertEqual(h["report"]["splitLaneReferences"], 1)
                 options = dict(profile=opts["profile"])
                 if markers:
                     options["warpSnapshot"] = h["report"]["warpSnapshot"]
                 report, daw = convert(dict(source=fmt, target=worker.DAW, options=options), out)
                 if markers:
-                    self.assertEqual(report["report"]["restoredWarps"], 2)
+                    self.assertEqual(report["report"]["restoredWarps"], 1 if trim else 2)
                 _, again = convert(req, daw)
                 starts = (2640, 6120) if cross else (960, 5280)
                 spans = [(0, 240, 3000, 6000), (240, 480, 9000, 6000)] if markers else [(0, 720, 3000, 12000)]
                 expected = [(start+d, ticks, frame, count) for start in starts for d, ticks, frame, count in spans]
+                if relative:
+                    second = 6725 if cross else 5500
+                    expected = expected[:len(spans)]
+                    if trim:
+                        expected.append((4800, 352, 10000, 4400))
+                    elif markers:
+                        expected.extend([(second, 240, 3000, 6000), (second+240, 432, 9000, 5400)])
+                    else:
+                        expected.append((second, 672, 3000, 11200))
                 for pack in (out, again):
                     with ZipFile(BytesIO(pack)) as z:
                         session = json.loads(z.read("session.json"))

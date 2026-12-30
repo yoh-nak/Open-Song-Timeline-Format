@@ -113,7 +113,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes, timelines, local_changes):
+def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
@@ -197,7 +197,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes)
                 base = seconds(start)
                 if "duration" not in clip.attrib:
                     end = beat(base + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
-        if local_seconds and child is not None and child.tag in ("Clips", "Lanes") and "playStop" in clip.attrib:
+        if local_seconds and child is not None and child.tag in ("Clips", "Lanes", "Warps") and "playStop" in clip.attrib:
             stop = start + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
             end = min(end, stop) if "duration" in clip.attrib else stop
         if child is not None and child.tag == "Audio" and "playStop" in clip.attrib:
@@ -322,6 +322,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes)
                     limit = min(offset+length, Fraction(stop)) if stop is not None else offset+length
                     trim_notes(copy, offset, limit, counts)
             result.append(copy)
+            if local_seconds and child.tag == "Warps":
+                resolve_warp(result, offset, length, path)
             out.append(result)
 
     arrangement = root.find("Arrangement/Lanes")

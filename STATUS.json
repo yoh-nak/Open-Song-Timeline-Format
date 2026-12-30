@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRelativeWarpPlacementsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "303361183afba5ab38d42515034d0327797fbc12",
+    "localImportZipSha256": "6fe72189dfedfa9a223e8b4c96d3887b450ba548cd6b51a029ec627821c7a168",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py, _arrangement_archive.py, _daw_production.py and conversion_worker.py support relativeWarpPlacements from DAWproject 1.0 to arrangement@1 and OSTFP 1.2/2.0. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 205 tests passed without skips. Separate focused run passed 6 tests including additional test_relative_warp_passes and test_relative_warp_frame_grid. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_relative_warp_placements and test_relative_warp_bounds checked 20 relative round trips with Project and MetaData XSDs, exact ticks and frame counts, WAV bytes, restored visible markers, trims and refusal paths.",
+      "examples/sdk/conversion-host/check_production_daw.py relative_warp_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Snapshot restoration checked separately in worker. Capability paths and sample anchor checked."
+    ],
+    "limitations": "Linked editing and hidden markers lost on expansion. Production requires frame-aligned endpoints. Loop plus playStop unsupported. Studio pins 6cd49f4f, native paths in MainComponent.cpp:4616,5307,5778-5786 remain. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Review loop and stop precedence for recording clips. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_relative_warp_placements Worker.test_relative_warp_bounds Worker.test_relative_warp_passes Worker.test_relative_warp_frame_grid."
+  },
   "conversionMixedSecondsContainersV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b73645f3a274f88e50e178258727a39637df9cb5",

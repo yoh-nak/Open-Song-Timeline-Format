@@ -1361,6 +1361,32 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="relative-warp-placement"></a>
+#### Relative warp placement · 伸縮付き録音の相対配置 · Ajuste temporal relativo · 伸缩录音的相对位置
+
+- 日本語　親クリップから同じ秒数だけ遅らせて置いた録音も、テンポと再生範囲によって使う音声の長さが変わります。切り出し位置を伸縮点の間で補間します。連動編集や範囲外の伸縮点を残すには原本を保管してください。
+- English · The same delay from a parent clip can yield different source lengths at different tempos. Trim boundaries interpolate between markers. Keep the source for linked editing and hidden markers.
+- Español · El mismo retardo desde el clip padre puede usar distinta cantidad de audio según el tempo. Se interpolan los límites del recorte. Conserve el original para la edición vinculada y los marcadores ocultos.
+- 中文　相对父片段延迟相同秒数，速度不同也可能用到不同长度的音频。裁剪边界在伸缩点之间插值。要保留联动编辑和播放范围外的标记，请保存原件。
+
+Check `relativeWarpPlacements` on DAWproject 1.0 import. For OSTFP 1.2/2.0 use
+`--production-daw --ppq 960 --resolve-clip-timing --resolve-lane-automation --split-warp-markers`.
+Inspect `RELATIVE_WARPS_RESOLVED` and `report.clipTiming.relativeWarpWindows` before accepting.
+Export with `--production-daw` and the matching `warpSnapshot` to rejoin audible segments.
+Use plain `arrangement@1` for editable references.
+
+`relative_warp_fixture()` places the same 24 kHz WAV at +0.5 s, with a 0.48 s duration and a 0.75 beat stop.
+The earlier limit wins. The last row uses `trim=True` on the second placement.
+
+| BPM | Start tick | Duration ticks | First frame | Frames |
+|---|---:|---:|---:|---:|
+| 120 | 960 | 720 | 3000 | 12000 |
+| 87.5 | 5500 | 672 | 3000 | 11400 |
+| 87.5 (trim) | 4800 | 352 | 10000 | 4400 |
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_relative_warp_placements Worker.test_relative_warp_bounds Worker.test_relative_warp_passes Worker.test_relative_warp_frame_grid` with the SDK on PYTHONPATH.
+Production requires frame-aligned endpoints. Combining a loop and a playback stop returns `LOOP_STOP`.
+
 <a id="mixed-seconds"></a>
 #### Recording with local automation · 録音と制御点の一括配置 · Grabación con automatización local · 录音与局部自动化
 
@@ -1383,7 +1409,7 @@ Pan and gain reach 0.5 and −12 dB together.
 | 87.5 | 4800 | 5500 | 5850 | 700 | 6550 | 12000 |
 
 Use `contentTimeUnit="beats"` on the container clip. A local beat stop can shorten a seconds duration.
-A trimmed linear curve that would jump at the boundary returns `AUTOMATION_JUMP`. Relative seconds warps remain unsupported.
+A trimmed linear curve that would jump at the boundary returns `AUTOMATION_JUMP`. See [relative warp placement](#relative-warp-placement) for stretched recordings.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_seconds_containers Worker.test_mixed_seconds_bounds Worker.test_mixed_seconds_guards` with the SDK on PYTHONPATH.
 
 <a id="shared-placement-clocks"></a>

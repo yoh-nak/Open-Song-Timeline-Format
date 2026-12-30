@@ -401,6 +401,20 @@ def shared_warp_fixture(*, forward=False, cross=False, markers=True):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def relative_warp_fixture(*, forward=False, cross=False, markers=True, trim=False):
+    """Reuse one seconds-based recording under two different tempo windows."""
+    data = shared_warp_fixture(forward=forward, cross=cross, markers=markers)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = root.find(".//Clips[@id='sharedAudio']")
+    group.set("timeUnit", "seconds")
+    group[0].set("duration", "0.48")
+    if trim:
+        root.find(".//Clip[@reference='sharedAudio']").set("playStart", "1.0625")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def nested_reference_fixture(*, score_only=False, forward=False, inner_forward=False, repeat=False):
     """A seconds-based shared list contains both a note source and a reference to it."""
     from xml.etree import ElementTree as ET
