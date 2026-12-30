@@ -88,6 +88,7 @@ def capabilities(large=False):
             route["notePlayStops"] = True
             route["sharedNotePlayStops"] = True
             route["secondsNotePlacements"] = True
+            route["nestedSecondsNotes"] = True
             route["noteLoopSnapshot"] = True
             route["noteLoopWindows"] = True
             route["noteLoopCursors"] = True

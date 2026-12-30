@@ -1667,6 +1667,86 @@ class Worker(unittest.TestCase):
         self.assertNotIn("noteLoopCursorSnapshot", h["report"])
         self.assertIn("NOTE_LOOP_SNAPSHOT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
 
+    def test_nested_seconds_parent_bounds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        src = case.nested_seconds_fixture(score_only=True, routed=True)
+        model = worker.archive_model.unpack(src, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        first, second = root.find("Arrangement/Lanes/Lanes/Clips")[:2]
+        first.set("duration", "0.75")
+        second.set("playStart", "0.5")
+        req = dict(source=worker.DAW, target=worker.CORE, options=dict(profile="score-daw-v1", ppq=960))
+
+        def packed():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        _, raw = convert(req, packed())
+        # The second parent hides 0.5 beat (480 ticks), but the first
+        # 0.25 s of that gap is already silent (350 ticks at 87.5 bpm).
+        clips = json.loads(raw)["tracks"][1]["clips"]
+        self.assertEqual([(c["start"], c["duration"], c["notes"][0]["duration"]) for c in clips
+                          if c.get("name") == "Local phrase"], [(2400, 240, 240), (3840, 920, 590)])
+        inner = first.find("Clips/Clip")
+        inner.set("playStop", "0.5")
+        with self.assertRaises(worker.Problem) as invalid:
+            packed()
+        self.assertEqual(invalid.exception.code, "PLAY_STOP")
+        inner.set("playStop", "1.25")
+        del inner.attrib["contentTimeUnit"]
+        with self.assertRaises(worker.Problem) as ambiguous:
+            packed()
+        self.assertEqual(ambiguous.exception.code, "NESTED_CLOCK")
+
+    def test_nested_seconds_notes(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for routed in (False, True):
+                for derived, loop in ((False, False), (True, False), (False, True), (True, True)):
+                    data = case.nested_seconds_fixture(score_only=core, routed=routed, derived=derived, loop=loop)
+                    h, out = convert(req, data)
+                    counts = h["report"]["nestedSecondsNotes"]
+                    self.assertEqual(counts["placements"], 2)
+                    self.assertIn("NESTED_NOTE_SECONDS", {w["code"] for w in h["warnings"]})
+                    if not loop:
+                        self.assertEqual((counts["shortened"], counts["omitted"]), (2, 2))
+                    raw = out
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z:
+                            raw = z.read("score.ostf")
+                    placements = [(i, c) for i, t in enumerate(json.loads(raw)["tracks"])
+                                  for c in t["clips"] if c.get("name") == "Local phrase"]
+                    self.assertEqual(len(placements), 2)
+                    for (i, c), (start, span) in zip(placements, ((2400, 1180), (4190, 1050))):
+                        length = 720 if derived else span
+                        self.assertEqual((i, c["start"], c["duration"]), (int(routed), start, length))
+                        gates = [(60, t, min(480, length-t)) for t in range(0, length, 480)] if loop else [(60, 0, 720)]
+                        self.assertEqual([(n["pitch"], n["start"], n["duration"]) for n in c["notes"]], gates)
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(out), projection(again))
+                    else:
+                        case.verify(out, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for archive in (data, daw):
+                            with ZipFile(BytesIO(archive)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
     def test_daw_seconds_note_windows(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -7,6 +7,23 @@ from ._note_exchange import LIMIT
 from ._lane_points import LanePoints
 
 
+def trim_notes(events, left, right, counts):
+    """Keep the silent outer tail. The playback cursor clips the first attack."""
+    kept = []
+    for event in events:
+        at = Fraction(event.get("time"))
+        end = at + Fraction(event.get("duration"))
+        if end <= left or at >= right:
+            counts["omitted"] += 1
+            continue
+        if end > right or at < left:
+            counts["shortened"] += 1
+        if end > right:
+            event.set("duration", str(float(right-at)))
+        kept.append(event)
+    events[:] = kept
+
+
 def passes(clip, visible_start, visible_end, require, path):
     """Yield local destination start, source start and length, including partial passes."""
     offset = Fraction(clip.get("playStart", "0")) + visible_start
@@ -123,11 +140,16 @@ def expand(root, clock, require, report):
         ref = clip.get("reference")
         child = timelines[ref] if ref else next(iter(clip), None)
         at = Fraction(clip.attrib["time"])
-        duration = Fraction(clip.attrib["duration"])
+        local_notes = local_seconds and child is not None and child.tag == "Notes"
+        duration = Fraction(clip.get("duration", "0"))
         if local_seconds:
             # Re-evaluate every placement, as a shared list can span different tempi.
             base = seconds(origin) + at
-            start, end = beat(base), beat(base+duration)
+            start = beat(base)
+            if local_notes and "duration" not in clip.attrib:
+                end = start + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
+            else:
+                end = beat(base+duration)
         else:
             start = origin + at
             end = start + duration
@@ -218,6 +240,13 @@ def expand(root, clock, require, report):
             for item in copy.iter():
                 item.attrib.pop("track", None)
                 item.attrib.pop("id", None)
+            if local_notes:
+                counts = report.setdefault("nestedSecondsNotes", dict(placements=0, shortened=0, omitted=0))
+                counts["placements"] += 1
+                stop = result.attrib.pop("playStop", None)
+                if "loopStart" not in clip.attrib:
+                    limit = min(offset+length, Fraction(stop)) if stop is not None else offset+length
+                    trim_notes(copy, offset, limit, counts)
             result.append(copy)
             out.append(result)
 

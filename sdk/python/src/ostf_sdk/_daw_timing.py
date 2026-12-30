@@ -74,7 +74,16 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False):
             seconds_fades += int(clip.get("fadeTimeUnit") == "seconds")
             audio = content.tag == "Audio"
             if clips in local_seconds:
-                require(audio, "unsupported", "NESTED_CLOCK", path)
+                local_notes = (content.tag == "Notes" and clip.get("contentTimeUnit") == "beats"
+                               and content.get("timeUnit", "beats") == "beats")
+                require(audio or local_notes, "unsupported", "NESTED_CLOCK", path)
+                if local_notes:
+                    # Only the parent placement determines the applicable tempo.
+                    if "playStop" in clip.attrib:
+                        require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
+                                "invalid", "PLAY_STOP", path)
+                        bounds += 1
+                    continue
             is_warp = content.tag == "Warps"
             require(clip.get("contentTimeUnit", "beats") == ("seconds" if audio else "beats"),
                     "unsupported", "CONTENT_UNIT", path)

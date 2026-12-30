@@ -425,19 +425,19 @@
     "target": "conversion{lang}.md#dawproject",
     "en": [
       "DAWproject note exchange",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notes, sends, drums, routed pan/gain, shared notes, seconds, PCM24 loops. Core 5.2/6 mix. 3-point warp, shared WAV, 256 regions. DAWs untested. Loop cursor, stops."
+      "Windows x64 · OSTFP 1.2/2.0 audio, sends, drums, pan/gain, shared notes in nested seconds lists, PCM24 loops. Core 5.2/6 mix. 3-point warp, shared WAV, 256 regions. DAWs untested. Loop cursor, stops."
     ],
     "ja": [
       "DAWproject相互変換",
-      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。共有音符・秒配置。パンと音量はID対応。混在パンの直線化・末尾延長・録音ループのPCM24反映は選択式。センド・ドラム対応。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループ・3点伸縮・WAVの入れ子と共有参照を復元。録音256区間。外部DAW未検証。先行音・反復・再生範囲。"
+      "Windows x64 · OSTFP 1.2・2.0で録音・音符・ミキサーを往復。共有音符・秒配置の入れ子。パン・音量ID対応。混在パンの直線化・末尾延長・録音ループのPCM24反映は選択式。センド・ドラム対応。Core 5.2・6.0とOSTFPからミックスと音符ループを書出。対応表でループ・3点伸縮・WAVの入れ子と共有参照を復元。録音256区間。外部DAW未検証。先行音・反復・再生範囲。"
     ],
     "es": [
       "Intercambio de notas DAWproject",
-      "Windows x64 · OSTFP 1.2/2.0 audio, notas, envíos, batería, nivel por ID, notas compartidas, segundos, bucles PCM24. Core 5.2/6 mezcla. 3 puntos, 256 tramos, WAV. DAW sin probar. Cursor y fin de bucle."
+      "Windows x64 · OSTFP 1.2/2.0 audio, envíos, batería, nivel por ID, notas anidadas en segundos, bucles PCM24. Core 5.2/6 mezcla. 3 puntos, 256 tramos, WAV. DAW sin probar. Cursor y fin de bucle."
     ],
     "zh": [
       "DAWproject 音符双向转换",
-      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符、混音。按 ID 分配跨轨声像与音量，可选混合声像线性化、延长末尾、振幅和循环写入 PCM24。支持发送和鼓轨。Core 5.2/6 和 OSTFP 导出混音和音符循环。凭映射恢复循环、三点伸缩、WAV 嵌套和共享引用。音频最多 256 个区间。外部 DAW 未测。 保留尾部静音，恢复循环位置，展开共享音符，支持秒定位。"
+      "Windows x64 · OSTFP 1.2/2.0 往返音频、音符、混音。按 ID 分配跨轨声像与音量，可选混合声像线性化、延长末尾、振幅和循环写入 PCM24。支持发送和鼓轨。Core 5.2/6 和 OSTFP 导出混音和音符循环。凭映射恢复循环、三点伸缩、WAV 嵌套和共享引用。音频最多 256 个区间。外部 DAW 未测。 保留尾部静音，恢复循环位置，展开共享音符，支持嵌套秒定位。"
     ]
   },
   "restore-host": {

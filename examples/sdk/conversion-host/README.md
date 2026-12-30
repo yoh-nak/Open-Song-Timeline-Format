@@ -403,7 +403,7 @@ The same preview works with target `arrangement-zip@1` in large mode.
 
 - Preview first. `FLATTENED_CLIPS` means containers, loop structure, timeline IDs, references and unused media can disappear. Review the new clip indices before calling `renderClips`. Keep the original. Use the existing loss approval and digest checks.
 - The three (start, duration) pairs in beats are (2, 1), (3.5, 1.5), (6.5, 1.5). Repitch at 24 kHz prints 24000 and 18000 frames. Windows x64. No external DAW playback claim.
-- Eight container levels including the outer Clips list and its nested Lanes. 32768 visits to containers, clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds". Mixed notes or another list inside that clock are unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+- Eight container levels including the outer Clips list and its nested Lanes. 32768 visits to containers, clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds" or [beat notes](#nested-note-seconds) with explicit contentTimeUnit="beats". Another list inside that clock is unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
 
 #### Track routing
 
@@ -1316,6 +1316,33 @@ For production import use `--resolve-note-loops --ppq 960`. With
 or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
+
+<a id="nested-note-seconds"></a>
+#### Nested note placement · 入れ子の音符配置 · Notas en clips anidados · 嵌套音符定位
+
+- 日本語　親クリップの中で秒単位の配置を共有するときは、親を置いた位置のテンポ表で各区間を拍に換算します。音符のトラック指定を優先し、親の範囲外は切り取ります。再書き出しでは各配置が独立します。
+- English · Each parent placement uses its own tempo interval. A Notes track override routes the visible notes to that track. Re-export uses separate beat clips.
+- Español · Cada ubicación se calcula con el tempo del intervalo del clip padre. La pista indicada en Notes recibe las notas visibles. Se exportan clips independientes en pulsos.
+- 中文　按每个父片段所在区间的速度换算秒数。优先使用 Notes 指定的轨道，裁掉父片段范围以外的部分。重新导出时生成独立的拍单位片段。
+
+Check the import route for `nestedSecondsNotes`. Use `--score-daw --ppq 960`
+for Core 6 or `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes`
+for OSTFP 1.2/2.0. A beat parent contains a Clips list with
+`timeUnit="seconds"`. Each child Clip explicitly declares
+`contentTimeUnit="beats"` and its Notes use beats. Keep the original for
+shared editing, seconds placement, routing links and material outside the
+parent. A further container within the seconds list is unsupported.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_seconds_notes Worker.test_nested_seconds_parent_bounds`.
+The [nested_seconds_fixture example](check_production_daw.py) shares one
+list. The child starts 0.25 s into each parent and lasts 0.75 s. Tempo
+changes from 120 to 87.5 BPM at beat 3. The optional loop repeats every
+480 ticks. The last pass is clipped at the child end.
+
+| Parent beat | Song start (ticks) | Length (ticks) | Final loop gate (ticks) |
+|---|---:|---:|---:|
+| 2 | 2400 | 1180 | 220 |
+| 4 | 4190 | 1050 | 90 |
 
 <a id="seconds-note-placement"></a>
 #### Seconds and beats · 秒単位の配置と拍単位の音符 · Segundos y pulsos · 秒与拍

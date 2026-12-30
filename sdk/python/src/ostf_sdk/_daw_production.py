@@ -461,6 +461,10 @@ def convert(req, data, budget, require):
         timing.describe_layout(layouts, regular, descriptors, report, warn)
     if timing_info:
         report["clipTiming"] = timing_info
+        if timing_info.get("nestedSecondsNotes"):
+            report["nestedSecondsNotes"] = timing_info["nestedSecondsNotes"]
+            report["notPreserved"].append("nested seconds placement and shared editing")
+            warn("NESTED_NOTE_SECONDS", "/project/Arrangement")
         if "routedEnvelopes" in timing_info:
             report["notPreserved"].append("original automation lane placement and grouping")
         if "volumeTargets" in timing_info:

@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedSecondsNotesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b6c17b83f7505a8d906aa4eddbf478d0bc902904",
+    "localWheel": "ostf_sdk_development-1.1.29-py3-none-any.whl",
+    "localWheelSha256": "408b367a80ca2c491c05741bb599715486db5ad2339b31a7a7ba877d3e830847",
+    "localImportZipSha256": "f6a66c8ce9e4ec7ebd16c6f192ca86217e128e7ff140ecfcabc30afc8f55a1cb",
+    "scope": "Development after 1.1.29: sdk/python/src/ostf_sdk/_clip_tree.py, _daw_timing.py, _score_daw.py, _daw_production.py, _arrangement_archive.py and conversion_worker.py resolve beat Notes in a shared nested seconds list per placement. Track override, parent trimming, local loop and derived durations. No release.",
+    "checks": [
+      "Windows x64 wheel: 169 worker, 10 CLI, 5 render, 7 PDF and 13 catalog passed. Worker.test_nested_seconds_notes checked 24 Core 6 and OSTFP 1.2/2.0 cases with shared note lists, truncated loops, output routing, recording preservation and XSD checks. Additional Worker.test_nested_seconds_parent_bounds checked 240 and 590 tick parent trims, PLAY_STOP and NESTED_CLOCK.",
+      "examples/sdk/conversion-host/check_production_daw.py nested_seconds_fixture: eight isolated host and C++20 import/export comparisons matched SDK. At 960 PPQ and 120 to 87.5 BPM the two 0.75 s placements span 1180 and 1050 ticks. Compared Studio src/ui/DawProject.cpp:372-433."
+    ],
+    "remaining": "Re-export uses independent beat clips. Shared editing, further containers under seconds and seconds-based note content not covered. Studio pins 6cd49f4f and still uses native writers in MainComponent.cpp:5778-5786. GUI, external DAW and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Evaluate seconds-based note content and explicit content clock changes within shared clips."
+  },
   "conversionSecondsNotePlacementV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "388a840cd9a5a324073822fb07f88e4679304f2c",

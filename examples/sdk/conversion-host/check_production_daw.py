@@ -176,6 +176,33 @@ def seconds_note_fixture(*, score_only=False, loop=False, derived=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def nested_seconds_fixture(*, score_only=False, routed=False, derived=False, loop=False):
+    """Reuse a local seconds list under two different positions in the tempo map."""
+    from xml.etree import ElementTree as ET
+    data = stop_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = root.find("Arrangement/Lanes/Lanes/Clips")
+    first, second = group[:2]
+    notes = first.find("Notes")
+    first.clear()
+    first.attrib.update(time="2", duration="2", contentTimeUnit="beats")
+    shared = ET.SubElement(first, "Clips", id="phrase", timeUnit="seconds")
+    inner = ET.SubElement(shared, "Clip", time="0.25", contentTimeUnit="beats",
+                          playStart="0.5", playStop="1.25", name="Local phrase")
+    if not derived:
+        inner.set("duration", "0.75")
+    if loop:
+        inner.attrib.update(loopStart="0.5", loopEnd="1.0")
+    if routed:
+        notes.set("track", root.findall("Structure/Track")[1].get("id"))
+    inner.append(notes)
+    second.clear()
+    second.attrib.update(time="4", duration="2", contentTimeUnit="beats", reference="phrase")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def add_pan(session):
     session["automation"] = [
         dict(id=f"pan{i}", target=dict(kind="channel", channelId=key, parameter="pan"),

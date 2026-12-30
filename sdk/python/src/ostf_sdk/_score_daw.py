@@ -362,6 +362,7 @@ def _detach_stopped_notes(root, require, issues):
 
 def note_stops(root, require, *, notes=True, loops=True):
     """Resolve beat note windows before timing normalization discards silent tails."""
+    from ._clip_tree import trim_notes
     from ._daw_timing import decimal
     counts = dict(bounded=0, looped=0, shortened=0, omitted=0, derivedDuration=0)
     issues = {}
@@ -417,19 +418,7 @@ def note_stops(root, require, *, notes=True, loops=True):
             issues.setdefault("NOTE_STOP_RESOLVED", path)
             # Keep the outer duration for layout. resolve_notes handles playStart.
             right = min(stop, left + span)
-            kept = []
-            for event in events:
-                at = Fraction(event.get("time"))
-                end = at + Fraction(event.get("duration"))
-                if end <= left or at >= right:
-                    counts["omitted"] += 1
-                    continue
-                if end > right or at < left:
-                    counts["shortened"] += 1
-                if end > right:
-                    event.set("duration", decimal(right-at))
-                kept.append(event)
-            events[:] = kept
+            trim_notes(events, left, right, counts)
     return counts, issues
 
 
@@ -610,6 +599,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
     def warn(code, path):
         warnings.setdefault(code, dict(code=code, path=path))
 
+    nested_windows = None
     warn("SCORE_PROJECTION", "/")
     if exporting:
         original = ByteSequence.capture(data, LIMIT)
@@ -658,6 +648,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                                              dict(resolveClipTiming=True, resolveNotes=True))
             for issue in meta["warnings"]:
                 warn(issue["code"], issue["path"])
+            nested_windows = meta["report"].get("clipTiming", {}).get("nestedSecondsNotes")
             raw = json.loads(resolved)
             _, tree = archive.pack(raw, require)
         clip_ids = {} if candidates else None
@@ -682,6 +673,9 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
     if not exporting:
         report_note_stops(report, stops, warn)
+        if nested_windows:
+            report["nestedSecondsNotes"] = nested_windows
+            report["notPreserved"].append("nested seconds placement and shared editing")
     if not exporting and loops:
         report["expandedNoteLoops"] = loops
         report["notPreserved"].append("editable note loop boundaries")

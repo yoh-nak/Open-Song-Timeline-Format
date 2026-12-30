@@ -624,6 +624,9 @@ def convert(src, dst, data, require, options):
         model["assets"] = {k: v for k, v in model["assets"].items() if k in paths}
         losses.extend(["fade units and container fade placement", "clip containers and loop boundaries", "timeline IDs and references", "unused assets"])
         warnings.append(dict(code="FLATTENED_CLIPS", path="/project/Arrangement"))
+        if info.get("nestedSecondsNotes"):
+            warnings.append(dict(code="NESTED_NOTE_SECONDS", path="/project/Arrangement"))
+            losses.append("nested seconds placement and shared editing")
     if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
         model["project"] = tree(root)
         archive, root = pack(model, require, large)
