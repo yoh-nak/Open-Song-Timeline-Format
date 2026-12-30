@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLaneClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "885f9ea494310d434e96bdbba5ceba031ccba2a8",
+    "localImportZipSha256": "18251b3e3eb28fb6fa6de32f5bfb45b73cc6b330aa185c00bb667307881cd66c",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _arrangement_archive.py, _score_daw.py, _daw_production.py and conversion_worker.py support DAWproject 1.0 secondsLanes. Child Lanes, Clips and Notes inherit seconds. Explicit beats take precedence. No release.",
+    "checks": [
+      "Windows x64 Python source: 182 worker tests passed with the staged _stretch_v1.dll, no skips. 13 catalog tests passed. Worker.test_lane_clock_inheritance in sdk/python/tests/test_conversion_worker.py checked 18 Core 6 and OSTFP 1.2/2.0 round trips with Project and MetaData XSDs. Worker.test_lane_clock_audio compared implicit and explicit WAV placement and fades. Worker.test_lane_clock_guards checked arrangement@1 retention, options and conflicting clocks.",
+      "examples/sdk/conversion-host/check_production_daw.py lane_clock_fixture: isolated Studio tests/sdk_conversion.py and src/ui/sdk_conversion.py and C++20 client each matched six OSTFP 2.0 import/export outputs by SHA-256. Compared src/ui/DawProject.cpp:374-434."
+    ],
+    "remaining": "Inherited Points, shared implicit clock sources and further containers below seconds lists are unsupported. Materialized output uses independent beat notes. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Compare inherited Points and shared clocks under different parent windows. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_lane_clock_inheritance Worker.test_lane_clock_guards Worker.test_lane_clock_audio."
+  },
   "conversionSharedSecondListsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "783810a6a4b5cf471d6d34367e863f1ee07754bd",

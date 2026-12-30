@@ -67,8 +67,47 @@ def _second_notes(clip, content, in_seconds, beat, seconds, stats, require, path
     clip.set("contentTimeUnit", "beats")
 
 
+def lane_clocks(root, require):
+    """Make inherited clocks explicit on a working tree, before resolving play stops."""
+    inherited = set()
+    source_tags = {e.get("id"): e.tag for e in root.iter() if e.get("id")}
+    referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
+    count = 0
+    for index, lane in enumerate(root.iter("Lanes"), 1):
+        if lane.get("timeUnit") != "seconds" and lane not in inherited:
+            continue
+        path = f"project.xml//Lanes[{index}]"
+        count += 1
+        lane.set("timeUnit", "beats")
+        for child in lane:
+            if "timeUnit" in child.attrib:
+                continue
+            # Reuse outside this lane could select a different clock.
+            require(child.get("id") not in referenced, "unsupported", "SHARED_LANE_CLOCK", path)
+            if child.tag == "Lanes":
+                inherited.add(child)
+                continue
+            require(child.tag in ("Clips", "Notes"), "unsupported", "LANE_CLOCK", path)
+            child.set("timeUnit", "seconds")
+            if child.tag == "Clips":
+                for clip in child:
+                    if "contentTimeUnit" not in clip.attrib:
+                        tag = clip[0].tag if len(clip) else source_tags.get(clip.get("reference"))
+                        require(tag in ("Notes", "Audio"),
+                                "unsupported", "AMBIGUOUS_CLOCK", path)
+                        clip.set("contentTimeUnit", "seconds")
+                    if "fadeTimeUnit" not in clip.attrib and ("fadeInTime" in clip.attrib or "fadeOutTime" in clip.attrib):
+                        clip.set("fadeTimeUnit", "seconds")
+    return count
+
+
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False):
     """Validate references even on passthrough. Expand only on explicit request."""
+    lane_count = 0
+    if root.find(".//Lanes[@timeUnit='seconds']") is not None:
+        if not resolve:
+            root = deepcopy(root)
+        lane_count = lane_clocks(root, require)
     beat = seconds = None
     timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips", "Lanes") and e.get("id")}
     local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
@@ -188,6 +227,8 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    if lane_count:
+        result["secondsLanes"] = lane_count
     lane_seconds = [n for n in root.findall(".//Lanes/Notes") if n.get("timeUnit") == "seconds"]
     if lane_seconds and resolve:
         require(resolve_notes, "unsupported", "RESOLVE_NOTES", "/options/resolveNotes")

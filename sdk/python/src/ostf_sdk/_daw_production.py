@@ -129,9 +129,11 @@ def convert(req, data, budget, require):
     local_curves = opts.get("resolveLaneAutomation", False)
     require(type(local_curves) is bool, "invalid", "OPTION", "/options/resolveLaneAutomation")
     require(not local_curves or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    lane_count = clip_timing.lane_clocks(root, require)
+    require(not lane_count or flatten, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
-    if stops[1]:
+    if stops[1] or lane_count:
         model["project"] = archive.tree(root)
     layouts = timing.capture_layout(root) if flatten else {}
     timing_info = {}
@@ -459,6 +461,10 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn)
+    if lane_count:
+        report["secondsLanes"] = lane_count
+        report["notPreserved"].append("inherited seconds lane clocks")
+        warn("LANE_SECONDS_RESOLVED", "/project/Arrangement/Lanes")
     if timing_info:
         report["clipTiming"] = timing_info
         if "secondNotes" in timing_info:

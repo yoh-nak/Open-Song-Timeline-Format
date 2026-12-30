@@ -1317,6 +1317,27 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="lane-clocks"></a>
+#### Lane clocks · レーンの時間単位 · Unidades de los carriles · 泳道时间单位
+
+- 日本語　親レーンが秒単位なら、時間単位を省略した子レーンや音符も秒で読み込みます。拍を明示したクリップ一覧は拍のままです。継承の指定を残すには、時間を展開せずに原本か編集用データを保管します。
+- English · Children inherit seconds from a parent lane. Explicit beat lists keep their timing. Preserve the original or an unresolved arrangement for editing.
+- Español · Los hijos heredan los segundos del carril superior. Las listas en pulsos explícitos mantienen su unidad. Conserve el original o el arreglo sin conversión para editarlo.
+- 中文　子项沿用父泳道的秒单位。明确指定拍的列表仍按拍处理。要保留继承关系，请保存原件或未展开的编排数据。
+
+Check `secondsLanes`. Use [the seconds import options](#note-content-seconds).
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_lane_clock_inheritance Worker.test_lane_clock_guards Worker.test_lane_clock_audio`.
+The [lane_clock_fixture](check_production_daw.py) uses 960 PPQ and a tempo step from 120 to 87.5 BPM at 1.5 s.
+With `outer=True`, the parent and first child use seconds. Expect `report.secondsLanes=2` and `LANE_SECONDS_RESOLVED`.
+
+| Input | Song ticks |
+|---|---|
+| Inherited 1.125 s start, 0.25 s note | [2160, 2640) |
+| Explicit 2.25 beat start, 0.25 s note | [2160, 2640) |
+| Inherited lane note across the tempo step, 1.375–1.625 s | [2640, 3055) |
+
+Production imports require `resolveClipTiming`. Use `resolveNotes` for seconds notes. To preserve omitted units use `arrangement@1` without resolution.
+
 <a id="shared-second-lists"></a>
 #### Shared lists · 共有クリップ一覧とレーン · Listas compartidas · 共享列表
 

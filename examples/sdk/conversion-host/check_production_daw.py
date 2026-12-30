@@ -218,6 +218,36 @@ def nested_gate_fixture(*, score_only=False, routed=False, derived=False, loop=F
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def lane_clock_fixture(*, score_only=False, kind="seconds", outer=False):
+    """Move time units to a parent while keeping explicit beat siblings unchanged."""
+    data = (direct_seconds_fixture(score_only=score_only) if kind == "lane" else
+            seconds_gate_fixture(score_only=score_only, placement=kind))
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lanes = root.find("Arrangement/Lanes")
+    lane = lanes.find("Lanes")
+    if outer:
+        lanes.set("timeUnit", "seconds")
+        lane.attrib.pop("timeUnit", None)
+        for sibling in lanes:
+            if sibling is not lane:
+                sibling.attrib.setdefault("timeUnit", "beats")
+    else:
+        lane.set("timeUnit", "seconds")
+    for item in lane:
+        item.attrib.setdefault("timeUnit", "beats")
+    if kind == "lane":
+        del lane.find("Notes").attrib["timeUnit"]
+    elif kind == "seconds":
+        group = lane.find("Clips")
+        del group.attrib["timeUnit"]
+        for clip in group:
+            del clip.attrib["contentTimeUnit"]
+        del group[0].find("Notes").attrib["timeUnit"]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_list_fixture(*, score_only=False, kind="seconds", forward=False):
     """Reuse the same root list after the tempo change, without copying notes."""
     from xml.etree import ElementTree as ET

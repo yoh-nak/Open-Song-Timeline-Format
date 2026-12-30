@@ -73,14 +73,13 @@ def normalize_audio(root, assets, require, warnings, large, resolve=False):
                 warnings.append(dict(code="DEFAULT_CHANNEL", path="/project/Structure"))
     bpm = float(transport.find("Tempo").attrib["value"])
     require(math.isfinite(bpm) and 0 < bpm <= 1000, "invalid", "BPM", "/project/Transport")
+    # With timing resolution the shared resolver must see the original inheritance.
     for lanes in root.iter("Lanes"):
         seconds = lanes.get("timeUnit") == "seconds"
-        if seconds:
+        if seconds and not resolve:
             require(all(c.tag == "Clips" for c in lanes), "unsupported", "TIME_UNIT", "/project/Lanes")
             lanes.set("timeUnit", "beats")
         for clips in lanes.findall("Clips"):
-            if resolve and "timeUnit" not in clips.attrib and seconds:
-                clips.set("timeUnit", "seconds")
             if not resolve and clips.get("timeUnit", "seconds" if seconds else "beats") == "seconds":
                 require(all("duration" in c.attrib for c in clips), "unsupported", "RESOLVE_CLIP_TIMING", "/options")
                 require(root.find(".//TempoAutomation") is None and all(c.find("Audio") is not None for c in clips),
@@ -254,7 +253,7 @@ def pack(model, require, large=False):
         for k in ("enable", "solo", "loaded") + (("value",) if tag in ("Mute", "Enable") else ()):
             valid(fields.get(k, "true") in ("true", "false"), path)
         for k in ("timeUnit", "fadeTimeUnit"):
-            require(fields.get(k, "beats") in (("beats", "seconds") if tag in ("Clips", "Notes") or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
+            require(fields.get(k, "beats") in (("beats", "seconds") if tag in ("Clips", "Notes", "Lanes") or k == "fadeTimeUnit" else ("beats",)), "unsupported", "TIME_UNIT", path)
         for key in ("time", "contentTime", "duration", "vel", "rel", "playStart", "playStop", "loopStart", "loopEnd", "fadeInTime", "fadeOutTime", "value"):
             if key in fields and not (tag in ("Mute", "Enable") and key == "value"):
                 db = key == "value" and ((tag == "Volume" and fields.get("unit") == "decibel")
@@ -611,6 +610,9 @@ def convert(src, dst, data, require, options):
     info = timing.inspect(root, step_clock, require, resolve=resolved,
                           lane_automation=options.get("resolveLaneAutomation", False),
                           resolve_notes=options.get("resolveNotes", False))
+    if info.get("secondsLanes") and resolved:
+        warnings.append(dict(code="LANE_SECONDS_RESOLVED", path="/project/Arrangement/Lanes"))
+        losses.append("inherited seconds lane clocks")
     if "secondNotes" in info:
         warnings.append(dict(code="NOTE_SECONDS_RESOLVED", path="/project/Arrangement"))
         losses.append("seconds note clock and source playback boundaries")
@@ -633,7 +635,7 @@ def convert(src, dst, data, require, options):
         if info.get("nestedSecondsNotes"):
             warnings.append(dict(code="NESTED_NOTE_SECONDS", path="/project/Arrangement"))
             losses.append("nested seconds placement and shared editing")
-    if resolved and (info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
+    if resolved and (info.get("secondsLanes") or info["audioReferences"] or info["playStops"] or info["secondsGroups"] or "expandedClips" in info):
         model["project"] = tree(root)
         archive, root = pack(model, require, large)
         require(unpack(archive, require, large=large) == model, "failed", "READBACK", "/project")
@@ -644,7 +646,7 @@ def convert(src, dst, data, require, options):
             losses.append("playStop and unused clip tail")
         if info["secondsGroups"]:
             losses.append("seconds-based clip positions")
-    if not resolved and options and (info.get("directNotes") or info.get("trackOverrides") or
+    if not resolved and options and (info.get("secondsLanes") or info.get("directNotes") or info.get("trackOverrides") or
                                      info.get("secondsFades") or info.get("nestedClips") or info.get("warpLoops") or info["audioReferences"] or info["playStops"] or
                                      (info["warpClips"] and options.get("normalizeAudio"))):
         require(False, "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")

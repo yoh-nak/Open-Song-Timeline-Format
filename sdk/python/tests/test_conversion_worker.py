@@ -1895,6 +1895,113 @@ class Worker(unittest.TestCase):
         parent.set("loopEnd", "2.000001")
         self.failure(req, packed(), "limit", "EXPANSION")
 
+    def test_lane_clock_inheritance(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        for fmt in (worker.CORE, "ostfp@1.2.0", "ostfp@2.0.0"):
+            core = fmt == worker.CORE
+            profile = "score-daw-v1" if core else "production-daw-v1"
+            opts = dict(profile=profile, ppq=960)
+            if not core:
+                opts.update(resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            for kind in ("seconds", "beats", "lane"):
+                for outer in (False, True):
+                    source = case.lane_clock_fixture(score_only=core, kind=kind, outer=outer)
+                    h, out = convert(req, source)
+                    self.assertEqual(h["report"]["secondsLanes"], 2 if outer else 1)
+                    self.assertIn("LANE_SECONDS_RESOLVED", {w["code"] for w in h["warnings"]})
+                    raw = out
+                    if not core:
+                        with ZipFile(BytesIO(out)) as z:
+                            raw = z.read("score.ostf")
+                    clips = json.loads(raw)["tracks"][0]["clips"]
+                    gates = sorted((c["start"] + n["start"], n["duration"]) for c in clips for n in c["notes"])
+                    expected = [(2640, 415)] if kind == "lane" else [(2160, 480), (4560, 350)]
+                    self.assertEqual(gates, expected)
+                    _, daw = convert(dict(source=fmt, target=worker.DAW, options=dict(profile=profile)), out)
+                    _, again = convert(req, daw)
+                    if core:
+                        self.assertEqual(projection(out), projection(again))
+                    else:
+                        case.verify(out, again)
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for data in (source, daw):
+                            with ZipFile(BytesIO(data)) as z:
+                                for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                    etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_lane_clock_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.lane_clock_fixture(outer=True)
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(archive, data)
+        _, saved = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(saved, worker.require),
+                         worker.archive_model.unpack(data, worker.require))
+        self.failure(dict(archive, options=dict(resolveNotes=True)), data, "unsupported", "RESOLVE_CLIP_TIMING")
+        h, _ = convert(dict(archive, options=dict(resolveClipTiming=True, resolveNotes=True)), data)
+        self.assertEqual(h["report"]["clipTiming"]["secondsLanes"], 2)
+        self.failure(dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(profile="production-daw-v1")),
+                     data, "unsupported", "RESOLVE_CLIP_TIMING")
+
+        opts = dict(normalizeAudio=True, resolveClipTiming=True, resolveNotes=True)
+        h, _ = convert(dict(archive, options=opts), data)
+        self.assertEqual(h["report"]["clipTiming"]["secondsLanes"], 2)
+        model = json.loads(editable)
+        _, root = worker.archive_model.pack(model, worker.require)
+        lane = root.find("Arrangement/Lanes/Lanes")
+        group = lane.find("Clips")
+        group.set("id", "inherited")
+        ref = ET.SubElement(lane, "Clips", timeUnit="beats")
+        ET.SubElement(ref, "Clip", reference="inherited", time="8", duration="4")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
+                     "unsupported", "SHARED_LANE_CLOCK")
+        lane.remove(ref)
+        group[0].find("Notes").set("timeUnit", "beats")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
+                     "unsupported", "NOTE_SECONDS_CLOCK")
+
+    def test_lane_clock_audio(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.lane_clock_fixture(outer=True), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+        group = lane.find("Clips")
+        other = ET.SubElement(lane, "Clips", timeUnit="beats")
+        other.extend(group[1:])
+        del group[1:]
+        del lane.attrib["timeUnit"]
+        clip = group[0]
+        clip.attrib.update(time="0.25", duration="0.5", fadeInTime="0.025", fadeOutTime="0.05")
+        del clip.attrib["contentTimeUnit"]
+        del clip.attrib["fadeTimeUnit"]
+
+        def packed():
+            model["project"] = worker.archive_model.tree(root)
+            return worker.archive_model.pack(model, worker.require)[0]
+
+        implicit = packed()
+        group.set("timeUnit", "seconds")
+        clip.attrib.update(contentTimeUnit="seconds", fadeTimeUnit="seconds")
+        explicit = packed()
+        for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+            opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveNotes=True)
+            req = dict(source=worker.DAW, target=fmt, options=opts)
+            h, out = convert(req, implicit)
+            self.assertEqual(h["report"]["secondsLanes"], 3)
+            case.verify(out, convert(req, explicit)[1])
+
     def test_shared_second_lists(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

@@ -636,8 +636,9 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         raw = archive.unpack(data, require)
         require(not raw["assets"], "unsupported", "AUDIO", "/assets")
         _, tree = archive.pack(raw, require)
+        lane_count = archive.timing.lane_clocks(tree, require)
         stops = note_stops(tree, require)
-        if stops[1]:
+        if stops[1] or lane_count:
             raw["project"] = archive.tree(tree)
             data_for_resolution, _ = archive.pack(raw, require)
         else:
@@ -679,6 +680,10 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
     if not exporting:
+        if lane_count:
+            report["secondsLanes"] = lane_count
+            report["notPreserved"].append("inherited seconds lane clocks")
+            warn("LANE_SECONDS_RESOLVED", "/project/Arrangement/Lanes")
         report_note_stops(report, stops, warn)
         if second_notes:
             report["secondNotes"] = second_notes
