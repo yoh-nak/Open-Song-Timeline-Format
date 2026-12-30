@@ -343,6 +343,42 @@ def shared_curve_fixture(*, mode="linear", inherited=True, forward=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def mixed_lane_fixture(*, forward=False, seconds=True, mode="linear", trim=False, relative=False):
+    """Place the same recording with local pan and gain before and after a tempo change."""
+    from xml.etree import ElementTree as ET
+    data = shared_curve_fixture(forward=forward, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    source = root.find("Arrangement/Lanes/Lanes")
+    dest = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    audio = dest.find("Clips/Clip/Audio")
+    dest.remove(dest.find("Clips"))
+    dest.set("timeUnit", "seconds")
+    for group in list(source):
+        if group.get("id") == "sharedCurves" or group.find("Clip[@reference='sharedCurves']") is not None:
+            source.remove(group)
+            dest.append(group)
+    for tag in ("Pan", "Volume"):
+        first = root.find("Structure/Track/Channel/" + tag)
+        mic = root.find("Structure/Track[@id='track3']/Channel/" + tag)
+        first.attrib, mic.attrib = mic.attrib, first.attrib
+    if relative:
+        shared = dest.find("Clips[@id='sharedCurves']")
+        shared.set("timeUnit", "seconds")
+        shared[0].set("playStop", "2")
+    local = dest.find(".//Lanes[@id='sharedAutomation']")
+    group = ET.SubElement(local, "Clips")
+    if not seconds:
+        group.set("timeUnit", "beats")
+    clip = ET.SubElement(group, "Clip", time="0.25", duration="0.5", playStart="0.125",
+                         contentTimeUnit="seconds")
+    clip.append(audio)
+    if trim:
+        dest.find(".//Clip[@reference='sharedCurves']").set("playStart", "0.9375")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_warp_fixture(*, forward=False, cross=False, markers=True):
     """A beat warp is placed once in seconds and once in beats."""
     from xml.etree import ElementTree as ET

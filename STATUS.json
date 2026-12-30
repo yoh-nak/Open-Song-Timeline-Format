@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedSecondsContainersV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b73645f3a274f88e50e178258727a39637df9cb5",
+    "localImportZipSha256": "0062138634635f7212412f140b016069ddc22531ecf8cbc2be61a6bbdc521000",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py and conversion_worker.py support mixedSecondsContainers on DAWproject 1.0 import to arrangement@1 and OSTFP 1.2/2.0. Relative seconds placement with explicit beat playback cursor, WAV, pan and gain on the same track. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 202 tests passed without skips. Separate focused run passed 5 tests including the additional test_mixed_seconds_guards. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_mixed_seconds_containers and test_mixed_seconds_bounds checked 32 round trips with Project and MetaData XSDs, exact tick and frame expectations, WAV bytes, step and linear automation, source trim and stop-only bounds.",
+      "examples/sdk/conversion-host/check_production_daw.py mixed_lane_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Capability paths and localized sample links checked."
+    ],
+    "limitations": "Linked editing lost on expansion. Relative seconds Warps and local loop with playStop unsupported. Studio pins 6cd49f4f, native paths in MainComponent.cpp:4616,5307,5778-5786 remain. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check placement-specific warp windows under relative seconds parents. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_seconds_containers Worker.test_mixed_seconds_bounds Worker.test_mixed_seconds_guards."
+  },
   "conversionSharedPlacementsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "99f86dde5083d9f91ea1ba1b84353f3b3118e0d0",

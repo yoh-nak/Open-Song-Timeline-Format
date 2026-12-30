@@ -1361,6 +1361,31 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="mixed-seconds"></a>
+#### Recording with local automation · 録音と制御点の一括配置 · Grabación con automatización local · 录音与局部自动化
+
+- 日本語　共有クリップを別のテンポの位置に置くと、録音とパン・音量の変化を配置先のテンポで再計算します。親の開始からの秒数と、拍単位の再生範囲を区別します。展開後も連動編集したい場合は原本を保管してください。
+- English · Reusing a clip at another tempo recalculates recording and curve positions. Seconds start at the parent origin. Playback cursors use beats. Keep the original for linked editing.
+- Español · Cada posición recalcula la grabación y las curvas según el tempo local. Los segundos parten del origen del clip padre y el cursor usa pulsos. Conserve el original para editar los vínculos.
+- 中文　按各位置的速度重新计算录音与声像、音量控制点。秒数从父片段原点算起，播放范围使用拍。请保留原件以便联动编辑。
+
+Check `mixedSecondsContainers` before resolving DAWproject 1.0 into OSTFP 1.2 or 2.0.
+Use `--production-daw --ppq 960 --resolve-clip-timing --resolve-lane-automation --gain-automation`.
+Export with `--production-daw --gain-automation`. Plain `arrangement@1` retains the references.
+
+`mixed_lane_fixture(relative=True)` places a shared group 0.5 seconds after each parent origin.
+The WAV starts another 0.25 seconds later and runs for 0.5 seconds from frame 3000 at 24 kHz.
+Pan and gain reach 0.5 and −12 dB together.
+
+| BPM | Parent tick | Group tick | WAV tick | WAV duration in ticks | Peak tick | Frames |
+|---|---:|---:|---:|---:|---:|---:|
+| 120 | 0 | 960 | 1440 | 960 | 2400 | 12000 |
+| 87.5 | 4800 | 5500 | 5850 | 700 | 6550 | 12000 |
+
+Use `contentTimeUnit="beats"` on the container clip. A local beat stop can shorten a seconds duration.
+A trimmed linear curve that would jump at the boundary returns `AUTOMATION_JUMP`. Relative seconds warps remain unsupported.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_seconds_containers Worker.test_mixed_seconds_bounds Worker.test_mixed_seconds_guards` with the SDK on PYTHONPATH.
+
 <a id="shared-placement-clocks"></a>
 #### Shared recording and curves · 共有録音と制御点 · Grabación y curvas compartidas · 共享录音与控制点
 

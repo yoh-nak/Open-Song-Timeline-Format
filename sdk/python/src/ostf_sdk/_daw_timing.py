@@ -279,12 +279,17 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
             if clips in local_seconds:
                 local_notes = (content.tag == "Notes" and clip.get("contentTimeUnit") == "beats"
                                and content.get("timeUnit", "beats") == "beats")
-                require(audio or local_notes, "unsupported", "NESTED_CLOCK", path)
-                if local_notes:
+                local_group = content.tag in ("Clips", "Lanes") and clip.get("contentTimeUnit") == "beats"
+                require(audio or local_notes or local_group, "unsupported", "NESTED_CLOCK", path)
+                if local_group and "fadeTimeUnit" not in clip.attrib and any(
+                        k in clip.attrib for k in ("fadeInTime", "fadeOutTime")):
+                    require(False, "unsupported", "FADE_CLOCK", path)
+                if local_notes or local_group:
                     # Only the parent placement determines the applicable tempo.
                     if "playStop" in clip.attrib:
                         require(Fraction(clip.get("playStop")) > Fraction(clip.get("playStart", "0")),
                                 "invalid", "PLAY_STOP", path)
+                        require(not local_group or "loopStart" not in clip.attrib, "unsupported", "LOOP_STOP", path)
                         bounds += 1
                     continue
             is_warp = content.tag == "Warps"

@@ -78,8 +78,6 @@ def containers(root, timelines, require, resolve):
     """Check every inline or referenced clip list for cycles, including silent branches."""
     active, depths, local_seconds = set(), {}, set()
 
-    absolute = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
-
     def visit(group, depth):
         require(group not in active, "invalid", "CLIP_CYCLE", "/project/Arrangement")
         require(depth <= 8, "limit", "CLIP_DEPTH", "/project/Arrangement")
@@ -99,11 +97,8 @@ def containers(root, timelines, require, resolve):
                     continue
                 child = timelines[ref] if ref else item[0]
             if child.tag in ("Clips", "Lanes"):
-                # Resolve absolute clip bounds before collecting local curves.
-                # Relative seconds containers still need a parent placement.
-                curves = (group in absolute and item.get("contentTimeUnit") == "beats"
-                          and child.tag == "Lanes" and len(child) and all(c.tag == "Points" for c in child))
-                require(group.get("timeUnit") != "seconds" or curves,
+                # The placement clock and the playback cursor can differ.
+                require(group.get("timeUnit") != "seconds" or item.get("contentTimeUnit") == "beats",
                         "unsupported", "NESTED_CLOCK", "/project/Arrangement")
                 if child.get("timeUnit") == "seconds":
                     local_seconds.add(child)
@@ -202,6 +197,9 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes)
                 base = seconds(start)
                 if "duration" not in clip.attrib:
                     end = beat(base + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
+        if local_seconds and child is not None and child.tag in ("Clips", "Lanes") and "playStop" in clip.attrib:
+            stop = start + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
+            end = min(end, stop) if "duration" in clip.attrib else stop
         if child is not None and child.tag == "Audio" and "playStop" in clip.attrib:
             span = Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
             stop = beat(seconds(start) + span)

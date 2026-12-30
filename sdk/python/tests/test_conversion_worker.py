@@ -2139,6 +2139,106 @@ class Worker(unittest.TestCase):
             self.assertEqual(json.loads(z.read("session.json"))["automation"],
                              json.loads(other.read("session.json"))["automation"])
 
+    def test_mixed_seconds_containers(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        for fmt, forward, relative, seconds, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
+                (False, True), (False, True), (False, True), ("linear", "hold")):
+            with self.subTest(fmt=fmt, forward=forward, relative=relative, seconds=seconds, mode=mode):
+                source = case.mixed_lane_fixture(forward=forward, relative=relative, seconds=seconds, mode=mode)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+                with ZipFile(BytesIO(source)) as z:
+                    wav = z.read(next(n for n in z.namelist() if n.endswith(".wav")))
+                h, out = convert(req, source)
+                self.assertEqual(h["report"].get("splitLaneReferences", 0), int(not relative))
+                _, daw = convert(dict(source=fmt, target=worker.DAW, options=opts), out)
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(out)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(json.loads(before.read("session.json"))["automation"],
+                                     json.loads(after.read("session.json"))["automation"])
+                origin = 5500 if relative else 5280
+                expected = ([(1440, 960, 12000), (origin+350, 700, 12000)] if seconds else
+                            [(1200, 480, 6000), (origin+240, 480, 8229)])
+                for pack in (out, again):
+                    with ZipFile(BytesIO(pack)) as z:
+                        session = json.loads(z.read("session.json"))
+                        asset, = session["assets"]
+                        self.assertEqual(z.read(asset["uri"]), wav)
+                    regions = session["audioRegions"]
+                    self.assertEqual(sorted((r["startTick"], r["durationTicks"], r["sourceFrameCount"])
+                                            for r in regions), expected)
+                    self.assertEqual({(r["channelId"], r["sourceStartFrame"]) for r in regions}, {("strip3", 3000)})
+                    curves = {r["target"]["parameter"]: r for r in session["automation"]}
+                    for name, peak in (("pan", .5), ("gainDb", -12)):
+                        curve = curves[name]
+                        self.assertEqual(curve["target"]["channelId"], "strip3")
+                        self.assertEqual(curve["interpolation"], "linear" if mode == "linear" else "step")
+                        self.assertEqual([p["atTick"] for p in curve["points"] if p["value"] == peak],
+                                         [2400, origin+1050])
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for data in (source, daw):
+                        with ZipFile(BytesIO(data)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_mixed_seconds_bounds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True, ppq=960, resolveClipTiming=True,
+                    resolveLaneAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        self.failure(req, case.mixed_lane_fixture(trim=True), "unsupported", "AUTOMATION_JUMP")
+        _, out = convert(req, case.mixed_lane_fixture(trim=True, mode="hold"))
+        with ZipFile(BytesIO(out)) as z:
+            last = json.loads(z.read("session.json"))["audioRegions"][-1]
+        self.assertEqual((last["startTick"], last["durationTicks"], last["sourceStartFrame"],
+                          last["sourceFrameCount"]), (4800, 630, 4200, 10800))
+        data = case.mixed_lane_fixture(relative=True)
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clips[@id='sharedCurves']/Clip")
+        del clip.attrib["duration"]
+        model["project"] = worker.archive_model.tree(root)
+        _, bounded = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        # Input hashes and thus manifest project IDs differ.
+        with ZipFile(BytesIO(bounded)) as a, ZipFile(BytesIO(convert(req, data)[1])) as b:
+            for name in ("session.json", "score.ostf"):
+                self.assertEqual(a.read(name), b.read(name))
+        clip.set("playStop", "0")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW),
+                     json.dumps(model).encode(), "invalid", "PLAY_STOP")
+
+    def test_mixed_seconds_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.mixed_lane_fixture(relative=True, forward=True)
+        req = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(req, data)
+        model = json.loads(editable)
+        self.assertEqual(model, worker.archive_model.unpack(data, worker.require))
+        self.failure(dict(req, options=dict(resolveClipTiming=True)), data, "unsupported", "LANE_CONTENT")
+        result, _ = convert(dict(req, options=dict(resolveClipTiming=True, resolveLaneAutomation=True)), data)
+        self.assertEqual(result["report"]["clipTiming"]["secondsAutomation"]["localWindows"], 4)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clips[@id='sharedCurves']/Clip")
+        original = dict(clip.attrib)
+        for changes, code in ((dict(loopStart="0", loopEnd="2"), "LOOP_STOP"),
+                              (dict(fadeInTime="0.125"), "FADE_CLOCK"),
+                              (dict(contentTimeUnit="seconds"), "NESTED_CLOCK")):
+            clip.attrib = dict(original, **changes)
+            model["project"] = worker.archive_model.tree(root)
+            self.failure(dict(source="arrangement@1", target=worker.DAW),
+                         json.dumps(model).encode(), "unsupported", code)
+
     def test_shared_curve_placements(self):
         import sys
         from itertools import product
