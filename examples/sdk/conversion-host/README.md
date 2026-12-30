@@ -1361,6 +1361,28 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-lane-clocks"></a>
+#### Shared source clocks · 共有元と参照先の時間単位 · Unidades de fuentes compartidas · 共享源的时间单位
+
+- 日本語　音符の時間単位が省略されている場合、共有元と参照先の指定をそれぞれ使います。展開後は独立した音符になるため、共有編集には原本を残してください。
+- English · Each placement applies its own clock when the source omits the unit. Keep the original for linked editing after conversion to independent notes.
+- Español · Si la fuente omite la unidad, cada posición usa su propia escala de tiempo. Conserve el original para mantener la edición vinculada.
+- 中文　共享源省略时间单位时，按各放置位置的单位换算。展开后音符彼此独立，请保留原件以便联动编辑。
+
+Check `sharedLaneClocks`. Use `--score-daw --ppq 960` for Core 6 or
+`--production-daw --resolve-clip-timing --resolve-notes --resolve-lane-automation --ppq 960` for OSTFP 1.2 and 2.0.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_lane_clocks Worker.test_shared_lane_clock_limits`.
+[shared_clock_fixture](check_production_daw.py) uses source time 1.375 and duration 0.25 with a tempo change from 120 to 87.5 BPM at 1.5 seconds.
+The first two rows hold in either XML order for Notes, Clips and Lanes. The last row adds a second reference to Notes.
+
+| Placement | Unit | Song ticks | Duration |
+|---|---|---|---|
+| Original | seconds | [2640, 3055) | 415 ticks |
+| At beat 5 | beats | [6120, 6360) | 240 ticks |
+| At beat 9 | seconds | [10565, 10915) | 350 ticks |
+
+Review `LANE_REFERENCES_SPLIT` before accepting. Use `arrangement@1` without timing resolution to retain references.
+
 <a id="lane-clocks"></a>
 #### Lane clocks · レーンの時間単位 · Unidades de los carriles · 泳道时间单位
 

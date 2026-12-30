@@ -636,7 +636,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         raw = archive.unpack(data, require)
         require(not raw["assets"], "unsupported", "AUDIO", "/assets")
         _, tree = archive.pack(raw, require)
-        lane_count = archive.timing.lane_clocks(tree, require)
+        lane_count, split_refs = archive.timing.lane_clocks(tree, require)
         stops = note_stops(tree, require)
         if stops[1] or lane_count:
             raw["project"] = archive.tree(tree)
@@ -680,6 +680,10 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
     if not exporting:
+        if split_refs:
+            report["splitLaneReferences"] = split_refs
+            report["notPreserved"].append("shared editing across inherited lane clocks")
+            warn("LANE_REFERENCES_SPLIT", "/project/Arrangement/Lanes")
         if lane_count:
             report["secondsLanes"] = lane_count
             report["notPreserved"].append("inherited seconds lane clocks")

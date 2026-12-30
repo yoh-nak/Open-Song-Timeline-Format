@@ -135,7 +135,7 @@ def convert(req, data, budget, require):
     require(type(local_pan) is bool, "invalid", "OPTION", "/options/linearizeLocalPan")
     require(not local_pan or local_curves, "unsupported", "RESOLVE_LANE_AUTOMATION", "/options/resolveLaneAutomation")
     local_changes = {} if local_pan else None
-    lane_count = clip_timing.lane_clocks(root, require)
+    lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
@@ -471,6 +471,10 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn)
+    if split_refs:
+        report["splitLaneReferences"] = split_refs
+        report["notPreserved"].append("shared editing across inherited lane clocks")
+        warn("LANE_REFERENCES_SPLIT", "/project/Arrangement/Lanes")
     if lane_count:
         report["secondsLanes"] = lane_count
         report["notPreserved"].append("inherited seconds lane clocks")

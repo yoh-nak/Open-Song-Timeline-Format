@@ -68,8 +68,52 @@ def _second_notes(clip, content, in_seconds, beat, seconds, stats, require, path
     clip.set("contentTimeUnit", "beats")
 
 
+def _split_lane_sources(root, require):
+    """Separate implicit note timelines before a lexical parent supplies seconds."""
+    refs = {}
+    for clip in root.iter("Clip"):
+        if "reference" in clip.attrib:
+            refs.setdefault(clip.get("reference"), []).append(clip)
+    if not refs:
+        return 0
+    inherited = set()
+    budget, visits = LIMIT, 32768
+    plan = []
+    for index, lane in enumerate(list(root.iter("Lanes")), 1):
+        if lane.get("timeUnit") != "seconds" and lane not in inherited:
+            continue
+        for child in lane:
+            if "timeUnit" in child.attrib:
+                continue
+            if child.tag == "Lanes":
+                inherited.add(child)
+            placements = refs.get(child.get("id"))
+            if not placements:
+                continue
+            path = f"project.xml//Lanes[{index}]/{child.tag}"
+            # A copy may not introduce new reference edges, routing or media.
+            nodes = list(child.iter())
+            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note")
+                        and "reference" not in n.attrib for n in nodes),
+                    "unsupported", "SHARED_LANE_CLOCK", path)
+            visits -= len(nodes) * len(placements)
+            budget -= len(ET.tostring(child, encoding="utf-8")) * len(placements)
+            require(visits >= 0 and budget >= 0, "limit", "EXPANSION", path)
+            plan.extend((placement, child) for placement in placements)
+    # Do not mutate until all sources are checked. Otherwise an earlier
+    # reference could change which later subtrees appear self-contained.
+    for placement, child in plan:
+        copy = deepcopy(child)
+        for item in copy.iter():
+            item.attrib.pop("id", None)
+        placement.append(copy)
+        del placement.attrib["reference"]
+    return len(plan)
+
+
 def lane_clocks(root, require):
     """Make inherited clocks explicit on a working tree, before resolving play stops."""
+    split = _split_lane_sources(root, require) if root.find(".//Lanes[@timeUnit='seconds']") is not None else 0
     inherited = set()
     source_tags = {e.get("id"): e.tag for e in root.iter() if e.get("id")}
     referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
@@ -99,7 +143,7 @@ def lane_clocks(root, require):
                         clip.set("contentTimeUnit", "seconds")
                     if "fadeTimeUnit" not in clip.attrib and ("fadeInTime" in clip.attrib or "fadeOutTime" in clip.attrib):
                         clip.set("fadeTimeUnit", "seconds")
-    return count
+    return count, split
 
 
 def _second_curves(root, curves, clock, referenced, require, linearize_pan):
@@ -158,11 +202,11 @@ def _second_curves(root, curves, clock, referenced, require, linearize_pan):
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False,
             linearize_pan=False, local_changes=None):
     """Validate references even on passthrough. Expand only on explicit request."""
-    lane_count = 0
+    lane_count = split = 0
     if root.find(".//Lanes[@timeUnit='seconds']") is not None:
         if not resolve:
             root = deepcopy(root)
-        lane_count = lane_clocks(root, require)
+        lane_count, split = lane_clocks(root, require)
     beat = seconds = None
     timelines = {e.get("id"): e for e in root.iter() if e.tag in ("Notes", "Audio", "Warps", "Clips", "Lanes") and e.get("id")}
     local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
@@ -282,6 +326,8 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                     visible.set("playStart", decimal(offset))
                     warp_window(visible, require, path, length)
     result = dict(audioReferences=references, playStops=bounds, warpClips=warped, secondsGroups=seconds_groups)
+    if split and resolve:
+        result["splitLaneReferences"] = split
     if lane_count:
         result["secondsLanes"] = lane_count
     curves = root.findall(".//Points[@timeUnit='seconds']")

@@ -282,6 +282,38 @@ def seconds_automation_fixture(*, inherited=True, mode="linear"):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def shared_clock_fixture(*, score_only=False, kind="Notes", forward=False):
+    """Read the same unitless timeline in seconds at source and beats at reference."""
+    from xml.etree import ElementTree as ET
+    data = direct_seconds_fixture(score_only=score_only)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    lane.set("timeUnit", "seconds")
+    for item in lane.findall("Clips"):
+        item.set("timeUnit", "beats")
+    notes = lane.find("Notes")
+    notes.attrib.clear()
+    if kind == "Notes":
+        shared = notes
+    else:
+        lane.remove(notes)
+        shared = ET.SubElement(lane, kind)
+        if kind == "Lanes":
+            shared.append(notes)
+        else:
+            notes[0].set("time", "0")
+            ET.SubElement(shared, "Clip", time="1.375", duration="0.25").append(notes)
+    shared.set("id", "clockSource")
+    group = ET.SubElement(lane, "Clips", timeUnit="beats")
+    ET.SubElement(group, "Clip", time="5", duration="3", contentTimeUnit="beats", reference="clockSource")
+    if forward:
+        lane.remove(group)
+        lane.insert(0, group)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def lane_clock_fixture(*, score_only=False, kind="seconds", outer=False):
     """Move time units to a parent while keeping explicit beat siblings unchanged."""
     data = (direct_seconds_fixture(score_only=score_only) if kind == "lane" else

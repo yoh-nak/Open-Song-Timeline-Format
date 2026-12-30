@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedLaneClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "9766bb4b443eebed54e2d81c8b8354576f5a0198",
+    "localImportZipSha256": "6d53773df3ffdac08bfeee9d6449d043c9d29e450971c8bc3ac8245136de35cd",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _arrangement_archive.py, _daw_production.py, _score_daw.py and conversion_worker.py support sharedLaneClocks for self-contained note trees in DAWproject 1.0. No release.",
+    "checks": [
+      "Windows x64 Python source: 191 worker tests passed with the staged _stretch_v1.dll, no skips. 13 catalog tests passed. Worker.test_shared_lane_clocks in sdk/python/tests/test_conversion_worker.py checked 18 Core 6 and OSTFP 1.2/2.0 round trips with Project and MetaData XSDs, forward and backward references, Notes, Clips and Lanes. Worker.test_shared_lane_clock_limits verified two placements, arrangement@1 retention and expansion rejection.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_clock_fixture: isolated Studio tests/sdk_conversion.py and src/ui/sdk_conversion.py and C++20 client each matched six OSTFP 2.0 import/export outputs by SHA-256. Compared Studio src/ui/DawProject.cpp:374-434. At 960 PPQ, source [2640,3055) and beat reference [6120,6360)."
+    ],
+    "remaining": "Materialized output uses independent notes. Shared implicit sources with media, automation or further references remain unsupported. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check implicit clocks for shared sources with nested references. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_lane_clocks Worker.test_shared_lane_clock_limits."
+  },
   "conversionMixedPanClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "5b4790640f04a7827f954324b217821614edef98",
