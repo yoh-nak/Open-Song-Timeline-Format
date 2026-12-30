@@ -282,6 +282,43 @@ def seconds_automation_fixture(*, inherited=True, mode="linear"):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def shared_audio_clock_fixture(*, kind="Clips", forward=False, stop=False, trim=False, reuse=False):
+    """One 24 kHz WAV placed first in seconds and then under a beat parent."""
+    from xml.etree import ElementTree as ET
+    _, data = worker.prepare(EXPORT, fixture())
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    lane.set("timeUnit", "seconds")
+    group = lane.find("Clips")
+    del group[1:]
+    group.attrib.clear()
+    source = group
+    if kind == "Lanes":
+        lane.remove(group)
+        source = ET.SubElement(lane, "Lanes")
+        source.append(group)
+    source.set("id", "sharedAudio")
+    clip = group[0]
+    clip.attrib.update(time="0.5", playStart="0.125", duration="0.4375", fadeInTime="0.05", fadeOutTime="0.05")
+    clip.attrib.pop("fadeTimeUnit", None)
+    if stop:
+        clip.set("playStop", "0.375")
+    if reuse:
+        clip.find("Audio").set("id", "recording")
+        ET.SubElement(group, "Clip", reference="recording", contentTimeUnit="seconds",
+                      time="1", duration="0.4375", playStart="0.25")
+    target = ET.SubElement(lane, "Clips", timeUnit="beats")
+    parent = ET.SubElement(target, "Clip", reference="sharedAudio", time="5", duration="2", contentTimeUnit="beats")
+    if trim:
+        parent.set("playStart", "0.71875")
+    if forward:
+        lane.remove(target)
+        lane.insert(0, target)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_clock_fixture(*, score_only=False, kind="Notes", forward=False):
     """Read the same unitless timeline in seconds at source and beats at reference."""
     from xml.etree import ElementTree as ET

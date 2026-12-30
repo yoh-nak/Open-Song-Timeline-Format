@@ -2139,6 +2139,96 @@ class Worker(unittest.TestCase):
             self.assertEqual(json.loads(z.read("session.json"))["automation"],
                              json.loads(other.read("session.json"))["automation"])
 
+    def test_shared_audio_clocks(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+            from check_score_daw import projection
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveLaneAutomation=True)
+        fields = ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount", "fadeInTicks", "fadeOutTicks")
+        for kind, forward, stop, trim in product(("Clips", "Lanes"), (False, True), (False, True), (False, True)):
+            source = case.shared_audio_clock_fixture(kind=kind, forward=forward, stop=stop, trim=trim)
+            with ZipFile(BytesIO(source)) as z:
+                original = z.read(next(n for n in z.namelist() if n.endswith(".wav")))
+            first = (960, 480, 3000, 6000, 96, 96) if stop else (960, 840, 3000, 10500, 96, 96)
+            second = (5280, 350, 3000, 6000, 48, 48) if stop else (5280, 420, 3000, 7200, 48, 48)
+            if trim:
+                second = (4800, 140, 6600, 2400, 0, 48) if stop else (4800, 210, 6600, 3600, 0, 48)
+            for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                h, out = convert(req, source)
+                self.assertEqual(h["report"]["splitLaneReferences"], 1)
+                self.assertIn("LANE_REFERENCES_SPLIT", {w["code"] for w in h["warnings"]})
+                _, daw = convert(dict(case.EXPORT, source=fmt), out)
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(out)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(projection(before.read("score.ostf")), projection(after.read("score.ostf")))
+                for pack in (out, again):
+                    with ZipFile(BytesIO(pack)) as z:
+                        session = json.loads(z.read("session.json"))
+                        asset, = session["assets"]
+                        self.assertEqual(z.read(asset["uri"]), original)
+                        regions = session["audioRegions"]
+                        self.assertEqual({r["sourceAssetId"] for r in regions}, {asset["id"]})
+                        self.assertEqual(sorted(tuple(r.get(k, 0) for k in fields) for r in regions), [first, second])
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for data in (source, daw):
+                        with ZipFile(BytesIO(data)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_shared_audio_source_references(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        for forward in (False, True):
+            data = case.shared_audio_clock_fixture(kind="Lanes", forward=forward, reuse=True)
+            opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveLaneAutomation=True)
+            for fmt in ("ostfp@1.2.0", "ostfp@2.0.0"):
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                h, out = convert(req, data)
+                self.assertEqual(h["report"]["clipTiming"]["audioReferences"], 2)
+                _, daw = convert(dict(case.EXPORT, source=fmt), out)
+                _, again = convert(req, daw)
+                for pack in (out, again):
+                    with ZipFile(BytesIO(pack)) as z:
+                        session = json.loads(z.read("session.json"))
+                        asset, = session["assets"]
+                        regions = session["audioRegions"]
+                        self.assertEqual({r["sourceAssetId"] for r in regions}, {asset["id"]})
+                        fields = ("startTick", "durationTicks", "sourceStartFrame", "sourceFrameCount")
+                        self.assertEqual(sorted(tuple(r[k] for k in fields) for r in regions),
+                                         [(960, 840, 3000, 10500), (1920, 840, 6000, 10500),
+                                          (5280, 420, 3000, 7200), (5760, 420, 6000, 7200)])
+
+    def test_shared_audio_clock_bounds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.shared_audio_clock_fixture(stop=True)
+        archive = dict(source=worker.DAW, target="arrangement@1")
+        _, editable = convert(archive, data)
+        _, saved = convert(dict(source="arrangement@1", target=worker.DAW), editable)
+        self.assertEqual(worker.archive_model.unpack(saved, worker.require), json.loads(editable))
+        model = json.loads(editable)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clips[@id='sharedAudio']/Clip")
+        del clip.attrib["duration"]
+        model["project"] = worker.archive_model.tree(root)
+        h, flat = convert(dict(archive, options=dict(resolveClipTiming=True)),
+                          worker.archive_model.pack(model, worker.require)[0])
+        self.assertEqual(h["report"]["clipTiming"]["splitLaneReferences"], 1)
+        _, resolved = worker.archive_model.pack(json.loads(flat), worker.require)
+        spans = sorted(round(float(c.attrib["duration"])*960) for c in resolved.findall(".//Clip[Audio]"))
+        self.assertEqual(spans, [350, 480])
+        clip.set("playStop", "0.125")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(dict(source="arrangement@1", target=worker.DAW), json.dumps(model).encode(),
+                     "invalid", "PLAY_STOP")
+
     def test_shared_lane_clock_limits(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

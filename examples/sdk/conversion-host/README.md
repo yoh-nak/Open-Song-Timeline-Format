@@ -1361,6 +1361,26 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-audio-clocks"></a>
+#### Shared WAV placement · 共有録音の配置 · Posición de una grabación compartida · 共享录音位置
+
+- 日本語　録音の再生範囲を配置先のテンポで計算します。元のWAVは1つのまま、各区間の開始位置と長さを個別に保存します。共有クリップとして編集するには原本を残してください。
+- English · Each placement uses its local tempo to determine the playback window. The regions share one WAV. Keep the original for linked clip edits.
+- Español · Cada posición calcula el intervalo según el tempo local. Las regiones comparten un WAV. Conserve el original para editar los clips vinculados.
+- 中文　按每个放置位置的速度计算播放范围。各区段共用一个 WAV。需保留原件才能联动编辑片段。
+
+Check `sharedAudioClocks`. Import with `--production-daw --resolve-clip-timing --resolve-lane-automation --ppq 960` into OSTFP 1.2 or 2.0. Export with `--production-daw`.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_audio_clocks Worker.test_shared_audio_source_references Worker.test_shared_audio_clock_bounds`.
+The [shared_audio_clock_fixture](check_production_daw.py) switches from 120 to 87.5 BPM at beat 3. With `stop=True`, playStart is 0.125 s and playStop is 0.375 s. Intervals are half-open.
+
+| Placement | Song ticks | WAV frames at 24 kHz | Fade in / out (ticks) |
+|---|---|---|---|
+| Source in seconds | [960, 1440) | [3000, 9000) | 96 / 96 |
+| Beat reference | [5280, 5630) | [3000, 9000) | 48 / 48 |
+| Beat reference with parent trim | [4800, 4940) | [6600, 9000) | 0 / 48 |
+
+Review `LANE_REFERENCES_SPLIT`. Use `arrangement@1` without timing resolution to retain the source references.
+
 <a id="shared-lane-clocks"></a>
 #### Shared source clocks · 共有元と参照先の時間単位 · Unidades de fuentes compartidas · 共享源的时间单位
 

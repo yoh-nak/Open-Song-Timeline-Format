@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedAudioClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "385acdcb4d2a4bcad63d087c1b9e4be0c32bc2ea",
+    "localImportZipSha256": "096966bb6ce60d8b7ecc6ff90bc870332c9d084967435a0d0696059a0cb05475",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py and conversion_worker.py support sharedAudioClocks for embedded WAVs in DAWproject 1.0. Resolve playStop at each nested placement. No release.",
+    "checks": [
+      "Windows x64 Python source: 194 worker tests passed with the staged _stretch_v1.dll, no skips. 13 catalog tests passed. Worker.test_shared_audio_clocks in sdk/python/tests/test_conversion_worker.py checked 32 OSTFP 1.2/2.0 round trips with Project and MetaData XSDs, forward and backward references, Clips, Lanes, WAV bytes, playStop, parent trims and fades. Worker.test_shared_audio_source_references checked four more shared Audio reference cases. Worker.test_shared_audio_clock_bounds verified arrangement@1 retention, derived spans and invalid stops.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_audio_clock_fixture: isolated Studio tests/sdk_conversion.py and src/ui/sdk_conversion.py and C++20 client each matched six OSTFP 2.0 import/export outputs by SHA-256. Compared Studio src/ui/DawProject.cpp:302-340 and 374-434. At 960 PPQ and 24 kHz, source frames [3000,9000) span 480 or 350 ticks, parent trim leaves [6600,9000) and 140 ticks."
+    ],
+    "remaining": "Materialized output uses independent regions sharing one WAV. Shared implicit sources with Warps, automation or nested references other than Audio are unsupported. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check implicit clocks for shared sources with nested note references. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_audio_clocks Worker.test_shared_audio_source_references Worker.test_shared_audio_clock_bounds."
+  },
   "conversionSharedLaneClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "9766bb4b443eebed54e2d81c8b8354576f5a0198",

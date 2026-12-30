@@ -107,6 +107,7 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
+                route["sharedAudioClocks"] = True
                 route["secondsAutomation"] = True
                 route["localSecondsAutomation"] = True
                 route["warpSnapshot"] = True
@@ -126,6 +127,7 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["options"].extend(["resolveClipTiming", "resolveLaneAutomation"])
                 route["sharedLaneClocks"] = True
+                route["sharedAudioClocks"] = True
                 route["nestedPanModes"] = ["hold", "linear"]
                 route["secondsAutomation"] = True
                 route["localSecondsAutomation"] = True

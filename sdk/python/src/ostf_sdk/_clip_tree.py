@@ -195,6 +195,10 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes)
                 base = seconds(start)
                 if "duration" not in clip.attrib:
                     end = beat(base + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
+        if child is not None and child.tag == "Audio" and "playStop" in clip.attrib:
+            span = Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
+            stop = beat(seconds(start) + span)
+            end = min(end, stop) if "duration" in clip.attrib else stop
         left, right = max(start, lower), end if upper is None else min(end, upper)
         if right <= left:
             return
@@ -267,6 +271,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes)
                 sizes[child] = len(ET.tostring(child, encoding="utf-8"))
             attrs = dict(clip.attrib, time=str(float(pos)), duration=str(float(length)))
             attrs.pop("reference", None)
+            if child.tag == "Audio":
+                attrs.pop("playStop", None)
             if name is not None:
                 attrs["name"] = name
             if not enabled:

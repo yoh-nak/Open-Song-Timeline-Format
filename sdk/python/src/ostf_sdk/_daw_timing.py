@@ -69,13 +69,14 @@ def _second_notes(clip, content, in_seconds, beat, seconds, stats, require, path
 
 
 def _split_lane_sources(root, require):
-    """Separate implicit note timelines before a lexical parent supplies seconds."""
+    """Separate implicit note and recording timelines before a lexical parent supplies seconds."""
     refs = {}
     for clip in root.iter("Clip"):
         if "reference" in clip.attrib:
             refs.setdefault(clip.get("reference"), []).append(clip)
     if not refs:
         return 0
+    audio_ids = {el.get("id") for el in root.iter("Audio") if el.get("id")}
     inherited = set()
     budget, visits = LIMIT, 32768
     plan = []
@@ -91,10 +92,11 @@ def _split_lane_sources(root, require):
             if not placements:
                 continue
             path = f"project.xml//Lanes[{index}]/{child.tag}"
-            # A copy may not introduce new reference edges, routing or media.
+            # Audio/File is a path into the same validated asset table. Copy
+            # only timeline metadata, never the recording bytes.
             nodes = list(child.iter())
-            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note")
-                        and "reference" not in n.attrib for n in nodes),
+            require(all(n.tag in ("Lanes", "Clips", "Clip", "Notes", "Note", "Audio", "File")
+                        and ("reference" not in n.attrib or n.get("reference") in audio_ids) for n in nodes),
                     "unsupported", "SHARED_LANE_CLOCK", path)
             visits -= len(nodes) * len(placements)
             budget -= len(ET.tostring(child, encoding="utf-8")) * len(placements)
@@ -298,6 +300,10 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                             and content.tag == "Notes"
                             and content.get("timeUnit", "beats") == "beats",
                             "unsupported", "LOOP_STOP", path)
+                    continue
+                if audio and not in_seconds and clips in nested_groups:
+                    # The same seconds span has a different beat length at
+                    # each placement. The local time is not a song position.
                     continue
                 if in_seconds != audio:
                     if beat is None:
