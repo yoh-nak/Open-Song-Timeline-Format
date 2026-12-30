@@ -510,7 +510,8 @@ def convert(req, data, score, path, budget, require):
             opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require,
             strips=strips, loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
         if "noteReferences" in opts["audioLayoutSnapshot"]:
-            meta["report"]["restoredNoteReferences"] = len(opts["audioLayoutSnapshot"]["noteReferences"])
+            ids = {notes.get("id") for notes in root.iter("Notes") if notes.get("id")}
+            meta["report"]["restoredNoteReferences"] = sum(c.get("reference") in ids for c in root.iter("Clip"))
         if "noteEnvelopes" in opts["audioLayoutSnapshot"]:
             meta["report"]["restoredNoteEnvelopes"] = len(opts["audioLayoutSnapshot"]["noteEnvelopes"])
     if "warpSnapshot" in opts:

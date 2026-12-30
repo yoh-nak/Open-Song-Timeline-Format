@@ -1383,6 +1383,28 @@ For `mixed_note_envelope_fixture(nested=True, last=True)` the child lane is `phr
 A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With unmatched clip lists,
 keep the source for editing when `LAYOUT_UNAVAILABLE` reports flattening.
 
+<a id="branched-note-layout"></a>
+#### Sibling references · 音符参照の分岐 · Referencias hermanas · 同级引用
+
+- 日本語　同じ親の子クリップから、同じ音符群や別トラックの音符群を参照できます。各枝の末端は音符参照で、少なくとも1度は親の再生範囲に入る必要があります。共有元は全音符を保持してください。
+- English · Siblings can share one source or reference notes on different tracks. Each branch must end in a reference reached during playback. Keep each source intact.
+- Español · Los clips hermanos pueden compartir una fuente o enlazar notas de distintas pistas. Cada rama debe terminar en una referencia alcanzada durante la reproducción. Conserve las fuentes completas.
+- 中文　同级片段可共享音符源，也可引用其他轨道的音符。各分支末端必须是播放范围内可到达的引用。请保留完整音符源。
+
+Check `branchedNoteReferences` and use the [shared note options](#linked-note-layout).
+Return the full snapshot to the same worker. A branch contains placements and source bindings only.
+For `branched_note_fixture(window="loop")` the reference count stays constant as the playback expands.
+
+| mode | Generated clips | Restored references |
+|---|---:|---:|
+| plain | 6 | 2 |
+| trim | 6 | 2 |
+| loop | 7 | 2 |
+
+An unreachable leaf can produce `LAYOUT_UNAVAILABLE` during import or `LAYOUT_NOTE_BRANCH` on export.
+A changed playback sequence returns `LAYOUT_NOTE_REPLAY`. Mixed inline notes and references are excluded.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note_layouts Worker.test_uneven_note_branches Worker.test_branched_note_guards`.
+
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
 
@@ -1407,10 +1429,10 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_parent_note_w
 <a id="placed-note-layout"></a>
 #### Nested placements · 入れ子の参照配置 · Referencias anidadas · 嵌套引用
 
-- 日本語　共有元を直接配置し、参照側だけを入れ子にできます。外側のクリップ一覧が秒単位でも、内側の音符は拍単位を維持します。各親クリップの子は1つに限ります。
-- English · Keep the complete source directly on a track. The reference may be nested. Outer lists can use seconds while inner notes stay in beats. Each parent must contain exactly one child.
-- Español · La fuente completa va directamente en la pista. La referencia puede estar anidada. La lista exterior admite segundos y las notas conservan los pulsos. Cada contenedor admite un único hijo.
-- 中文　完整音符源直接放在轨道上，引用可以嵌套。外层列表可用秒，内部音符仍按拍计时。每层父片段只能包含一个子片段。
+- 日本語　共有元を直接配置し、参照側だけを入れ子にできます。外側のクリップ一覧が秒単位でも、内側の音符は拍単位を維持します。複数の子を持つ場合は音符参照の分岐を参照してください。
+- English · Keep the complete source directly on a track. The reference may be nested. Outer lists can use seconds while inner notes stay in beats. See sibling references for parents with multiple children.
+- Español · La fuente completa va directamente en la pista. La referencia puede estar anidada. La lista exterior admite segundos y las notas conservan los pulsos. Para varios hijos, consulte las referencias hermanas.
+- 中文　完整音符源直接放在轨道上，引用可以嵌套。外层列表可用秒，内部音符仍按拍计时。多个子片段请参阅同级引用。
 
 Check `nestedNoteReferenceLayouts` and `secondsNoteReferenceLayouts` on the import route.
 Use the [shared note options](#linked-note-layout) and keep the complete snapshot.
@@ -1425,7 +1447,7 @@ For `placed_note_fixture(depth=2, seconds=True)` the tempo changes from 120 to 8
 
 The reference starts at beat 4. Export replays the normalized lane and compares note gates and placement at session PPQ.
 A shifted parent that changes playback returns `LAYOUT_NOTE_REPLAY`. Empty end markers remain on a separate beat list.
-Keep the original for trimmed sources, sibling branches or notes timed internally in seconds.
+Keep the original for trimmed sources, mixed inline and referenced children or notes timed internally in seconds.
 
 <a id="linked-note-layout"></a>
 #### Shared notes · 音符の共有参照 · Notas compartidas · 共享音符

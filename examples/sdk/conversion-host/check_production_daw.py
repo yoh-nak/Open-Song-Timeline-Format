@@ -146,6 +146,25 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def branched_note_fixture(*, forward=False, cross=False, mode="trim", depth=1, seconds=False,
+                          window=None, distinct=True):
+    """Two sibling references, optionally sharing a source or targeting different tracks."""
+    from xml.etree import ElementTree as ET
+    data = placed_note_fixture(forward=forward, cross=cross, mode=mode, depth=depth,
+                               seconds=seconds, window=window)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = next(g for g in root.iter("Clips") if g.find("Clip[@reference='sharedNotes']") is not None)
+    key = "sharedNotes"
+    if distinct:
+        key = "counterNotes"
+        root.find("Arrangement/Lanes/Lanes[@track='track2']/Clips/Clip/Notes").set("id", key)
+    sibling = ET.Element("Clip", time="1.5", duration="2", reference=key, name="Counter")
+    group.insert(0 if forward else 1, sibling)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def placed_note_fixture(*, forward=False, cross=False, mode="trim", depth=0, seconds=False, window=None):
     """Place a beat reference inside containers or on an absolute seconds list."""
     from fractions import Fraction

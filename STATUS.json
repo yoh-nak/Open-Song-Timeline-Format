@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionBranchedNoteReferencesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "298309a6e76787b872aab14fa09aee4a2241db06",
+    "localImportZipSha256": "4f582a84c2909bea3d56836b7bddf01542c015a6e8b547f0bfdd86ac1c10c5f4",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py, _production_daw.py and conversion_worker.py support branchedNoteReferences on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore sibling and unequal-depth references, bind distinct or repeated sources and verify active leaves and entire lane playback via audioLayoutSnapshot.noteReferences. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 240 tests passed in three partitions without skips. test_branched_note_layouts covers 128 cases with both XSDs and exact score and session bytes. test_branched_note_guards checks hidden leaves, reordering, injected notes and missing or wrong bindings. test_uneven_note_branches checks three references at unequal depths and an unavailable branch. Both import capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py branched_note_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Intact direct sources and beat-based content only. Each terminal clip must be a reachable reference. Trimmed sources and branches mixing inline and referenced children excluded. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check branches mixing inline and referenced notes. Run python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note_layouts Worker.test_uneven_note_branches Worker.test_branched_note_guards."
+  },
   "conversionParentNoteWindowsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0633553c7adddf69ce84dccb7e81082536a99364",

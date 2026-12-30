@@ -371,11 +371,33 @@ def _note_placement(clip, to_beat):
     return clip, parents
 
 
+def _branch_leaves(clip):
+    """Accept only beat containers ending in references, never inline note data."""
+    if clip.tag != "Clip" or "time" not in clip.attrib or "duration" not in clip.attrib:
+        return []
+    if clip.get("contentTimeUnit", "beats") != "beats":
+        return []
+    allowed = {"time", "duration", "contentTimeUnit", "name", "enable"} | _CURSORS
+    if clip.get("reference"):
+        return [clip] if not len(clip) and not set(clip.attrib) - allowed - {"reference"} else []
+    if (len(clip) != 1 or clip[0].tag != "Clips" or set(clip.attrib) - allowed
+            or "playStop" in clip.attrib or set(clip[0].attrib) - {"timeUnit"}
+            or clip[0].get("timeUnit", "beats") != "beats"):
+        return []
+    leaves = []
+    for child in clip[0]:
+        branch = _branch_leaves(child)
+        if not branch:
+            return []
+        leaves.extend(branch)
+    return leaves
+
+
 def capture_note_references(root):
-    """Index intact beat note sources and single-path placements before expansion."""
+    """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(l.get("track") for l in lanes)
-    sources, placements = {}, []
+    sources, placements, branches = {}, [], []
     to_beat, _ = archive.step_clock(root)
     for lane in lanes:
         track = lane.get("track")
@@ -387,9 +409,16 @@ def capture_note_references(root):
         seconds = groups[0].get("timeUnit") == "seconds"
         originals = [c for c in groups[0] if len(c) or c.get("reference")]
         entries = [_note_placement(c, to_beat if seconds else None) for c in originals]
-        if None in entries:
-            continue
-        for index, (clip, parents) in enumerate(entries):
+        for index, entry in enumerate(entries):
+            if entry is None:
+                placement = originals[index]
+                leaves = _branch_leaves(placement)
+                if len(leaves) > 1:
+                    # Detaching playStop references mutates the source XML on import.
+                    refs = [(leaf, leaf.get("reference")) for leaf in leaves]
+                    branches.append(((track, index, placement), refs, seconds, archive.tree(deepcopy(placement))))
+                continue
+            clip, parents = entry
             if clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib:
                 continue
             notes = clip.find("Notes")
@@ -411,17 +440,38 @@ def capture_note_references(root):
                 if seconds:
                     extra["targetUnit"] = "seconds"
                 placements.append(((track, index, originals[index]), clip.get("reference"), cursor, extra))
-    return [(sources[key], pos, key, cursor, extra)
+    rows = [(sources[key], pos, key, cursor, extra)
             for pos, key, cursor, extra in placements if key in sources]
+    for pos, leaves, seconds, tree in branches:
+        bindings = {key: sources.get(key) for _, key in leaves}
+        rows.append((bindings, pos, None, leaves, dict(branch=tree, targetUnit="seconds" if seconds else "beats")))
+    return rows
 
 
 def describe_note_references(rows, regular, report, warn, note_spans):
     if not rows:
         return
     refs = []
-    for (source, i, seconds, original), (target, j, placement), key, cursor, extra in rows:
-        i, source_count = note_spans.get(original, (i, 1))
+    for origin, (target, j, placement), key, cursor, extra in rows:
         j, count = note_spans.get(placement, (j, 1))
+        if key is None:
+            bindings = {}
+            for identifier, binding in origin.items():
+                if binding is None:
+                    break
+                source, index, seconds, original = binding
+                index, size = note_spans.get(original, (index, 1))
+                if size != 1 or source not in regular or regular[source][1]:
+                    break
+                bindings[identifier] = [regular[source][0], index, "seconds" if seconds else "beats"]
+            if (target not in regular or regular[target][1] or len(bindings) != len(origin)
+                    or not count or not all(leaf in note_spans for leaf, _ in cursor)):
+                warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                continue
+            refs.append(dict(target=[regular[target][0], j], visits=count, bindings=bindings, **extra))
+            continue
+        source, i, seconds, original = origin
+        i, source_count = note_spans.get(original, (i, 1))
         if source_count != 1 or not count or (count > 1 and "leafDuration" not in extra):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
             continue
@@ -443,7 +493,7 @@ def describe_note_references(rows, regular, report, warn, note_spans):
         warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
 
 
-def _restore_note_references(rows, root, strips, targets, ppq, require, path):
+def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode):
     lanes = {l.get("track"): l for l in root.findall("Arrangement/Lanes/Lanes")}
     clips = {}
     for key, (track, _) in strips.items():
@@ -459,19 +509,41 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         return clip
 
     sources, destinations, clocks, consumed = {}, {}, {}, set()
+    trees = {}
+
+    def bind(pos, unit, identifier=None):
+        clip = lookup(pos)
+        require(unit in ("beats", "seconds") and clocks.setdefault(pos[0], unit) == unit,
+                "invalid", "LAYOUT_NOTE_CLOCK", path)
+        if identifier is not None:
+            require(clip not in consumed and sources.setdefault(clip, identifier) == identifier,
+                    "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+        return clip
+
     for row in rows:
-        require(isinstance(row, dict) and set(row) - {"parents", "offset", "sourceUnit", "targetUnit", "visits", "leafDuration"}
-                == {"source", "target", "id", "cursor"}
-                and isinstance(row["id"], str) and row["id"] and isinstance(row["cursor"], dict)
-                and set(row["cursor"]) <= _CURSORS and all(isinstance(v, str) for v in row["cursor"].values()),
-                "invalid", "LAYOUT_NOTE_REFERENCE", path)
-        source, target = lookup(row["source"]), lookup(row["target"])
-        for side in ("source", "target"):
-            channel = row[side][0]
-            unit = row.get(side+"Unit", "beats")
-            require(unit in ("beats", "seconds") and clocks.setdefault(channel, unit) == unit,
-                    "invalid", "LAYOUT_NOTE_CLOCK", path)
-        if {"parents", "offset", "visits", "leafDuration"}.intersection(row):
+        require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
+        if "branch" in row:
+            require(set(row) == {"branch", "bindings", "target", "targetUnit", "visits"}
+                    and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
+                    "invalid", "LAYOUT_NOTE_BRANCH", path)
+            tree = decode(row["branch"])
+            leaves = _branch_leaves(tree)
+            require(len(leaves) > 1 and {n.get("reference") for n in leaves} == set(row["bindings"]),
+                    "unsupported", "LAYOUT_NOTE_BRANCH", path)
+            for key, binding in row["bindings"].items():
+                require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
+                bind(binding[:2], binding[2], key)
+            target = bind(row["target"], row["targetUnit"])
+            trees[target] = tree
+        else:
+            require(set(row) - {"parents", "offset", "sourceUnit", "targetUnit", "visits", "leafDuration"}
+                    == {"source", "target", "id", "cursor"}
+                    and isinstance(row["id"], str) and row["id"] and isinstance(row["cursor"], dict)
+                    and set(row["cursor"]) <= _CURSORS and all(isinstance(v, str) for v in row["cursor"].values()),
+                    "invalid", "LAYOUT_NOTE_REFERENCE", path)
+            bind(row["source"], row.get("sourceUnit", "beats"), row["id"])
+            target = bind(row["target"], row.get("targetUnit", "beats"))
+        if "branch" not in row and {"parents", "offset", "visits", "leafDuration"}.intersection(row):
             parents = row.get("parents")
             require(isinstance(parents, list) and 1 <= len(parents) <= 8
                     and isinstance(row.get("offset"), str)
@@ -490,15 +562,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
         end = start + row.get("visits", 1)
         require(end <= len(clips[channel]), "invalid", "LAYOUT_NOTE_POSITION", path)
         for visit in clips[channel][start:end]:
-            require(visit not in consumed and visit not in sources and visit is not source
+            require(visit not in consumed and visit not in sources
                     and not _CURSORS.intersection(visit.attrib), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
             consumed.add(visit)
-        require(source not in consumed, "unsupported", "LAYOUT_NOTE_CONFLICT", path)
-        key = row["id"]
-        require(target not in destinations and source not in destinations and target not in sources
-                and source is not target and sources.get(source, key) == key,
-                "unsupported", "LAYOUT_NOTE_CONFLICT", path)
-        sources[source] = key
         destinations[target] = row
     require(len(set(sources.values())) == len(sources), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
 
@@ -535,7 +601,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
             group[:] = [c for c in group if len(c)]
             ET.SubElement(lane, "Clips", timeUnit="beats").extend(markers)
         for clip in group:
-            if destinations.get(clip, {}).get("parents"):
+            if clip in trees or destinations.get(clip, {}).get("parents"):
                 # The parent already carries its original seconds. The leaf stays in beats.
                 continue
             at = Fraction(clip.get("time"))
@@ -547,6 +613,11 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path):
     for source, key in sources.items():
         source.find("Notes").set("id", key)
     for target, row in destinations.items():
+        if target in trees:
+            tree = trees[target]
+            target.attrib = tree.attrib
+            target[:] = list(tree)
+            continue
         target[:] = []
         target.set("reference", row["id"])
         target.attrib.update(row["cursor"])
@@ -743,15 +814,23 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             lane.remove(curve)
     verify_notes = None
     if "noteReferences" in snapshot:
-        verify_notes = _restore_note_references(snapshot["noteReferences"], root, strips, targets, ppq, require, path)
+        verify_notes = _restore_note_references(snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
+    branch_leaves = []
     if verify_notes:
+        if any("branch" in row for row in snapshot["noteReferences"]):
+            for clip in projected.findall("Arrangement/Lanes/Lanes/Clips/Clip"):
+                leaves = _branch_leaves(clip)
+                if len(leaves) > 1:
+                    branch_leaves.extend(leaves)
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
+    spans = {} if branch_leaves else None
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
-                   resolve_notes=bool(verify_notes))
+                   resolve_notes=bool(verify_notes), note_spans=spans)
+    require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
     if verify_notes:
         verify_notes(projected)
     if automation:

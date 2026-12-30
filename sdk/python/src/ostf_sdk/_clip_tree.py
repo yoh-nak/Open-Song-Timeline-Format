@@ -207,6 +207,9 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
         left, right = max(start, lower), end if upper is None else min(end, upper)
         if right <= left:
             return
+        if note_spans is not None and parents and child is not None and child.tag == "Notes":
+            # Nested leaves are recorded only when reached through a visible parent pass.
+            note_spans[clip] = (0, 1)
         enabled = enabled and clip.get("enable") != "false"
         name = clip.get("name", name)
         if child is None:
