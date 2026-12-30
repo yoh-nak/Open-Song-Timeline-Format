@@ -1459,6 +1459,68 @@ class Worker(unittest.TestCase):
                              {"pan": "strip1", "gainDb": "strip3"} if role == "Pan" else
                              {"pan": "strip3", "gainDb": "strip1"})
 
+    def test_note_envelope_legacy_and_budget(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+        h, pack = convert(req, case.track_curve_fixture(routed=True, nested=True))
+        snap = h["report"]["audioLayoutSnapshot"]
+        # Older snapshots retained only shared WAV groups.
+        note = snap.pop("noteEnvelopes")
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        result, daw = convert(back, pack)
+        self.assertNotIn("restoredNoteEnvelopes", result["report"])
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
+        snap["noteEnvelopes"] = {}
+        self.failure(back, pack, "invalid", "LAYOUT_SNAPSHOT")
+        snap["noteEnvelopes"] = note
+        snap["sourceSha256"] = "0" * 64
+        self.failure(back, pack, "stale", "LAYOUT_SOURCE")
+        note["strip1"][1]["id"] = "x" * 16384
+        self.failure(back, pack, "invalid", "LAYOUT_SNAPSHOT")
+
+    def test_note_envelope_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        for fmt, inherited, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), ("hold", "linear")):
+            with self.subTest(fmt=fmt, inherited=inherited, mode=mode):
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+                data = case.seconds_automation_fixture(inherited=inherited, mode=mode)
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                self.assertEqual(snap["groups"], {})
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredAudioLayouts"], 0)
+                self.assertEqual(result["report"]["restoredNoteEnvelopes"], 1)
+                with ZipFile(BytesIO(daw)) as z:
+                    lane = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes/Lanes")
+                    self.assertIsNotNone(lane.find("Clips/Clip/Notes/Note"))
+                    self.assertEqual(lane.get("timeUnit", "beats"), "beats")
+                    self.assertEqual(len(lane.findall("Points")), 2)
+                    for curve in lane.findall("Points"):
+                        self.assertEqual(curve.get("timeUnit"), "seconds")
+                        self.assertEqual([pt.get("time") for pt in curve.findall("RealPoint")], ["0.5", "2.5"])
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+                tree = snap["noteEnvelopes"]["strip1"]
+                tree[2][0][2][1][1]["time"] = "0.25"
+                self.failure(back, pack, "unsupported", "LAYOUT_AUTOMATION")
+                tree[2].append(["Clips", {}, []])
+                self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+                snap["noteEnvelopes"] = {"strip3": tree}
+                self.failure(back, pack, "invalid", "LAYOUT_CHANNEL")
+
     def test_track_automation_layouts(self):
         self.check_track_automation_layouts(False)
 
@@ -1489,8 +1551,14 @@ class Worker(unittest.TestCase):
                                 if l.find(".//Clip[@reference='sharedCurves']") is not None)
                     strip = project.find(f"Structure/Track[@id='{lane.get('track')}']/Channel")
                     container = lane
-                    if nested and not routed:
-                        parent = lane.find("Lanes[@id='envelopes']")
+                    if routed:
+                        self.assertEqual(result["report"]["restoredNoteEnvelopes"], 1)
+                        self.assertEqual(set(snap["noteEnvelopes"]), {"strip1"})
+                        container = project.find("Arrangement/Lanes/Lanes")
+                        self.assertIsNot(container, lane)
+                        self.assertIsNone(lane.find("Points"))
+                    if nested:
+                        parent = container.find("Lanes[@id='envelopes']")
                         self.assertEqual(parent.get("timeUnit"), "seconds")
                         container = parent.find("Lanes[@id='control']")
                         self.assertNotIn("timeUnit", container.attrib)
@@ -1498,8 +1566,7 @@ class Worker(unittest.TestCase):
                     inner, = lane.findall(".//Lanes[@id='sharedAutomation']/Points")
                     self.assertEqual(outer.find("Target").get("parameter"), strip.find("Pan" if pan else "Volume").get("id"))
                     self.assertEqual(inner.find("Target").get("parameter"), strip.find("Volume" if pan else "Pan").get("id"))
-                    if not routed:
-                        self.assertEqual([p.get("time") for p in outer.findall("RealPoint")], ["0", "0.5", "2.5"])
+                    self.assertEqual([p.get("time") for p in outer.findall("RealPoint")], ["0", "0.5", "2.5"])
                 _, again = convert(req, daw)
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     self.assertEqual(before.read("session.json"), after.read("session.json"))

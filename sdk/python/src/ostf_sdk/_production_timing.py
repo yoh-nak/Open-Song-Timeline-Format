@@ -112,22 +112,49 @@ def _lane_controls(track):
             if p.get("id") and (p.tag, p.get("unit")) in (("Pan", "normalized"), ("Volume", "decibel"))}
 
 
-def capture_shared_lanes(root):
+def _envelope_tree(node):
+    return (node.tag in ("Lanes", "Points") and node.find(".//RealPoint") is not None
+            and all(child.tag in ("Lanes", "Points", "Target", "RealPoint")
+                    and "track" not in child.attrib for child in node.iter()))
+
+
+def capture_shared_lanes(root, *, note_envelopes=False):
     """Save lexical clocks before expansion separates references by placement."""
     layouts = {}
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(lane.get("track") for lane in lanes)
+    note_tracks = {t.get("id") for t in root.findall("Structure/Track") if t.get("contentType") != "audio"}
+    referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
+    if not lanes:
+        return layouts
+    clock = root.find("Arrangement/Lanes").get("timeUnit", "beats")
     controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
                 for track in root.findall("Structure/Track")}
     owners = {key: (track, role) for track, mapping in controls.items() for key, role in mapping.items()}
     for lane in lanes:
         track = lane.get("track")
-        if not track or counts[track] != 1 or lane.find(".//Clip[@reference]") is None:
+        if not track or counts[track] != 1:
             continue
-        candidate = deepcopy(lane)
-        del candidate.attrib["track"]
-        if not _shared_lane(candidate):
-            continue
+        if track in note_tracks:
+            if not note_envelopes or lane.get("id") in referenced:
+                continue
+            # Keep generated note clips on their own clock. Only copy envelope subtrees.
+            candidate = ET.Element("Lanes")
+            for child in lane:
+                if _envelope_tree(child) and not any(n.get("id") in referenced for n in child.iter()):
+                    envelope = deepcopy(child)
+                    if lane.get("timeUnit", clock) == "seconds":
+                        envelope.attrib.setdefault("timeUnit", "seconds")
+                    candidate.append(envelope)
+            if not len(candidate):
+                continue
+        else:
+            if lane.find(".//Clip[@reference]") is None:
+                continue
+            candidate = deepcopy(lane)
+            del candidate.attrib["track"]
+            if not _shared_lane(candidate):
+                continue
         # Only absolute track envelopes can address a different channel.
         outer = {target for group in outer_lanes(candidate) for target in group.findall("Points/Target")}
         for target in candidate.iter("Target"):
@@ -155,9 +182,9 @@ def capture_layout(root):
 
 
 def describe_layout(layouts, regular, descriptors, report, warn):
-    groups = {}
+    groups, envelopes = {}, {}
     for key, group in layouts.items():
-        if key not in regular or not regular[key][1]:
+        if key not in regular or (not regular[key][1] and not _envelope_tree(group)):
             continue
         for target in group.iter("Target"):
             owner = target.attrib.pop("owner", None)
@@ -172,9 +199,18 @@ def describe_layout(layouts, regular, descriptors, report, warn):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 return
             file.set("path", "audio/"+source["sha256"]+".wav")
-        groups[regular[key][0]] = archive.tree(group)
-    if groups:
+        channel, audio = regular[key]
+        destination = groups if audio else envelopes
+        destination[channel] = archive.tree(group)
+    if groups or envelopes:
         snapshot = dict(sourceSha256=report["outputSha256"], groups=groups)
+        if envelopes:
+            snapshot["noteEnvelopes"] = envelopes
+            if len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384:
+                del snapshot["noteEnvelopes"]
+                warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                if not groups:
+                    return
         if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
             report["audioLayoutSnapshot"] = snapshot
         else:
@@ -184,8 +220,11 @@ def describe_layout(layouts, regular, descriptors, report, warn):
 def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, loop_snapshot=False, warp_snapshot=False):
     """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
-    require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "groups"}
-            and isinstance(snapshot["groups"], dict) and snapshot["groups"]
+    require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes"} == {"sourceSha256", "groups"}
+            and isinstance(snapshot["groups"], dict)
+            and ("noteEnvelopes" not in snapshot or
+                 (isinstance(snapshot["noteEnvelopes"], dict) and snapshot["noteEnvelopes"]))
+            and (snapshot["groups"] or snapshot.get("noteEnvelopes"))
             and len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384,
             "invalid", "LAYOUT_SNAPSHOT", path)
     digest = snapshot["sourceSha256"]
@@ -257,7 +296,33 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     arrangement = root.find("Arrangement/Lanes")
     expected_curves = curves(arrangement)
     generated = [(lane, c) for lane in arrangement.findall("Lanes") for c in lane.findall("Points")]
-    automation = False
+
+    def bind(original, lane, channel):
+        outer = {t for group_node in outer_lanes(original) for t in group_node.findall("Points/Target")}
+        for target in original.iter("Target"):
+            role, sep, owner = target.get("parameter", "").partition("@")
+            track = lane.get("track")
+            if sep:
+                require(target in outer and owner in strips and owner != channel,
+                        "unsupported", "LAYOUT_TARGET", path)
+                track = strips[owner][0]
+            parameter = _lane_controls(tracks[track]).get(role)
+            require(parameter is not None, "unsupported", "LAYOUT_TARGET", path)
+            target.set("parameter", parameter)
+            replaced.add(parameter)
+
+    envelopes = snapshot.get("noteEnvelopes", {})
+    automation = bool(envelopes)
+    by_track = {lane.get("track"): lane for lane in arrangement.findall("Lanes")}
+    for channel, item in envelopes.items():
+        require(channel in strips and channel not in targets and strips[channel][0] in by_track,
+                "invalid", "LAYOUT_CHANNEL", path)
+        original = decode(item)
+        require(original.tag == "Lanes" and not original.attrib and _envelope_tree(original),
+                "unsupported", "LAYOUT_ENVELOPE", path)
+        lane = by_track[strips[channel][0]]
+        bind(original, lane, channel)
+        lane.extend(list(original))
     playback = windows(root)
     for channel, item in snapshot["groups"].items():
         require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
@@ -275,18 +340,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             require(len(lane) == 1 + len(retained), "unsupported", "LAYOUT_LANE", path)
             if original.find(".//Points") is not None or retained:
                 automation = True
-                outer = {t for group_node in outer_lanes(original) for t in group_node.findall("Points/Target")}
-                for target in original.iter("Target"):
-                    role, sep, owner = target.get("parameter", "").partition("@")
-                    track = lane.get("track")
-                    if sep:
-                        require(target in outer and owner in strips and owner != channel,
-                                "unsupported", "LAYOUT_TARGET", path)
-                        track = strips[owner][0]
-                    parameter = _lane_controls(tracks[track]).get(role)
-                    require(parameter is not None, "unsupported", "LAYOUT_TARGET", path)
-                    target.set("parameter", parameter)
-                    replaced.add(parameter)
+                bind(original, lane, channel)
             if "timeUnit" in original.attrib:
                 lane.set("timeUnit", original.get("timeUnit"))
             lane[:] = list(original) + retained

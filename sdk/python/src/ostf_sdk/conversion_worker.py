@@ -113,6 +113,7 @@ def capabilities(large=False):
                 route["sharedAutomationLayouts"] = True
                 route["trackAutomationLayouts"] = True
                 route["nestedTrackAutomationLayouts"] = True
+                route["noteEnvelopeLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
                 route["sharedCurvePlacements"] = True

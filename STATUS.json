@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNoteEnvelopeLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "365a680e0560dc6d63e56b32b0edb5a87ccb6cd2",
+    "localImportZipSha256": "dd6841ecd6ca5b04ab79ea557bdb6a4b3c1d56ba96229f15d67d9405419f55af",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_timing.py, _production_daw.py and conversion_worker.py support noteEnvelopeLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Optional audioLayoutSnapshot.noteEnvelopes restores direct and nested note track curves while preserving generated note clocks. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocal dependencies and staged _stretch_v1.dll. 228 tests passed in three partitions without skips plus separate test_note_envelope_legacy_and_budget. test_note_envelope_layouts checks seconds, beats, injected clips, channel and timing errors. test_track_automation_layouts and test_nested_track_automation_layouts verify direct and nested routes, XSDs, exact session bytes. Capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py seconds_automation_fixture and track_curve_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "One lane per note track. Mixed child clip and envelope groups, rendering and mixed pan linearization excluded. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check mixed note clip and envelope child groups. Run python sdk/python/tests/test_conversion_worker.py Worker.test_note_envelope_layouts Worker.test_note_envelope_legacy_and_budget Worker.test_nested_track_automation_layouts."
+  },
   "conversionNestedTrackAutomationLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "20e1eca822231f89cc7114f944cea16dd575b2dc",

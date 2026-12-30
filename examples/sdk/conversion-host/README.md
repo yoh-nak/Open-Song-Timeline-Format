@@ -1361,13 +1361,35 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="note-envelope-layout"></a>
+#### Note track envelopes · 音符トラックの制御曲線 · Curvas de pistas de notas · 音符轨曲线
+
+- 日本語　音符トラック上で動かしたパンや音量を、別のトラックを制御する場合も元のレーンに戻します。秒指定は曲線側に残し、音符の拍位置を保ちます。クリップと曲線が混在する子レーンは対象外です。
+- English · Restore pan and volume on their source note track, including curves targeting another track. Seconds stay on the envelopes and notes retain their beat positions. Child groups mixing clips and curves are excluded.
+- Español · Las curvas vuelven a la pista de notas de origen aunque controlen otra pista. Se conservan los segundos de las curvas y los pulsos de las notas. Se excluyen los subgrupos que mezclan clips y curvas.
+- 中文　声像和音量曲线回到原音符轨，也可控制其他轨道。曲线按秒计时，音符保持原拍位。子组内混合片段与曲线时不恢复该子组。
+
+Check `noteEnvelopeLayouts` on the production import route. Use the [same options](#shared-automation-layout)
+and return the complete `report.audioLayoutSnapshot` to the same worker even when `groups` is empty.
+The optional `noteEnvelopes` map requires a single source lane per track. Keep the original OSTFP bytes.
+Rendering and `linearizeMixedPan` disable capture. The combined snapshot limit is 16 KiB.
+If note envelopes exceed the budget, check `LAYOUT_UNAVAILABLE` and retain the original DAWproject.
+
+| Fixture | Saved source | Export check |
+|---|---|---|
+| `seconds_automation_fixture(inherited=True)` | strip1, pan and gain | 0.5 and 2.5 s, notes in beats |
+| `track_curve_fixture(routed=True, nested=True)` | strip1 → Volume@strip3 | envelopes / control, 0, 0.5 and 2.5 s |
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_note_envelope_layouts Worker.test_track_automation_layouts Worker.test_nested_track_automation_layouts`.
+Check `restoredNoteEnvelopes` for the number of restored note lanes. The [tempo diagram](#track-automation-layout) still applies.
+
 <a id="nested-track-layout"></a>
 #### Nested envelopes · 入れ子の制御曲線 · Curvas anidadas · 嵌套曲线
 
-- 日本語　共有録音のレーン内にある制御曲線は、親レーンから秒単位の時刻を引き継ぎます。別トラックを制御する場合も、制御元が復元対象の共有録音なら元の階層に戻します。それ以外は制御先にまとめます。
-- English · Envelope groups inherit the parent clock. Cross-track curves from a restored shared WAV lane keep their source hierarchy. Other routed curves move to the owner.
-- Español · Las curvas heredan el reloj del grupo. Si parten de un carril WAV compartido restaurado, conservan su jerarquía aunque controlen otra pista. Las demás se guardan en el destino.
-- 中文　嵌套曲线继承父级时间单位。来自可恢复共享录音通道的跨轨曲线保留原有层级，其他跨轨曲线写入目标轨道。
+- 日本語　共有録音のレーン内にある制御曲線は、親レーンから秒単位の時刻を引き継ぎます。別トラックを制御する場合も、制御元が復元対象の共有録音か音符トラックなら元の階層に戻します。それ以外は制御先にまとめます。
+- English · Envelope groups inherit the parent clock. Cross-track curves from restored shared WAV or note lanes keep their source hierarchy. Other routed curves move to the owner.
+- Español · Las curvas heredan el reloj del grupo. Si parten de una pista restaurada de notas o WAV compartido, conservan su jerarquía aunque controlen otra pista. Las demás se guardan en el destino.
+- 中文　嵌套曲线继承父级时间单位。来自可恢复共享录音或音符轨的跨轨曲线保留原有层级，其他跨轨曲线写入目标轨道。
 
 Check `nestedTrackAutomationLayouts` on DAWproject import and use the [track options](#track-automation-layout).
 Use the same worker for export. Older workers can reject qualified targets.
@@ -1384,7 +1406,7 @@ The timing table below also applies to the nested example.
 <a id="track-automation-layout"></a>
 #### Track and clip automation · トラックとクリップの制御 · Automatización de pista y clip · 轨道和片段自动化
 
-- 日本語　共有クリップでパン、トラックで音量を動かす場合と、その逆に対応します。共有録音の復元範囲外からの制御は制御先に拍単位でまとめます。
+- 日本語　共有クリップでパン、トラックで音量を動かす場合と、その逆に対応します。復元範囲外からの制御は制御先に拍単位でまとめます。
 - English · Pair clip pan with track gain or vice versa. Curves from outside the restored layout move to the target in beats.
 - Español · Combine panorama del clip con ganancia de pista o viceversa. Las curvas externas al grupo restaurado se guardan en pulsos en el destino.
 - 中文　共享片段控制声像，轨道控制增益，也可反过来。恢复范围外的跨轨曲线按拍写入目标轨道。

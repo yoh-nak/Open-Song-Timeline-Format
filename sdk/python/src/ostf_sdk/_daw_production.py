@@ -135,7 +135,8 @@ def convert(req, data, budget, require):
     require(type(local_pan) is bool, "invalid", "OPTION", "/options/linearizeLocalPan")
     require(not local_pan or local_curves, "unsupported", "RESOLVE_LANE_AUTOMATION", "/options/resolveLaneAutomation")
     local_changes = {} if local_pan else None
-    shared_layouts = timing.capture_shared_lanes(root) if flatten and not printing else {}
+    shared_layouts = (timing.capture_shared_lanes(root, note_envelopes=local_curves and not linearize)
+                      if flatten and not printing else {})
     lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
