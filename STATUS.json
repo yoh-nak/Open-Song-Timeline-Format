@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedNoteReferencesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "c4747dcde537d1fc00cb8d567ae60ce28098477e",
+    "localImportZipSha256": "518393a4f4c01a2417f19ae7285ead02b34d2ac1a92ad5223aaf401d8ba35fdf",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_daw.py, _production_timing.py and conversion_worker.py support sharedNoteReferences on DAWproject 1.0 production import to OSTFP 1.2/2.0. Preserve direct shared beat notes and trimmed or looped placements via audioLayoutSnapshot.noteReferences and verify playback before export. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 234 tests passed in three partitions without skips. test_linked_note_layouts covers 24 combinations with both XSDs, exact score and session bytes, forward references, cross-track playback and modified cursors. test_linked_note_guards checks multiple placements, clipped sources, invalid positions, conflicting targets and injected data. Both capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py linked_note_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Requires intact source and direct beat lists. No restoration of nested or seconds-based references or trimmed sources. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check nested referenced placements and complete-source eligibility. Run python sdk/python/tests/test_conversion_worker.py Worker.test_linked_note_layouts Worker.test_linked_note_guards."
+  },
   "conversionSplitNoteEnvelopeLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b484e821e3212d53a97ac39cc87520cc6ec60fb6",

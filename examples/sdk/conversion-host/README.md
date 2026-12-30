@@ -1383,6 +1383,30 @@ For `mixed_note_envelope_fixture(nested=True, last=True)` the child lane is `phr
 A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With unmatched clip lists,
 keep the source for editing when `LAYOUT_UNAVAILABLE` reports flattening.
 
+<a id="linked-note-layout"></a>
+#### Shared notes · 音符の共有参照 · Notas compartidas · 共享音符
+
+- 日本語　同じ音符を複数のクリップで共有し、別トラックからも参照できます。参照先で再生範囲やループを指定できます。共有元の音符がすべて残る場合に限ります。元のファイルも保管してください。
+- English · Restore placements sharing one complete note source, including another track, playback offsets and loops. Keep the original file. A trimmed source cannot be recovered.
+- Español · Se recuperan referencias a una fuente completa de notas, incluso desde otra pista, con recortes y bucles de reproducción. Conserve el original. No se recuperan fuentes recortadas.
+- 中文　恢复对完整音符源的多处引用，包括跨轨、播放区间和循环。请保留原件。已裁剪的音符源无法恢复。
+
+Check `sharedNoteReferences` for DAWproject 1.0 → OSTFP 1.2/2.0. Use
+`--production-daw --resolve-clip-timing --resolve-notes --ppq 960` on import.
+OSTFP contains expanded playback. Keep `report.audioLayoutSnapshot` beside its exact bytes.
+For export use the same worker with `--production-daw --audio-layout-snapshot` and the compact JSON snapshot.
+Check `restoredNoteReferences` before applying. The mapping contains no replacement note data.
+
+| linked_note_fixture mode | Placement start (beats) | Source cursor (beats) | Loop (beats) |
+|---|---|---|---|
+| plain | 4 | 0 | — |
+| trim | 4 | 1.25 → 2 | — |
+| loop | 4 | 1.25 | 1.25 → 2.25 |
+
+The loop runs to the placement end. The SDK compares note gates on the session tick grid and checks note attributes after expansion.
+Only direct beat lists with an intact source qualify. Nested references, seconds and trimmed sources still require the original file.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_linked_note_layouts Worker.test_linked_note_guards`.
+
 <a id="split-note-layout"></a>
 #### Multiple note lists · 複数の音符群 · Varias listas de notas · 多组音符
 

@@ -1578,6 +1578,82 @@ class Worker(unittest.TestCase):
         self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
         self.assertNotIn("audioLayoutSnapshot", h["report"])
 
+    def test_linked_note_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        for fmt, forward, cross, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
+                (False, True), (False, True), ("plain", "trim", "loop")):
+            with self.subTest(fmt=fmt, forward=forward, cross=cross, mode=mode):
+                data = case.linked_note_fixture(forward=forward, cross=cross, mode=mode)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveNotes=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                row, = snap["noteReferences"]
+                self.assertEqual(row["target"][0], "strip2" if cross else "strip1")
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredNoteReferences"], 1)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def layout(z):
+                        project = ET.fromstring(z.read("project.xml"))
+                        key = project.find(".//Notes[@id='sharedNotes']")
+                        ref, = project.findall(".//Clip[@reference='sharedNotes']")
+                        self.assertEqual(len(ref), 0)
+                        return ([n.attrib for n in key], {k: ref.get(k) for k in
+                                ("playStart", "playStop", "loopStart", "loopEnd")})
+                    self.assertEqual(layout(source), layout(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+                row["cursor"]["playStart"] = "0.25"
+                self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+                row["target"] = row["source"]
+                self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
+
+    def test_linked_note_guards(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True))
+        trimmed, _ = convert(req, case.shared_note_fixture())
+        self.assertNotIn("noteReferences", trimmed["report"].get("audioLayoutSnapshot", {}))
+        model = worker.archive_model.unpack(case.linked_note_fixture(), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        ref = deepcopy(root.find(".//Clip[@reference='sharedNotes']"))
+        ref.attrib.update(time="0", duration="2")
+        root.findall("Arrangement/Lanes/Lanes/Clips")[1].append(ref)
+        model["project"] = worker.archive_model.tree(root)
+        h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        result, daw = convert(back, pack)
+        self.assertEqual(result["report"]["restoredNoteReferences"], 2)
+        with ZipFile(BytesIO(daw)) as z:
+            project = ET.fromstring(z.read("project.xml"))
+            self.assertEqual(len(project.findall(".//Clip[@reference='sharedNotes']")), 2)
+        refs = snap["noteReferences"]
+        refs.append(refs[0])
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
+        refs.pop()
+        refs[0]["target"][1] = -1
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        refs[0]["cursor"]["notes"] = []
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_REFERENCE")
+
     def test_split_note_envelope_layouts(self):
         import sys
         from itertools import product

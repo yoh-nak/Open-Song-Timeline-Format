@@ -146,6 +146,28 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def linked_note_fixture(*, forward=False, cross=False, mode="trim"):
+    """One intact note source and a beat-based placement on this or another track."""
+    data = shared_note_fixture(loop=mode == "loop")
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    first, other = root.findall("Arrangement/Lanes/Lanes/Clips")[:2]
+    source, ref = first[:2]
+    del source.attrib["playStart"], source.attrib["playStop"]
+    if mode == "plain":
+        del ref.attrib["playStart"], ref.attrib["playStop"]
+    if cross:
+        first.remove(ref)
+        other.append(ref)
+        if forward:
+            lane = root.find("Arrangement/Lanes")
+            lane[0], lane[1] = lane[1], lane[0]
+    elif forward:
+        first[0], first[1] = ref, source
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_note_fixture(*, score_only=False, nested=False, loop=False, forward=False):
     """Two placements of the same notes, one trimmed at the head, one at the tail."""
     from xml.etree import ElementTree as ET

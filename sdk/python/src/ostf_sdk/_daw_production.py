@@ -139,6 +139,8 @@ def convert(req, data, budget, require):
                       if flatten and not printing else {})
     lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
+    references = (timing.capture_note_references(root)
+                  if flatten and not printing and opts.get("resolveNotes") is True else [])
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
     if stops[1] or lane_count:
@@ -475,6 +477,7 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
+    timing.describe_note_references(references, regular, report, warn)
     if split_refs:
         report["splitLaneReferences"] = split_refs
         report["notPreserved"].append("shared editing across inherited lane clocks")

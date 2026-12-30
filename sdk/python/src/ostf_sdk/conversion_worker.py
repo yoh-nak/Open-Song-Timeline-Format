@@ -116,6 +116,7 @@ def capabilities(large=False):
                 route["noteEnvelopeLayouts"] = True
                 route["mixedNoteEnvelopeLayouts"] = True
                 route["multipleNoteGroupLayouts"] = True
+                route["sharedNoteReferences"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
                 route["sharedCurvePlacements"] = True

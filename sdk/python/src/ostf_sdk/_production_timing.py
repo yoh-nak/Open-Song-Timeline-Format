@@ -341,14 +341,133 @@ def describe_layout(layouts, regular, descriptors, report, warn, projected):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
 
 
+_CURSORS = {"playStart", "playStop", "loopStart", "loopEnd"}
+
+
+def capture_note_references(root):
+    """Index direct beat placements before detaching or trimming any references."""
+    lanes = root.findall("Arrangement/Lanes/Lanes")
+    counts = Counter(l.get("track") for l in lanes)
+    sources, placements = {}, []
+    for lane in lanes:
+        track = lane.get("track")
+        groups = lane.findall(".//Clips")
+        if (not track or counts[track] != 1 or len(groups) != 1 or groups[0] not in lane
+                or lane.find(".//Lanes/Notes") is not None or lane.find("Notes") is not None
+                or groups[0].get("timeUnit", "beats") != "beats" or "track" in groups[0].attrib):
+            continue
+        clips = [c for c in groups[0] if len(c) or "reference" in c.attrib]
+        for index, clip in enumerate(clips):
+            if clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib:
+                continue
+            notes = clip.find("Notes")
+            cursor = {k: clip.get(k) for k in sorted(_CURSORS) if k in clip.attrib}
+            if notes is not None and notes.get("id") and not cursor and len(notes):
+                if notes.get("timeUnit", "beats") == "beats" and "track" not in notes.attrib:
+                    end = Fraction(clip.get("duration"))
+                    if all(Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in notes):
+                        sources[notes.get("id")] = (track, index)
+            elif clip.get("reference"):
+                placements.append((track, index, clip.get("reference"), cursor))
+    return [(sources[key], (track, index), key, cursor)
+            for track, index, key, cursor in placements if key in sources]
+
+
+def describe_note_references(rows, regular, report, warn):
+    if not rows:
+        return
+    refs = []
+    for (source, i), (target, j), key, cursor in rows:
+        if source not in regular or target not in regular or regular[source][1] or regular[target][1]:
+            continue
+        refs.append(dict(source=[regular[source][0], i], target=[regular[target][0], j],
+                         id=key, cursor=cursor))
+    if not refs:
+        return
+    snapshot = dict(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
+    snapshot["noteReferences"] = refs
+    if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+        report["audioLayoutSnapshot"] = snapshot
+    else:
+        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+
+
+def _restore_note_references(rows, root, strips, targets, ppq, require, path):
+    from ._score_daw import note_stops
+
+    lanes = {l.get("track"): l for l in root.findall("Arrangement/Lanes/Lanes")}
+    clips = {}
+    for key, (track, _) in strips.items():
+        if key not in targets and track in lanes:
+            clips[key] = [c for c in lanes[track].findall("Clips/Clip") if c.find("Notes") is not None]
+
+    def lookup(pos):
+        require(isinstance(pos, list) and len(pos) == 2 and isinstance(pos[0], str)
+                and pos[0] in clips and type(pos[1]) is int and 0 <= pos[1] < len(clips[pos[0]]),
+                "invalid", "LAYOUT_NOTE_POSITION", path)
+        clip = clips[pos[0]][pos[1]]
+        require(not _CURSORS.intersection(clip.attrib), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+        return clip
+
+    sources, destinations = {}, {}
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == {"source", "target", "id", "cursor"}
+                and isinstance(row["id"], str) and row["id"] and isinstance(row["cursor"], dict)
+                and set(row["cursor"]) <= _CURSORS and all(isinstance(v, str) for v in row["cursor"].values()),
+                "invalid", "LAYOUT_NOTE_REFERENCE", path)
+        source, target = lookup(row["source"]), lookup(row["target"])
+        key = row["id"]
+        require(target not in destinations and source not in destinations and target not in sources
+                and source is not target and sources.get(source, key) == key,
+                "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+        sources[source] = key
+        destinations[target] = row
+    require(len(set(sources.values())) == len(sources), "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+    for source, key in sources.items():
+        source.find("Notes").set("id", key)
+    expected = []
+    for target, row in destinations.items():
+        expected.append(target.find("Notes"))
+        target[:] = []
+        target.set("reference", row["id"])
+        target.attrib.update(row["cursor"])
+
+    def verify():
+        # Replay only the affected placements after normal archive validation.
+        probe = ET.Element("Project")
+        probe.append(deepcopy(root.find("Transport")))
+        group = ET.SubElement(ET.SubElement(probe, "Arrangement"), "Clips")
+        group.extend(deepcopy(c) for c in (*sources, *destinations))
+        note_stops(probe, require)
+        archive.resolve_notes({}, probe, require)
+
+        def signature(events):
+            result = []
+            for n in events:
+                ticks = []
+                for name in ("time", "duration"):
+                    tick = Fraction(n.get(name))*ppq
+                    require(abs(round(tick)-tick) <= Fraction(1, 10**6),
+                            "unsupported", "LAYOUT_NOTE_REPLAY", path)
+                    ticks.append(round(tick))
+                result.append((ticks, {k: v for k, v in n.attrib.items() if k not in ("time", "duration")}))
+            return result
+
+        for before, clip in zip(expected, group[len(sources):], strict=True):
+            require(signature(before) == signature(clip.find("Notes")), "unsupported", "LAYOUT_NOTE_REPLAY", path)
+    return verify
+
+
 def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, loop_snapshot=False, warp_snapshot=False):
     """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
-    require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes"} == {"sourceSha256", "groups"}
+    require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes", "noteReferences"} == {"sourceSha256", "groups"}
             and isinstance(snapshot["groups"], dict)
             and ("noteEnvelopes" not in snapshot or
                  (isinstance(snapshot["noteEnvelopes"], dict) and snapshot["noteEnvelopes"]))
-            and (snapshot["groups"] or snapshot.get("noteEnvelopes"))
+            and ("noteReferences" not in snapshot or
+                 (isinstance(snapshot["noteReferences"], list) and snapshot["noteReferences"]))
+            and (snapshot["groups"] or snapshot.get("noteEnvelopes") or snapshot.get("noteReferences"))
             and len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384,
             "invalid", "LAYOUT_SNAPSHOT", path)
     digest = snapshot["sourceSha256"]
@@ -493,9 +612,18 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     for lane, curve in generated:
         if curve.find("Target").get("parameter") in replaced:
             lane.remove(curve)
+    verify_notes = None
+    if "noteReferences" in snapshot:
+        verify_notes = _restore_note_references(snapshot["noteReferences"], root, strips, targets, ppq, require, path)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
-    inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation))
+    if verify_notes:
+        from ._score_daw import note_stops
+        verify_notes()
+        # Follow the import order: resolve note playStop before generic loop timing.
+        note_stops(projected, require)
+    inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
+                   resolve_notes=bool(verify_notes))
     if automation:
         # Bound parameter IDs identify the actual owner regardless of display lane.
         require(curves(projected.find("Arrangement/Lanes")) == expected_curves,

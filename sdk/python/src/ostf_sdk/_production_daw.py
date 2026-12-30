@@ -509,6 +509,8 @@ def convert(req, data, score, path, budget, require):
         meta["report"]["restoredAudioLayouts"] = timing.restore_layout(
             opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require,
             strips=strips, loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
+        if "noteReferences" in opts["audioLayoutSnapshot"]:
+            meta["report"]["restoredNoteReferences"] = len(opts["audioLayoutSnapshot"]["noteReferences"])
         if "noteEnvelopes" in opts["audioLayoutSnapshot"]:
             meta["report"]["restoredNoteEnvelopes"] = len(opts["audioLayoutSnapshot"]["noteEnvelopes"])
     if "warpSnapshot" in opts:
