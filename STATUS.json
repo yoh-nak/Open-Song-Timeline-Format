@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedAutomationLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0a9ab2440c480f7b6f3b989636651578fe599b88",
+    "localImportZipSha256": "f049ddf5b90de8b56589cdb71e9ed44aec1a86da2cdc04dc79af786afd119140",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py support sharedAutomationLayouts from DAWproject 1.0 through OSTFP 1.2/2.0. Rebind local normalized Pan and dB Volume to the same track using audioLayoutSnapshot. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 222 passed without skips. Separate 3-test run includes test_shared_automation_and_warp and test_trimmed_single_layout_curve. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_shared_automation_layouts and test_shared_automation_layout_guards check 32 round trips with Project and MetaData XSDs, WAV bytes, local tree after target rebinding, exact session, changed points, interpolation and foreign targets. Static gain in pan-only trim compared within 1e-12 dB after amplitude conversion.",
+      "examples/sdk/conversion-host/check_production_daw.py mixed_lane_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Export restored one shared lane per fixture. Capability routes and example anchor checked."
+    ],
+    "limitations": "Single-track local automation only. No routing overrides or track-level curves in restored tree. Studio pins 6cd49f4f and still uses native MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Check coexistence with track-level automation and routing. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_automation_layouts Worker.test_shared_automation_layout_guards Worker.test_shared_automation_and_warp Worker.test_trimmed_single_layout_curve."
+  },
   "conversionSharedWarpLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "92545f1839fa4a117d185afd2595273e1ec35793",

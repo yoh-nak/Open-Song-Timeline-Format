@@ -110,6 +110,7 @@ def capabilities(large=False):
                 route["audioLayoutSnapshot"] = True
                 route["sharedAudioLayouts"] = True
                 route["sharedWarpLayouts"] = True
+                route["sharedAutomationLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
                 route["sharedCurvePlacements"] = True

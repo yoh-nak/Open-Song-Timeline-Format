@@ -86,8 +86,12 @@ def _shared_lane(lane):
         return False
     ids = {node.get("id"): node.tag for node in lane.iter() if node.get("id")}
     shared = False
+    local = set(lane.findall(".//Clip//Points"))
     for node in lane.iter():
-        if node.tag not in ("Lanes", "Clips", "Clip", "Audio", "File", "Warps", "Warp") or "track" in node.attrib:
+        if node.tag == "Points" and node not in local:
+            return False
+        if node.tag not in ("Lanes", "Clips", "Clip", "Audio", "File", "Warps", "Warp",
+                            "Points", "Target", "RealPoint") or "track" in node.attrib:
             return False
         if "reference" in node.attrib:
             kind = ids.get(node.get("reference"))
@@ -97,18 +101,35 @@ def _shared_lane(lane):
     return shared and lane.find(".//Audio") is not None
 
 
+def _lane_controls(track):
+    """Roles that survive a native session round trip without unit conversion."""
+    return {p.tag: p.get("id") for p in track.findall("Channel/*")
+            if p.get("id") and (p.tag, p.get("unit")) in (("Pan", "normalized"), ("Volume", "decibel"))}
+
+
 def capture_shared_lanes(root):
     """Save lexical clocks before expansion separates references by placement."""
     layouts = {}
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(lane.get("track") for lane in lanes)
+    controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
+                for track in root.findall("Structure/Track")}
     for lane in lanes:
         track = lane.get("track")
         if not track or counts[track] != 1 or lane.find(".//Clip[@reference]") is None:
             continue
         candidate = deepcopy(lane)
         del candidate.attrib["track"]
-        if _shared_lane(candidate):
+        if not _shared_lane(candidate):
+            continue
+        # Store roles instead of transient parameter IDs. Never rebind a
+        # reference to a parameter owned by another channel.
+        for target in candidate.iter("Target"):
+            role = controls.get(track, {}).get(target.get("parameter"))
+            if not role:
+                break
+            target.set("parameter", role)
+        else:
             layouts[track] = candidate
     return layouts
 
@@ -201,7 +222,23 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                              fade_in if i == 0 else 0, fade_out if i == len(parts)-1 else 0))
         return rows
 
-    checks = {}
+    def curves(lane):
+        rows = []
+        for curve in lane.findall("Points"):
+            points = []
+            unit = curve.get("unit")
+            for point in curve.findall("RealPoint"):
+                value = float(point.get("value"))
+                # Compare in session units, including the signed pan range.
+                if unit == "normalized":
+                    value = 2 * value - 1
+                points.append((grid(Fraction(point.get("time")) * ppq), value,
+                               point.get("interpolation", "linear")))
+            rows.append((curve.find("Target").get("parameter"), unit, points))
+        return sorted(rows)
+
+    tracks = {t.get("id"): t for t in root.findall("Structure/Track")}
+    checks, automation = {}, {}
     playback = windows(root)
     for channel, item in snapshot["groups"].items():
         require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
@@ -215,7 +252,18 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             require(not loop_snapshot, "unsupported", "LAYOUT_LOOP_CONFLICT", path)
             require(not warp_snapshot or original.find(".//Warps") is None,
                     "unsupported", "LAYOUT_WARP_CONFLICT", path)
-            require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
+            if original.find(".//Points") is not None:
+                track = lane.get("track")
+                controls = _lane_controls(tracks[track])
+                for target in original.iter("Target"):
+                    parameter = controls.get(target.get("parameter"))
+                    require(parameter is not None, "unsupported", "LAYOUT_TARGET", path)
+                    target.set("parameter", parameter)
+                automation[track] = curves(lane)
+                require(len(lane) == 1 + len(automation[track]) and automation[track],
+                        "unsupported", "LAYOUT_LANE", path)
+            else:
+                require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
             if "timeUnit" in original.attrib:
                 lane.set("timeUnit", original.get("timeUnit"))
             lane[:] = list(original)
@@ -224,7 +272,10 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             lane.remove(group)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
-    inspect_timing(projected, archive.step_clock, require, resolve=True)
+    inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation))
+    for track, expected in automation.items():
+        lanes = [l for l in projected.findall("Arrangement/Lanes/Lanes") if l.get("track") == track]
+        require(len(lanes) == 1 and curves(lanes[0]) == expected, "unsupported", "LAYOUT_AUTOMATION", path)
     playback = windows(projected)
     for key, expected in checks.items():
         groups = [g for lane in projected.findall("Arrangement/Lanes/Lanes") if lane.get("track") == key

@@ -1361,6 +1361,29 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-automation-layout"></a>
+#### Local automation on a shared recording · 共有録音のパンと音量 · Automatización de una grabación compartida · 共享录音的局部自动化
+
+- 日本語　共有録音のパンと音量を元のクリップ内に戻します。制御先の ID は書出先の同じトラックに合わせて付け直します。音量はデシベル指定に対応します。別トラックの制御や編集画面の連動動作は対象外です。
+- English · Restore pan and dB gain inside the shared clip. Target IDs are rebound to the same output track. Cross-track control and GUI editing are outside this check.
+- Español · Recupere el panorama y la ganancia en dB dentro del clip compartido. Los identificadores se asignan a la misma pista de salida. No se evalúan los controles entre pistas ni la edición en pantalla.
+- 中文　将声像和分贝增益还原到共享片段内。控制目标 ID 重新绑定到同一输出轨道。不涉及跨轨控制和界面联动编辑。
+
+Check `sharedAutomationLayouts` on DAWproject 1.0 → OSTFP 1.2/2.0.
+Import with `--production-daw --resolve-clip-timing --resolve-lane-automation --gain-automation --ppq 960`.
+Keep `report.audioLayoutSnapshot` beside the exact OSTFP. For export use
+`--production-daw --gain-automation --audio-layout-snapshot` followed by the compact JSON object.
+For three-point warps add `--split-warp-markers` on import and use the layout snapshot alone on export.
+
+| Snapshot Target.parameter | DAWproject unit | Session parameter | Peak in mixed_lane_fixture(relative=True) |
+|---|---|---|---|
+| Pan | normalized | pan | 0.5 at ticks 2400 and 6550 |
+| Volume | decibel | gainDb | −12 dB at ticks 2400 and 6550 |
+
+Both hold and linear curves are checked after expansion. A changed point, tick or interpolation can return `LAYOUT_AUTOMATION`.
+An unavailable destination control or foreign target returns `LAYOUT_TARGET`. Keep the original for unsupported lanes.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_automation_layouts Worker.test_shared_automation_layout_guards Worker.test_shared_automation_and_warp Worker.test_trimmed_single_layout_curve` with the SDK on PYTHONPATH. The pan-only trim test allows 1e-12 dB for static gain after conversion through linear amplitude. Automation points must match exactly.
+
 <a id="shared-warp-layout"></a>
 #### Shared warp maps · 伸縮点と共有参照 · Mapas de ajuste compartidos · 共享伸缩映射
 
@@ -1382,7 +1405,7 @@ Check `report.restoredAudioLayouts`. The 16 KiB snapshot limit applies. Use only
 
 `relative_warp_fixture(trim=True)` retains the source map while the second placement plays 4400 frames from frame 10000.
 Changing an interior marker or pitch policy can return `LAYOUT_REPLAY`. Nonintegral frame endpoints return `FRAME_GRID`.
-Shared tracks with local automation or routing overrides are outside this path.
+For clip-local curves see [shared automation](#shared-automation-layout). Routing overrides are outside this path.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_warp_layouts Worker.test_shared_warp_layout_guards Worker.test_shared_warp_and_native_layout` with the SDK on PYTHONPATH.
 
 <a id="shared-wav-layout"></a>

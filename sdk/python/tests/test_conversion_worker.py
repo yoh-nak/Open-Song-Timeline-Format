@@ -1407,6 +1407,141 @@ class Worker(unittest.TestCase):
         self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
         self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
 
+    def test_shared_automation_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+
+        def layout(source):
+            with ZipFile(BytesIO(source)) as z:
+                project = ET.fromstring(z.read("project.xml"))
+                lane = next(l for l in project.findall("Arrangement/Lanes/Lanes")
+                            if l.find(".//Clip[@reference='sharedCurves']") is not None)
+                track = lane.attrib.pop("track")
+                strip = project.find(f"Structure/Track[@id='{track}']/Channel")
+                roles = {strip.find(tag).get("id"): tag for tag in ("Pan", "Volume")}
+                for target in lane.iter("Target"):
+                    target.set("parameter", roles[target.get("parameter")])
+                return worker.archive_model.tree(lane), z.read(lane.find(".//File").get("path"))
+
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        for fmt, forward, relative, seconds, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"),
+                (False, True), (False, True), (False, True), ("linear", "hold")):
+            with self.subTest(fmt=fmt, forward=forward, relative=relative, seconds=seconds, mode=mode):
+                data = case.mixed_lane_fixture(forward=forward, relative=relative, seconds=seconds, mode=mode)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredAudioLayouts"], 1)
+                self.assertEqual(layout(data), layout(daw))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for source in (data, daw):
+                        with ZipFile(BytesIO(source)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_trimmed_single_layout_curve(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.mixed_lane_fixture(trim=True, mode="hold")
+        for index, role in enumerate(("Pan", "Volume")):
+            model = worker.archive_model.unpack(data, worker.require)
+            _, root = worker.archive_model.pack(model, worker.require)
+            local = root.find(".//Lanes[@id='sharedAutomation']")
+            local.remove(local.findall("Points")[1-index])
+            model["project"] = worker.archive_model.tree(root)
+            source, _ = worker.archive_model.pack(model, worker.require)
+            opts = dict(profile="production-daw-v1", gainAutomation=True)
+            req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                          resolveLaneAutomation=True))
+            h, pack = convert(req, source)
+            layout = h["report"]["audioLayoutSnapshot"]
+            back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=layout))
+            _, daw = convert(back, pack)
+            _, again = convert(req, daw)
+            with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                original = json.loads(before.read("session.json"))
+                restored = json.loads(after.read("session.json"))
+                # Static gain without a volume curve passes through linear amplitude.
+                if role == "Pan":
+                    for left, right in zip(original["channels"], restored["channels"], strict=True):
+                        self.assertAlmostEqual(left.pop("gainDb"), right.pop("gainDb"), delta=1e-12)
+                self.assertEqual(original, restored)
+            target = layout["groups"]["strip3"][2][0][2][0][2][0][2][0][2][0][1]
+            self.assertEqual(target["parameter"], role)
+            target["parameter"] = "Volume" if role == "Pan" else "Pan"
+            self.failure(back, pack, "unsupported", "LAYOUT_TARGET")
+
+    def test_shared_automation_and_warp(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.mixed_lane_fixture(relative=True, seconds=False)
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        clip = root.find(".//Clip[Audio]")
+        audio = clip[0]
+        clip.remove(audio)
+        clip.attrib.pop("playStart")
+        clip.set("contentTimeUnit", "beats")
+        warp = ET.SubElement(clip, "Warps", timeUnit="beats", contentTimeUnit="seconds")
+        warp.append(audio)
+        for at, frame in (("0", "0.125"), ("0.25", "0.25"), ("0.5", "0.625")):
+            ET.SubElement(warp, "Warp", time=at, contentTime=frame)
+        model["project"] = worker.archive_model.tree(root)
+        source, _ = worker.archive_model.pack(model, worker.require)
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                      splitWarpMarkers=True, resolveLaneAutomation=True))
+        h, pack = convert(req, source)
+        back = dict(opts, audioLayoutSnapshot=h["report"]["audioLayoutSnapshot"])
+        _, daw = convert(dict(source=req["target"], target=worker.DAW, options=back), pack)
+        with ZipFile(BytesIO(daw)) as z:
+            local = ET.fromstring(z.read("project.xml")).find(".//Lanes[@id='sharedAutomation']")
+            self.assertEqual(len(local.findall("Points")), 2)
+            self.assertEqual(len(local.findall("Clips/Clip/Warps/Warp")), 3)
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
+            self.assertEqual([r["sourceFrameCount"] for r in json.loads(after.read("session.json"))["audioRegions"]],
+                             [3000, 9000, 3000, 9000])
+
+    def test_shared_automation_layout_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                      resolveLaneAutomation=True))
+        h, pack = convert(req, case.mixed_lane_fixture(relative=True))
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        lane = snap["groups"]["strip3"]
+        curves = lane[2][0][2][0][2][0][2]
+        pan, gain = curves[:2]
+        self.assertEqual([c[2][0][1]["parameter"] for c in (pan, gain)], ["Pan", "Volume"])
+        for attrs, key, value in ((pan[2][2][1], "value", "0.625"), (gain[2][2][1], "value", "-9"),
+                                  (pan[2][2][1], "time", "0.5")):
+            old = attrs[key]
+            attrs[key] = value
+            self.failure(back, pack, "unsupported", "LAYOUT_AUTOMATION")
+            attrs[key] = old
+        for point in pan[2][1:]:
+            point[1]["interpolation"] = "hold"
+        self.failure(back, pack, "unsupported", "LAYOUT_AUTOMATION")
+        pan[2][0][1]["parameter"] = "pan-track1"
+        self.failure(back, pack, "unsupported", "LAYOUT_TARGET")
+
     def test_shared_warp_layouts(self):
         import sys
         from itertools import product
