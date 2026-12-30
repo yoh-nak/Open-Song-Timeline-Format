@@ -109,6 +109,7 @@ def capabilities(large=False):
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
                 route["sharedAudioLayouts"] = True
+                route["sharedWarpLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
                 route["sharedCurvePlacements"] = True

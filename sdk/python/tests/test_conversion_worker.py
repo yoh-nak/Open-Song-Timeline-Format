@@ -1407,6 +1407,113 @@ class Worker(unittest.TestCase):
         self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
         self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
 
+    def test_shared_warp_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True,
+                    splitWarpMarkers=True, resolveLaneAutomation=True)
+        for fmt, forward, preserve, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"), (False, True),
+                                                    (False, True), ("two", "three", "relative", "trim", "direct")):
+            with self.subTest(fmt=fmt, forward=forward, preserve=preserve, mode=mode):
+                if mode in ("relative", "trim"):
+                    data = case.relative_warp_fixture(forward=forward, trim=mode == "trim")
+                else:
+                    data = case.shared_warp_fixture(forward=forward, cross=True, markers=mode != "two")
+                model = worker.archive_model.unpack(data, worker.require)
+                _, root = worker.archive_model.pack(model, worker.require)
+                if preserve:
+                    root.find(".//Warps/Audio").set("algorithm", "stretch")
+                if mode == "direct":
+                    root.find(".//Warps").set("id", "sharedMap")
+                    root.find(".//Clip[@reference]").attrib.update(reference="sharedMap", duration="0.75")
+                model["project"] = worker.archive_model.tree(root)
+                source, _ = worker.archive_model.pack(model, worker.require)
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                h, pack = convert(req, source)
+                back = dict(profile=opts["profile"], audioLayoutSnapshot=h["report"]["audioLayoutSnapshot"])
+                result, daw = convert(dict(source=fmt, target=worker.DAW, options=back), pack)
+                self.assertEqual(result["report"]["restoredAudioLayouts"], 1)
+                def layout(data):
+                    with ZipFile(BytesIO(data)) as z:
+                        project = ET.fromstring(z.read("project.xml"))
+                        lane = next(l for l in project.findall("Arrangement/Lanes/Lanes") if l.find(".//Warps") is not None)
+                        lane.attrib.pop("track")
+                        return worker.archive_model.tree(lane), z.read(lane.find(".//File").get("path"))
+                self.assertEqual(layout(source), layout(daw))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+                    rows = json.loads(after.read("session.json"))["audioRegions"]
+                    self.assertEqual({r["pitchPolicy"] for r in rows}, {"preserve" if preserve else "followRate"})
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for data in (source, daw):
+                        with ZipFile(BytesIO(data)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_shared_warp_and_native_layout(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.shared_warp_fixture(), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        source = root.find(".//Clips[@id='sharedAudio']")
+        native = ET.SubElement(source, "Clip", time="1.5", duration="0.4",
+                               playStart="0.125", contentTimeUnit="seconds")
+        native.append(deepcopy(source.find("Clip/Warps/Audio")))
+        model["project"] = worker.archive_model.tree(root)
+        data, _ = worker.archive_model.pack(model, worker.require)
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, splitWarpMarkers=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, pack = convert(req, data)
+        back = dict(profile=opts["profile"], audioLayoutSnapshot=h["report"]["audioLayoutSnapshot"])
+        _, daw = convert(dict(source=req["target"], target=worker.DAW, options=back), pack)
+        with ZipFile(BytesIO(daw)) as z:
+            lane = ET.fromstring(z.read("project.xml")).find(".//Clips[@id='sharedAudio']")
+            self.assertEqual(worker.archive_model.tree(lane), worker.archive_model.tree(source))
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            self.assertEqual(before.read("session.json"), after.read("session.json"))
+            rows = json.loads(after.read("session.json"))["audioRegions"]
+            self.assertEqual([r["playbackMode"] for r in rows], ["fit", "fit", "native"] * 2)
+        # At 87.5 BPM, 0.4375 s would be 612.5 ticks at 960 PPQ.
+        native.set("duration", "0.4375")
+        model["project"] = worker.archive_model.tree(root)
+        off_grid, _ = worker.archive_model.pack(model, worker.require)
+        self.failure(req, off_grid, "unsupported", "OFF_GRID")
+
+    def test_shared_warp_layout_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, splitWarpMarkers=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, pack = convert(req, case.shared_warp_fixture())
+        layout = h["report"]["audioLayoutSnapshot"]
+        options = dict(profile=opts["profile"], audioLayoutSnapshot=layout, warpSnapshot=h["report"]["warpSnapshot"])
+        back = dict(source=req["target"], target=worker.DAW, options=options)
+        self.failure(back, pack, "unsupported", "LAYOUT_WARP_CONFLICT")
+        del options["warpSnapshot"]
+        warp = layout["groups"]["strip3"][2][0][2][0][2][0]
+        self.assertEqual(warp[0], "Warps")
+        for index, key, value in ((2, "contentTime", "0.4"), (2, "time", "0.2"), (0, "algorithm", "stretch")):
+            attrs = warp[2][index][1]
+            saved = dict(attrs)
+            attrs[key] = value
+            self.failure(back, pack, "unsupported", "LAYOUT_REPLAY")
+            attrs.clear()
+            attrs.update(saved)
+        trimmed, pack = convert(req, case.relative_warp_fixture(trim=True))
+        options["audioLayoutSnapshot"] = trimmed["report"]["audioLayoutSnapshot"]
+        points = options["audioLayoutSnapshot"]["groups"]["strip3"][2][0][2][0][2][0][2]
+        points[2][1]["time"] = "0.2"
+        self.failure(back, pack, "unsupported", "FRAME_GRID")
+
     def test_shared_audio_layouts(self):
         import sys
         from itertools import product

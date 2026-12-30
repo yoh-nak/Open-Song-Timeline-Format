@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedWarpLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "92545f1839fa4a117d185afd2595273e1ec35793",
+    "localImportZipSha256": "691817267fe45c744abd05ad512042dc0f21486254749a354e34c3905711b08b",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _production_daw.py and conversion_worker.py support sharedWarpLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore shared warp maps with audioLayoutSnapshot. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 219 passed without skips. Separate test_shared_warp_and_native_layout verified mixed native and fitted segments and OFF_GRID. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_shared_warp_layouts and test_shared_warp_layout_guards check 40 round trips with Project and MetaData XSDs, WAV bytes, exact local tree and session, pitch policy, direct references, trims, changed markers and conflicting snapshots.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_warp_fixture and relative_warp_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Export used audioLayoutSnapshot and restored one shared lane per fixture. Capability routes and example anchor checked."
+    ],
+    "limitations": "Self-contained single-track WAV lanes only. No track overrides, rendered audio or local automation in the restored tree. External linked editing unverified. Studio pins 6cd49f4f and still uses native MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Evaluate shared automation layouts against per-placement pan and gain. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_warp_layouts Worker.test_shared_warp_and_native_layout Worker.test_shared_warp_layout_guards."
+  },
   "conversionSharedAudioLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "6d935340b92f0d6d7fabce5a25907c401062532c",

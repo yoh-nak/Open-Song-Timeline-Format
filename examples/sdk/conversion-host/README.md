@@ -1361,6 +1361,30 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-warp-layout"></a>
+#### Shared warp maps · 伸縮点と共有参照 · Mapas de ajuste compartidos · 共享伸缩映射
+
+- 日本語　共有元の伸縮点と参照を残すには、取込時の `audioLayoutSnapshot` と変更前の OSTFP を一緒に保管します。書出前に、切り出し後の各区間で再生位置、音声フレーム、音高の保持設定を照合します。編集画面での連動動作は未検証です。
+- English · Keep `audioLayoutSnapshot` with the unchanged OSTFP to restore source markers and references. Export checks each visible segment’s position, source frames and pitch policy. Linked editing in a GUI remains untested.
+- Español · Conserve `audioLayoutSnapshot` con el OSTFP intacto para recuperar los marcadores y referencias. Se comprueban posición, fotogramas de audio y política de tono por tramo visible. La edición vinculada en pantalla sigue sin verificarse.
+- 中文　将 `audioLayoutSnapshot` 与未修改的 OSTFP 一同保存，以恢复原始伸缩点和引用。导出前逐段核对播放位置、音频帧和音高保持设置。尚未验证编辑器中的联动操作。
+
+Check `sharedWarpLayouts` on DAWproject 1.0 → OSTFP 1.2/2.0.
+Use `--production-daw --resolve-clip-timing --resolve-lane-automation --split-warp-markers --ppq 960`.
+For export use `--production-daw --audio-layout-snapshot` followed by the compact JSON from `report.audioLayoutSnapshot` in preview and commit.
+Check `report.restoredAudioLayouts`. The 16 KiB snapshot limit applies. Use only one mapping for a shared warp tree.
+
+| Export mapping | Result |
+|---|---|
+| `audioLayoutSnapshot` | Shared source, parent trims, original markers and references |
+| `warpSnapshot` | Joined visible segments as separate placements |
+| Both | `LAYOUT_WARP_CONFLICT` |
+
+`relative_warp_fixture(trim=True)` retains the source map while the second placement plays 4400 frames from frame 10000.
+Changing an interior marker or pitch policy can return `LAYOUT_REPLAY`. Nonintegral frame endpoints return `FRAME_GRID`.
+Shared tracks with local automation or routing overrides are outside this path.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_warp_layouts Worker.test_shared_warp_layout_guards Worker.test_shared_warp_and_native_layout` with the SDK on PYTHONPATH.
+
 <a id="shared-wav-layout"></a>
 #### Shared WAV layout · 共有録音の親子構造 · Jerarquía de grabaciones compartidas · 共享录音层级
 
@@ -1379,7 +1403,7 @@ The hold case contains only the first and last rows. For local curves see [clip 
 | `audioLoopSnapshot` | Two independent loops with playback cursors at frames 3000 and 6600 |
 | Neither | Five native regions |
 
-The shared lane must contain only local native WAV material without track overrides. The worker independently expands and compares playback before returning bytes. Changed OSTFP bytes give `LAYOUT_SOURCE`. A changed audible placement gives `LAYOUT_REPLAY`.
+This example uses local native WAV material without track overrides. For fitted regions see [shared warp maps](#shared-warp-layout). The worker independently expands and compares playback before returning bytes. Changed OSTFP bytes give `LAYOUT_SOURCE`. A changed audible placement gives `LAYOUT_REPLAY`.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_audio_layouts Worker.test_shared_layout_options Worker.test_shared_layout_guards` with the SDK on PYTHONPATH.
 
 <a id="placed-loops"></a>

@@ -81,19 +81,19 @@ def _plain_group(group):
 
 
 def _shared_lane(lane):
-    """Only local native WAV trees with a shared container and no track override."""
+    """Only local WAV trees with a shared container or warp map and no track override."""
     if lane.tag != "Lanes" or set(lane.attrib) - {"timeUnit"}:
         return False
     ids = {node.get("id"): node.tag for node in lane.iter() if node.get("id")}
     shared = False
     for node in lane.iter():
-        if node.tag not in ("Lanes", "Clips", "Clip", "Audio", "File") or "track" in node.attrib:
+        if node.tag not in ("Lanes", "Clips", "Clip", "Audio", "File", "Warps", "Warp") or "track" in node.attrib:
             return False
         if "reference" in node.attrib:
             kind = ids.get(node.get("reference"))
-            if kind not in ("Clips", "Lanes", "Audio"):
+            if kind not in ("Clips", "Lanes", "Audio", "Warps"):
                 return False
-            shared |= kind in ("Clips", "Lanes")
+            shared |= kind in ("Clips", "Lanes", "Warps")
     return shared and lane.find(".//Audio") is not None
 
 
@@ -145,8 +145,8 @@ def describe_layout(layouts, regular, descriptors, report, warn):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
 
 
-def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, loop_snapshot=False):
-    """Reproject the supplied grouping independently and compare every native window."""
+def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, loop_snapshot=False, warp_snapshot=False):
+    """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
     require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "groups"}
             and isinstance(snapshot["groups"], dict) and snapshot["groups"]
@@ -165,26 +165,44 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         node.extend(decode(x, depth+1) for x in item[2])
         return node
 
-    def frame_counts(project):
+    def windows(project):
         clips = list(project.iter("Clip"))
-        return {clips[w["clip"]]: w["frameCount"] for w in archive.audio_windows(project, require)}
+        return {clips[w["clip"]]: w for w in archive.audio_windows(project, require)}
 
-    def signature(group, frames):
+    def grid(value):
+        require(abs(round(value)-value) <= Fraction(1, 10**6), "unsupported", "LAYOUT_GRID", path)
+        return round(value)
+
+    def signature(group, playback):
         rows = []
         for clip in group:
-            audio = clip.find("Audio")
-            require(audio is not None and clip.get("contentTimeUnit") == "seconds"
+            warped = clip.find("Warps") is not None
+            audio = clip.find("Warps/Audio" if warped else "Audio")
+            require(audio is not None and clip.get("contentTimeUnit", "beats") == ("beats" if warped else "seconds")
                     and clip.get("fadeTimeUnit", "beats") == "beats" and group.get("timeUnit", "beats") == "beats",
                     "unsupported", "LAYOUT_CLIP", path)
             rate = int(audio.get("sampleRate"))
-            times = [Fraction(clip.get(k, "0"))*ppq for k in ("time", "duration", "fadeInTime", "fadeOutTime")]
-            times.append(Fraction(clip.get("playStart", "0"))*rate)
-            require(all(abs(round(t)-t) <= Fraction(1, 10**6) for t in times), "unsupported", "LAYOUT_GRID", path)
-            rows.append((audio.find("File").get("path"), rate, frames[clip], clip.get("enable") != "false", *map(round, times)))
+            start, length, fade_in, fade_out = (grid(Fraction(clip.get(k, "0")) * ppq)
+                                                for k in ("time", "duration", "fadeInTime", "fadeOutTime"))
+            window = playback[clip]
+            if warped:
+                # Compare each audible segment, including interior markers.
+                check_warp(clip, require, path, False, split=True)
+                parts = split_warp(clip, window, require, path)
+                mode = audio.get("algorithm", "repitch")
+            else:
+                grid(Fraction(clip.get("playStart", "0")) * rate)
+                parts = [window]
+                mode = "native"
+            edges = [start, *(grid(w["startBeat"] * ppq) for w in parts[1:]), start+length]
+            for i, part in enumerate(parts):
+                rows.append((audio.find("File").get("path"), rate, mode, clip.get("enable") != "false",
+                             edges[i], edges[i+1]-edges[i], part["startFrame"], part["frameCount"],
+                             fade_in if i == 0 else 0, fade_out if i == len(parts)-1 else 0))
         return rows
 
     checks = {}
-    frames = frame_counts(root)
+    playback = windows(root)
     for channel, item in snapshot["groups"].items():
         require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
         group = targets[channel]
@@ -192,9 +210,11 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         original = decode(item)
         shared = _shared_lane(original)
         require(shared or _plain_group(original), "unsupported", "LAYOUT_CLIP", path)
-        checks[lane.get("track")] = signature(group, frames)
+        checks[lane.get("track")] = signature(group, playback)
         if shared:
             require(not loop_snapshot, "unsupported", "LAYOUT_LOOP_CONFLICT", path)
+            require(not warp_snapshot or original.find(".//Warps") is None,
+                    "unsupported", "LAYOUT_WARP_CONFLICT", path)
             require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
             if "timeUnit" in original.attrib:
                 lane.set("timeUnit", original.get("timeUnit"))
@@ -205,11 +225,11 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     inspect_timing(projected, archive.step_clock, require, resolve=True)
-    frames = frame_counts(projected)
+    playback = windows(projected)
     for key, expected in checks.items():
         groups = [g for lane in projected.findall("Arrangement/Lanes/Lanes") if lane.get("track") == key
                   for g in lane.iter("Clips")]
-        require(groups and [row for group in groups for row in signature(group, frames)] == expected,
+        require(groups and [row for group in groups for row in signature(group, playback)] == expected,
                 "unsupported", "LAYOUT_REPLAY", path)
     return len(checks)
 
