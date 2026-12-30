@@ -1407,6 +1407,95 @@ class Worker(unittest.TestCase):
         self.failure(dict(req, options=dict(opts, resolveClipTiming=1)), data, "invalid", "OPTION")
         self.failure(dict(req, options=dict(opts, resolveClipTiming=False)), data, "unsupported", "CLIP")
 
+    def test_shared_audio_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True,
+                    resolveAudioLoops=True, resolveLaneAutomation=True)
+        for fmt, kind, forward, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"), ("Clips", "Lanes"),
+                                                (False, True), ("full", "trim", "skip", "reference")):
+            with self.subTest(fmt=fmt, kind=kind, forward=forward, mode=mode):
+                if mode == "reference":
+                    data = case.shared_audio_clock_fixture(kind=kind, forward=forward, reuse=True, stop=True)
+                else:
+                    data = case.placed_loop_fixture(kind=kind, forward=forward, trim=mode == "trim", skip=mode == "skip")
+                req = dict(source=worker.DAW, target=fmt, options=opts)
+                h, pack = convert(req, data)
+                snapshot = h["report"]["audioLayoutSnapshot"]
+                self.assertEqual(snapshot["groups"]["strip3"][0], "Lanes")
+                back = dict(profile=opts["profile"], audioLayoutSnapshot=snapshot)
+                info, daw = convert(dict(source=fmt, target=worker.DAW, options=back), pack)
+                self.assertEqual(info["report"]["restoredAudioLayouts"], 1)
+                def layout(source):
+                    with ZipFile(BytesIO(source)) as z:
+                        tree = ET.fromstring(z.read("project.xml"))
+                        group = tree.find(".//" + kind + "[@id='sharedAudio']")
+                        lane = next(n for n in tree.findall("Arrangement/Lanes/Lanes") if group in n)
+                        self.assertIsNotNone(lane.find(".//Clip[@reference='sharedAudio']"))
+                        lane.attrib.pop("track")
+                        return worker.archive_model.tree(lane), z.read(lane.find(".//File").get("path"))
+                self.assertEqual(layout(data), layout(daw))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+                if os.getenv("OSTF_DAWPROJECT_XSD"):
+                    from lxml import etree
+                    root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                    for source in (data, daw):
+                        with ZipFile(BytesIO(source)) as z:
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+
+    def test_shared_layout_options(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveAudioLoops=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, pack = convert(req, case.placed_loop_fixture(trim=True))
+        for key, clips, references, loops in ((None, 5, 0, 0), ("audioLoopSnapshot", 2, 0, 2),
+                                              ("audioLayoutSnapshot", 1, 1, 1)):
+            with self.subTest(key=key):
+                back = dict(profile=opts["profile"])
+                if key:
+                    back[key] = h["report"][key]
+                _, daw = convert(dict(source=req["target"], target=worker.DAW, options=back), pack)
+                with ZipFile(BytesIO(daw)) as z:
+                    tree = ET.fromstring(z.read("project.xml"))
+                    self.assertEqual(len(tree.findall(".//Clip[Audio]")), clips)
+                    self.assertEqual(len(tree.findall(".//Clip[@reference='sharedAudio']")), references)
+                    self.assertEqual(len(tree.findall(".//Clip[@loopStart]")), loops)
+                _, replayed = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(replayed)) as after:
+                    self.assertEqual(before.read("session.json"), after.read("session.json"))
+
+    def test_shared_layout_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", ppq=960, resolveClipTiming=True, resolveAudioLoops=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=opts)
+        h, pack = convert(req, case.placed_loop_fixture(trim=True))
+        snapshot = h["report"]["audioLayoutSnapshot"]
+        options = dict(profile=opts["profile"], audioLayoutSnapshot=snapshot)
+        back = dict(source=req["target"], target=worker.DAW, options=options)
+        _, other = convert(req, case.placed_loop_fixture())
+        self.failure(back, other, "stale", "LAYOUT_SOURCE")
+        options["audioLoopSnapshot"] = h["report"]["audioLoopSnapshot"]
+        self.failure(back, pack, "unsupported", "LAYOUT_LOOP_CONFLICT")
+        del options["audioLoopSnapshot"]
+        lane = snapshot["groups"]["strip3"]
+        parent = lane[2][1][2][0][1]
+        parent["playStart"] = "0.5"
+        self.failure(back, pack, "unsupported", "LAYOUT_REPLAY")
+        parent["reference"] = "outside"
+        self.failure(back, pack, "unsupported", "LAYOUT_CLIP")
+        parent["reference"] = "sharedAudio"
+        lane[2][0][1]["track"] = "other"
+        self.failure(back, pack, "unsupported", "LAYOUT_CLIP")
+
     def test_placed_audio_loops(self):
         import sys
         from itertools import product

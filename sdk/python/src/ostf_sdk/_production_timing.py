@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Exchange editable two-point source maps or explicitly print selected region edits."""
 from base64 import b64decode
+from collections import Counter
 from copy import deepcopy
 import json
 from fractions import Fraction
@@ -79,6 +80,39 @@ def _plain_group(group):
                 for node in group.iter()))
 
 
+def _shared_lane(lane):
+    """Only local native WAV trees with a shared container and no track override."""
+    if lane.tag != "Lanes" or set(lane.attrib) - {"timeUnit"}:
+        return False
+    ids = {node.get("id"): node.tag for node in lane.iter() if node.get("id")}
+    shared = False
+    for node in lane.iter():
+        if node.tag not in ("Lanes", "Clips", "Clip", "Audio", "File") or "track" in node.attrib:
+            return False
+        if "reference" in node.attrib:
+            kind = ids.get(node.get("reference"))
+            if kind not in ("Clips", "Lanes", "Audio"):
+                return False
+            shared |= kind in ("Clips", "Lanes")
+    return shared and lane.find(".//Audio") is not None
+
+
+def capture_shared_lanes(root):
+    """Save lexical clocks before expansion separates references by placement."""
+    layouts = {}
+    lanes = root.findall("Arrangement/Lanes/Lanes")
+    counts = Counter(lane.get("track") for lane in lanes)
+    for lane in lanes:
+        track = lane.get("track")
+        if not track or counts[track] != 1 or lane.find(".//Clip[@reference]") is None:
+            continue
+        candidate = deepcopy(lane)
+        del candidate.attrib["track"]
+        if _shared_lane(candidate):
+            layouts[track] = candidate
+    return layouts
+
+
 def capture_layout(root):
     layouts = {}
     for lane in root.findall("Arrangement/Lanes/Lanes"):
@@ -111,7 +145,7 @@ def describe_layout(layouts, regular, descriptors, report, warn):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
 
 
-def restore_layout(snapshot, data, root, model, targets, ppq, large, require):
+def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, loop_snapshot=False):
     """Reproject the supplied grouping independently and compare every native window."""
     path = "/options/audioLayoutSnapshot"
     require(isinstance(snapshot, dict) and set(snapshot) == {"sourceSha256", "groups"}
@@ -131,7 +165,11 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require):
         node.extend(decode(x, depth+1) for x in item[2])
         return node
 
-    def signature(group):
+    def frame_counts(project):
+        clips = list(project.iter("Clip"))
+        return {clips[w["clip"]]: w["frameCount"] for w in archive.audio_windows(project, require)}
+
+    def signature(group, frames):
         rows = []
         for clip in group:
             audio = clip.find("Audio")
@@ -142,26 +180,37 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require):
             times = [Fraction(clip.get(k, "0"))*ppq for k in ("time", "duration", "fadeInTime", "fadeOutTime")]
             times.append(Fraction(clip.get("playStart", "0"))*rate)
             require(all(abs(round(t)-t) <= Fraction(1, 10**6) for t in times), "unsupported", "LAYOUT_GRID", path)
-            rows.append((audio.find("File").get("path"), rate, clip.get("enable") != "false", *map(round, times)))
+            rows.append((audio.find("File").get("path"), rate, frames[clip], clip.get("enable") != "false", *map(round, times)))
         return rows
 
     checks = {}
+    frames = frame_counts(root)
     for channel, item in snapshot["groups"].items():
         require(channel in targets, "invalid", "LAYOUT_CHANNEL", path)
         group = targets[channel]
         lane = next(l for l in root.findall("Arrangement/Lanes/Lanes") if group in l)
         original = decode(item)
-        require(_plain_group(original), "unsupported", "LAYOUT_CLIP", path)
-        checks[lane.get("track")] = signature(group)
-        lane.insert(list(lane).index(group), original)
-        lane.remove(group)
+        shared = _shared_lane(original)
+        require(shared or _plain_group(original), "unsupported", "LAYOUT_CLIP", path)
+        checks[lane.get("track")] = signature(group, frames)
+        if shared:
+            require(not loop_snapshot, "unsupported", "LAYOUT_LOOP_CONFLICT", path)
+            require(len(lane) == 1, "unsupported", "LAYOUT_LANE", path)
+            if "timeUnit" in original.attrib:
+                lane.set("timeUnit", original.get("timeUnit"))
+            lane[:] = list(original)
+        else:
+            lane.insert(list(lane).index(group), original)
+            lane.remove(group)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     inspect_timing(projected, archive.step_clock, require, resolve=True)
+    frames = frame_counts(projected)
     for key, expected in checks.items():
         groups = [g for lane in projected.findall("Arrangement/Lanes/Lanes") if lane.get("track") == key
-                  for g in lane.findall("Clips")]
-        require(len(groups) == 1 and signature(groups[0]) == expected, "unsupported", "LAYOUT_REPLAY", path)
+                  for g in lane.iter("Clips")]
+        require(groups and [row for group in groups for row in signature(group, frames)] == expected,
+                "unsupported", "LAYOUT_REPLAY", path)
     return len(checks)
 
 

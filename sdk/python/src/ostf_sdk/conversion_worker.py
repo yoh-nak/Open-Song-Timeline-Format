@@ -108,6 +108,7 @@ def capabilities(large=False):
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
+                route["sharedAudioLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
                 route["sharedCurvePlacements"] = True

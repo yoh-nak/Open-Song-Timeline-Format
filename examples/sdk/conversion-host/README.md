@@ -1361,6 +1361,27 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="shared-wav-layout"></a>
+#### Shared WAV layout · 共有録音の親子構造 · Jerarquía de grabaciones compartidas · 共享录音层级
+
+- 日本語　同じ録音を複数の位置で連動編集するには、取込時の `audioLayoutSnapshot` と変更前の OSTFP を一緒に保管します。書き戻すと、親クリップで切り出した範囲、共有元の ID、参照が復元されます。編集ソフト上の連動動作は未検証です。
+- English · Keep `audioLayoutSnapshot` with the exact OSTFP to restore the parent trim, shared source ID and references. Linked edits in an external editor remain untested.
+- Español · Guarde `audioLayoutSnapshot` junto al OSTFP sin cambios para recuperar el recorte del clip padre, el identificador de origen y las referencias. Falta comprobar la edición vinculada en otros programas.
+- 中文　将 `audioLayoutSnapshot` 与未修改的 OSTFP 一同保存，以恢复父片段裁剪、共享源 ID 和引用。尚未在外部编辑器中验证联动编辑。
+
+1. Check `sharedAudioLayouts`. Import DAWproject 1.0 into OSTFP 1.2/2.0 with `--production-daw --resolve-clip-timing --resolve-audio-loops --resolve-lane-automation --ppq 960`.
+2. Keep `report.audioLayoutSnapshot` outside the OSTFP. A mapped channel can contain a `Lanes` tree. The 16 KiB compact JSON limit still applies.
+3. Export with `--production-daw --audio-layout-snapshot` followed by the compact JSON object in preview and commit. Check `report.restoredAudioLayouts`. Passing an additional loop snapshot returns `LAYOUT_LOOP_CONFLICT` for shared lanes.
+
+| Export option | `placed_loop_fixture(trim=True)` |
+|---|---|
+| `audioLayoutSnapshot` | One shared source and a parent reference with `playStart=0.71875` beats |
+| `audioLoopSnapshot` | Two independent loops with playback cursors at frames 3000 and 6600 |
+| Neither | Five native regions |
+
+The shared lane must contain only local native WAV material without track overrides. The worker independently expands and compares playback before returning bytes. Changed OSTFP bytes give `LAYOUT_SOURCE`. A changed audible placement gives `LAYOUT_REPLAY`.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_audio_layouts Worker.test_shared_layout_options Worker.test_shared_layout_guards` with the SDK on PYTHONPATH.
+
 <a id="placed-loops"></a>
 #### Nested WAV loops · 入れ子の録音ループ · Bucles WAV anidados · 嵌套录音循环
 

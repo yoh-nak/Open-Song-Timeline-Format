@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedAudioLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "6d935340b92f0d6d7fabce5a25907c401062532c",
+    "localImportZipSha256": "0d36378c77ec8f1d3764563e10712c68ff59acf2aedf6a4ac5e689085dfcfa1d",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _production_daw.py, _daw_production.py and conversion_worker.py support sharedAudioLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore shared WAV trees with audioLayoutSnapshot. No release.",
+    "checks": [
+      "Windows x64 Python worker with staged _stretch_v1.dll, 216 passed without skips. Separate test_shared_layout_options verified three export choices. 13 catalog tests passed. sdk/python/tests/test_conversion_worker.py test_shared_audio_layouts and test_shared_layout_guards check 32 round trips with Project and MetaData XSDs, WAV bytes, exact local tree and session, stale source, changed playback, external reference, track override and conflicting snapshots.",
+      "examples/sdk/conversion-host/check_production_daw.py placed_loop_fixture, 4 inputs in both directions via temporary Studio tests/sdk_conversion.py harness and C++20 client. All 8 OSTFP 2.0/DAWproject outputs per host matched SDK bytes or SHA-256. Export used audioLayoutSnapshot and restored one shared lane per fixture. Capability routes and example anchor checked."
+    ],
+    "limitations": "Self-contained single-track native WAV lanes only. No Warps, track overrides, rendered audio or local automation in the restored tree. External linked editing unverified. Studio pins 6cd49f4f and still uses native MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Evaluate shared warp layouts against per-placement frame replay. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_shared_audio_layouts Worker.test_shared_layout_options Worker.test_shared_layout_guards."
+  },
   "conversionPlacedAudioLoopsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "d6d6a5409613ff055f365bbfd71072b1c3d127bb",

@@ -135,6 +135,7 @@ def convert(req, data, budget, require):
     require(type(local_pan) is bool, "invalid", "OPTION", "/options/linearizeLocalPan")
     require(not local_pan or local_curves, "unsupported", "RESOLVE_LANE_AUTOMATION", "/options/resolveLaneAutomation")
     local_changes = {} if local_pan else None
+    shared_layouts = timing.capture_shared_lanes(root) if flatten and not printing else {}
     lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
@@ -142,6 +143,7 @@ def convert(req, data, budget, require):
     if stops[1] or lane_count:
         model["project"] = archive.tree(root)
     layouts = timing.capture_layout(root) if flatten else {}
+    layouts.update(shared_layouts)
     expand_audio = opts.get("resolveAudioLoops", False)
     require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     timing_info = {}
