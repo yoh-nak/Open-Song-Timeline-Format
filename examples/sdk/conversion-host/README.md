@@ -1364,10 +1364,10 @@ The hold case contains only the first and last rows. For local curves see [clip 
 <a id="mixed-note-layout"></a>
 #### Notes and automation in one child lane · 子レーンの音符と制御曲線 · Notas y curvas en un subgrupo · 子轨音符与曲线
 
-- 日本語　音符クリップ一覧の位置と曲線の順序を保存します。音符はOSTFPから生成します。複数の一覧がある場合は配置を復元できないため、警告を確認してください。
-- English · Restore one inline note list in its original order among curves. Notes come from OSTFP. Multiple lists produce a layout warning.
-- Español · Se conserva la posición de una lista de clips entre las curvas. Las notas proceden del OSTFP. Varias listas generan un aviso.
-- 中文　恢复单个音符片段列表与曲线的原有顺序。音符来自 OSTFP。多个列表会触发布局警告。
+- 日本語　音符クリップ一覧の位置と曲線の順序を保存します。音符はOSTFPから生成します。複数の一覧は下記の照合条件を確認してください。
+- English · Restore one inline note list in its original order among curves. Notes come from OSTFP. See the matching rules for multiple lists.
+- Español · Se conserva la posición de una lista de clips entre las curvas. Las notas proceden del OSTFP. Consulte los criterios para varias listas.
+- 中文　恢复单个音符片段列表与曲线的原有顺序。音符来自 OSTFP。多个列表的匹配规则见下文。
 
 Check `mixedNoteEnvelopeLayouts` and use the [note envelope options](#note-envelope-layout).
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_note_envelope_layouts Worker.test_mixed_note_envelope_guards`.
@@ -1380,8 +1380,29 @@ For `mixed_note_envelope_fixture(nested=True, last=True)` the child lane is `phr
 | Clips | NoteGroup | beats |
 
 `NoteGroup` is an empty snapshot marker. It never enters project.xml.
-A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With multiple clip lists,
+A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With unmatched clip lists,
 keep the source for editing when `LAYOUT_UNAVAILABLE` reports flattening.
+
+<a id="split-note-layout"></a>
+#### Multiple note lists · 複数の音符群 · Varias listas de notas · 多组音符
+
+- 日本語　同じ子レーン内や隣り合う子レーンの音符クリップ一覧を分けて復元します。拍単位の音符とクリップを順に照合し、末尾の空白区間も確認します。区切りが一致しないときは原本を残してください。
+- English · Restore separate inline clip lists inside one child lane or across siblings. Match beat-based clips and notes in order, including a final empty interval. Keep the original if boundaries differ.
+- Español · Se recuperan listas en un mismo subgrupo o en grupos hermanos. Se cotejan en orden los clips y las notas en pulsos, incluido el intervalo vacío final. Conserve el original si los límites difieren.
+- 中文　恢复同一子轨或相邻子轨内的多个片段列表。按顺序核对以拍为单位的片段与音符，包括末尾空白区间。分界不符时请保留原件。
+
+Check `multipleNoteGroupLayouts` and use the [note envelope options](#note-envelope-layout) with the same worker.
+In `split_note_envelope_fixture(siblings=True)` the automation stays in the first child lane.
+
+| Lane | Clip starts (beats) | Clip durations (beats) | Note keys |
+|---|---|---|---|
+| phraseControls | 0 | 3 | 60 |
+| secondPhrase | 4, 7 | 3, 1 | 61, empty |
+
+The SDK stores counts and digests in the empty placement slots. No notes are copied from the snapshot.
+Only nested inline lists with notes are eligible. References, loop and trim cursors and track overrides are excluded.
+Check `LAYOUT_UNAVAILABLE` before accepting a flattened import. A changed partition can return `LAYOUT_NOTE_GROUP` on export.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_split_note_envelope_layouts Worker.test_mixed_note_envelope_guards`.
 
 <a id="note-envelope-layout"></a>
 #### Note track envelopes · 音符トラックの制御曲線 · Curvas de pistas de notas · 音符轨曲线

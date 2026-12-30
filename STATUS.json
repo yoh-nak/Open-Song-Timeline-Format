@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSplitNoteEnvelopeLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b484e821e3212d53a97ac39cc87520cc6ec60fb6",
+    "localImportZipSha256": "5ff345fe132b3528e22094c63bbc13fca81d97da5b3c7b5e3c246e161f555f1a",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_timing.py and conversion_worker.py support multipleNoteGroupLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Ordered note lists on same or sibling child lanes are matched to the score projection before capture and checked against generated clips on export. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocal dependencies and staged _stretch_v1.dll. 232 tests passed in three partitions without skips. test_split_note_envelope_layouts covers 32 order, clock, grouping, edition and interpolation combinations with both XSDs and exact score and session bytes. test_mixed_note_envelope_guards checks reordered partitions, invalid sizes and unrepresentable empty intervals. Both import capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py split_note_envelope_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Multiple mixed lists must be inline, beat-based and nested. No referenced clips, loop cursors or track overrides for this layout. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check mixed direct and nested note lists and shared note references. Run python sdk/python/tests/test_conversion_worker.py Worker.test_split_note_envelope_layouts Worker.test_mixed_note_envelope_guards."
+  },
   "conversionMixedNoteEnvelopeLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b55fc354df46dd1d7e5bf6f979b32232df13ff2f",

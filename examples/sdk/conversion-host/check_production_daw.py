@@ -276,6 +276,24 @@ def local_seconds_fixture(*, inherited=True, mode="linear"):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def split_note_envelope_fixture(*, inherited=True, mode="linear", siblings=False, last=False):
+    """Two inline beat lists share a track and a trailing empty interval."""
+    from xml.etree import ElementTree as ET
+    data = mixed_note_envelope_fixture(inherited=inherited, mode=mode, last=last)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    group = lane.find("Lanes")
+    clips = group.find("Clips")
+    clips.set("timeUnit", "beats")
+    dest = ET.SubElement(lane, "Lanes", id="secondPhrase") if siblings else group
+    second = ET.SubElement(dest, "Clips", timeUnit="beats")
+    second.extend(list(clips)[1:])
+    del clips[1:]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def mixed_note_envelope_fixture(*, inherited=True, mode="linear", nested=False, last=False):
     """One note group and two curves, optionally inside two levels of lanes."""
     from xml.etree import ElementTree as ET

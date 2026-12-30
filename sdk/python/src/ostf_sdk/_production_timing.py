@@ -119,36 +119,89 @@ def _envelope_tree(node):
 
 
 def _note_layout(node):
-    """A single empty slot may stand for the SDK-generated beat-based note group."""
+    """Slots carry placement constraints, never note content."""
     slots = node.findall(".//NoteGroup")
     if not slots:
         return _envelope_tree(node)
-    if len(slots) != 1 or slots[0].attrib or len(slots[0]):
-        return False
-    parent = next((p for p in node.iter("Lanes") if slots[0] in p), None)
-    if parent is None or parent is node:
-        return False
+    nested = {slot for lane in node.findall(".//Lanes") for slot in lane.findall("NoteGroup")}
+    for slot in slots:
+        if len(slot) or slot not in nested:
+            return False
+        if len(slots) == 1:
+            if slot.attrib:
+                return False
+        elif (set(slot.attrib) != {"count", "sha256"} or not 1 <= len(slot.get("count")) <= 5
+              or not slot.get("count").isascii() or not slot.get("count").isdigit()
+              or slot.get("count").startswith("0") or len(slot.get("sha256")) != 64):
+            return False
     return all(n.tag in ("Lanes", "Points", "Target", "RealPoint", "NoteGroup")
                and "track" not in n.attrib for n in node.iter()) and node.find(".//RealPoint") is not None
 
 
-def _mixed_note_child(lane):
-    """Avoid assigning clips to a subgroup when their origin would be ambiguous."""
+def _note_partition(clips, ppq):
+    """Identify an ordered run in the session tick grid, independent of XML formatting."""
+    digest = sha256()
+    for clip in clips:
+        rows = []
+        # Projected score data is already encoded as archive trees.
+        _, attrs, children = archive.tree(clip) if isinstance(clip, ET.Element) else clip
+        for node in (attrs, *(note[1] for notes in children for note in notes[2])):
+            if node.get("time") is None or node.get("duration") is None:
+                return None
+            rows.append([round(Fraction(node.get(k)) * ppq) for k in ("time", "duration")]
+                        + [node.get("key"), node.get("channel"), node.get("enable", "true")])
+        digest.update(json.dumps(rows, separators=(",", ":")).encode())
+    return dict(count=str(len(clips)), sha256=digest.hexdigest())
+
+
+def _mixed_note_children(lane, clock, referenced, ppq):
     groups = lane.findall(".//Clips")
-    if len(groups) != 1 or groups[0] in lane or lane.find(".//Notes/Note") is None:
-        return None
+    if not groups or lane.find(".//Notes/Note") is None:
+        return {}
     if any(n.tag not in ("Lanes", "Clips", "Clip", "Notes", "Note", "Points", "Target", "RealPoint")
-           or "track" in n.attrib or "reference" in n.attrib for child in lane for n in child.iter()):
-        return None
-    if any(n.tag not in ("Clips", "Clip", "Notes", "Note") for n in groups[0].iter()):
-        return None
-    if len(lane.findall(".//Notes")) != len(groups[0].findall(".//Notes")):
-        return None
-    return next((child for child in lane.findall("Lanes")
-                 if groups[0] in child.iter("Clips") and child.find(".//Points") is not None), None)
+           or "track" in n.attrib or "reference" in n.attrib or n.get("id") in referenced
+           for child in lane for n in child.iter()):
+        return {}
+    if any(n.tag not in ("Clips", "Clip", "Notes", "Note") for g in groups for n in g.iter()):
+        return {}
+    if len(lane.findall(".//Notes")) != sum(len(g.findall(".//Notes")) for g in groups):
+        return {}
+    children = {c: {} for c in lane.findall("Lanes") if c.find(".//Clips") is not None}
+    if not children or any(g in lane for g in groups) or not any(
+            c.find(".//Points") is not None for c in children):
+        return {}
+    if len(groups) == 1:
+        return children
+
+    # Only inline, beat-based lists with one generated clip per source clip.
+    # An empty duration marker is permitted only at the very end.
+    def visit(node, inherited):
+        unit = node.get("timeUnit", inherited)
+        for sub in node:
+            if sub.tag == "Lanes":
+                yield from visit(sub, unit)
+            elif sub.tag == "Clips":
+                yield sub, sub.get("timeUnit", unit)
+
+    for child, partitions in children.items():
+        for group, unit in visit(child, lane.get("timeUnit", clock)):
+            if unit != "beats" or group.find("Clip/Notes/Note") is None:
+                return {}
+            for clip in group:
+                if not len(clip) and group is groups[-1] and clip is group[-1]:
+                    continue
+                if (clip.find("Notes/Note") is None or clip.get("contentTimeUnit", "beats") != "beats"
+                        or clip[0].get("timeUnit", "beats") != "beats"
+                        or set(clip.attrib) & {"playStart", "playStop", "loopStart", "loopEnd"}):
+                    return {}
+            attrs = _note_partition(group, ppq)
+            if not attrs:
+                return {}
+            partitions[group] = attrs
+    return children
 
 
-def capture_shared_lanes(root, *, note_envelopes=False, issues=None):
+def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
     """Save lexical clocks before expansion separates references by placement."""
     layouts = {}
     lanes = root.findall("Arrangement/Lanes/Lanes")
@@ -169,9 +222,9 @@ def capture_shared_lanes(root, *, note_envelopes=False, issues=None):
             if not note_envelopes or lane.get("id") in referenced:
                 continue
             candidate = ET.Element("Lanes")
-            mixed = _mixed_note_child(lane)
+            mixed = _mixed_note_children(lane, clock, referenced, ppq)
             for index, child in enumerate(lane):
-                eligible = (child is mixed or _envelope_tree(child)) and not any(
+                eligible = (child in mixed or _envelope_tree(child)) and not any(
                     n.get("id") in referenced for n in child.iter())
                 if (not eligible and issues is not None and child.tag == "Lanes"
                         and child.find(".//Clips") is not None and child.find(".//Points") is not None):
@@ -179,11 +232,12 @@ def capture_shared_lanes(root, *, note_envelopes=False, issues=None):
                                        path=f"/project/Arrangement/Lanes/{lane_index}/{index}"))
                 if eligible:
                     envelope = deepcopy(child)
-                    if child is mixed:
+                    if child in mixed:
                         # The snapshot carries placement only, never authored notes.
-                        slot = envelope.find(".//Clips")
-                        slot.clear()
-                        slot.tag = "NoteGroup"
+                        for source, slot in zip(child.iter("Clips"), envelope.findall(".//Clips"), strict=True):
+                            slot.clear()
+                            slot.tag = "NoteGroup"
+                            slot.attrib.update(mixed[child].get(source, {}))
                     if lane.get("timeUnit", clock) == "seconds":
                         envelope.attrib.setdefault("timeUnit", "seconds")
                     candidate.append(envelope)
@@ -222,11 +276,40 @@ def capture_layout(root):
     return layouts
 
 
-def describe_layout(layouts, regular, descriptors, report, warn):
+def _partition_matches(slots, clips, ppq):
+    offset = 0
+    for slot in slots:
+        size = int(slot.get("count"))
+        part = clips[offset:offset+size]
+        if len(part) != size or _note_partition(part, ppq) != slot.attrib:
+            return False
+        offset += size
+    return offset == len(clips)
+
+
+def _projected_clips(project, regular):
+    """The score writer emits one lane per regular track in Structure order."""
+    def children(node, tag):
+        return [child for child in node[2] if child[0] == tag]
+
+    arrangement, = children(project, "Arrangement")
+    lanes, = children(arrangement, "Lanes")
+    return {key: children(lane, "Clips")[0] for key, lane in zip(regular, children(lanes, "Lanes"), strict=True)}
+
+
+def describe_layout(layouts, regular, descriptors, report, warn, projected):
     groups, envelopes = {}, {}
+    projected_groups = None
     for key, group in layouts.items():
         if key not in regular or (not regular[key][1] and not _note_layout(group)):
             continue
+        slots = group.findall(".//NoteGroup")
+        if len(slots) > 1:
+            if projected_groups is None:
+                projected_groups = _projected_clips(projected["project"], regular)
+            if not _partition_matches(slots, projected_groups[key][2], report["ppq"]):
+                warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                continue
         for target in group.iter("Target"):
             owner = target.attrib.pop("owner", None)
             if owner is not None:
@@ -363,16 +446,24 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 "unsupported", "LAYOUT_ENVELOPE", path)
         lane = by_track[strips[channel][0]]
         bind(original, lane, channel)
-        slot = original.find(".//NoteGroup")
-        if slot is not None:
+        slots = original.findall(".//NoteGroup")
+        if slots:
             groups = lane.findall("Clips")
             require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
                     "unsupported", "LAYOUT_NOTE_GROUP", path)
-            group = groups[0]
-            group.set("timeUnit", "beats")
-            parent = next(p for p in original.iter("Lanes") if slot in p)
-            parent[list(parent).index(slot)] = group
-            lane.remove(group)
+            generated_group = groups[0]
+            if len(slots) > 1:
+                require(_partition_matches(slots, generated_group, ppq), "unsupported", "LAYOUT_NOTE_GROUP", path)
+            offset = 0
+            for slot in slots:
+                count = int(slot.get("count")) if len(slots) > 1 else len(generated_group)
+                clips = generated_group[offset:offset+count]
+                slot.tag = "Clips"
+                slot.attrib = {"timeUnit": "beats"}
+                slot.extend(clips)
+                offset += count
+            require(offset == len(generated_group), "unsupported", "LAYOUT_NOTE_GROUP", path)
+            lane.remove(generated_group)
         lane.extend(list(original))
     playback = windows(root)
     for channel, item in snapshot["groups"].items():

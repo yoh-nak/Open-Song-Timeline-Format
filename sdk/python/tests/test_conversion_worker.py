@@ -1547,18 +1547,71 @@ class Worker(unittest.TestCase):
         children[0][2].append(["Note", {"key": "62"}, []])
         self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
 
+        data = case.split_note_envelope_fixture()
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back["options"]["audioLayoutSnapshot"] = snap
+        slots = [n for n in snap["noteEnvelopes"]["strip1"][2][0][2] if n[0] == "NoteGroup"]
+        self.assertEqual([n[1]["count"] for n in slots], ["1", "2"])
+        slots[0][1], slots[1][1] = slots[1][1], slots[0][1]
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        slots[0][1]["count"] = "0"
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
         model = worker.archive_model.unpack(data, worker.require)
         _, root = worker.archive_model.pack(model, worker.require)
         group = root.find(".//Lanes[@id='phraseControls']")
-        clips = group.find("Clips")
-        second = ET.SubElement(group, "Clips", timeUnit="beats")
-        second.extend(list(clips)[1:])
-        del clips[1:]
+        clips, second = group.findall("Clips")
+        # An empty final interval that overlaps the notes is not regenerated.
+        second[-1].set("time", "4")
+        model["project"] = worker.archive_model.tree(root)
+        changed, _ = worker.archive_model.pack(model, worker.require)
+        h, _ = convert(req, changed)
+        self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+        self.assertNotIn("audioLayoutSnapshot", h["report"])
+        second[-1].set("time", "7")
+        second.insert(0, clips[0])
+        del clips[0]
+        ET.SubElement(clips, "Clip", time="0", duration="0.5")
         model["project"] = worker.archive_model.tree(root)
         ambiguous, _ = worker.archive_model.pack(model, worker.require)
         h, _ = convert(req, ambiguous)
         self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
         self.assertNotIn("audioLayoutSnapshot", h["report"])
+
+    def test_split_note_envelope_layouts(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        for fmt, inherited, mode, siblings, last in product(("ostfp@1.2.0", "ostfp@2.0.0"),
+                (False, True), ("hold", "linear"), (False, True), (False, True)):
+            with self.subTest(fmt=fmt, inherited=inherited, mode=mode, siblings=siblings, last=last):
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                                                                       resolveLaneAutomation=True))
+                data = case.split_note_envelope_fixture(inherited=inherited, mode=mode, siblings=siblings, last=last)
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def layout(z):
+                        lane = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes/Lanes")
+                        return [(g.get("id"), [n.tag for n in g],
+                                 [[(c.get("time"), c.get("duration"), [n.attrib for n in c.iter("Note")])
+                                   for c in group] for group in g.findall("Clips")],
+                                 [p.attrib for p in g.iter("RealPoint")]) for g in lane]
+                    self.assertEqual(layout(source), layout(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
 
     def test_note_envelope_layouts(self):
         import sys

@@ -135,7 +135,7 @@ def convert(req, data, budget, require):
     require(type(local_pan) is bool, "invalid", "OPTION", "/options/linearizeLocalPan")
     require(not local_pan or local_curves, "unsupported", "RESOLVE_LANE_AUTOMATION", "/options/resolveLaneAutomation")
     local_changes = {} if local_pan else None
-    shared_layouts = (timing.capture_shared_lanes(root, note_envelopes=local_curves and not linearize, issues=issues)
+    shared_layouts = (timing.capture_shared_lanes(root, ppq, note_envelopes=local_curves and not linearize, issues=issues)
                       if flatten and not printing else {})
     lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
@@ -474,7 +474,7 @@ def convert(req, data, budget, require):
         report["gainCurves"] = sum(row["target"]["parameter"] == "gainDb" for row in automation)
         report["panCurves"] -= report["gainCurves"]
     if layouts:
-        timing.describe_layout(layouts, regular, descriptors, report, warn)
+        timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
     if split_refs:
         report["splitLaneReferences"] = split_refs
         report["notPreserved"].append("shared editing across inherited lane clocks")
