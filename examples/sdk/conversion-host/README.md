@@ -1408,15 +1408,15 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note
 <a id="mixed-reference-branches"></a>
 #### Mixed notes · 直書きと参照の混在 · Notas mixtas · 混合音符
 
-- 日本語　親クリップの中で共有フレーズと直接書いた音符を併用できます。直接書いたクリップは先頭から末尾まで少なくとも一度再生される必要があります。復元時はその回のスコアから音符を読み取ります。完全な再生がない場合は原本を残してください。
-- English · Keep a shared phrase alongside locally written notes. Each inline clip must play in full at least once. Export takes events from that score visit. Retain the original if no complete pass exists.
-- Español · Combine una frase compartida con notas propias. Cada clip local debe sonar completo al menos una vez. La exportación lee las notas de esa pasada. Conserve el original si falta una pasada completa.
-- 中文　共享乐句可与直接写入的音符并存。每个内嵌片段必须至少完整播放一次。导出时从该次播放的乐谱读取音符。若无完整播放，请保留原件。
+- 日本語　共有フレーズと直接書いた音符を同じ親クリップに配置できます。親が再生範囲を制限する場合は下の表を参照してください。
+- English · Place shared phrases alongside inline notes. See the table below for trimmed parents.
+- Español · Combine frases compartidas y notas propias. Consulte la tabla para los recortes.
+- 中文　共享乐句和内嵌音符可共用父片段。裁剪时请参阅下表。
 
 Check `mixedReferenceBranches` on DAWproject 1.0 import to OSTFP 1.2 or 2.0.
 Use the [shared note options](#linked-note-layout) and return the snapshot unchanged.
-Use plain beat-based `Notes` without attributes or clip cursors. The snapshot stores an
-`InlineNotes` visit index only. It is never written into DAWproject XML.
+Use plain beat-based `Notes` without attributes or clip cursors. For a complete pass the snapshot stores an
+`InlineNotes` visit index. It is never written into DAWproject XML.
 
 | mixed_branch_fixture | Expanded visits | Restored reference clips |
 |---|---:|---:|
@@ -1425,6 +1425,27 @@ Use plain beat-based `Notes` without attributes or clip cursors. The snapshot st
 | window="head" | partial inline clip | LAYOUT_UNAVAILABLE |
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_reference_branches Worker.test_mixed_reference_guards`.
+
+<a id="partial-note-visits"></a>
+#### Partial visits · 部分再生からの復元 · Pasadas parciales · 部分播放
+
+- 日本語　`partialInlineVisits` が有効なら、全音符がそれぞれ一度でも最初から最後まで再生されれば、別々の回から元の位置に戻せます。常に途中で切れる音符や一度も鳴らない音符がある場合は原本を保持してください。
+- English · With `partialInlineVisits`, recover each complete gate from its first intact occurrence. Keep the original if a note is always cut or never reached.
+- Español · Con `partialInlineVisits` se recupera cada nota de su primera pasada completa. Conserve el original si alguna nota siempre queda cortada u oculta.
+- 中文　启用 `partialInlineVisits` 后，从各音符首次完整播放的位置恢复音符。若有音符始终被截断或隐藏，请保留原件。
+
+Use the [mixed note options](#mixed-reference-branches). Keep the snapshot unchanged.
+`partial_note_fixture()` plays the later note first. The worker reads both gates from OSTFP.
+Offsets and positions are in beats. Visits and ordinals start at zero.
+
+| Original onset · 元の位置 · Inicio · 起点 | Visit · 再生回 · Pasada · 播放次序 | Local onset | Offset | Duration |
+|---:|---:|---:|---:|---:|
+| 0.125 | 3 | 0.125 | 0 | 0.25 |
+| 0.625 | 1 | 0.125 | 0.5 | 0.25 |
+
+A missing intact gate produces `LAYOUT_UNAVAILABLE`. A repeated selection produces
+`LAYOUT_NOTE_POSITION`. The worker checks the reconstructed selections and lane playback
+before returning bytes. Run `python sdk/python/tests/test_conversion_worker.py Worker.test_partial_note_visits Worker.test_partial_note_guards`.
 
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
@@ -1468,7 +1489,7 @@ For `placed_note_fixture(depth=2, seconds=True)` the tempo changes from 120 to 8
 
 The reference starts at beat 4. Export replays the normalized lane and compares note gates and placement at session PPQ.
 A shifted parent that changes playback returns `LAYOUT_NOTE_REPLAY`. Empty end markers remain on a separate beat list.
-Keep the original for trimmed sources, inline clips without a complete visit or notes timed internally in seconds.
+Keep the original for trimmed sources, inline notes never played in full or notes timed internally in seconds.
 
 <a id="linked-note-layout"></a>
 #### Shared notes · 音符の共有参照 · Notas compartidas · 共享音符

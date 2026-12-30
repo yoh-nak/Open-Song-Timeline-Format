@@ -1591,7 +1591,10 @@ class Worker(unittest.TestCase):
     def test_branched_note_layouts(self):
         self.check_branched_note_layouts(False)
 
-    def check_branched_note_layouts(self, mixed):
+    def test_partial_note_visits(self):
+        self.check_branched_note_layouts(True, partial=True)
+
+    def check_branched_note_layouts(self, mixed, partial=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1599,19 +1602,23 @@ class Worker(unittest.TestCase):
         opts = dict(profile="production-daw-v1")
         for fmt, cross, forward, distinct, window, seconds in product(
                 ("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), (False, True), (True,) if mixed else (False, True),
-                (None, "tail", "loop") if mixed else (None, "head", "tail", "loop"), (False, True)):
+                (("trim", "split") if partial else (None, "tail", "loop") if mixed
+                 else (None, "head", "tail", "loop")), (False, True)):
             with self.subTest(fmt=fmt, cross=cross, forward=forward, distinct=distinct, window=window, seconds=seconds):
                 fixture = case.mixed_branch_fixture if mixed else case.branched_note_fixture
-                data = fixture(forward=forward, cross=cross, distinct=distinct,
-                               depth=2 if seconds else 1, seconds=seconds,
-                               mode="loop" if window == "loop" else "trim", window=window)
+                args = dict(forward=forward, cross=cross, depth=2 if seconds else 1, seconds=seconds)
+                if partial:
+                    data = case.partial_note_fixture(split=window == "split", **args)
+                else:
+                    data = fixture(**args, distinct=distinct, mode="loop" if window == "loop" else "trim",
+                                   window=window)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                                                                       resolveNotes=True))
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = snap["noteReferences"]
                 self.assertEqual(len(row["bindings"]), 2 if distinct and not mixed else 1)
-                self.assertEqual(row["visits"], 7 if window == "loop" else 2)
+                self.assertEqual(row["visits"], {"loop": 7, "split": 4}.get(window, 2))
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], 1 if mixed else 2)
@@ -1634,6 +1641,44 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_partial_note_guards(self):
+        import sys
+        from copy import deepcopy
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True))
+        h, pack = convert(req, case.partial_note_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        picks = snap["noteReferences"][0]["branch"][2][0][2][1][2][0][2]
+        self.assertEqual([p[1]["visit"] for p in picks], ["3", "1"])
+        picks.append(deepcopy(picks[0]))
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        picks.pop()
+        picks[0][1]["ordinal"] = "2"
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        picks[0][1]["ordinal"] = "0"
+        picks[0][1]["offset"] = "NaN"
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_BRANCH")
+        picks[0][1]["offset"] = "0.125"
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        picks.pop(0)
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        for onset, duration in (("0.125", "0.5"), ("0", "0.125")):
+            model = worker.archive_model.unpack(case.partial_note_fixture(split=False), worker.require)
+            _, root = worker.archive_model.pack(model, worker.require)
+            # First case is further shortened at the tail. Second case hides the first event.
+            notes = root.find(".//Clip[@name='Counter']/Notes")
+            notes[0].attrib.update(time=onset, duration=duration)
+            if onset != "0":
+                notes[1].set("duration", "0.375")
+            model["project"] = worker.archive_model.tree(root)
+            h, _ = convert(req, worker.archive_model.pack(model, worker.require)[0])
+            self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+            self.assertNotIn("noteReferences", h["report"].get("audioLayoutSnapshot", {}))
 
     def test_mixed_reference_guards(self):
         import sys

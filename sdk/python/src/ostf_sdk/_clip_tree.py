@@ -171,7 +171,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             elif item.tag in ("Lanes", "Clips", "Notes"):
                 yield from lists(item, node.get("track", track), path, window)
 
-    intact = {}
+    windows = {}
 
     def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
         nonlocal remaining
@@ -352,8 +352,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     limit = min(offset+length, Fraction(stop)) if stop is not None else offset+length
                     trim_notes(copy, offset, limit, counts)
             result.append(copy)
-            if note_spans is not None and parents and child.tag == "Notes" and not offset and length == duration:
-                intact[result] = clip
+            if note_spans is not None and parents and child.tag == "Notes" and not ref:
+                windows[result] = (clip, offset, length)
             if local_seconds and child.tag == "Warps":
                 resolve_warp(result, offset, length, path)
             out.append(result)
@@ -381,9 +381,15 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                 for result in out[before:]:
                     if result.find("Notes") is None:
                         continue
-                    leaf = intact.pop(result, None)
-                    if leaf is not None and not note_spans[leaf][1]:
-                        note_spans[leaf] = (note_index + count, 1)
+                    window = windows.pop(result, None)
+                    if window is not None:
+                        leaf, offset, length = window
+                        index = note_index + count
+                        if not offset and length == Fraction(leaf.get("duration", "0")):
+                            if not note_spans[leaf][1]:
+                                note_spans[leaf] = (index, 1)
+                        elif not note_spans[leaf][1]:
+                            note_spans.setdefault((leaf, "windows"), []).append((index, offset, length))
                     count += 1
                 note_spans[clip] = (note_index, count)
                 note_index += count

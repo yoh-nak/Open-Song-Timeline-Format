@@ -146,6 +146,32 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def partial_note_fixture(*, split=True, **options):
+    """Two intact gates inside one trimmed pass or opposite halves of a loop."""
+    from copy import deepcopy
+    from fractions import Fraction
+    model = worker.archive_model.unpack(mixed_branch_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    parent = next(c for c in root.iter("Clip") if c.find("Clips") is not None
+                  and c.find(".//Clip[@name='Counter']") is not None)
+    parent.set("playStart", "2" if split else "1.625")
+    if split:
+        parent.attrib.update(loopStart="1", loopEnd="2.5")
+    length = Fraction("1.5" if split else "0.75")
+    if options.get("seconds"):
+        to_beat, clock = worker.archive_model.step_clock(root)
+        at = Fraction(parent.get("time"))
+        length = clock(to_beat(at) + length) - at
+    parent.set("duration", str(float(length)))
+    notes = parent.find(".//Clip[@name='Counter']/Notes")
+    notes[0].set("duration", "0.25")
+    second = deepcopy(notes[0])
+    second.attrib.update(time="0.625", key="73")
+    notes.append(second)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def mixed_branch_fixture(**options):
     """A direct beat clip alongside a shared reference."""
     from copy import deepcopy

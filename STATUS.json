@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPartialInlineVisitsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "94559f907a85ddeac687fceeff4be7a7760e1620",
+    "localImportZipSha256": "bec2772b4a1800cf73f12a35f1b48e38d4baf79de8ca7139ce86975339d2009b",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py and conversion_worker.py support partialInlineVisits on DAWproject 1.0 production import to OSTFP 1.2/2.0. Rebuild inline notes from individual complete gates in separate passes. Recompute visit selection and compare playback before export. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 244 tests passed in three partitions without skips. test_partial_note_visits checks 32 trimmed and split cases with both XSDs and exact score/session bytes. test_partial_note_guards checks missing and always shortened gates, duplicate and forged selections. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py partial_note_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Beat-based inline notes without leaf cursors. Every gate needs one uncut pass. Decimal second conversions allow 1e-13 beat endpoint noise, followed by lane replay at tick precision. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check inline playStart and playStop under a parent loop. Run python sdk/python/tests/test_conversion_worker.py Worker.test_partial_note_visits Worker.test_partial_note_guards."
+  },
   "conversionMixedReferenceBranchesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "03ea0f308d4f0ef7aa71b1950b2a3aa2553a62f8",

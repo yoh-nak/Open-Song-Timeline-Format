@@ -4,6 +4,7 @@ from base64 import b64decode
 from collections import Counter
 from copy import deepcopy
 import json
+import re
 from fractions import Fraction
 from hashlib import sha256
 from xml.etree import ElementTree as ET
@@ -460,6 +461,60 @@ def capture_note_references(root):
     return rows
 
 
+def _inline_slot(leaf, spans, start, count):
+    """Prefer the old full-visit encoding. Otherwise locate every uncut gate."""
+    index, full = spans[leaf]
+    if full and start <= index < start + count:
+        return ET.Element("InlineNotes", visit=str(index - start))
+    events = []
+    for n in leaf[0]:
+        onset = Fraction(n.get("time"))
+        events.append((onset, onset + Fraction(n.get("duration"))))
+    # resolve_notes sorts by clipped onset, retaining source order on ties.
+    # Decimal seconds at tempo boundaries may miss a beat by a fraction of a tick.
+    epsilon = Fraction(1, 10**13)
+    picks = [None] * len(events)
+    for index, left, length in spans.get((leaf, "windows"), ()):
+        if not start <= index < start + count or not 0 <= left < 10**12:
+            return None
+        right = left + length
+        visible = sorted((max(left, a), i) for i, (a, b) in enumerate(events) if a < right and b > left)
+        for ordinal, (_, i) in enumerate(visible):
+            a, b = events[i]
+            if picks[i] is None and left <= a + epsilon and b <= right + epsilon:
+                picks[i] = ET.Element("Pick", visit=str(index - start), ordinal=str(ordinal),
+                                      offset=beat(left.numerator, left.denominator))
+    if not picks or None in picks:
+        return None
+    slot = ET.Element("InlineNotes")
+    slot.extend(picks)
+    return slot
+
+
+def _read_picks(slot, visits, lookup, used, require, path):
+    notes = ET.Element("Notes")
+    selected = set()
+    for pick in slot:
+        attrs = pick.attrib
+        require(pick.tag == "Pick" and not len(pick) and set(attrs) == {"visit", "ordinal", "offset"}
+                and all(len(attrs[k]) <= 9 and attrs[k].isascii() and attrs[k].isdigit()
+                        for k in ("visit", "ordinal"))
+                and re.fullmatch(r"[0-9]{1,12}[.][0-9]{1,18}", attrs["offset"]),
+                "invalid", "LAYOUT_NOTE_BRANCH", path)
+        index, ordinal = int(attrs["visit"]), int(attrs["ordinal"])
+        require(index < visits and index not in used and (index, ordinal) not in selected,
+                "invalid", "LAYOUT_NOTE_POSITION", path)
+        events = lookup(index)
+        require(ordinal < len(events), "invalid", "LAYOUT_NOTE_POSITION", path)
+        selected.add((index, ordinal))
+        note = deepcopy(events[ordinal])
+        onset = Fraction(note.get("time")) + Fraction(attrs["offset"])
+        note.set("time", beat(onset.numerator, onset.denominator))
+        notes.append(note)
+    used.update(i for i, _ in selected)
+    return notes
+
+
 def describe_note_references(rows, regular, report, warn, note_spans):
     if not rows:
         return
@@ -480,12 +535,13 @@ def describe_note_references(rows, regular, report, warn, note_spans):
                     or not count or not all(leaf in note_spans for leaf, _ in cursor)):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
-            inline = [note_spans[leaf][0] for leaf, ref in cursor if ref is None]
-            if any(i is None or not j <= i < j + count for i in inline):
+            inline = [_inline_slot(leaf, note_spans, j, count) for leaf, ref in cursor if ref is None]
+            if None in inline:
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
-            for slot, i in zip(extra["branch"].iter("InlineNotes"), inline, strict=True):
-                slot.set("visit", str(i - j))
+            for slot, source in zip(extra["branch"].iter("InlineNotes"), inline, strict=True):
+                slot.attrib.update(source.attrib)
+                slot.extend(source)
             extra["branch"] = archive.tree(extra["branch"])
             refs.append(dict(target=[regular[target][0], j], visits=count, bindings=bindings, **extra))
             continue
@@ -560,6 +616,11 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 if leaf.get("reference"):
                     continue
                 slot = leaf[0]
+                if len(slot) and not slot.attrib:
+                    leaf[0] = _read_picks(slot, row["visits"],
+                                          lambda i: lookup([channel, start + i]).find("Notes"),
+                                          used, require, path)
+                    continue
                 value = slot.get("visit", "")
                 require(not len(slot) and set(slot.attrib) == {"visit"} and len(value) <= 9
                         and value.isascii() and value.isdigit() and str(int(value)) == value,
@@ -853,13 +914,21 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     branch_leaves = []
     inline_leaves = []
+    slots = {}
     if verify_notes:
         if any("branch" in row for row in snapshot["noteReferences"]):
-            for clip in projected.findall("Arrangement/Lanes/Lanes/Clips/Clip"):
-                leaves = _branch_leaves(clip)
-                if len(leaves) > 1 and any(n.get("reference") for n in leaves):
-                    branch_leaves.extend(leaves)
-                    inline_leaves.extend(n for n in leaves if not n.get("reference"))
+            for row in snapshot["noteReferences"]:
+                if "branch" in row:
+                    channel, start = row["target"]
+                    slots[strips[channel][0], start] = [
+                        archive.tree(n) for n in decode(row["branch"]).iter("InlineNotes")
+                    ]
+            for lane in projected.findall("Arrangement/Lanes/Lanes"):
+                for clip in lane.findall("Clips/Clip"):
+                    leaves = _branch_leaves(clip)
+                    if len(leaves) > 1 and any(n.get("reference") for n in leaves):
+                        branch_leaves.extend(leaves)
+                        inline_leaves.append((lane.get("track"), clip, [n for n in leaves if not n.get("reference")]))
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
@@ -867,7 +936,13 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
                    resolve_notes=bool(verify_notes), note_spans=spans)
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
-    require(all(spans[n][1] for n in inline_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
+    for track, clip, leaves in inline_leaves:
+        require(clip in spans, "unsupported", "LAYOUT_NOTE_REPLAY", path)
+        start, count = spans[clip]
+        actual = [_inline_slot(n, spans, start, count) for n in leaves]
+        require(None not in actual and slots.pop((track, start), None) == [archive.tree(n) for n in actual],
+                "unsupported", "LAYOUT_NOTE_REPLAY", path)
+    require(not slots, "unsupported", "LAYOUT_NOTE_REPLAY", path)
     if verify_notes:
         verify_notes(projected)
     if automation:
