@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedSecondGatesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3f96af503b2c9825faef8246ff45ad56e241bc46",
+    "localImportZipSha256": "303532a5c6f00dd266cce5d66cb07b58dad7dffa36bffa8b399cd8496deb5289",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_timing.py, _clip_tree.py and conversion_worker.py add nestedSecondGates for seconds Notes inside nested beat and seconds Clips lists. No release.",
+    "checks": [
+      "Windows x64 Python source: worker suite exited 0 before final reuse guard. After guard 53 focused worker tests OK. 13 catalog tests OK. Worker.test_nested_second_gates in sdk/python/tests/test_conversion_worker.py exercised 24 Core 6 and OSTFP 1.2/2.0 round trips with XSDs, routing, shared lists, derived duration and loops. Worker.test_nested_second_gate_windows and test_reused_top_seconds_list_guard checked parent trims, beat placements, option and limit errors and unsafe source reuse.",
+      "examples/sdk/conversion-host/check_production_daw.py nested_gate_fixture: isolated Studio tests/sdk_conversion.py with src/ui/sdk_conversion.py and C++20 client each matched four OSTFP 2.0 import/export outputs by SHA-256. At 960 PPQ, 120 to 87.5 BPM, 0.5 s notes span 830 and 700 ticks. Compared src/ui/DawProject.cpp:373-459."
+    ],
+    "remaining": "Independent beat notes on re-export. No shared editing, loose seconds Notes within nested Lanes, reuse of entire top-level seconds-content lists or further containers below seconds lists. Studio pins 6cd49f4f and retains native readers and writers in MainComponent.cpp:4616,5307,5778-5786. GUI, external DAWs and macOS arm64 unverified. PDF recognition excluded.",
+    "next": "Resolve whole-list source reuse per placement. Recheck python sdk/python/tests/test_conversion_worker.py Worker.test_nested_second_gates Worker.test_nested_second_gate_windows Worker.test_reused_top_seconds_list_guard."
+  },
   "conversionDirectSecondNotesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "159e16961d6258a1c6ae9c0843f86d357d37d28e",

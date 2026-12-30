@@ -91,6 +91,7 @@ def capabilities(large=False):
             route["nestedSecondsNotes"] = True
             route["secondNotes"] = True
             route["directSecondNotes"] = True
+            route["nestedSecondGates"] = True
             route["noteLoopSnapshot"] = True
             route["noteLoopWindows"] = True
             route["noteLoopCursors"] = True

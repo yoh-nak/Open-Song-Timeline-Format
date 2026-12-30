@@ -42,6 +42,38 @@ def passes(clip, visible_start, visible_end, require, path):
         offset = left
 
 
+def second_gates(clip, content, start, visible, span, beat, stats, require, path):
+    """Convert the audible interval [visible, span) in source seconds to relative beats."""
+    origin = beat(start + visible)
+    looping = "loopStart" in clip.attrib
+    if "playStop" in clip.attrib and not looping:
+        span = min(span, Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
+    out = ET.Element("Notes", timeUnit="beats")
+    if "track" in content.attrib:
+        out.set("track", content.get("track"))
+    if span <= visible:
+        return out
+    for dest, offset, length in passes(clip, visible, span, require, path):
+        stats["visits"] += 1 + len(content)
+        require(stats["visits"] <= 32768, "limit", "EXPANSION", path)
+        for n in content:
+            onset = Fraction(n.get("time"))
+            release = onset + Fraction(n.get("duration"))
+            left = max(onset, offset)
+            right = min(release, offset+length)
+            if right <= left:
+                continue
+            attack = beat(start + dest + left - offset)
+            end = beat(start + dest + right - offset)
+            ET.SubElement(out, "Note", dict(n.attrib, time=str(float(attack-origin)), duration=str(float(end-attack))))
+            stats["notes"] += 1
+    stats["clips"] += 1
+    stats["loops"] += int(looping)
+    stats["references"] += int("reference" in clip.attrib)
+    out[:] = sorted(out, key=lambda n: Fraction(n.get("time")))
+    return out
+
+
 def containers(root, timelines, require, resolve):
     """Check every inline or referenced clip list for cycles, including silent branches."""
     active, depths, local_seconds = set(), {}, set()
@@ -79,7 +111,7 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report):
+def expand(root, clock, require, report, second_notes):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     timelines = {e.get("id"): e for e in root.iter() if e.get("id")}
     beat, seconds = clock(root)
@@ -141,18 +173,25 @@ def expand(root, clock, require, report):
         child = timelines[ref] if ref else next(iter(clip), None)
         at = Fraction(clip.attrib["time"])
         local_notes = local_seconds and child is not None and child.tag == "Notes"
+        second_content = (child is not None and child.tag == "Notes"
+                          and clip.get("contentTimeUnit") == "seconds")
         duration = Fraction(clip.get("duration", "0"))
         if local_seconds:
             # Re-evaluate every placement, as a shared list can span different tempi.
             base = seconds(origin) + at
             start = beat(base)
             if local_notes and "duration" not in clip.attrib:
-                end = start + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
+                span = Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
+                end = beat(base + span) if second_content else start + span
             else:
                 end = beat(base+duration)
         else:
             start = origin + at
             end = start + duration
+            if second_content:
+                base = seconds(start)
+                if "duration" not in clip.attrib:
+                    end = beat(base + Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0")))
         left, right = max(start, lower), min(end, upper)
         if right <= left:
             return
@@ -177,6 +216,23 @@ def expand(root, clock, require, report):
                 out = routed.setdefault(target, [])
             if parents or child in wrappers:
                 require(target is not None, "unsupported", "MISSING_TRACK", path)
+        if second_content:
+            visible = seconds(left) - base
+            span = seconds(right) - base
+            notes = second_gates(clip, child, base, visible, span, beat, second_notes, require, path)
+            second_notes["nested"] = second_notes.get("nested", 0) + 1
+            notes.attrib.pop("track", None)
+            result = ET.Element("Clip", time=str(float(left)), duration=str(float(right-left)),
+                                contentTimeUnit="beats")
+            if name is not None:
+                result.set("name", name)
+            if not enabled:
+                result.set("enable", "false")
+            result.append(notes)
+            remaining -= len(ET.tostring(result, encoding="utf-8"))
+            require(remaining >= 0, "limit", "EXPANSION", path)
+            out.append(result)
+            return
         split = container or child.tag == "Warps"
         if child.tag == "Audio":
             split = "loopStart" in clip.attrib

@@ -403,7 +403,7 @@ The same preview works with target `arrangement-zip@1` in large mode.
 
 - Preview first. `FLATTENED_CLIPS` means containers, loop structure, timeline IDs, references and unused media can disappear. Review the new clip indices before calling `renderClips`. Keep the original. Use the existing loss approval and digest checks.
 - The three (start, duration) pairs in beats are (2, 1), (3.5, 1.5), (6.5, 1.5). Repitch at 24 kHz prints 24000 and 18000 frames. Windows x64. No external DAW playback claim.
-- Eight container levels including the outer Clips list and its nested Lanes. 32768 visits to containers, clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio with explicit contentTimeUnit="seconds" or [beat notes](#nested-note-seconds) with explicit contentTimeUnit="beats". Another list inside that clock is unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
+- Eight container levels including the outer Clips list and its nested Lanes. 32768 visits to containers, clips and passes, 4 MiB expansion budget. Cycles return invalid/CLIP_CYCLE. Excess depth or work returns limit/CLIP_DEPTH or EXPANSION. A nested seconds list accepts Audio or [seconds notes](#nested-second-gates) with explicit contentTimeUnit="seconds" or [beat notes](#nested-note-seconds) with explicit contentTimeUnit="beats". Another list inside that clock is unsupported (NESTED_CLOCK). Empty clips allow beat time, duration, name and enable only. Existing timing and preview diagrams still apply to each expanded window.
 
 #### Track routing
 
@@ -1317,6 +1317,27 @@ or `--note-loop-snapshot JSON`. The generated clip ID maps to
 `{"startTick":480,"periodTicks":960}`. Keep the latest snapshot after each
 import. Without the map, notes stay expanded. The original clip boundary is not restored.
 
+<a id="nested-second-gates"></a>
+#### Nested note gates · 入れ子の音符の長さ · Duración en clips anidados · 嵌套片段中的音长
+
+- 日本語　親クリップの再生範囲内で、共有音符の開始と終了を配置ごとに拍に換算します。書き戻すと独立した音符になり、共有編集は失われます。
+- English · Each placement clips note gates to the parent window. Re-export writes independent beat notes without shared editing.
+- Español · Cada posición recorta las notas al intervalo del clip principal. La exportación genera notas independientes en pulsos sin edición compartida.
+- 中文　按各次放置的位置将音符裁剪到父片段的播放范围。重新导出后音符以拍为单位独立保存，不保留共享编辑。
+
+Check `nestedSecondGates`. Use [the direct import options](#note-content-seconds).
+Set the inner Clip's `contentTimeUnit="seconds"`. Notes use seconds explicitly or by inheritance.
+In a nested beat list, duration is in beats. In a nested seconds list, duration is in seconds and no further container is accepted.
+With no duration, playStop minus playStart gives the span in seconds.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_second_gates Worker.test_nested_second_gate_windows`.
+The [nested_gate_fixture](check_production_daw.py) uses 960 PPQ, 120 BPM then 87.5 BPM at 1.5 s.
+Expect `report.secondNotes.nested=2` and `NOTE_SECONDS_RESOLVED`.
+
+| Placement | 0.5 s note in ticks | 0.25 s loop tail in ticks |
+|---|---|---|
+| First | [2400, 3230) | [3230, 3580) |
+| Shared | [4190, 4890) | [4890, 5240) |
+
 <a id="lane-seconds"></a>
 #### Lane notes · レーン直下の音符 · Notas de carril · 泳道音符
 
@@ -1343,7 +1364,7 @@ Check the DAWproject 1.0 import route for `secondNotes`. Use
 `--production-daw --resolve-clip-timing --resolve-notes --ppq 960`
 for OSTFP 1.2 or 2.0. Direct Clips may use beats or seconds for placement.
 Set Clip `contentTimeUnit="seconds"`. Notes must inherit that clock or set
-`timeUnit="seconds"`. Nested second-based note content is unsupported.
+`timeUnit="seconds"`. For nested placement see [nested gates](#nested-second-gates).
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_daw_second_notes Worker.test_daw_second_note_limits`.
 The [seconds_gate_fixture example](check_production_daw.py) repeats one
