@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedNoteEnvelopeLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b55fc354df46dd1d7e5bf6f979b32232df13ff2f",
+    "localImportZipSha256": "6b67775aba3900621bc1e1c1b55012f36589306951a88d2f5ada123436747d1a",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_timing.py and conversion_worker.py support mixedNoteEnvelopeLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. One empty placement slot in audioLayoutSnapshot.noteEnvelopes restores generated notes beside nested automation in beats. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocal dependencies and staged _stretch_v1.dll. 231 tests passed in three partitions without skips. test_mixed_note_envelope_layouts covers 32 order, clock, nesting, edition and interpolation combinations with both XSDs and exact score and session bytes. test_mixed_note_envelope_guards rejects duplicate, modified and populated slots and checks the multiple-list warning. Both capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py mixed_note_envelope_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "One inline note clip list per track, no referenced clips or track overrides. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check multiple inline note groups with unambiguous clip matching. Run python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_note_envelope_layouts Worker.test_mixed_note_envelope_guards."
+  },
   "conversionNoteEnvelopeLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "365a680e0560dc6d63e56b32b0edb5a87ccb6cd2",

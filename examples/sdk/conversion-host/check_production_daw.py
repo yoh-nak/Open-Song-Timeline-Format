@@ -276,6 +276,24 @@ def local_seconds_fixture(*, inherited=True, mode="linear"):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def mixed_note_envelope_fixture(*, inherited=True, mode="linear", nested=False, last=False):
+    """One note group and two curves, optionally inside two levels of lanes."""
+    from xml.etree import ElementTree as ET
+    data = seconds_automation_fixture(inherited=inherited, mode=mode)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes")
+    group = ET.Element("Lanes", id="phraseControls")
+    inner = ET.SubElement(group, "Lanes", id="phraseContent") if nested else group
+    children = list(lane)
+    if last:
+        children.append(children.pop(0))
+    inner.extend(children)
+    lane[:] = [group]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def seconds_automation_fixture(*, inherited=True, mode="linear"):
     """Pan and dB gain from 0.5 to 2.5 seconds across a tempo step at 1.5 s."""
     from xml.etree import ElementTree as ET

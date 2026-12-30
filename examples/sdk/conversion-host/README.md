@@ -1361,13 +1361,35 @@ The linear case reports two inserted points. Both explicit Points seconds and in
 Review `AUTOMATION_SECONDS_RESOLVED` before accepting. Re-export uses beat positions.
 The hold case contains only the first and last rows. For local curves see [clip automation](#local-seconds-automation).
 
+<a id="mixed-note-layout"></a>
+#### Notes and automation in one child lane · 子レーンの音符と制御曲線 · Notas y curvas en un subgrupo · 子轨音符与曲线
+
+- 日本語　音符クリップ一覧の位置と曲線の順序を保存します。音符はOSTFPから生成します。複数の一覧がある場合は配置を復元できないため、警告を確認してください。
+- English · Restore one inline note list in its original order among curves. Notes come from OSTFP. Multiple lists produce a layout warning.
+- Español · Se conserva la posición de una lista de clips entre las curvas. Las notas proceden del OSTFP. Varias listas generan un aviso.
+- 中文　恢复单个音符片段列表与曲线的原有顺序。音符来自 OSTFP。多个列表会触发布局警告。
+
+Check `mixedNoteEnvelopeLayouts` and use the [note envelope options](#note-envelope-layout).
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_note_envelope_layouts Worker.test_mixed_note_envelope_guards`.
+For `mixed_note_envelope_fixture(nested=True, last=True)` the child lane is `phraseControls / phraseContent`.
+
+| Source order | Snapshot | Output clock |
+|---|---|---|
+| Pan | Points | 0.5 → 2.5 s |
+| Volume | Points | 0.5 → 2.5 s |
+| Clips | NoteGroup | beats |
+
+`NoteGroup` is an empty snapshot marker. It never enters project.xml.
+A duplicate or populated marker returns `LAYOUT_ENVELOPE`. With multiple clip lists,
+keep the source for editing when `LAYOUT_UNAVAILABLE` reports flattening.
+
 <a id="note-envelope-layout"></a>
 #### Note track envelopes · 音符トラックの制御曲線 · Curvas de pistas de notas · 音符轨曲线
 
-- 日本語　音符トラック上で動かしたパンや音量を、別のトラックを制御する場合も元のレーンに戻します。秒指定は曲線側に残し、音符の拍位置を保ちます。クリップと曲線が混在する子レーンは対象外です。
-- English · Restore pan and volume on their source note track, including curves targeting another track. Seconds stay on the envelopes and notes retain their beat positions. Child groups mixing clips and curves are excluded.
-- Español · Las curvas vuelven a la pista de notas de origen aunque controlen otra pista. Se conservan los segundos de las curvas y los pulsos de las notas. Se excluyen los subgrupos que mezclan clips y curvas.
-- 中文　声像和音量曲线回到原音符轨，也可控制其他轨道。曲线按秒计时，音符保持原拍位。子组内混合片段与曲线时不恢复该子组。
+- 日本語　音符トラック上で動かしたパンや音量を、別のトラックを制御する場合も元のレーンに戻します。秒指定は曲線側に残し、音符の拍位置を保ちます。音符クリップの一覧が1つなら、曲線と同じ子レーンに戻せます。
+- English · Restore pan and volume on their source note track, including curves targeting another track. Seconds stay on the envelopes and notes retain their beat positions. One note clip list can share a child lane with curves.
+- Español · Las curvas vuelven a la pista de notas de origen aunque controlen otra pista. Se conservan los segundos de las curvas y los pulsos de las notas. Una lista de clips de notas puede compartir el subgrupo con las curvas.
+- 中文　声像和音量曲线回到原音符轨，也可控制其他轨道。曲线按秒计时，音符保持原拍位。单个音符片段列表可与曲线一起恢复到子组。
 
 Check `noteEnvelopeLayouts` on the production import route. Use the [same options](#shared-automation-layout)
 and return the complete `report.audioLayoutSnapshot` to the same worker even when `groups` is empty.

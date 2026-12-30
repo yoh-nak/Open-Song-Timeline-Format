@@ -118,7 +118,37 @@ def _envelope_tree(node):
                     and "track" not in child.attrib for child in node.iter()))
 
 
-def capture_shared_lanes(root, *, note_envelopes=False):
+def _note_layout(node):
+    """A single empty slot may stand for the SDK-generated beat-based note group."""
+    slots = node.findall(".//NoteGroup")
+    if not slots:
+        return _envelope_tree(node)
+    if len(slots) != 1 or slots[0].attrib or len(slots[0]):
+        return False
+    parent = next((p for p in node.iter("Lanes") if slots[0] in p), None)
+    if parent is None or parent is node:
+        return False
+    return all(n.tag in ("Lanes", "Points", "Target", "RealPoint", "NoteGroup")
+               and "track" not in n.attrib for n in node.iter()) and node.find(".//RealPoint") is not None
+
+
+def _mixed_note_child(lane):
+    """Avoid assigning clips to a subgroup when their origin would be ambiguous."""
+    groups = lane.findall(".//Clips")
+    if len(groups) != 1 or groups[0] in lane or lane.find(".//Notes/Note") is None:
+        return None
+    if any(n.tag not in ("Lanes", "Clips", "Clip", "Notes", "Note", "Points", "Target", "RealPoint")
+           or "track" in n.attrib or "reference" in n.attrib for child in lane for n in child.iter()):
+        return None
+    if any(n.tag not in ("Clips", "Clip", "Notes", "Note") for n in groups[0].iter()):
+        return None
+    if len(lane.findall(".//Notes")) != len(groups[0].findall(".//Notes")):
+        return None
+    return next((child for child in lane.findall("Lanes")
+                 if groups[0] in child.iter("Clips") and child.find(".//Points") is not None), None)
+
+
+def capture_shared_lanes(root, *, note_envelopes=False, issues=None):
     """Save lexical clocks before expansion separates references by placement."""
     layouts = {}
     lanes = root.findall("Arrangement/Lanes/Lanes")
@@ -131,18 +161,29 @@ def capture_shared_lanes(root, *, note_envelopes=False):
     controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
                 for track in root.findall("Structure/Track")}
     owners = {key: (track, role) for track, mapping in controls.items() for key, role in mapping.items()}
-    for lane in lanes:
+    for lane_index, lane in enumerate(lanes):
         track = lane.get("track")
         if not track or counts[track] != 1:
             continue
         if track in note_tracks:
             if not note_envelopes or lane.get("id") in referenced:
                 continue
-            # Keep generated note clips on their own clock. Only copy envelope subtrees.
             candidate = ET.Element("Lanes")
-            for child in lane:
-                if _envelope_tree(child) and not any(n.get("id") in referenced for n in child.iter()):
+            mixed = _mixed_note_child(lane)
+            for index, child in enumerate(lane):
+                eligible = (child is mixed or _envelope_tree(child)) and not any(
+                    n.get("id") in referenced for n in child.iter())
+                if (not eligible and issues is not None and child.tag == "Lanes"
+                        and child.find(".//Clips") is not None and child.find(".//Points") is not None):
+                    issues.append(dict(code="LAYOUT_UNAVAILABLE",
+                                       path=f"/project/Arrangement/Lanes/{lane_index}/{index}"))
+                if eligible:
                     envelope = deepcopy(child)
+                    if child is mixed:
+                        # The snapshot carries placement only, never authored notes.
+                        slot = envelope.find(".//Clips")
+                        slot.clear()
+                        slot.tag = "NoteGroup"
                     if lane.get("timeUnit", clock) == "seconds":
                         envelope.attrib.setdefault("timeUnit", "seconds")
                     candidate.append(envelope)
@@ -184,7 +225,7 @@ def capture_layout(root):
 def describe_layout(layouts, regular, descriptors, report, warn):
     groups, envelopes = {}, {}
     for key, group in layouts.items():
-        if key not in regular or (not regular[key][1] and not _envelope_tree(group)):
+        if key not in regular or (not regular[key][1] and not _note_layout(group)):
             continue
         for target in group.iter("Target"):
             owner = target.attrib.pop("owner", None)
@@ -318,10 +359,20 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         require(channel in strips and channel not in targets and strips[channel][0] in by_track,
                 "invalid", "LAYOUT_CHANNEL", path)
         original = decode(item)
-        require(original.tag == "Lanes" and not original.attrib and _envelope_tree(original),
+        require(original.tag == "Lanes" and not original.attrib and _note_layout(original),
                 "unsupported", "LAYOUT_ENVELOPE", path)
         lane = by_track[strips[channel][0]]
         bind(original, lane, channel)
+        slot = original.find(".//NoteGroup")
+        if slot is not None:
+            groups = lane.findall("Clips")
+            require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
+                    "unsupported", "LAYOUT_NOTE_GROUP", path)
+            group = groups[0]
+            group.set("timeUnit", "beats")
+            parent = next(p for p in original.iter("Lanes") if slot in p)
+            parent[list(parent).index(slot)] = group
+            lane.remove(group)
         lane.extend(list(original))
     playback = windows(root)
     for channel, item in snapshot["groups"].items():
