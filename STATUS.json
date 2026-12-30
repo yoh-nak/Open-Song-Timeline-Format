@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedReferenceBranchesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "03ea0f308d4f0ef7aa71b1950b2a3aa2553a62f8",
+    "localImportZipSha256": "9913706bc0b67d142c0f01661a71e0bc5bee29ce30eb4bbe37ae8a66e95e8818",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py and conversion_worker.py support mixedReferenceBranches on DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore inline notes alongside references using complete playback visits in audioLayoutSnapshot.noteReferences and recheck affected lanes. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 242 tests passed in three partitions without skips. test_mixed_reference_branches covers 48 cases with both XSDs and exact score and session bytes. test_mixed_reference_guards checks partial playback, injected data, wrong and out-of-range visits. Both import capabilities and 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py mixed_branch_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256."
+    ],
+    "limitations": "Intact direct sources and beat-based content only. Plain inline Notes require a full visit without leaf cursors. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check partial visits that together cover all inline notes and reject unobservable events. Run python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_reference_branches Worker.test_mixed_reference_guards."
+  },
   "conversionBranchedNoteReferencesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "298309a6e76787b872aab14fa09aee4a2241db06",

@@ -171,6 +171,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             elif item.tag in ("Lanes", "Clips", "Notes"):
                 yield from lists(item, node.get("track", track), path, window)
 
+    intact = {}
+
     def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
         nonlocal remaining
         charge(path)
@@ -209,7 +211,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             return
         if note_spans is not None and parents and child is not None and child.tag == "Notes":
             # Nested leaves are recorded only when reached through a visible parent pass.
-            note_spans[clip] = (0, 1)
+            note_spans.setdefault(clip, (None, 0))
         enabled = enabled and clip.get("enable") != "false"
         name = clip.get("name", name)
         if child is None:
@@ -350,6 +352,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     limit = min(offset+length, Fraction(stop)) if stop is not None else offset+length
                     trim_notes(copy, offset, limit, counts)
             result.append(copy)
+            if note_spans is not None and parents and child.tag == "Notes" and not offset and length == duration:
+                intact[result] = clip
             if local_seconds and child.tag == "Warps":
                 resolve_warp(result, offset, length, path)
             out.append(result)
@@ -373,7 +377,14 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             emit(clip, 0, 0, None,
                  True, None, f"project.xml//Clips/Clip[{i+1}]", out, track, local_seconds=local)
             if note_spans is not None:
-                count = sum(c.find("Notes") is not None for c in out[before:])
+                count = 0
+                for result in out[before:]:
+                    if result.find("Notes") is None:
+                        continue
+                    leaf = intact.pop(result, None)
+                    if leaf is not None and not note_spans[leaf][1]:
+                        note_spans[leaf] = (note_index + count, 1)
+                    count += 1
                 note_spans[clip] = (note_index, count)
                 note_index += count
     for lane in root.iter("Lanes"):

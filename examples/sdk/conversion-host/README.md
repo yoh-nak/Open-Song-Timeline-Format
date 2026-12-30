@@ -1402,8 +1402,29 @@ For `branched_note_fixture(window="loop")` the reference count stays constant as
 | loop | 7 | 2 |
 
 An unreachable leaf can produce `LAYOUT_UNAVAILABLE` during import or `LAYOUT_NOTE_BRANCH` on export.
-A changed playback sequence returns `LAYOUT_NOTE_REPLAY`. Mixed inline notes and references are excluded.
+A changed playback sequence returns `LAYOUT_NOTE_REPLAY`. For inline siblings see [mixed notes](#mixed-reference-branches).
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note_layouts Worker.test_uneven_note_branches Worker.test_branched_note_guards`.
+
+<a id="mixed-reference-branches"></a>
+#### Mixed notes · 直書きと参照の混在 · Notas mixtas · 混合音符
+
+- 日本語　親クリップの中で共有フレーズと直接書いた音符を併用できます。直接書いたクリップは先頭から末尾まで少なくとも一度再生される必要があります。復元時はその回のスコアから音符を読み取ります。完全な再生がない場合は原本を残してください。
+- English · Keep a shared phrase alongside locally written notes. Each inline clip must play in full at least once. Export takes events from that score visit. Retain the original if no complete pass exists.
+- Español · Combine una frase compartida con notas propias. Cada clip local debe sonar completo al menos una vez. La exportación lee las notas de esa pasada. Conserve el original si falta una pasada completa.
+- 中文　共享乐句可与直接写入的音符并存。每个内嵌片段必须至少完整播放一次。导出时从该次播放的乐谱读取音符。若无完整播放，请保留原件。
+
+Check `mixedReferenceBranches` on DAWproject 1.0 import to OSTFP 1.2 or 2.0.
+Use the [shared note options](#linked-note-layout) and return the snapshot unchanged.
+Use plain beat-based `Notes` without attributes or clip cursors. The snapshot stores an
+`InlineNotes` visit index only. It is never written into DAWproject XML.
+
+| mixed_branch_fixture | Expanded visits | Restored reference clips |
+|---|---:|---:|
+| default | 2 | 1 |
+| window="loop", mode="loop" | 7 | 1 |
+| window="head" | partial inline clip | LAYOUT_UNAVAILABLE |
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_reference_branches Worker.test_mixed_reference_guards`.
 
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
@@ -1447,7 +1468,7 @@ For `placed_note_fixture(depth=2, seconds=True)` the tempo changes from 120 to 8
 
 The reference starts at beat 4. Export replays the normalized lane and compares note gates and placement at session PPQ.
 A shifted parent that changes playback returns `LAYOUT_NOTE_REPLAY`. Empty end markers remain on a separate beat list.
-Keep the original for trimmed sources, mixed inline and referenced children or notes timed internally in seconds.
+Keep the original for trimmed sources, inline clips without a complete visit or notes timed internally in seconds.
 
 <a id="linked-note-layout"></a>
 #### Shared notes · 音符の共有参照 · Notas compartidas · 共享音符

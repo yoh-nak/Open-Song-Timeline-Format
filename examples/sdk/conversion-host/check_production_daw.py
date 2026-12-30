@@ -146,6 +146,24 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def mixed_branch_fixture(**options):
+    """A direct beat clip alongside a shared reference."""
+    from copy import deepcopy
+    model = worker.archive_model.unpack(branched_note_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    sibling = root.find(".//Clip[@name='Counter']")
+    sibling.attrib.pop("reference")
+    sibling.set("duration", "1")
+    source = root.find(".//Notes[@id='counterNotes']")
+    source.attrib.pop("id")
+    events = deepcopy(source)
+    for note in events:
+        note.attrib.update(time="0.125", duration="0.625")
+    sibling.append(events)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def branched_note_fixture(*, forward=False, cross=False, mode="trim", depth=1, seconds=False,
                           window=None, distinct=True):
     """Two sibling references, optionally sharing a source or targeting different tracks."""

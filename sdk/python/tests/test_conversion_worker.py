@@ -1585,29 +1585,36 @@ class Worker(unittest.TestCase):
         for depth, seconds in ((0, True), (1, False), (1, True), (2, False), (2, True)):
             self.check_linked_note_layouts(depth, seconds)
 
+    def test_mixed_reference_branches(self):
+        self.check_branched_note_layouts(True)
+
     def test_branched_note_layouts(self):
+        self.check_branched_note_layouts(False)
+
+    def check_branched_note_layouts(self, mixed):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
         opts = dict(profile="production-daw-v1")
         for fmt, cross, forward, distinct, window, seconds in product(
-                ("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), (False, True), (False, True),
-                (None, "head", "tail", "loop"), (False, True)):
+                ("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), (False, True), (True,) if mixed else (False, True),
+                (None, "tail", "loop") if mixed else (None, "head", "tail", "loop"), (False, True)):
             with self.subTest(fmt=fmt, cross=cross, forward=forward, distinct=distinct, window=window, seconds=seconds):
-                data = case.branched_note_fixture(forward=forward, cross=cross, distinct=distinct,
-                                                   depth=2 if seconds else 1, seconds=seconds,
-                                                   mode="loop" if window == "loop" else "trim", window=window)
+                fixture = case.mixed_branch_fixture if mixed else case.branched_note_fixture
+                data = fixture(forward=forward, cross=cross, distinct=distinct,
+                               depth=2 if seconds else 1, seconds=seconds,
+                               mode="loop" if window == "loop" else "trim", window=window)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                                                                       resolveNotes=True))
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = snap["noteReferences"]
-                self.assertEqual(len(row["bindings"]), 2 if distinct else 1)
+                self.assertEqual(len(row["bindings"]), 2 if distinct and not mixed else 1)
                 self.assertEqual(row["visits"], 7 if window == "loop" else 2)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
-                self.assertEqual(result["report"]["restoredNoteReferences"], 2)
+                self.assertEqual(result["report"]["restoredNoteReferences"], 1 if mixed else 2)
                 with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
                     def layout(z):
                         root = ET.fromstring(z.read("project.xml"))
@@ -1627,6 +1634,32 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_mixed_reference_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True))
+        h, _ = convert(req, case.mixed_branch_fixture(window="head"))
+        self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+        self.assertNotIn("noteReferences", h["report"].get("audioLayoutSnapshot", {}))
+        h, pack = convert(req, case.mixed_branch_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = snap["noteReferences"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        slot = row["branch"][2][0][2][1][2][0]
+        self.assertEqual(slot, ["InlineNotes", {"visit": "1"}, []])
+        slot[2].append(["Note", {}, []])
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_BRANCH")
+        slot[2].clear()
+        slot[1]["visit"] = "2"
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        slot[1]["visit"] = "0"
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        slot[0] = "Notes"
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_BRANCH")
 
     def test_branched_note_guards(self):
         import sys

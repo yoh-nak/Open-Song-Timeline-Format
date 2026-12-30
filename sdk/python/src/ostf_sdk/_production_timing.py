@@ -371,8 +371,8 @@ def _note_placement(clip, to_beat):
     return clip, parents
 
 
-def _branch_leaves(clip):
-    """Accept only beat containers ending in references, never inline note data."""
+def _branch_leaves(clip, *, slots=False):
+    """Snapshots may point to expanded visits but cannot supply note events."""
     if clip.tag != "Clip" or "time" not in clip.attrib or "duration" not in clip.attrib:
         return []
     if clip.get("contentTimeUnit", "beats") != "beats":
@@ -380,13 +380,21 @@ def _branch_leaves(clip):
     allowed = {"time", "duration", "contentTimeUnit", "name", "enable"} | _CURSORS
     if clip.get("reference"):
         return [clip] if not len(clip) and not set(clip.attrib) - allowed - {"reference"} else []
+    if len(clip) == 1 and not set(clip.attrib) - (allowed - _CURSORS):
+        notes = clip[0]
+        if slots and notes.tag == "InlineNotes":
+            return [clip]
+        if (not slots and notes.tag == "Notes" and len(notes) and not notes.attrib
+                and all(Fraction(n.get("time")) + Fraction(n.get("duration")) <= Fraction(clip.get("duration"))
+                        for n in notes)):
+            return [clip]
     if (len(clip) != 1 or clip[0].tag != "Clips" or set(clip.attrib) - allowed
             or "playStop" in clip.attrib or set(clip[0].attrib) - {"timeUnit"}
             or clip[0].get("timeUnit", "beats") != "beats"):
         return []
     leaves = []
     for child in clip[0]:
-        branch = _branch_leaves(child)
+        branch = _branch_leaves(child, slots=slots)
         if not branch:
             return []
         leaves.extend(branch)
@@ -413,10 +421,14 @@ def capture_note_references(root):
             if entry is None:
                 placement = originals[index]
                 leaves = _branch_leaves(placement)
-                if len(leaves) > 1:
+                if len(leaves) > 1 and any(n.get("reference") for n in leaves):
                     # Detaching playStop references mutates the source XML on import.
                     refs = [(leaf, leaf.get("reference")) for leaf in leaves]
-                    branches.append(((track, index, placement), refs, seconds, archive.tree(deepcopy(placement))))
+                    tree = deepcopy(placement)
+                    for events in tree.iter("Notes"):
+                        events.clear()
+                        events.tag = "InlineNotes"
+                    branches.append(((track, index, placement), refs, seconds, tree))
                 continue
             clip, parents = entry
             if clip.get("contentTimeUnit", "beats") != "beats" or "duration" not in clip.attrib:
@@ -443,7 +455,7 @@ def capture_note_references(root):
     rows = [(sources[key], pos, key, cursor, extra)
             for pos, key, cursor, extra in placements if key in sources]
     for pos, leaves, seconds, tree in branches:
-        bindings = {key: sources.get(key) for _, key in leaves}
+        bindings = {key: sources.get(key) for _, key in leaves if key is not None}
         rows.append((bindings, pos, None, leaves, dict(branch=tree, targetUnit="seconds" if seconds else "beats")))
     return rows
 
@@ -468,6 +480,13 @@ def describe_note_references(rows, regular, report, warn, note_spans):
                     or not count or not all(leaf in note_spans for leaf, _ in cursor)):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
+            inline = [note_spans[leaf][0] for leaf, ref in cursor if ref is None]
+            if any(i is None or not j <= i < j + count for i in inline):
+                warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                continue
+            for slot, i in zip(extra["branch"].iter("InlineNotes"), inline, strict=True):
+                slot.set("visit", str(i - j))
+            extra["branch"] = archive.tree(extra["branch"])
             refs.append(dict(target=[regular[target][0], j], visits=count, bindings=bindings, **extra))
             continue
         source, i, seconds, original = origin
@@ -527,13 +546,28 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
             tree = decode(row["branch"])
-            leaves = _branch_leaves(tree)
-            require(len(leaves) > 1 and {n.get("reference") for n in leaves} == set(row["bindings"]),
+            leaves = _branch_leaves(tree, slots=True)
+            require(len(leaves) > 1 and row["bindings"]
+                    and {n.get("reference") for n in leaves if n.get("reference")} == set(row["bindings"]),
                     "unsupported", "LAYOUT_NOTE_BRANCH", path)
             for key, binding in row["bindings"].items():
                 require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
                 bind(binding[:2], binding[2], key)
             target = bind(row["target"], row["targetUnit"])
+            channel, start = row["target"]
+            used = set()
+            for leaf in leaves:
+                if leaf.get("reference"):
+                    continue
+                slot = leaf[0]
+                value = slot.get("visit", "")
+                require(not len(slot) and set(slot.attrib) == {"visit"} and len(value) <= 9
+                        and value.isascii() and value.isdigit() and str(int(value)) == value,
+                        "invalid", "LAYOUT_NOTE_BRANCH", path)
+                index = int(value)
+                require(index < row["visits"] and index not in used, "invalid", "LAYOUT_NOTE_POSITION", path)
+                used.add(index)
+                leaf[0] = deepcopy(lookup([channel, start + index]).find("Notes"))
             trees[target] = tree
         else:
             require(set(row) - {"parents", "offset", "sourceUnit", "targetUnit", "visits", "leafDuration"}
@@ -818,12 +852,14 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     branch_leaves = []
+    inline_leaves = []
     if verify_notes:
         if any("branch" in row for row in snapshot["noteReferences"]):
             for clip in projected.findall("Arrangement/Lanes/Lanes/Clips/Clip"):
                 leaves = _branch_leaves(clip)
-                if len(leaves) > 1:
+                if len(leaves) > 1 and any(n.get("reference") for n in leaves):
                     branch_leaves.extend(leaves)
+                    inline_leaves.extend(n for n in leaves if not n.get("reference"))
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
@@ -831,6 +867,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
                    resolve_notes=bool(verify_notes), note_spans=spans)
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
+    require(all(spans[n][1] for n in inline_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
     if verify_notes:
         verify_notes(projected)
     if automation:
