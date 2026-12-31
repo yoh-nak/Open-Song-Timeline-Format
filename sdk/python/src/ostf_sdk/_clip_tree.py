@@ -113,7 +113,8 @@ def containers(root, timelines, require, resolve):
     return local_seconds
 
 
-def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp, keep_audio_loops, note_spans=None):
+def expand(root, clock, require, report, second_notes, timelines, local_changes, resolve_warp, keep_audio_loops, note_spans=None,
+           branch_windows=None):
     """Render the visible hierarchy to independent clips, retaining shared media paths."""
     beat, seconds = clock(root)
     visits, remaining = 32768, LIMIT
@@ -206,6 +207,9 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             span = Fraction(clip.get("playStop")) - Fraction(clip.get("playStart", "0"))
             stop = beat(seconds(start) + span)
             end = min(end, stop) if "duration" in clip.attrib else stop
+        separate = branch_windows is not None and clip in branch_windows
+        if separate and branch_windows[clip] is not None:
+            end = min(end, start + branch_windows[clip])
         left, right = max(start, lower), end if upper is None else min(end, upper)
         if right <= left:
             return
@@ -258,7 +262,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
         if child.tag == "Audio":
             split = "loopStart" in clip.attrib
         edges = parents + ((start, end, clip),)
-        if child.tag == "Notes" and "loopStart" in clip.attrib and left > start:
+        if child.tag == "Notes" and "loopStart" in clip.attrib and (separate or left > start):
             split = True
         fade_limits = None
         if child.tag == "Audio":

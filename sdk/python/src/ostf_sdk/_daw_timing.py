@@ -243,7 +243,7 @@ def _second_curves(root, curves, clock, referenced, require, linearize_pan):
 
 
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False,
-            linearize_pan=False, local_changes=None, keep_audio_loops=False, note_spans=None):
+            linearize_pan=False, local_changes=None, keep_audio_loops=False, note_spans=None, branch_windows=None):
     """Validate references even on passthrough. Expand only on explicit request."""
     original = root
     relative_warps = 0
@@ -454,7 +454,8 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
                 result["relativeWarpWindows"] = result.get("relativeWarpWindows", 0) + 1
 
             result["expandedClips"] = _clip_tree.expand(root, clock, require, result, second_notes,
-                                                       timelines, local_changes, resolve_warp, keep_audio_loops, note_spans)
+                                                       timelines, local_changes, resolve_warp, keep_audio_loops, note_spans,
+                                                       branch_windows)
             if second_notes["clips"]:
                 result["secondNotes"] = second_notes
     return result

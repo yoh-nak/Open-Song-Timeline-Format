@@ -1597,7 +1597,10 @@ class Worker(unittest.TestCase):
     def test_inline_note_windows(self):
         self.check_branched_note_layouts(True, cursors=True)
 
-    def check_branched_note_layouts(self, mixed, partial=False, cursors=False):
+    def test_split_branch_note_windows(self):
+        self.check_branched_note_layouts(True, cursors=True, separate=True)
+
+    def check_branched_note_layouts(self, mixed, partial=False, cursors=False, separate=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1624,11 +1627,31 @@ class Worker(unittest.TestCase):
                                    window=window)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                                                                       resolveNotes=True))
+                if separate:
+                    req["options"]["splitBranchNoteWindows"] = True
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = snap["noteReferences"]
                 self.assertEqual(len(row["bindings"]), 2 if distinct and not mixed else 1)
                 expected = 4 if (window or "").startswith("split") else 2
+                if separate:
+                    expected = 3 if window.startswith("split") or window == "loop" else 2
+                    self.assertIs(row["splitWindows"], True)
+                    self.assertEqual(h["report"]["splitBranchNoteWindows"], dict(leaves=2, clips=expected))
+                    with ZipFile(BytesIO(pack)) as z:
+                        score = json.loads(z.read(next(n for n in z.namelist() if n.endswith(".ostf"))))
+                    track = next(t for t in score["tracks"] if any(c.get("name") == "Counter" for c in t["clips"]))
+                    start = row["target"][1]
+                    group = track["clips"][start:start + expected]
+                    bounds = sorted((c["start"], c["duration"], c.get("name", ""), len(c["notes"])) for c in group)
+                    if window == "loop":
+                        wanted = [(3840, 720, "", 2), (4320, 960, "Counter", 2), (5280, 960, "Counter", 2)]
+                    elif window.startswith("split"):
+                        length = 360 if window == "split" else 480
+                        wanted = [(2880, length, "Counter", 1), (3360, 720, "", 2), (3840, 480, "Counter", 1)]
+                    else:
+                        wanted = [(2880, 120, "", 1), (2880, 720, "Counter", 2)]
+                    self.assertEqual(bounds, wanted)
                 self.assertEqual(row["visits"], 7 if window == "loop" and not cursors else expected)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
@@ -1652,6 +1675,28 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_split_branch_window_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True, splitBranchNoteWindows=True))
+        data = case.inline_window_fixture(window="loop")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = snap["noteReferences"]
+        row["splitWindows"] = 1
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_BRANCH")
+        del row["splitWindows"]
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        self.failure(req, case.linked_note_fixture(), "unsupported", "LAYOUT_NOTE_BRANCH")
+        req["options"]["resolveNotes"] = False
+        self.failure(req, data, "unsupported", "OPTION")
+        req["options"]["splitBranchNoteWindows"] = 1
+        self.failure(req, data, "invalid", "OPTION")
 
     def test_inline_note_window_guards(self):
         import sys

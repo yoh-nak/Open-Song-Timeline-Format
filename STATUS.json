@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSplitBranchNoteWindowsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "9f531bd6fd004d5112e69c7a9f5cd8ed3ecd58fe",
+    "localImportZipSha256": "2c7381dd5e495a50f7284185775f913ec2f506385adbbe1fce65fe094ae6bfdb",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_timing.py, _daw_timing.py, _clip_tree.py, conversion_demo.py and conversion_worker.py expose opt-in splitBranchNoteWindows on DAWproject 1.0 production import to OSTFP 1.2/2.0. Bound non-loop branch leaves at playStop and separate loop visits. Restore and verify the same windows. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 248 tests passed in three partitions without skips. test_split_branch_note_windows checks 112 cases with both XSDs and exact score/session bytes. test_split_branch_window_guards checks invalid option combinations, unavailable branches and altered playback. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py inline_window_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 28 cases, 156 clips and 220 notes at 960 PPQ matched track name, clip order, name, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities."
+    ],
+    "limitations": "Only captured beat-based note branches with shared references. Requires resolveClipTiming and resolveNotes. Can remove silent tails. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check separate passes for standalone note clips outside reference branches. Run python sdk/python/tests/test_conversion_worker.py Worker.test_split_branch_note_windows Worker.test_split_branch_window_guards."
+  },
   "conversionInlineNoteWindowsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "6a86019bc9779fa5ce910a48c96b6f5e0d8bde99",

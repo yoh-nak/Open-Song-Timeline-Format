@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--resolve-audio-loops", action="store_true")
     parser.add_argument("--resolve-clip-timing", action="store_true")
     parser.add_argument("--resolve-notes", action="store_true")
+    parser.add_argument("--split-branch-note-windows", action="store_true")
     parser.add_argument("--linearize-mixed-pan", action="store_true")
     parser.add_argument("--linearize-local-pan", action="store_true")
     parser.add_argument("--extend-automation-tail", action="store_true")
@@ -229,6 +230,8 @@ def main():
             for item in args.render_clip:
                 parse_json(item.encode())
             fields.setdefault("options", {})["renderClips"] = [json.loads(item) for item in args.render_clip]
+        if args.split_branch_note_windows:
+            fields.setdefault("options", {})["splitBranchNoteWindows"] = True
         if args.resolve_notes:
             fields.setdefault("options", {})["resolveNotes"] = True
         if args.render_volume_automation:

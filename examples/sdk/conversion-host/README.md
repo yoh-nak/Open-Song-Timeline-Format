@@ -1469,6 +1469,34 @@ When a child window cuts or hides a gate, retain the original on `LAYOUT_UNAVAIL
 A changed window that cuts a restored note returns `LAYOUT_NOTE_REPLAY`.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_inline_note_windows Worker.test_inline_note_window_guards`.
 
+<a id="split-branch-windows"></a>
+#### Separate passes · 反復ごとに分割 · Separar pasadas · 按循环分割
+
+- 日本語　同じ親に共有参照を含む複数の音符クリップがあるとき、子のループを一回ずつ編集できます。ループしない子は再生終了位置で切り、親の範囲と重ならない回は作りません。無音の末尾を残したい場合は既定の設定を使ってください。
+- English · Edit each child loop pass separately in a note branch containing a reference. A non-looping child ends at its playback stop. Disjoint visits are omitted. Keep the default to preserve silent tails.
+- Español · Edite cada vuelta por separado en una rama de notas con referencia. Los hijos sin bucle se cortan al final de la reproducción. Se omiten las pasadas fuera del intervalo. Para mantener el silencio final use la configuración predeterminada.
+- 中文　当同一父片段下的多个音符片段包含引用时，可逐次编辑子片段循环。非循环子片段在播放终点截断，不生成与父范围无交集的片段。若需保留尾部静音，请使用默认设置。
+
+Check the import route's `options` for `splitBranchNoteWindows`. Pass these options to the worker for DAWproject 1.0 → OSTFP 1.2 or 2.0.
+
+```json
+{"profile":"production-daw-v1","ppq":960,"resolveClipTiming":true,"resolveNotes":true,"splitBranchNoteWindows":true}
+```
+
+For the C++20 demo use `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes --split-branch-note-windows`.
+Return the unchanged `audioLayoutSnapshot` on export. The worker checks the same boundaries during replay.
+Use the original path on `LAYOUT_NOTE_BRANCH` when no eligible branch exists or the mapping is incomplete.
+Rendering is excluded. The switch only affects captured beat-based reference branches.
+
+| inline_window_fixture | Default clips | Split clips | Start and length in ticks at 960 PPQ |
+|---|---:|---:|---|
+| bounded | 2 | 2 | 2880 + 120, 2880 + 720 |
+| split | 4 | 3 | 2880 + 360, 3360 + 720, 3840 + 480 |
+| loop | 2 | 3 | 3840 + 720, 4320 + 960, 5280 + 960 |
+
+Counts refer to the branch. Read `report.splitBranchNoteWindows.leaves` and `.clips` for the source and expanded totals.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_split_branch_note_windows Worker.test_split_branch_window_guards`.
+
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
 

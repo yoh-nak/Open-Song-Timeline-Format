@@ -98,7 +98,7 @@ def _route_envelopes(root, require, info, issues):
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "splitBranchNoteWindows", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -141,6 +141,20 @@ def convert(req, data, budget, require):
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     references = (timing.capture_note_references(root)
                   if flatten and not printing and opts.get("resolveNotes") is True else [])
+    split_notes = opts.get("splitBranchNoteWindows", False)
+    option = "/options/splitBranchNoteWindows"
+    require(type(split_notes) is bool, "invalid", "OPTION", option)
+    note_windows = None
+    if split_notes:
+        require(flatten and not printing and opts.get("resolveNotes") is True, "unsupported", "OPTION", option)
+        note_windows = {}
+        for bindings, _, key, leaves, extra in references:
+            if key is None:
+                require(extra["branch"] is not None and all(bindings.values()),
+                        "unsupported", "LAYOUT_NOTE_BRANCH", option)
+                extra["splitWindows"] = True
+                note_windows.update(timing.branch_windows(leaf for leaf, _ in leaves))
+        require(note_windows, "unsupported", "LAYOUT_NOTE_BRANCH", option)
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
     if stops[1] or lane_count:
@@ -155,7 +169,8 @@ def convert(req, data, budget, require):
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
                                           lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,
                                           linearize_pan=linearize, local_changes=local_changes,
-                                          keep_audio_loops=expand_audio and not printing, note_spans=note_spans)
+                                          keep_audio_loops=expand_audio and not printing, note_spans=note_spans,
+                                          branch_windows=note_windows)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))
@@ -479,6 +494,12 @@ def convert(req, data, budget, require):
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
     timing.describe_note_references(references, regular, report, warn, note_spans)
+    if split_notes:
+        rows = report.get("audioLayoutSnapshot", {}).get("noteReferences", [])
+        visits = [row["visits"] for row in rows if row.get("splitWindows")]
+        require(len(visits) == sum(key is None for _, _, key, _, _ in references),
+                "unsupported", "LAYOUT_NOTE_BRANCH", option)
+        report["splitBranchNoteWindows"] = dict(leaves=len(note_windows), clips=sum(visits))
     if split_refs:
         report["splitLaneReferences"] = split_refs
         report["notPreserved"].append("shared editing across inherited lane clocks")

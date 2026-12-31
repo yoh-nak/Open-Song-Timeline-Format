@@ -417,6 +417,13 @@ def _intact_inline_window(leaf):
                Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in leaf[0])
 
 
+def branch_windows(leaves):
+    """Freeze source bounds before note_stops resolves references and removes playStop."""
+    return {leaf: (Fraction(leaf.get("playStop")) - Fraction(leaf.get("playStart", "0"))
+                   if "playStop" in leaf.attrib and "loopStart" not in leaf.attrib else None)
+            for leaf in leaves}
+
+
 def capture_note_references(root):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
@@ -616,7 +623,8 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     for row in rows:
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         if "branch" in row:
-            require(set(row) == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+                    and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
             tree = decode(row["branch"])
@@ -933,6 +941,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     branch_leaves = []
     inline_leaves = []
     slots = {}
+    note_windows = None
     if verify_notes:
         if any("branch" in row for row in snapshot["noteReferences"]):
             for row in snapshot["noteReferences"]:
@@ -950,11 +959,15 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                         require(all(_intact_inline_window(n) for n in inline), "unsupported", "LAYOUT_NOTE_REPLAY", path)
                         inline_leaves.append((lane.get("track"), clip, inline))
         from ._score_daw import note_stops
+        modes = {row.get("splitWindows", False) for row in snapshot["noteReferences"] if "branch" in row}
+        require(len(modes) <= 1, "invalid", "LAYOUT_NOTE_BRANCH", path)
+        if True in modes:
+            note_windows = branch_windows(branch_leaves)
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
     spans = {} if branch_leaves else None
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
-                   resolve_notes=bool(verify_notes), note_spans=spans)
+                   resolve_notes=bool(verify_notes), note_spans=spans, branch_windows=note_windows)
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
     for track, clip, leaves in inline_leaves:
         require(clip in spans, "unsupported", "LAYOUT_NOTE_REPLAY", path)
