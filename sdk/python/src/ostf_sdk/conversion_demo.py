@@ -6,6 +6,25 @@ import subprocess
 import sys
 
 
+def _json_source(path):
+    """Use the same byte protocol as an external host before launching C++."""
+    from io import BytesIO
+    import struct
+    from . import conversion_worker
+    header = b'{"v":1,"op":"identifyJson"}'
+    with Path(path).open("rb") as f:
+        data = f.read(conversion_worker.LIMIT + 1)
+    request = struct.pack(">II", len(header), len(data)) + header + data
+    reply = BytesIO()
+    conversion_worker.serve(BytesIO(request), reply)
+    reply.seek(0)
+    status, length, size = struct.unpack(">III", reply.read(12))
+    meta = json.loads(reply.read(length))
+    if size or reply.read(1) or meta.get("status") != conversion_worker.STATUS[status]:
+        raise ValueError("invalid identification response")
+    return status, meta
+
+
 def _snapshot_object(value):
     from . import SdkError
     from ._json import parse_json
@@ -23,7 +42,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("client", type=Path)
     parser.add_argument("file", nargs="?")
-    parser.add_argument("source", nargs="?")
+    parser.add_argument("source", nargs="?", help="Source ID or auto-json for MIDI notes, events or arrangement")
     parser.add_argument("target", nargs="?")
     parser.add_argument("--track", action="append")
     parser.add_argument("--voice", action="append")
@@ -123,6 +142,12 @@ def main():
                 print(json.dumps(dict(v=1, status="limit", error=dict(code="FRAME", path="/"))), file=sys.stderr)
                 return 7
         fields = dict(source=args.source, target=args.target)
+        if args.source == "auto-json":
+            status, identified = _json_source(args.file)
+            if status:
+                print(json.dumps(identified), file=sys.stderr)
+                return status
+            fields.update(source=identified["source"], identifiedSha256=identified["sourceSha256"])
         if args.track:
             fields["trackIds"] = args.track
         if args.velocity is not None:

@@ -57,6 +57,12 @@ def check(client):
                                                  options=dict(profile="voices-v1")), source.read_bytes())[1])
             run([path, target, worker.CORE, "--accept-loss"])
             print("PASS voices-v1", target, "both ways", flush=True)
+        from check_midi_notes import fixture as note_selection
+        selected_notes = Path(tmp) / "selection.json"
+        selected_notes.write_bytes(note_selection())
+        for path, target in ((selected_notes, "smf@1"), (root / "midi.json", "smf@1"),
+                             (root / "arrangement.json", worker.DAW)):
+            run([path, "auto-json", target, "--accept-loss"])
         model = root / "arrangement.json"
         run([model, "arrangement@1", worker.DAW, "--accept-loss"])
         incoming.write_bytes(worker.prepare(dict(source="arrangement@1", target=worker.DAW), model.read_bytes())[1])

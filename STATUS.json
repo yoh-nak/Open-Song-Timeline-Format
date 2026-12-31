@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionJsonIdentificationV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0c30316db923812bb9dd0a13571c22dda2ab736c",
+    "localImportZipSha256": "4906bc4ec5280880a60d003718aed5d3541422f8d3720e212e8dc891c0bc7d5a",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/conversion_worker.py adds protocol 1 identifyJson for midi-notes@1, midi-events@1 and arrangement@1. Optional identifiedSha256 binds preview and acceptLoss to inspected bytes. conversion_demo.py adds auto-json for the existing C++20 client. No release.",
+    "checks": [
+      "Windows x64, sdk/python/tests/test_conversion_worker.py 19 tests passed, including JSON model selection, ambiguous, invalid, unknown, 4 MiB boundary, changed input, cancellation, large profile, voice import, adopted notation and MIDI. 13 catalog tests passed, new example and guide links checked.",
+      "Isolated development ZIP, existing C++20 example via conversion_demo auto-json in default and large modes. Two runs each matched 45 SMF bytes for check_midi_notes.fixture(), 100 SMF bytes for midi.json and 744 DAWproject bytes for arrangement.json. No final file written by demo.",
+      "Studio fbc263ee test-only host copy in a temporary directory with midi-notes JSON mapping, SDK identification and digest binding. Adapted tests/sdk_conversion.py discovery used actual JSON fixtures and formatKinds, supplementing the prior 15 cases with check_midi_notes.fixture(). LibreSVIP 2.9.3 and SoundFile 0.13.1 available. 103/103 conversion worker routes saved. Separate child process accepted selection JSON and saved exact expected 45-byte SMF. Original Studio files untouched. No release or GUI run."
+    ],
+    "limitations": "Envelope only. Preview validates contents. 4 MiB even in large mode. Studio fbc263ee with pinned 6cd49f4f remains unchanged. src/ui/sdk_conversion.py still treats notes JSON as arrangement@1 and the original discovery test lacks midi-notes. MainComponent.cpp:4616,5307,5778-5795,11638 still uses native routes. Host diagnostic success does not establish GUI or macOS arm64 integration. PDF recognition excluded.",
+    "next": "Consuming host must adopt the new ZIP, register midi-notes as JSON, dispatch via identifyJson, carry identifiedSha256 and update discovery fixtures. Verify actual GUI commands, live track and adopted part selection, OS packaging and native fallback removal separately. SDK check: python sdk/python/tests/test_conversion_worker.py Worker.test_identify_json Worker.test_identify_json_guards Worker.test_format_kinds."
+  },
   "conversionMixedNoteClipClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "3791970133c92c09a50c31cbb94ef09e6aa83d9a",

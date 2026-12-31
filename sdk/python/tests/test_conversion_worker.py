@@ -76,6 +76,66 @@ class Worker(unittest.TestCase):
         self.assertTrue(r["error"]["path"])
         return r["error"]["path"]
 
+    def test_identify_json(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_notes as notes
+        samples = [(notes.fixture(), "midi-notes@1", "smf@1"),
+                   ((ROOT / "midi.json").read_bytes(), "midi-events@1", "smf@1"),
+                   ((ROOT / "arrangement.json").read_bytes(), "arrangement@1", worker.DAW)]
+        for large in (False, True):
+            (caps, _), = replay(frame(dict(op="capabilities")), large=large)
+            self.assertCountEqual(caps["identifyJson"]["sources"], [s for _, s, _ in samples])
+            (selected, _), = replay(frame(dict(op="capabilities", formatKinds=["midi-notes", "smf"])), large=large)
+            self.assertEqual(selected["identifyJson"]["sources"], ["midi-notes@1"])
+            for data, src, target in samples:
+                (r, body), = replay(frame(dict(op="identifyJson"), data), large=large)
+                self.assertEqual((r["status"], r["source"], r["envelopeOnly"], body), ("ok", src, True, b""))
+                self.assertEqual(r["sourceSha256"], sha256(data).hexdigest())
+                req = dict(source=src, target=target, identifiedSha256=r["sourceSha256"])
+                preview = frame(dict(req, op="preview"), data)
+                (h, candidate), (result, output) = replay(
+                    preview + frame(dict(req, op="acceptLoss"), data), large=large)
+                self.assertEqual((h["status"], result["status"], candidate), ("lossy", "ok", output))
+                self.assertEqual(output, convert(dict(source=src, target=target), data)[1])
+                if src == "midi-notes@1":
+                    notes.verify(output)
+                self.failure(req, data + b" ", "stale", "IDENTIFIED_INPUT")
+                self.failure(dict(req, source="unknown"), data, "invalid", "FORMAT")
+                self.failure(dict(req, identifiedSha256=1), data, "invalid", "DIGEST")
+                _, (r, body) = replay(preview + frame(dict(op="cancel")), large=large)
+                self.assertEqual((r["status"], body), ("cancelled", b""))
+                _, (r, body) = replay(preview + frame(dict(req, op="acceptLoss"), data + b" "), large=large)
+                self.assertEqual((r["status"], body), ("stale", b""))
+
+    def test_identify_json_guards(self):
+        req = dict(op="identifyJson")
+        valid = dict(version=1, ppq=960, notes=[])
+        for doc, status, code in [
+                ([], "invalid", "JSON_MODEL"), ({}, "unsupported", "JSON_MODEL"),
+                (dict(valid, version=True), "invalid", "VERSION"),
+                (dict(valid, version=2), "unsupported", "VERSION"),
+                (dict(valid, ppq=False), "invalid", "PPQ"),
+                (dict(valid, notes=None), "invalid", "JSON_MODEL"),
+                (dict(valid, tracks=[], format=0), "invalid", "AMBIGUOUS_MODEL"),
+                (dict(valid, extra=True), "invalid", "JSON_FIELDS"),
+                (dict(version=1, ppq=960, format=2, tracks=[]), "invalid", "FORMAT"),
+                (dict(version=1, project=[], title="x", assets={}), "invalid", "JSON_MODEL")]:
+            (r, body), = replay(frame(req, json.dumps(doc).encode()))
+            self.assertEqual((r["status"], r["error"]["code"], body), (status, code, b""))
+        for raw in (b'{', b'{"version":1,"version":1,"ppq":1,"notes":[]}', b'\xff'):
+            (r, body), = replay(frame(req, raw))
+            self.assertEqual((r["status"], body), ("invalid", b""))
+        data = json.dumps(valid).encode()
+        (r, _), = replay(frame(req, data))
+        self.failure(dict(source=r["source"], target="smf@1", identifiedSha256=r["sourceSha256"]),
+                     data, "invalid", "NOTES")
+        for large in (False, True):
+            (r, _), = replay(frame(req, data.ljust(worker.LIMIT, b" ")), large=large)
+            self.assertEqual(r["status"], "ok")
+            (r, _), = replay(frame(req, data.ljust(worker.LIMIT + 1, b" ")), large=large)
+            self.assertEqual(r["status"], "limit")
+
     def test_format_kinds(self):
         with patch.object(worker, "available", return_value=False):
             for large in (False, True):

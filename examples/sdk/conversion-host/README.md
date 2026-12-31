@@ -1231,6 +1231,43 @@ Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 
 <a id="wire"></a>
 ## Protocol 1
 
+<a id="identify-json"></a>
+
+**JSON source selection · JSONの形式判定 · Identificación de JSON · JSON 格式识别**
+
+The extension alone cannot distinguish the three version 1 models.
+Use the existing [protocol 1](#protocol-1) frames and a fresh transaction
+for each request below. Supply the original bytes, including whitespace.
+The C++ example host reads paths. The worker receives no paths.
+
+| Input | Required top-level fields | Example target |
+|---|---|---|
+| `midi-notes@1` | version, ppq, notes | `smf@1` |
+| `midi-events@1` | version, ppq, format, tracks | `smf@0` or `smf@1` matching format |
+| `arrangement@1` | version, title, project, assets | `dawproject@1.0` |
+
+1. Send `{"v":1,"op":"capabilities"}`. Check `identifyJson.sources` and the directed routes. Include all three input kinds when filtering the menu. Fall back to explicit selection if the operation is absent.
+2. Send `{"v":1,"op":"identifyJson"}` with at most 4 MiB of UTF-8 JSON, even with `--large-media`. Expect status `ok`, no output bytes, a versioned `source`, `sourceSha256` and `envelopeOnly=true`.
+3. Use that source and copy its digest to `identifiedSha256` on the preview. Check that the target is offered for this source. Keep the digest on acceptance, including when the host reads the input again. Discard stale results. Unknown or conflicting input must never be guessed as an arrangement. See the [errors](../../../sdk/API_REFERENCE.md).
+
+```cpp
+auto result = exchange::call(in, out, R"({"v":1,"op":"identifyJson"})", input);
+// Decode result.json with the host JSON parser. Preview on a fresh worker.
+```
+
+Run from this directory with a built C++20 client. These calls compare
+the preview and confirmed bytes. They do not publish files.
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe midi.json auto-json smf@1 --accept-loss
+python -m ostf_sdk.conversion_demo ./client.exe arrangement.json auto-json dawproject@1.0 --accept-loss
+```
+
+- EN · The note selection from [check_midi_notes.py](check_midi_notes.py) produced 45 SMF bytes. Identification checks the envelope. The preview validates each note.
+- 日本語 · [選択音符の例](check_midi_notes.py)は45バイトのSMFになりました。形式判定ではJSONの外形を調べ、プレビューで各音符を検証します。判定時と異なる入力は再確認してください。
+- Español · La [selección de notas](check_midi_notes.py) generó 45 bytes SMF. Se identifica la estructura del JSON y la vista previa valida cada nota.
+- 简体中文 · [所选音符示例](check_midi_notes.py)生成了 45 字节的 SMF。先识别 JSON 结构，再在预览时校验每个音符。
+
 <a id="format-kinds"></a>
 
 **Format selection · 対応形式の照会 · Selección de formatos · 格式筛选**

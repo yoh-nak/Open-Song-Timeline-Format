@@ -56,9 +56,44 @@ def available(suffix):
         return False
 
 
+_JSON_FIELDS = {
+    midi.NOTES: {"version", "ppq", "notes"},
+    midi.MODEL: {"version", "ppq", "format", "tracks"},
+    archive_model.MODEL: {"version", "title", "project", "assets"},
+}
+
+
+def _identify_json(data):
+    """Select a model from its envelope only. Preview validates the contents."""
+    parse_json(data)
+    doc = json.loads(data)
+    require(isinstance(doc, dict), "invalid", "JSON_MODEL", "/")
+    keys = set(doc)
+    candidates = [name for name, fields in _JSON_FIELDS.items() if fields <= keys]
+    require(len(candidates) <= 1, "invalid", "AMBIGUOUS_MODEL", "/")
+    require(candidates, "unsupported", "JSON_MODEL", "/")
+    source = candidates[0]
+    require(keys == _JSON_FIELDS[source], "invalid", "JSON_FIELDS", "/")
+    require(type(doc["version"]) is int, "invalid", "VERSION", "/version")
+    require(doc["version"] == 1, "unsupported", "VERSION", "/version")
+    if source == archive_model.MODEL:
+        require(isinstance(doc["project"], list) and doc["project"][:1] == ["Project"]
+                and isinstance(doc["assets"], dict), "invalid", "JSON_MODEL", "/")
+    else:
+        require(type(doc["ppq"]) is int and 1 <= doc["ppq"] <= 32767, "invalid", "PPQ", "/ppq")
+        if source == midi.MODEL:
+            require(type(doc["format"]) is int and doc["format"] in (0, 1), "invalid", "FORMAT", "/format")
+            field = "tracks"
+        else:
+            field = "notes"
+        require(isinstance(doc[field], list), "invalid", "JSON_MODEL", "/" + field)
+    return dict(source=source, sourceSha256=sha256(data).hexdigest(), envelopeOnly=True)
+
+
 def capabilities(large=False):
     binding = json.loads(describe_capabilities())["implementation"]
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
+                identifyJson=dict(sources=list(_JSON_FIELDS), maxInputBytes=LIMIT, envelopeOnly=True),
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
                 routes=score_daw.routes() +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
@@ -449,6 +484,8 @@ def receive(stream, large=False):
             "unsupported", "PROTOCOL", "/v")
     if large:
         maximum = media.limits(req.get("source"), req.get("target"))[0] if req.get("op") in ("preview", "acceptLoss") else 0
+        if req.get("op") == "identifyJson":
+            maximum = LIMIT
         require(length <= maximum, "limit", "FRAME", "/")
     data = stream.read(length)
     require(len(data) == length, "invalid", "TRUNCATED", "/")
@@ -466,6 +503,10 @@ def send(stream, status, meta, data=b"", budget=LIMIT):
 
 def transaction(reader, writer, large=False):
     req, source = receive(reader, large)
+    if req.get("op") == "identifyJson":
+        require(set(req) == {"op", "v"}, "invalid", "UNEXPECTED_INPUT", "/")
+        send(writer, "ok", _identify_json(source))
+        return
     if req.get("op") == "capabilities":
         require(not source and set(req) <= {"op", "v", "formatKinds"}, "invalid", "UNEXPECTED_INPUT", "/")
         if "formatKinds" in req:
@@ -481,10 +522,21 @@ def transaction(reader, writer, large=False):
                                 if r["source"].partition("@")[0] in accepted
                                 and r["target"].partition("@")[0] in accepted]
             result["formatKinds"] = kinds
+            visible = {r["source"] for r in result["routes"]}
+            result["identifyJson"]["sources"] = [s for s in _JSON_FIELDS if s in visible]
         send(writer, "ok", result)
         return
     require(req.get("op") == "preview", "unsupported", "OPERATION", "/op")
-    meta, candidate = prepare(req, source, large=large)
+    preview = req
+    if "identifiedSha256" in req:
+        preview = req.copy()
+        digest = preview.pop("identifiedSha256")
+        require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+                "invalid", "DIGEST", "/identifiedSha256")
+        require(len(source) <= LIMIT, "limit", "FRAME", "/")
+        require(digest == sha256(source).hexdigest(), "stale", "IDENTIFIED_INPUT", "/identifiedSha256")
+        require(req.get("source") == _identify_json(source)["source"], "invalid", "FORMAT", "/source")
+    meta, candidate = prepare(preview, source, large=large)
     budget = media.limits(req["source"], req["target"])[1] if large else LIMIT
     send(writer, "lossy", meta, candidate, budget)
     decision, current = receive(reader, large)
