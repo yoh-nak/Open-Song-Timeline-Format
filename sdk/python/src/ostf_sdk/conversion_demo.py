@@ -53,6 +53,8 @@ def main():
     parser.add_argument("--performance-plan", help="Flatten an ordered finite plan with --parts.")
     parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
                         help="With --parts, select a materialized output for one take group.")
+    parser.add_argument("--fixed-trigger-lyrics", action="store_true",
+                        help="With --active-lyrics, reserve trigger lyric positions without singing triggers.")
     parser.add_argument("--disabled-clip-lyrics", action="store_true",
                         help="With --active-lyrics, preserve link order across disabled clips.")
     parser.add_argument("--active-lyrics", action="store_true",
@@ -163,6 +165,8 @@ def main():
             parser.error("--performance-plan requires --parts and excludes --comp")
         if args.comp and (not args.parts or len(dict(args.comp)) != len(args.comp)):
             parser.error("--comp requires --parts and distinct group IDs")
+        if args.fixed_trigger_lyrics and not args.active_lyrics:
+            parser.error("--fixed-trigger-lyrics requires --active-lyrics")
         if args.disabled_clip_lyrics and not args.active_lyrics:
             parser.error("--disabled-clip-lyrics requires --active-lyrics")
         if args.active_lyrics and not args.parts:
@@ -181,6 +185,8 @@ def main():
                 fields["options"]["performancePlanId"] = args.performance_plan
             if args.comp:
                 fields["options"]["compSelections"] = dict(args.comp)
+            if args.fixed_trigger_lyrics:
+                fields["options"]["fixedTriggerLyrics"] = True
             if args.disabled_clip_lyrics:
                 fields["options"]["disabledClipLyrics"] = True
             if args.active_lyrics:

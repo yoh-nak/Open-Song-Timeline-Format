@@ -3294,6 +3294,30 @@ absolute endpoints before conversion to the output grid. Invalid time bounds
 return `RANGE` for the score route and `VALUE` for vocals. This changes no
 meter origin, tempo or repeat rules. Re-preview previously rejected inputs.
 
+<a id="fixed-trigger-lyrics"></a>
+### voices-v1 · fixedTriggerLyrics
+
+SVP 113 / VSQX 4 / USTX 0.6 · `parts` + `activeLyrics: true` + `fixedTriggerLyrics: true`.
+Check the route options first. Default false keeps the strict `PARTIAL_ALIGNMENT` refusal.
+For partial alignments without a voice ID on one selected track, pair units before dropping trigger slots. An enabled initial trigger can consume the text of a held lyric, leaving only continuation marks. Disabled triggers skip that text in unequal groups. Muted clips also require `disabledClipLyrics`. Review `FIXED_TRIGGER_LYRICS`, `report.fixedTriggerLyricLinks` (a subset of filtered links) and `notPreserved` before acceptance. Voice-bound trigger links remain unsupported. The option requires a boolean and active filtering or returns `invalid/VALUE` when enabled incorrectly.
+
+| Input / 入力 / Entrada / 输入 | First two lyrics / 冒頭2音 / Dos primeras / 前两音 |
+|---|---|
+| あ · お (trigger) · mi | あ · mi |
+| あ (trigger) → held | - · - |
+| あ (disabled trigger) → held | あ · - |
+
+日本語 · 声部指定のない同一トラックの歌詞が音源切り替え用の音符をまたぐ場合に使います。切り替え音は歌わせません。先頭が有効な切り替え音の場合、伸ばす歌詞の本文が失われることがあります。警告と件数を確認してください。既定では変換を停止します。
+
+Español · Para una alineación parcial sin voz en una sola pista, conserve el lugar del disparador sin cantarlo. Si empieza una sílaba sostenida, puede perderse el texto. Revise el aviso y el recuento. La opción está desactivada por defecto.
+
+简体中文 · 同一轨道中未指定声部的歌词跨越触发音时，可保留其位置而不演唱。延音开头若为启用的触发音，歌词正文可能丢失。请核对警告和数量。默认关闭。
+
+```sh
+python check_active_lyrics.py
+python -m ostf_sdk.conversion_demo ./client.exe input.ostf ostf@6.0.0 svp@113 --parts lead --active-lyrics --fixed-trigger-lyrics
+```
+
 <a id="disabled-clip-lyrics"></a>
 ## voices-v1 · disabledClipLyrics
 

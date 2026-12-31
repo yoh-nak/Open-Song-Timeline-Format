@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionTriggerLyricsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "24ad7c4e7ec729b378cdbb85aba54f7e3ff38f76",
+    "localImportZipSha256": "0c7cc05e6c6c3f91c6f03cd13f387dc8ce23b5571c28131ab8da064a9d1b3e94",
+    "scope": "Post 1.1.29 development only. sdk/python/src/ostf_sdk/_vocal_arrangement.py and conversion_demo.py add explicit fixedTriggerLyrics for unscoped lyric slots. Existing voice-bound reference rules unchanged.",
+    "checks": [
+      "Windows x64. sdk/python/tests/test_conversion_worker.py 16 focused tests, examples/sdk/conversion-host/check_active_lyrics.py and 13 catalog tests passed. README table shows measured syllables.",
+      "Studio fbc263ee src/ui/SynthVExport.cpp built with MSVC and JUCE in temporary harness. Pitched lead notes and lyrics supplied in memory, 4 trigger cases and separate lead/chorus of a shared track per format. 18/18 SVP 113, VSQX 4, USTX 0.6 cases matched lane event order, start, duration, pitch, lyrics, and VSQX velocity. No whole-file equivalence claim.",
+      "Temporary ZIP with unmodified Studio Python script and simulated selection/approval, plus C++20 client. Core 6 and OSTFP 2 to all 3 formats, 6 matching outputs per client."
+    ],
+    "limitations": "An enabled leading trigger can consume held text. Strict by default. Native readOstfPreview rejects Core 6, so writer comparison used a populated in-memory model, not native import. No editor GUI, macOS or product playback. No Studio changes or release.",
+    "next": "Run python sdk/python/tests/test_conversion_worker.py Worker.test_voice_trigger_lyrics Worker.test_shared_trigger_parts. Check native 5.2 import and live editor selection before replacing the consuming application's menu dispatch."
+  },
   "conversionNotationSourceV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0fb972d5e3fc6304b986dbbd9bfadf33191a44c3",

@@ -66,7 +66,7 @@ UNASSIGNED_POLICIES = ("include", "exclude", "reject")
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
                  vocalUnassignedPolicies=list(UNASSIGNED_POLICIES),
                  laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
@@ -123,7 +123,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -266,6 +266,11 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     check(type(disabled_clips) is bool and (not disabled_clips or active), "/options/disabledClipLyrics")
     hidden = {}
     hidden_count = 0
+    trigger_lyrics = opts.get("fixedTriggerLyrics", False)
+    check(type(trigger_lyrics) is bool and (not trigger_lyrics or active), "/options/fixedTriggerLyrics")
+    triggers = set()
+    sounding_triggers = set()
+    trigger_count = 0
     inactive = {}
     filtered = 0
     if explicit:
@@ -333,7 +338,9 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                                 and not parsed.get("takeGroups"))
                     for n in clip["notes"]:
                         key = n["id"]
-                        if eligible and n.get("pitchRole") != "fixedTrigger":
+                        if eligible and (trigger_lyrics or n.get("pitchRole") != "fixedTrigger"):
+                            if n.get("pitchRole") == "fixedTrigger":
+                                triggers.add(key)
                             check(key not in excluded, cp)
                             hidden[key] = tid
                         excluded.add(key)
@@ -350,7 +357,13 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                 end = start + number(n["duration"], np, 1)
                 check(end <= size and offset + end <= duration, np)
                 if explicit and (n.get("enabled") is False or n.get("pitchRole") == "fixedTrigger"):
-                    if active and n.get("enabled") is False and n.get("pitchRole") != "fixedTrigger":
+                    trigger = n.get("pitchRole") == "fixedTrigger"
+                    if trigger and trigger_lyrics:
+                        check(type(n.get("enabled", True)) is bool, np)
+                        triggers.add(key)
+                        if n.get("enabled", True):
+                            sounding_triggers.add(key)
+                    if active and (not trigger or trigger_lyrics):
                         check(key not in excluded, np)
                         inactive[key] = (tid, offset + start)
                     excluded.add(key)
@@ -403,8 +416,14 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             tids = {notes[k][0] if k in notes else hidden[k] if k in hidden else inactive[k][0]
                     for k in keys}
             require(len(tids) == 1, "unsupported", "PARTIAL_ALIGNMENT", path)
+            trigger_links = missing.intersection(triggers)
+            if trigger_links:
+                require(voice is None, "unsupported", "PARTIAL_ALIGNMENT", path)
+                trigger_count += len(trigger_links)
+                warn("FIXED_TRIGGER_LYRICS", path)
             filtered += len(missing)
-            warn("INACTIVE_LYRIC_NOTES", path)
+            if missing - sounding_triggers:
+                warn("INACTIVE_LYRIC_NOTES", path)
             if muted:
                 hidden_count += len(muted)
                 warn("LYRIC_LINK_ORDER", path)
@@ -419,11 +438,14 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         if missing:
             if paired:
                 text = [word for key, word in zip(keys, text, strict=True) if key not in missing]
-            keys = [key for key in keys if key not in missing]
+            # Enabled triggers consume a slot in a held lyric, never a sung pitch.
+            keys = [key for key in keys if key not in missing or (not paired and key in sounding_triggers)]
         if not paired:
             warn("GROUPED_LYRICS", path)
             text = ["".join(text)] + ["-"] * (len(keys) - 1)
-        for key, word in zip(keys, text):
+        for key, word in zip(keys, text, strict=True):
+            if key in triggers:
+                continue
             pair = (voice, key)
             if pair in words:
                 require(explicit, "unsupported", "MULTIPLE_LYRICS", path)
@@ -556,7 +578,11 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
         report["filteredLyricLinks"] = filtered
         if disabled_clips:
             report["disabledClipLyricLinks"] = hidden_count
-        if filtered:
+        if trigger_lyrics:
+            report["fixedTriggerLyricLinks"] = trigger_count
+        if trigger_count:
+            report["notPreserved"].append("fixed trigger links and any lyrics assigned to them")
+        if filtered > trigger_count:
             report["notPreserved"].append("inactive note links within partial lyric alignments")
     if live_tracks:
         if any("unassignedNotes" in row for row in live_tracks.values()):

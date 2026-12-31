@@ -711,6 +711,62 @@ class Worker(unittest.TestCase):
         score["tracks"][0]["clips"][-1]["notes"][0]["pitchRole"] = "fixedTrigger"
         self.failure(req, json.dumps(score).encode(), "unsupported", "PARTIAL_ALIGNMENT")
 
+    def test_shared_trigger_parts(self):
+        import runpy
+        active = runpy.run_path(str(ROOT / "check_active_lyrics.py"))
+        score = json.loads(active["trigger"]())
+        score["lyrics"]["voices"].append(dict(id="double", name="Double", role="backing",
+                                              documentId="lite.lyrics", trackId="lead"))
+        clip = score["tracks"][0]["clips"][0]
+        clip["vocalPerformances"] = [dict(id="backing", voiceId="double", noteIds=["lead2"])]
+        data = json.dumps(score).encode()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="shared")), data)
+        for target in worker.arrangement.TARGETS:
+            for part, expected in (("lead", "あ"), ("chorus", "mi")):
+                opts = dict(profile="voices-v1", parts=part, activeLyrics=True, fixedTriggerLyrics=True)
+                route = dict(source=worker.CORE, target=target, trackIds=["lead"], options=opts)
+                meta, out = convert(route, data)
+                self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), package)[1], out)
+                lines = worker.arrangement.decode(target, out)[2]
+                words = {event[0]: event[3] for _, events in lines for event in events}
+                self.assertEqual(words[min(words)], expected)
+                ppq = worker.arrangement.BLICK if target == "svp@113" else 480
+                self.assertNotIn(clip["notes"][1]["start"] * ppq // score["ppq"], words)
+                self.assertEqual(meta["report"]["notes"], 6 if part == "lead" else 1)
+
+    def test_voice_trigger_lyrics(self):
+        import runpy
+        active = runpy.run_path(str(ROOT / "check_active_lyrics.py"))
+        active["check_triggers"]()
+        data = active["trigger"]()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="triggers")), data)
+        opts = dict(profile="voices-v1", parts="lead", activeLyrics=True, fixedTriggerLyrics=True)
+        for target in worker.arrangement.TARGETS:
+            route = dict(source=worker.CORE, target=target, options=opts)
+            meta, out = convert(route, data)
+            self.assertEqual(meta["report"]["filteredLyricLinks"], 1)
+            self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), package)[1], out)
+            strict = dict(route, options=dict(opts, fixedTriggerLyrics=False))
+            self.failure(strict, data, "unsupported", "PARTIAL_ALIGNMENT")
+            _, (err, body) = replay(frame(dict(route, op="preview"), data) +
+                                    frame(dict(strict, op="acceptLoss"), data))
+            self.assertEqual((err["status"], body), ("stale", b""))
+        for invalid in (dict(activeLyrics=False), dict(fixedTriggerLyrics=1)):
+            self.failure(dict(route, options=dict(opts, **invalid)), data, "invalid", "VALUE")
+        scoped = json.loads(data)
+        scoped["lyrics"]["alignments"][0]["voiceId"] = "v.lead"
+        self.failure(route, json.dumps(scoped).encode(), "unsupported", "PARTIAL_ALIGNMENT")
+        # A muted clip still needs the independent declared-order policy.
+        score = json.loads(active["clipped"]())
+        del score["lyrics"]["alignments"][0]["voiceId"]
+        score["tracks"][0]["clips"][-1]["notes"][0]["pitchRole"] = "fixedTrigger"
+        hidden = json.dumps(score).encode()
+        self.failure(route, hidden, "unsupported", "PARTIAL_ALIGNMENT")
+        meta, out = convert(dict(route, options=dict(opts, disabledClipLyrics=True)), hidden)
+        self.assertEqual(meta["report"]["disabledClipLyricLinks"], 1)
+        self.assertEqual(meta["report"]["fixedTriggerLyricLinks"], 1)
+        self.assertEqual([e[3] for e in worker.arrangement.decode(target, out)[2][0][1][:2]], ["お", "あ"])
+
     def test_voice_active_lyrics(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

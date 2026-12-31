@@ -32,6 +32,30 @@ def clip_options():
     return dict(profile="voices-v1", parts="lead", activeLyrics=True, disabledClipLyrics=True)
 
 
+def trigger(paired=True, index=1, enabled=True):
+    score = json.loads(fixture(paired))
+    del score["lyrics"]["alignments"][0]["voiceId"]
+    notes = score["tracks"][0]["clips"][0]["notes"]
+    notes[1]["enabled"] = True
+    notes[index].update(pitchRole="fixedTrigger", enabled=enabled)
+    return json.dumps(score, ensure_ascii=False).encode()
+
+
+def check_triggers():
+    opts = dict(profile="voices-v1", parts="lead", activeLyrics=True, fixedTriggerLyrics=True)
+    for paired, index, enabled, expected in (
+            (True, 1, True, ["あ", "mi"]), (False, 1, True, ["あ", "-"]),
+            (False, 0, True, ["-", "-"]), (False, 0, False, ["あ", "-"])):
+        data = trigger(paired, index, enabled)
+        for target in worker.arrangement.TARGETS:
+            route = dict(source=worker.CORE, target=target, options=opts)
+            meta, payload = worker.prepare(route, data)
+            events = worker.arrangement.decode(target, payload)[2][0][1]
+            assert len(events) == 7 and [e[3] for e in events[:2]] == expected
+            assert meta["report"]["fixedTriggerLyricLinks"] == 1
+            assert dict(code="FIXED_TRIGGER_LYRICS", path="/lyrics/alignments/0") in meta["warnings"]
+
+
 def check():
     for paired in (True, False):
         data = fixture(paired)
@@ -48,3 +72,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_triggers()
