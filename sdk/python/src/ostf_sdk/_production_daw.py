@@ -516,6 +516,9 @@ def convert(req, data, score, path, budget, require):
             local_count = sum(len(row.get("localGroups", [])) for row in local)
             if local_count:
                 meta["report"]["restoredLocalNoteGroups"] = local_count
+            curve_count = sum(len(row.get("localCurves", [])) for row in local)
+            if curve_count:
+                meta["report"]["restoredLocalNoteCurves"] = curve_count
         if "noteReferences" in opts["audioLayoutSnapshot"]:
             ids = {notes.get("id") for notes in root.iter("Notes") if notes.get("id")}
             meta["report"]["restoredNoteReferences"] = sum(c.get("reference") in ids for c in root.iter("Clip"))

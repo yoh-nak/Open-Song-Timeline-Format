@@ -1684,6 +1684,28 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="local-curves"></a>
+
+**Automation around beat lists · localNoteCurves**
+
+Check `localNoteCurves` on both routes. In the [empty clip example](#local-markers),
+replace the input with `case.local_curve_fixture(slot=1, gain=True)` and use
+`settings = dict(profile="production-daw-v1", gainAutomation=True)`.
+Check `result["report"]["restoredLocalNoteCurves"] == 4`.
+Keep the session and snapshot together. A malformed position or a mismatch
+with the available curves fails with `LAYOUT_NOTE_CURVE`.
+The existing timing figure applies because moving a curve in XML sibling order
+does not change its beat positions.
+
+- EN · Two tracks each place normalized pan and decibel gain between two note lists. Use slot 0 or 2 to place both before or after the lists.
+- 日本語 · 2トラックの各音符グループの間にパンと音量を配置します。拍単位でパンは正規化値、音量はdBです。位置を0か2にすると先頭か末尾に移ります。
+- Español · En cada pista, el panorama normalizado y la ganancia en dB van entre dos grupos de notas. Use 0 o 2 para situarlos al principio o al final.
+- 简体中文 · 每轨两组音符之间放置归一化声像和分贝增益曲线。用 0 或 2 可改到开头或末尾。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_local_note_curves Worker.test_local_curve_guards
+```
+
 <a id="local-groups"></a>
 
 **Multiple beat lists · localNoteGroups**

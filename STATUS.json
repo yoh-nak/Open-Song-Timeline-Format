@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLocalNoteCurvesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "92bae7dc37d4075bb538428e275bf3cc298f1402",
+    "localImportZipSha256": "06384baf819af61141686dc95b664fef7f5df4f4f552815a525160b75a31ceca",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _production_daw.py and conversion_worker.py add localNoteCurves on DAWproject 1.0 production routes with OSTFP 1.2 and 2.0. preserveEmptyClips opt-in supports normalized pan and decibel gain around multiple direct beat lists on ordinary note tracks without reference resolution. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 25 focused tests passed. Worker.test_local_note_curves checks 48 OSTFP 1.2/2.0 cases at 480/960 PPQ, slots 0/1/2, hold and linear, pan with or without gain, both XSDs, ordered lane trees and exact score and session bytes after reimport. Worker.test_local_curve_guards rejects malformed slots and mismatched counts or units. 13 catalog tests and the local-curves README example passed.",
+      "examples/sdk/conversion-host/check_production_daw.py local_curve_fixture(gain=True) with one and 24 markers per track via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 24 separate pan-only cases with 324 local markers, 96 clips and 96 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case.",
+      "Additional 24 pan comparisons, 72 points. Studio native read and write on original and SDK-restored inputs matched track name, point time, value and interpolation, also checked against OSTFP session at 960 PPQ. No GUI run."
+    ],
+    "limitations": "Direct beat lists and Points only. Decibel gain needs gainAutomation both ways. Native comparison covers pan only. No cursor, rendering or shared notes on that track. Snapshot budget 16 KiB. LAYOUT_UNAVAILABLE warns on fallback. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check inherited seconds and automation on a single beat list. Run python sdk/python/tests/test_conversion_worker.py Worker.test_local_note_curves Worker.test_local_curve_guards."
+  },
   "conversionLocalNoteGroupsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "1258be84ea7b2ed951069b52c79fb5e836008e23",

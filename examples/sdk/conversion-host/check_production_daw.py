@@ -171,6 +171,34 @@ def local_marker_fixture(*, count=3, both=True, long_names=False, grouped=False)
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def local_curve_fixture(*, gain=False, slot=1, mode="linear", **options):
+    """Direct automation before, between or after two note lists."""
+    from xml.etree import ElementTree as ET
+    data = local_marker_fixture(grouped=True, **options)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    for lane in root.findall("Arrangement/Lanes/Lanes")[:2]:
+        if len(lane.findall("Clips")) != 2:
+            continue
+        track = lane.get("track")
+        channel = root.find(f"Structure/Track[@id='{track}']/Channel")
+        for i, tag in enumerate(("Pan", "Volume") if gain else ("Pan",)):
+            param = channel.find(tag)
+            if i:
+                param.attrib.update(unit="decibel", value="0")
+            param.set("id", ("gain-" if i else "pan-") + track)
+            curve = ET.Element("Points", unit=param.get("unit"))
+            if i:
+                curve.set("timeUnit", "beats")
+            ET.SubElement(curve, "Target", parameter=param.get("id"))
+            values = ("-12.0", "-3.0") if i else ("0.125", "0.875")
+            for time, value in zip(("0.5", "2.5"), values):
+                ET.SubElement(curve, "RealPoint", time=time, value=value, interpolation=mode)
+            lane.insert(slot + i, curve)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def repeated_marker_fixture(**options):
     """Twenty-four long labels with absent, enabled and disabled states."""
     from xml.etree import ElementTree as ET

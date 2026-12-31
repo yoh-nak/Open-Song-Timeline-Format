@@ -2107,6 +2107,61 @@ class Worker(unittest.TestCase):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
 
+    def test_local_note_curves(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("localNoteGroups")]
+        self.assertEqual(len(routes), 4)
+        self.assertTrue(all(r["localNoteCurves"] for r in routes))
+        for fmt, ppq, slot, gain, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"), (480, 960),
+                                                   range(3), (False, True), ("linear", "hold")):
+            with self.subTest(fmt=fmt, ppq=ppq, slot=slot, gain=gain, mode=mode):
+                opts = dict(profile="production-daw-v1", gainAutomation=gain)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=ppq, preserveEmptyClips=True))
+                data = case.local_curve_fixture(slot=slot, gain=gain, mode=mode)
+                h, pack = convert(req, data)
+                self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+                snap = h["report"]["audioLayoutSnapshot"]
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredLocalNoteCurves"], 2 * (1 + gain))
+                self.assertEqual(result["report"]["restoredEmptyClips"], 6)
+                lanes = []
+                for item in (data, daw):
+                    with ZipFile(BytesIO(item)) as z:
+                        root = ET.fromstring(z.read("project.xml"))
+                        lanes.append([worker.archive_model.tree(l) for l in root.find("Arrangement/Lanes")[:2]])
+                        if os.getenv("OSTF_DAWPROJECT_XSD"):
+                            from lxml import etree
+                            folder = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(folder/schema))).assertValid(etree.fromstring(z.read(name)))
+                self.assertEqual(*lanes)
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_local_curve_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, preserveEmptyClips=True))
+        h, pack = convert(req, case.local_curve_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row = snap["noteMarkers"]["strip1"]
+        for bad in (None, [], [[1]], [[True, "normalized", False]], [[3, "normalized", True]],
+                    [[1, "linear", False]], [[1, "normalized", 0]], [[1, "normalized", True]] * 2):
+            row["localCurves"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_CURVE")
+        for bad in ([[1, "decibel", False]], [[0, "normalized", True], [2, "decibel", True]]):
+            row["localCurves"] = bad
+            self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CURVE")
+
     def test_local_group_guards(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
