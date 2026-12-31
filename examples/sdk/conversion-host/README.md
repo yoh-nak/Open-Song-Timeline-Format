@@ -1684,6 +1684,33 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="local-clocks"></a>
+
+**Automation in seconds · localNoteCurveClocks**
+
+Check `localNoteCurveClocks` on both production routes. In the [empty clip example](#local-markers)
+use `case.local_curve_fixture(single=True, clock="inherited", gain=True)`,
+`settings = dict(profile="production-daw-v1", gainAutomation=True)` and pass
+`resolveClipTiming=True` alongside `preserveEmptyClips=True` on import only.
+Expect two `restoredLocalNoteGroups`, four `restoredLocalNoteCurves` and six `restoredEmptyClips`.
+Keep the original and the entire snapshot. The seconds warning still applies
+to the OSTFP projection alone and to changes in point count or tick rounding.
+
+| Pan | Start | Tempo change | End |
+|---|---:|---:|---:|
+| s | 0.25 | 1.5 | 2.7 |
+| 960 PPQ | 480 | 2880 | 4560 |
+| BPM | 120 | 87.5 | 87.5 |
+
+- EN · In the boundary test, a linear pan ramp gains a point at the tempo change. Pan inherits seconds while the clips and gain explicitly use beats. Reimport preserves the session bytes.
+- 日本語 · 境界試験ではパンはレーンの秒指定を継承し、音符と音量には拍を指定します。直線補間を保つためテンポ変更点に制御点が増え、再読込後のセッションはバイト単位で一致します。
+- Español · En la prueba de cambio de tempo, el panorama hereda segundos y los clips y la ganancia usan pulsos. Se añade un punto para conservar la rampa lineal. La sesión reimportada conserva sus bytes.
+- 简体中文 · 变速测试中声像继承秒单位，片段与增益明确使用拍。变速处增加一个控制点以保持线性变化，重新导入后会话字节一致。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_local_curve_clocks Worker.test_local_clock_guards Worker.test_local_seconds_tempo_boundary
+```
+
 <a id="local-curves"></a>
 
 **Automation around beat lists · localNoteCurves**

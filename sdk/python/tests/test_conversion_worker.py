@@ -2107,25 +2107,87 @@ class Worker(unittest.TestCase):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
 
+    def test_local_seconds_tempo_boundary(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.local_curve_fixture(single=True, clock="inherited", gain=True)
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        path = "Arrangement/Lanes/Lanes/Points/RealPoint"
+        # 120 -> 87.5 BPM at beat 3 (1.5 s). The endpoint at 2.7 s is beat 4.75.
+        root.findall(path)[1].set("time", "2.7")
+        model["project"] = worker.archive_model.tree(root)
+        data = worker.archive_model.pack(model, worker.require)[0]
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0",
+                   options=dict(opts, ppq=960, preserveEmptyClips=True, resolveClipTiming=True))
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(daw)) as z:
+            points = ET.fromstring(z.read("project.xml")).findall(path)[:3]
+            self.assertEqual([p.get("time") for p in points], ["0.25", "1.5", "2.7"])
+            self.assertAlmostEqual(float(points[1].get("value")), 0.125 + 0.75 * 1.25 / 2.45)
+        _, again = convert(req, daw)
+        with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+            session = before.read("session.json")
+            self.assertEqual(session, after.read("session.json"))
+            self.assertEqual([p["atTick"] for p in json.loads(session)["automation"][0]["points"]],
+                             [480, 2880, 4560])
+
+    def test_local_clock_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0",
+                   options=dict(opts, ppq=960, preserveEmptyClips=True, resolveClipTiming=True))
+        h, pack = convert(req, case.local_curve_fixture(single=True, clock="inherited"))
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row = snap["noteMarkers"]["strip1"]
+        for bad in (1, False, None, "true"):
+            row["localLaneSeconds"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["localLaneSeconds"] = True
+        row["localGroups"][0][1] = False
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        row["localGroups"][0][1] = True
+        row["localCurves"][0][2] = "samples"
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_CURVE")
+
     def test_local_note_curves(self):
+        self.check_curve_layout(False, "beats")
+
+    def test_local_curve_clocks(self):
+        self.check_curve_layout(True, "beats")
+        for clock in ("seconds", "inherited"):
+            for single in (True, False):
+                self.check_curve_layout(single, clock)
+
+    def check_curve_layout(self, single, clock):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
         routes = [r for r in worker.capabilities()["routes"] if r.get("localNoteGroups")]
         self.assertEqual(len(routes), 4)
-        self.assertTrue(all(r["localNoteCurves"] for r in routes))
+        self.assertTrue(all(r["localNoteCurves"] and r["localNoteCurveClocks"] for r in routes))
         for fmt, ppq, slot, gain, mode in product(("ostfp@1.2.0", "ostfp@2.0.0"), (480, 960),
-                                                   range(3), (False, True), ("linear", "hold")):
-            with self.subTest(fmt=fmt, ppq=ppq, slot=slot, gain=gain, mode=mode):
+                                                   range(2 if single else 3), (False, True), ("linear", "hold")):
+            with self.subTest(fmt=fmt, ppq=ppq, slot=slot, gain=gain, mode=mode, single=single, clock=clock):
                 opts = dict(profile="production-daw-v1", gainAutomation=gain)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=ppq, preserveEmptyClips=True))
-                data = case.local_curve_fixture(slot=slot, gain=gain, mode=mode)
+                req["options"]["resolveClipTiming"] = clock != "beats"
+                data = case.local_curve_fixture(slot=slot, gain=gain, mode=mode, single=single, clock=clock)
                 h, pack = convert(req, data)
                 self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
                 snap = h["report"]["audioLayoutSnapshot"]
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredLocalNoteGroups"], 2 if single else 4)
                 self.assertEqual(result["report"]["restoredLocalNoteCurves"], 2 * (1 + gain))
                 self.assertEqual(result["report"]["restoredEmptyClips"], 6)
                 lanes = []

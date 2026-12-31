@@ -111,6 +111,7 @@ def capabilities(large=False):
                 route["localNoteMarkers"] = True
                 route["localNoteGroups"] = True
                 route["localNoteCurves"] = True
+                route["localNoteCurveClocks"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True

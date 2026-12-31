@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLocalNoteCurveClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "03f0e08a2dd2fe28589ab0e0edefcfdfbb7fea2a",
+    "localImportZipSha256": "e06c56021530085770ed8cfe69c670f65da8fadd549821a2cd10672100ca9fdc",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add localNoteCurveClocks on DAWproject 1.0 production routes with OSTFP 1.2 and 2.0. preserveEmptyClips supports curves around single and split beat lists. resolveClipTiming handles inherited and explicit seconds on import. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 28 focused tests plus Worker.test_local_seconds_tempo_boundary passed. Worker.test_local_curve_clocks adds 192 cases to 48 previous ones with both XSDs, lane trees and exact score/session bytes at 480/960 PPQ. Worker.test_local_clock_guards covers invalid flags, clocks and ambiguous clip units. Linear pan at 120 to 87.5 BPM adds a point at tick 2880, retains tick 4560 and reimports to identical session bytes. 13 catalog tests and local-clocks README example passed.",
+      "examples/sdk/conversion-host/check_production_daw.py local_curve_fixture(gain=True) with inherited seconds on a single list and explicit seconds on a split lane, one and 24 markers per track. Isolated Studio tests/sdk_conversion.py and C++20 client matched all four outputs per host by bytes or SHA-256, both directions OSTFP 2.0.",
+      "Native Windows probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2. 24 pan-only cases across explicit seconds, inherited seconds and beats. Native reads of original and restored files matched SDK score for 96 clips and notes including timing, pitch, channel and velocities. Native writes matched 96 pan points by time, value and interpolation against the SDK session at 960 PPQ."
+    ],
+    "limitations": "Time round trip uses session tick precision. Tempo cuts may add points. Direct beat lists and Points only. Decibel gain needs gainAutomation both ways. Native comparison covers pan only. No cursor, rendering or shared notes on that track. Snapshot budget 16 KiB. LAYOUT_UNAVAILABLE warns on fallback. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check note tracks using second-based clips with automation and marker padding. Run python sdk/python/tests/test_conversion_worker.py Worker.test_local_curve_clocks Worker.test_local_seconds_tempo_boundary Worker.test_local_clock_guards."
+  },
   "conversionLocalNoteCurvesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "92bae7dc37d4075bb538428e275bf3cc298f1402",

@@ -171,7 +171,7 @@ def local_marker_fixture(*, count=3, both=True, long_names=False, grouped=False)
     return worker.archive_model.pack(model, worker.require)[0]
 
 
-def local_curve_fixture(*, gain=False, slot=1, mode="linear", **options):
+def local_curve_fixture(*, gain=False, slot=1, mode="linear", single=False, clock="beats", **options):
     """Direct automation before, between or after two note lists."""
     from xml.etree import ElementTree as ET
     data = local_marker_fixture(grouped=True, **options)
@@ -180,6 +180,13 @@ def local_curve_fixture(*, gain=False, slot=1, mode="linear", **options):
     for lane in root.findall("Arrangement/Lanes/Lanes")[:2]:
         if len(lane.findall("Clips")) != 2:
             continue
+        first, second = lane.findall("Clips")
+        if single:
+            first.extend(second)
+            lane.remove(second)
+        if clock == "inherited":
+            lane.set("timeUnit", "seconds")
+            first.set("timeUnit", "beats")
         track = lane.get("track")
         channel = root.find(f"Structure/Track[@id='{track}']/Channel")
         for i, tag in enumerate(("Pan", "Volume") if gain else ("Pan",)):
@@ -190,9 +197,14 @@ def local_curve_fixture(*, gain=False, slot=1, mode="linear", **options):
             curve = ET.Element("Points", unit=param.get("unit"))
             if i:
                 curve.set("timeUnit", "beats")
+            elif clock == "seconds":
+                curve.set("timeUnit", "seconds")
             ET.SubElement(curve, "Target", parameter=param.get("id"))
             values = ("-12.0", "-3.0") if i else ("0.125", "0.875")
             for time, value in zip(("0.5", "2.5"), values):
+                if not i and clock != "beats":
+                    from fractions import Fraction
+                    time = str(float(worker.archive_model.step_clock(root)[1](Fraction(time))))
                 ET.SubElement(curve, "RealPoint", time=time, value=value, interpolation=mode)
             lane.insert(slot + i, curve)
     model["project"] = worker.archive_model.tree(root)
