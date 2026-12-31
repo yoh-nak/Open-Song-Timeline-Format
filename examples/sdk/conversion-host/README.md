@@ -1683,6 +1683,29 @@ the grouping does not change the note gates.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_destination_layouts Worker.test_nested_destination_guards`.
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
+
+<a id="mixed-depth-groups"></a>
+
+**Parent and child note groups · mixedDepthNoteGroups**
+
+Use the [nested destination options](#nested-note-destinations) with
+`mixed_depth_fixture(direct_last=True, outer_curves=False)` in
+`check_production_daw.py`. Require `mixedDepthNoteGroups` on the selected
+production import route. Enable `resolveLaneAutomation`, `resolveNotes`,
+`resolveClipTiming`, `splitBranchNoteWindows` and `splitInlineNoteWindows`
+at 960 PPQ and `gainAutomation` both ways. Return the unchanged
+`audioLayoutSnapshot` (16 KiB maximum). The timing diagram still applies.
+Only the placement of groups changes. A mismatched partition must be rejected.
+
+- EN · A beat group directly on the destination may precede or follow a child lane. Restore the original order, omitted beat units and linear pan and dB volume on the owning lane.
+- 日本語 · 同じトラックの直下と子レーンに音符群があるとき、元の順序と拍単位の省略を保ち、直線補間のパンと音量（dB）を元のレーンに戻します。配置情報は編集せずに返してください。
+- Español · Se conservan el orden de los grupos de notas del padre y del hijo, la unidad de pulsos implícita y las curvas lineales de panorama y volumen en dB en su carril original. Devuelva la captura sin cambios.
+- 简体中文 · 保留父子轨道中音符组的顺序和省略的拍单位，将线性声像和音量（dB）曲线还原到原轨道。请原样传回布局快照。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_depth_note_groups Worker.test_mixed_depth_guards
+```
+
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

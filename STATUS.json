@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedDepthNoteGroupsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "057dc716de558629c834921785a885e3ebb7b0a5",
+    "localImportZipSha256": "105ccc1b76df2cf5692714e7cb13242844a053566c4c826a6d5b8a8cfcd2d0ef",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add mixedDepthNoteGroups on both DAWproject 1.0 production import routes. Restore direct and nested destination note groups, implicit beat units and linear pan and dB volume placement. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 274 tests passed in three partitions without skips. Worker.test_mixed_depth_note_groups checks 192 cases with both XSDs, group order, curve ownership and exact score/session bytes after reimport. Worker.test_mixed_depth_guards checks omitted beat units and invalid snapshots. 13 catalog tests passed. Four snapshots from 057dc716 test ZIP 10dfa43a02b35b2720837deeaf6542813a3f9bf2f9d43cfdc72eda4ad969ae9d restored two references each.",
+      "examples/sdk/conversion-host/check_production_daw.py mixed_depth_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 96 cases with parent and child groups, 1376 clips and 2272 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations.",
+      "Windows probe readDawProject + writeDawProject. Pan tick, normalized value and interpolation matched original, SDK output and native rewrite of each for all 96 cases. All 96 volume curves retained by the SDK were absent on native rewrite (src/ui/DawProject.cpp:346-350)."
+    ],
+    "limitations": "Tested beat groups at parent and child levels with automation. Use resolveLaneAutomation on import and gainAutomation both ways. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check mixed groups without automation and multiple child destinations. Run python sdk/python/tests/test_conversion_worker.py Worker.test_mixed_depth_note_groups Worker.test_mixed_depth_guards."
+  },
   "conversionNestedNoteDestinationLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "e51deffca9e53c4fff264f5ba130b667792f3b95",

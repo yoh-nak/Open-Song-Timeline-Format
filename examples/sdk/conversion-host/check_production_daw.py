@@ -146,6 +146,30 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def mixed_depth_fixture(*, depth=1, direct_last=False, outer_curves=False, **options):
+    """Keep one local group on the destination and one under its child lanes."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(curve_route_fixture(destination="mixed", **options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    first, pan, gain, last = lane
+    lane[:] = []
+    if not direct_last:
+        lane.append(first)
+    if outer_curves:
+        lane.extend((pan, gain))
+    node = lane
+    for _ in range(depth):
+        node = ET.SubElement(node, "Lanes", timeUnit="beats")
+    if not outer_curves:
+        node.extend((pan, gain))
+    node.append(first if direct_last else last)
+    if direct_last:
+        lane.append(last)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def nested_destination_fixture(*, depth=1, separate=False, **options):
     """Route into two local note groups and pan/gain curves under child lanes."""
     from xml.etree import ElementTree as ET

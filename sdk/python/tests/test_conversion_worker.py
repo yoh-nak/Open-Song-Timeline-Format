@@ -1774,7 +1774,10 @@ class Worker(unittest.TestCase):
     def test_nested_note_destination_layouts(self):
         self.check_note_destinations(True, nested=True)
 
-    def check_note_destinations(self, curves, nested=False):
+    def test_mixed_depth_note_groups(self):
+        self.check_note_destinations(True, nested=True, mixed=True)
+
+    def check_note_destinations(self, curves, nested=False, mixed=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1789,13 +1792,18 @@ class Worker(unittest.TestCase):
         if nested:
             fixture = case.nested_destination_fixture
             destinations = ("together", "separate")
+        if mixed:
+            fixture = case.mixed_depth_fixture
+            destinations = ("directFirst", "directLast", "outerFirst", "outerLast")
         for fmt, destination, mode, seconds, cross, repeat in product(
                 ("ostfp@1.2.0", "ostfp@2.0.0"), destinations,
                 ("plain", "trim", "loop"), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, destination=destination, mode=mode, seconds=seconds,
                               cross=cross, repeat=repeat):
                 extra = {"before": repeat} if curves else {}
-                if nested:
+                if mixed:
+                    extra.update(direct_last=destination.endswith("Last"), outer_curves=destination.startswith("outer"))
+                elif nested:
                     extra["separate"] = destination == "separate"
                 else:
                     extra["destination"] = destination
@@ -1848,6 +1856,28 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_mixed_depth_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, resolveLaneAutomation=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, case.mixed_depth_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        children = snap["noteEnvelopes"]["strip3"][2]
+        direct, child = children
+        self.assertEqual(direct[1]["implicitBeats"], "true")
+        direct[1]["implicitBeats"] = "false"
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+        direct[1]["implicitBeats"] = "true"
+        children.reverse()
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        children.reverse()
+        children.append(child[2].pop())
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
 
     def test_nested_destination_guards(self):
         import sys

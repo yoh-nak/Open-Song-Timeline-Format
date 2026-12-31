@@ -125,13 +125,18 @@ def _note_layout(node):
     if not slots:
         return _envelope_tree(node)
     nested = {slot for lane in node.findall(".//Lanes") for slot in lane.findall("NoteGroup")}
+    direct = set(node.findall("NoteGroup"))
+    if not nested:
+        return False
     for slot in slots:
-        if len(slot) or slot not in nested:
+        if len(slot) or (slot not in nested and slot not in direct):
             return False
         if len(slots) == 1:
             if slot.attrib:
                 return False
-        elif (set(slot.attrib) != {"count", "sha256"} or not 1 <= len(slot.get("count")) <= 5
+        elif (set(slot.attrib) - {"implicitBeats"} != {"count", "sha256"}
+              or ("implicitBeats" in slot.attrib and (not direct or slot.get("implicitBeats") != "true"))
+              or not 1 <= len(slot.get("count")) <= 5
               or not slot.get("count").isascii() or not slot.get("count").isdigit()
               or slot.get("count").startswith("0") or len(slot.get("sha256")) != 64):
             return False
@@ -168,8 +173,16 @@ def _mixed_note_children(lane, clock, referenced, ppq):
     if len(lane.findall(".//Notes")) != sum(len(g.findall(".//Notes")) for g in groups):
         return {}
     children = {c: {} for c in lane.findall("Lanes") if c.find(".//Clips") is not None}
-    if not children or any(g in lane for g in groups) or not any(
-            c.find(".//Points") is not None for c in children):
+    direct = lane.findall("Clips")
+    if not children or lane.find(".//Points") is None:
+        return {}
+    if direct:
+        # A direct group occupies a sibling position beside child lanes.
+        # Only admit groups whose original clock can be represented exactly.
+        if lane.get("timeUnit", clock) != "beats" or any(set(g.attrib) - {"timeUnit"} for g in groups):
+            return {}
+        children.update((group, {}) for group in direct)
+    elif not any(c.find(".//Points") is not None for c in children):
         return {}
     if len(groups) == 1:
         return children
@@ -178,6 +191,9 @@ def _mixed_note_children(lane, clock, referenced, ppq):
     # An empty duration marker is permitted only at the very end.
     def visit(node, inherited):
         unit = node.get("timeUnit", inherited)
+        if node.tag == "Clips":
+            yield node, unit
+            return
         for sub in node:
             if sub.tag == "Lanes":
                 yield from visit(sub, unit)
@@ -198,6 +214,8 @@ def _mixed_note_children(lane, clock, referenced, ppq):
             attrs = _note_partition(group, ppq)
             if not attrs:
                 return {}
+            if direct and "timeUnit" not in group.attrib:
+                attrs["implicitBeats"] = "true"
             partitions[group] = attrs
     return children
 
@@ -235,7 +253,7 @@ def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
                     envelope = deepcopy(child)
                     if child in mixed:
                         # The snapshot carries placement only, never authored notes.
-                        for source, slot in zip(child.iter("Clips"), envelope.findall(".//Clips"), strict=True):
+                        for source, slot in zip(child.iter("Clips"), envelope.iter("Clips"), strict=True):
                             slot.clear()
                             slot.tag = "NoteGroup"
                             slot.attrib.update(mixed[child].get(source, {}))
@@ -282,7 +300,8 @@ def _partition_matches(slots, clips, ppq):
     for slot in slots:
         size = int(slot.get("count"))
         part = clips[offset:offset+size]
-        if len(part) != size or _note_partition(part, ppq) != slot.attrib:
+        expected = {k: v for k, v in slot.attrib.items() if k != "implicitBeats"}
+        if len(part) != size or _note_partition(part, ppq) != expected:
             return False
         offset += size
     return offset == len(clips)
@@ -1333,7 +1352,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             count = int(slot.get("count")) if len(slots) > 1 else len(generated_group)
             clips = generated_group[offset:offset+count]
             slot.tag = "Clips"
-            slot.attrib = {"timeUnit": "beats"}
+            slot.attrib = {} if slot.get("implicitBeats") == "true" else {"timeUnit": "beats"}
             slot.extend(clips)
             offset += count
         require(offset == len(generated_group), "unsupported", "LAYOUT_NOTE_GROUP", path)
