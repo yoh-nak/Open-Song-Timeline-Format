@@ -1684,6 +1684,28 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="routed-attributes"></a>
+
+**Empty clip names and enable flags · routedNoteTailAttributes**
+
+Use `routed_markers_fixture(named=True, destination="seconds", group=True, seconds=True)`
+with [the same timing and split settings](#routed-markers). Require
+`routedNoteTailAttributes` on the production import route. Return the unchanged
+`audioLayoutSnapshot` to the matching export worker. If any marker carries
+metadata, `tailAttributes` has one object per marker in list order. Only
+`name` and `enable` are allowed. Incorrect counts, unknown fields or invalid
+values fail with `LAYOUT_TAIL_ATTRIBUTES`. The timing table below still
+applies because these clips contain no notes.
+
+- EN · Preserve Unicode, absent and empty names and explicit enable flags. If the snapshot exceeds 16 KiB the worker warns with `LAYOUT_UNAVAILABLE` and retries without marker attributes. Keep the original file.
+- 日本語 · 日本語の名前、名前の省略と空文字の違い、明示した有効・無効を保ちます。配置情報が16 KiBを超えると警告を出し、空クリップの名前と有効・無効を省いて再試行します。原本を保持してください。
+- Español · Se distinguen nombres omitidos y vacíos y se conserva el estado activo. Si se superan 16 KiB, se avisa y se reintenta sin los atributos de los clips vacíos. Conserve el original.
+- 简体中文 · 区分未设置的名称与空字符串，保留启用状态。布局超过16 KiB时会发出警告，省略空片段属性后重试。请保留原件。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_attributes Worker.test_routed_note_attribute_budget Worker.test_routed_note_marker_guards
+```
+
 <a id="routed-markers"></a>
 
 **Multiple empty clips · routedNoteTailMarkers**
@@ -1702,8 +1724,8 @@ The existing timing example applies because no notes are added.
 | 2 | 6720 | 960 |
 | 3 | 6240 | 240 |
 
-- EN · Keep list order even when start times differ. At 960 PPQ these three empty clips occupy a separate beat list after a seconds list. A named clip can cause `LAYOUT_UNAVAILABLE`. Off-grid starts can fail with `OFF_GRID`. Invalid positions fail with `LAYOUT_NOTE_POSITION`.
-- 日本語 · 開始時刻順に並べ替えず、元のリスト順で復元します。960 PPQの例では秒単位のリストの後に拍単位の空クリップ3個が続きます。名前付きは配置を復元できない旨を警告し、ティックに合わない開始位置は拒否します。
+- EN · Keep list order even when start times differ. At 960 PPQ these three empty clips occupy a separate beat list after a seconds list. See [names and enable flags](#routed-attributes). Off-grid starts can fail with `OFF_GRID`. Invalid positions fail with `LAYOUT_NOTE_POSITION`.
+- 日本語 · 開始時刻順に並べ替えず、元のリスト順で復元します。960 PPQの例では秒単位のリストの後に拍単位の空クリップ3個が続きます。[名前と有効・無効](#routed-attributes)も保持します。ティックに合わない開始位置は拒否します。
 - Español · Se conserva el orden original de los tres clips vacíos a 960 PPQ. La lista en pulsos sigue a la lista en segundos. Revise las advertencias si los clips tienen nombre.
 - 简体中文 · 在960 PPQ下按原顺序恢复三个空片段。拍单位列表位于秒单位列表之后。若空片段带有名称，请检查布局警告。
 

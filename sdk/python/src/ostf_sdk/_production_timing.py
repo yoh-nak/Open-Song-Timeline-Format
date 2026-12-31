@@ -621,10 +621,11 @@ def _capture_markers(lane, seconds, ppq):
     for i, clip in enumerate(lists[-1], len(lists[0]) if seconds else 0):
         if len(clip) or clip.get("reference"):
             continue
-        ticks = _marker_ticks(clip.attrib, ppq)
+        attrs = {k: v for k, v in clip.attrib.items() if k in ("name", "enable")}
+        ticks = _marker_ticks({k: v for k, v in clip.attrib.items() if k not in attrs}, ppq)
         if ticks is None:
             return None
-        result.append([i, *ticks])
+        result.append(([i, *ticks], attrs))
     return result
 
 
@@ -856,7 +857,9 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
             if "_markers" in extra:
                 if projected_groups is None:
                     projected_groups = _projected_clips(projected["project"], regular)
-                markers = extra.pop("_markers")
+                captured = extra.pop("_markers") or []
+                markers = [item for item, _ in captured]
+                attributes = [attrs for _, attrs in captured]
                 padding = [_marker_ticks(c[1], report["ppq"]) for c in projected_groups[target][2] if not c[2]]
                 if not markers or not _markers_fit(markers, padding, duration):
                     warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
@@ -867,6 +870,8 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
                         extra["tailTicks"] = markers[0][1:]
                 else:
                     extra["tailMarkers"] = markers
+                if any(attributes) and ("tailIndex" in extra or "tailMarkers" in extra):
+                    extra["tailAttributes"] = attributes
             inline = [_inline_slot(leaf, note_spans, j, count) for leaf, ref in cursor if ref is None]
             if None in inline:
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
@@ -926,6 +931,12 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
         return
     snapshot = dict(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
     snapshot["noteReferences"] = refs
+    if (any("tailAttributes" in row for row in refs)
+            and len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384):
+        # Keep reference replay available even if labels exceed the snapshot budget.
+        for row in refs:
+            row.pop("tailAttributes", None)
+        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
     if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
         report["audioLayoutSnapshot"] = snapshot
     else:
@@ -1007,6 +1018,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     trees = {}
     loop_sources = {}
     tail_indices = {}
+    tail_attributes = {}
     linked = set()
     lane_order = {}
     route_lanes, route_groups = {}, {}
@@ -1038,7 +1050,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "tailAttributes", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -1126,6 +1138,18 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
                 tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
+            if "tailAttributes" in row:
+                attributes = row["tailAttributes"]
+                require(("tailIndex" in row or "tailMarkers" in row) and isinstance(attributes, list)
+                        and len(attributes) == len(tail_indices[channel]) and any(attributes),
+                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                for attrs in attributes:
+                    require(isinstance(attrs, dict) and set(attrs) <= {"name", "enable"}
+                            and attrs.get("enable", "true") in ("true", "false")
+                            and isinstance(attrs.get("name", ""), str) and len(attrs.get("name", "")) <= 1024
+                            and not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", attrs.get("name", "")),
+                            "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                tail_attributes[channel] = attributes
             used = set()
             for leaf in leaves:
                 if leaf.get("reference"):
@@ -1237,11 +1261,13 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(_markers_fit(entries, padding, song_end), "unsupported", "LAYOUT_NOTE_POSITION", path)
             for marker in markers:
                 group.remove(marker)
-            for index, *ticks in entries:
+            for ordinal, (index, *ticks) in enumerate(entries):
                 require(0 <= index <= len(group) and (clocks[key] == "beats" or index == len(group)),
                         "unsupported", "LAYOUT_NOTE_POSITION", path)
                 marker = (ET.Element("Clip", time=beat(ticks[0], ppq), duration=beat(ticks[1], ppq))
                           if ticks else markers[0])
+                if key in tail_attributes:
+                    marker.attrib.update(tail_attributes[key][ordinal])
                 group.insert(index, marker)
     _, seconds = archive.step_clock(root)
     for key, unit in clocks.items():
