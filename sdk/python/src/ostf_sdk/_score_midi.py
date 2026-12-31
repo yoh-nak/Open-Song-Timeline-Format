@@ -19,7 +19,7 @@ def _options(target):
     if target not in smf.FILES:
         return ["overlap", "drumChannels", "chordMarkerTrack", "multiChannelChords", "omitChannelMode",
                 "maxParts", "maxNotes", "maxControls"]
-    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick"]
+    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick", "includeEventEnds", "runningStatus"]
     if target == "smf@1":
         result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack", "multiChannelChords", "chordPartIds"])
     return result
@@ -201,6 +201,42 @@ def import_score(model, require, warn, overlap, drums, marker=None, options=None
     return dict(format="OSTF", version="6.0.0", ppq=model["ppq"], tracks=tracks, timeline=timeline,
                 song=dict(title=title or "MIDI"), soundSlots=list(slots.values()), resources=[], harmony=dict(chords=chords, scales=[]),
                 lyrics=dict(documents=[], units=[], phrases=[], alignments=[], voices=[]))
+
+
+def _score_extent(score, require):
+    """Absolute EOT across the entire score, including silent placements."""
+    limit = 0xfffffff
+    timeline = score["timeline"]
+    end = timeline.get("duration", 0)
+    require(type(end) is int and 0 <= end <= limit, "invalid", "RANGE", "/timeline/duration")
+
+    def include(rows, path, field="start", origin=0, point=False):
+        nonlocal end
+        require(isinstance(rows, list), "invalid", "VALUE", path)
+        for i, row in enumerate(rows):
+            loc = f"{path}/{i}"
+            require(isinstance(row, dict), "invalid", "VALUE", loc)
+            start = row.get(field)
+            length = row.get("duration", 1 if point else None)
+            require(type(start) is int and 0 <= origin + start <= limit, "invalid", "RANGE", loc+"/"+field)
+            require(type(length) is int and 0 < length <= limit - origin - start,
+                    "invalid", "RANGE", loc+"/duration" if "duration" in row or not point else loc+"/"+field)
+            end = max(end, origin + start + length)
+
+    include(timeline.get("sections", []), "/timeline/sections")
+    for field in ("meterChanges", "tempoChanges", "keyChanges"):
+        include(timeline.get(field, []), "/timeline/"+field, "at", point=True)
+    for field in ("chords", "scales"):
+        include(score.get("harmony", {}).get(field, []), "/harmony/"+field, point=True)
+    for i, track in enumerate(score["tracks"]):
+        path = f"/tracks/{i}/clips"
+        clips = track["clips"]
+        include(clips, path)
+        for j, clip in enumerate(clips):
+            include(clip.get("notes", []), f"{path}/{j}/notes", origin=clip["start"])
+            include(clip.get("midiEvents", []), f"{path}/{j}/midiEvents", origin=clip["start"], point=True)
+    require(end > 0, "unsupported", "NO_EXTENT", "/timeline")
+    return end
 
 
 def export_score(score, fmt, ids, opts, require, warn):
@@ -416,13 +452,25 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
             parse_json(data)
         score = json.loads(data)
         require(score["format"] == "OSTF" and score["version"] == src.split("@")[1], "invalid", "BINDING", "/version")
+        include_ends = opts.get("includeEventEnds", False)
+        require(type(include_ends) is bool, "invalid", "OPTION", "/options/includeEventEnds")
+        extent = None
+        if include_ends or "duration" not in score["timeline"]:
+            extent = _score_extent(score, require)
+            if "duration" not in score["timeline"]:
+                warn("DERIVED_DURATION", "/timeline/duration")
+            elif extent > score["timeline"]["duration"]:
+                warn("EXTENDED_DURATION", "/timeline/duration")
+            score = dict(score, timeline=dict(score["timeline"], duration=extent))
         model = export_score(score, smf.FILES.index(dst), ids, opts, require, warn)
         original_chords = score.get("harmony", {}).get("chords", [])
         if marker is not None:
             harmony.insert(model, marker, original_chords, require)
         elif original_chords:
             warn("CHORD_LOSS", "/harmony/chords")
-        output = smf.encode(model, model["format"], require)
+        compact = opts.get("runningStatus", False)
+        require(type(compact) is bool, "invalid", "OPTION", "/options/runningStatus")
+        output = smf.encode(model, model["format"], require, running_status=compact)
         reopened = smf.decode(output, model["format"], require)
         require(reopened == model, "failed", "READBACK", "/")
         # Readback checks all channel attacks, but the SMF itself retains the original track.
@@ -455,7 +503,12 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         if "chordPartIds" in opts:
             report["chordPartIds"] = opts["chordPartIds"]
             losses.extend(["individual part names", "track grouping"])
-        if "endTick" in opts:
+        if compact:
+            report["runningStatus"] = True
+        if extent is not None:
+            report["scoreExtentTick"] = extent
+            report["endTick"] = opts.get("endTick", extent)
+        elif "endTick" in opts:
             report["endTick"] = opts["endTick"]
         if not score["tracks"]:
             report["emptyPerformance"] = True

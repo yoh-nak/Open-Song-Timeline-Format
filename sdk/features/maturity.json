@@ -320,19 +320,19 @@
     "target": "../../examples/sdk/conversion-host/README.md#score-midi{lang}",
     "en": [
       "Score MIDI exchange · SMF 0/1",
-      "Windows x64 C++20. SMF 0/1, OSTFP 1.2/2.0. FIFO 1914 notes, 8 tracks. Bar padding, retrigger, parts, tempo-only, longer ends. Two markers, channels 1/7 split and rejoined. Equal gates required."
+      "Windows x64 C++20. SMF 0/1, OSTFP 1.2/2.0. FIFO 1914 notes, 8 tracks. Padding, retrigger, parts, clock, derived ends, running status. 2 markers, ch 1/7 split and rejoined. Equal gates."
     ],
     "ja": [
       "スコアとMIDIの相互変換 · SMF 0/1",
-      "Windows x64 C++20。SMF 0/1とOSTFP 1.2・2.0を往復。FIFOで8トラック1914音を照合。小節調整、再発音、単一トラック、テンポ・拍子のみの書出、曲末延長。チャンネル1・7を分離し、コード2件を保って再結合。同時発音は等長に限定。"
+      "Windows x64 C++20。SMF 0/1とOSTFP 1.2・2.0を往復。FIFOで8トラック1914音を照合。小節調整、再発音、単一トラック、テンポ・拍子のみの書出、曲末計算・延長、ランニングステータス。チャンネル1・7を分離し、コード2件を保って再結合。同時発音は等長に限定。"
     ],
     "es": [
       "Intercambio de partitura MIDI · SMF 0/1",
-      "Windows x64 C++20. SMF 0/1 y OSTFP 1.2/2.0. FIFO 1914 notas, 8 pistas. Compás, reataque, partes, tempo sin notas y fin ampliado. Dos acordes al separar y reunir canales 1/7 de igual duración."
+      "Windows x64 C++20. SMF 0/1 y OSTFP 1.2/2.0. FIFO 1914 notas, 8 pistas. Compás, reataque, partes, reloj, fin calculado y estado omitido. Dos acordes, canales 1/7 de igual duración."
     ],
     "zh": [
       "乐谱与 MIDI 互转 · SMF 0/1",
-      "Windows x64 C++20。SMF 0/1 与 OSTFP 1.2/2.0 往返。FIFO 核对 8 轨 1914 音。支持补齐小节、再触发、单轨、无音符导出和末尾延长。通道 1/7 拆分后合并保留两个和弦，同时起音须等长。"
+      "Windows x64 C++20。SMF 0/1 与 OSTFP 1.2/2.0 往返。FIFO 核对 8 轨 1914 音。支持补齐小节、再触发、单轨、无音符导出、曲长计算、末尾延长和运行状态。通道 1/7 拆分后合并保留两个和弦，同时起音须等长。"
     ]
   },
   "chordpro": {

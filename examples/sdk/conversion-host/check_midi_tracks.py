@@ -41,6 +41,26 @@ def empty_routes():
                options=dict(trackOnly=True, allowEmptyPerformance=True))
 
 
+def check_extent():
+    score = json.loads(fixture())
+    del score["timeline"]["duration"]
+    clip = score["tracks"][1]["clips"][-1]
+    note = clip["notes"][0]
+    note["duration"] = 8000 - clip["start"] - note["start"]
+    clip["midiEvents"] = [dict(id="tail", type="controlChange", controller=64,
+                               value=0, start=8160 - clip["start"])]
+    data = json.dumps(score).encode()
+    for req in [dict(source=worker.CORE, target=f"smf@{i}") for i in (0, 1)] + [route()]:
+        meta, out = worker.prepare(req, data)
+        assert meta["report"]["scoreExtentTick"] == 8161
+        assert "DERIVED_DURATION" in {w["code"] for w in meta["warnings"]}
+        tracks = smf.decode(out, int(req["target"][-1]), worker.require)["tracks"]
+        assert all(t[-1]["tick"] == 8161 for t in tracks)
+        assert any(e["tick"] == 8000 and e["status"] >> 4 == 8 for t in tracks for e in t)
+        assert any(e["tick"] == 8160 and e["data"] == "4000" for t in tracks for e in t)
+    print("Release at 8000, pedal off at 8160, end at 8161")
+
+
 def check_empty():
     for index, req in enumerate(empty_routes()):
         info, data = worker.prepare(req, empty_fixture())
@@ -130,5 +150,6 @@ def check():
 if __name__ == "__main__":
     check()
     check_empty()
+    check_extent()
     check_snapshot()
     check_end()

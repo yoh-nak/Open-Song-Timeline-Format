@@ -80,6 +80,8 @@ def main():
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--drum-mapping", choices=("gm1", "custom"))
     parser.add_argument("--end-tick", type=int, help="Extend SMF end-of-track to this absolute score tick.")
+    parser.add_argument("--include-event-ends", action="store_true", help="Extend SMF to all score placements and events.")
+    parser.add_argument("--running-status", action="store_true", help="Omit repeated channel status bytes in SMF score export.")
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")
     parser.add_argument("--allow-empty-performance", action="store_true",
@@ -303,6 +305,10 @@ def main():
             fields.setdefault("options", {})["overlap"] = args.overlap
         if args.allow_empty_performance:
             fields.setdefault("options", {})["allowEmptyPerformance"] = True
+        if args.running_status:
+            fields.setdefault("options", {})["runningStatus"] = True
+        if args.include_event_ends:
+            fields.setdefault("options", {})["includeEventEnds"] = True
         if args.end_tick is not None:
             fields.setdefault("options", {})["endTick"] = args.end_tick
         if args.track_only:

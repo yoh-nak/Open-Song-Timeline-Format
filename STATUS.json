@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMidiExtentV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f864457f483f79cda6ccb47c0a5776931ba82a4f",
+    "localImportZipSha256": "0cf912c08a5d340669a76ec34fc65ad416d6ee5698783600187540e4a8339238",
+    "scope": "SDK development after 1.1.29, no release. sdk/python/src/ostf_sdk/_score_midi.py derives missing nominal duration. Optional includeEventEnds extends shorter nominal durations, runningStatus enables compact output in _midi_events.py. Both exposed in conversion_demo.py.",
+    "checks": [
+      "Windows x64 17 focused sdk/python/tests/test_conversion_worker.py cases. examples/sdk/conversion-host/check_midi_tracks.py confirms release 8000, pedal off 8160, EOT 8161. Existing timing figures still apply to authored durations. Catalog 13 tests passed.",
+      "Studio fbc263ee MSVC harness, native readOstfPreview/readOstfpPreview and writeSongMidi. tests/fixtures/ostf52 cases 03, 10, 11, 13, 14, 30, 31 and score-only OSTFP 1.2 wrappers. SMF 0, SMF 1 and each available single track, 38 byte matches. 10 additional byte matches on a temporary case 30 variant with release 4260 and CC64 off 4740. Full exports used channels descending from 16, meterBytes [1,96]. Single tracks used source channels. Empty performances allowed, named empty parts retained in full SMF 1. All comparisons enabled includeEventEnds and runningStatus.",
+      "Development ZIP with unmodified Python conversion script, simulated choices. Cases 10 and 31 matched native output bytes in 10 cases. C++20 client matched hashes in the same 10 cases."
+    ],
+    "limitations": "No GUI save or drag, no macOS arm64, no third-party playback. Host still supplies current channel choices and accepts loss. Studio unchanged. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_midi_tracks.py on macOS arm64. Verify live channel selection at native save and drag entry points."
+  },
   "conversionVocalPackageV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "2c80ee530fec31be9931ee82a8d5dea8d376db57",

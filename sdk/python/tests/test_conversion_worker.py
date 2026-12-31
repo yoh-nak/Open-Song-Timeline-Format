@@ -8761,6 +8761,70 @@ class Worker(unittest.TestCase):
         self.assertEqual(h["report"]["phrases"], 1)
         self.failure(dict(route, options=dict(documentId="missing")), SOURCE, "unsupported", "SELECT_DOCUMENT")
 
+    def test_midi_running_status(self):
+        def event(status, data, **kwargs):
+            return dict(tick=0, status=status, data=data, **kwargs)
+
+        line = [event(192, "01"), event(192, "02"), event(193, "03"),
+                event(255, "41", meta=1), event(193, "04"), event(240, "f7"),
+                event(193, "05"), event(193, "06"), event(255, "", meta=47)]
+        model = dict(version=1, format=1, ppq=480, tracks=[line, line])
+        raw = worker.midi.encode(model, 1, worker.require)
+        small = worker.midi.encode(model, 1, worker.require, running_status=True)
+        self.assertEqual(len(raw) - len(small), 4)
+        self.assertEqual(worker.midi.decode(small, 1, worker.require), model)
+        score = json.loads(SOURCE)
+        notes = score["tracks"][0]["clips"][0]["notes"]
+        notes.append(dict(notes[0], id="extra", pitch=80))
+        data = json.dumps(score).encode()
+        for fmt in (0, 1):
+            req = dict(source=worker.CORE, target=f"smf@{fmt}", trackIds=["lead"])
+            _, full = convert(req, data)
+            meta, compact = convert(dict(req, options=dict(runningStatus=True)), data)
+            self.assertTrue(meta["report"]["runningStatus"])
+            self.assertLess(len(compact), len(full))
+            self.assertEqual(worker.midi.decode(compact, fmt, worker.require),
+                             worker.midi.decode(full, fmt, worker.require))
+            self.assertEqual(convert(dict(req, options=dict(runningStatus=False)), data)[1], full)
+            self.failure(dict(req, options=dict(runningStatus=1)), data, "invalid", "OPTION")
+
+    def test_midi_score_extent(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_midi_tracks as m
+            m.check_extent()
+        raw = json.loads(m.fixture())
+        track = raw["tracks"][0]
+        track["clips"].append(dict(id="tail", start=8160, duration=480, enabled=False, notes=[]))
+        data = json.dumps(raw).encode()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="late")), data)
+        route = m.route()
+        options = route["options"]
+        self.assertNotIn("scoreExtentTick", convert(route, data)[0]["report"])
+        options["includeEventEnds"] = True
+        meta, out = convert(route, data)
+        self.assertIn("EXTENDED_DURATION", {w["code"] for w in meta["warnings"]})
+        self.assertEqual(worker.midi.decode(out, 1, worker.require)["tracks"][0][-1]["tick"], 8640)
+        self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), package)[1], out)
+        options["endTick"] = 8639
+        self.failure(route, data, "unsupported", "TRUNCATION")
+        options["endTick"] = 9000
+        report = convert(route, data)[0]["report"]
+        self.assertEqual((report["scoreExtentTick"], report["endTick"]), (8640, 9000))
+        changed = dict(route, options=dict(options, includeEventEnds=False))
+        _, (err, body) = replay(frame(dict(route, op="preview"), data) +
+                                frame(dict(changed, op="acceptLoss"), data))
+        self.assertEqual((err["status"], body), ("stale", b""))
+        options["includeEventEnds"] = 1
+        self.failure(route, data, "invalid", "OPTION")
+        del raw["timeline"]["duration"]
+        options.clear()
+        options["trackOnly"] = True
+        track["clips"][-1]["start"] = 0xfffffff - 480
+        self.assertEqual(convert(route, json.dumps(raw).encode())[0]["report"]["endTick"], 0xfffffff)
+        track["clips"][-1]["start"] += 1
+        self.failure(route, json.dumps(raw).encode(), "invalid", "RANGE")
+
     def test_midi_end_tick(self):
         import runpy
         import sys

@@ -1038,6 +1038,21 @@ python examples/sdk/conversion-host/check_midi_notes.py
 - ES · Envíe las notas sin guardar la partitura. La pista SMF 1 comienza con 480 ticks de silencio. En el tick 960 se apaga la nota antes del nuevo ataque. Termina en 1440. Canal 1 y velocidad 92 por defecto. Se rechazan unísonos superpuestos en un canal.
 - ZH · 无需保存乐谱即可发送编辑中的音符。SMF 1 单轨开头休止 480 tick，第 960 tick 先结束再重发同音，第 1440 tick 结束。默认通道 1、力度 92。同通道重叠同音将被拒绝。
 
+<a id="midi-extent"></a>
+### SMF 0/1 · includeEventEnds / runningStatus
+
+A performance can continue past its last clip. For example, [check_midi_tracks.py](check_midi_tracks.py) releases a note at tick 8000 and lifts the pedal at 8160. Without a saved duration the end of each MIDI track is 8161, including a single part without a conductor.
+
+```json
+{"v":1,"op":"preview","source":"ostfp@1.2.0","target":"smf@1","options":{"includeEventEnds":true,"runningStatus":true,"meterBytes":[1,96],"keepEmptyTracks":true,"allowEmptyPerformance":true,"defaultChannel":1}}
+```
+
+- Check the export route options. Missing `timeline.duration` triggers `DERIVED_DURATION`. With `includeEventEnds: true` a saved end is a lower bound. Check `EXTENDED_DURATION` when it grows. The calculation includes sections, meter, tempo, key, chords, scales, clips, notes and MIDI events across the score, even muted or unselected placements. Clip-local ticks are added to clip start. Point events without duration count for one tick. Check `report.scoreExtentTick` and final `report.endTick`. A shorter requested end returns `TRUNCATION`. Out-of-range endpoints return `RANGE` and an empty extent returns `NO_EXTENT`.
+- `runningStatus: true` permits omission of repeated channel status bytes within a track. Meta and SysEx events reset the sequence. Check `report.runningStatus` and decoded events. Both switches default to false, require booleans (`OPTION`) and correspond to `--include-event-ends` and `--running-status`. Preserve these options through acceptance.
+- 日本語 · 曲長の省略時は全トラックから曲末を計算します。指定済みの曲長を越える音符やペダル操作も残すには includeEventEnds を有効にします。ランニングステータスで連続する同じ命令の種類を示すバイトを省略できます。
+- Español · Si falta la duración, se calcula el final con todas las pistas. Active includeEventEnds para conservar notas y pedal más allá del final declarado. runningStatus permite omitir bytes de estado repetidos.
+- 简体中文 · 未指定曲长时，根据全部轨道计算结束位置。启用 includeEventEnds 可保留超出原曲长的音符和踏板操作。runningStatus 可省略重复的状态字节。
+
 <a id="midi-part"></a>
 ### SMF 0/1 · endTick
 
@@ -1046,7 +1061,7 @@ python examples/sdk/conversion-host/check_midi_notes.py
 - Español · Para ajustar el silencio final a un clip más largo, indique el final absoluto en ticks de la partitura. Solo se mueve el fin de cada pista, incluso al exportar una sola parte. No se añade el contenido del clip.
 - 简体中文　用乐谱的绝对 tick 指定较长片段的结束位置。整曲与单轨导出都只移动轨道结束事件，不移动音符，也不加入新片段的内容。
 
-`score-midi-v1` · Set `options.endTick` or `--end-tick` to an integer between `timeline.duration` and 268435455 inclusive. Omit it to retain the saved length. Check `report.endTick` when supplied and `EXTENDED_END` for added silence. Invalid ticks return `invalid/END_TICK`. Shortening returns `unsupported/TRUNCATION`. Resubmit the current end at acceptance. A changed end invalidates the preview. Existing note and clock examples retain their original positions.
+`score-midi-v1` · Set `options.endTick` or `--end-tick` to an integer between the [effective score end](#midi-extent) and 268435455 inclusive. Omit it to retain that end. Check `report.endTick` when supplied and `EXTENDED_END` for added silence. Invalid ticks return `invalid/END_TICK`. Shortening returns `unsupported/TRUNCATION`. Resubmit the current end at acceptance. A changed end invalidates the preview. Existing note and clock examples retain their original positions.
 
 [check_midi_tracks.py](check_midi_tracks.py) · PPQ 960 · 7680 → 11520 ticks · SMF 0, SMF 1 and one part.
 

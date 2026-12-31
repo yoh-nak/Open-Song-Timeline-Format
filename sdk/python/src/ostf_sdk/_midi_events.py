@@ -93,7 +93,7 @@ def decode(data, fmt, require):
     return dict(version=1, format=fmt, ppq=ppq, tracks=tracks)
 
 
-def encode(model, fmt, require):
+def encode(model, fmt, require, *, running_status=False):
     def check(ok, path):
         require(ok, "invalid", "MIDI_VALUE", path)
 
@@ -110,6 +110,7 @@ def encode(model, fmt, require):
         require(count <= MAX_EVENTS, "limit", "EVENTS", "/tracks")
         last = 0
         chunk = bytearray()
+        previous_status = None
         for j, event in enumerate(events):
             path = f"/tracks/{i}/{j}"
             tick, status, text = event["tick"], event["status"], event["data"]
@@ -122,7 +123,10 @@ def encode(model, fmt, require):
                   and all(c in "0123456789abcdef" for c in text), path)
             payload = bytes.fromhex(text)
             chunk += vlq(tick-last)
-            chunk.append(status)
+            # Running status is local to one MTrk. Meta and SysEx cancel it.
+            if not running_status or status != previous_status:
+                chunk.append(status)
+            previous_status = status if status < 240 else None
             last = tick
             meta = event.get("meta")
             if status == 255:
