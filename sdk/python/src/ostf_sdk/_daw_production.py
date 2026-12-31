@@ -507,7 +507,7 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected, references, note_spans)
-    timing.describe_note_references(references, regular, report, warn, note_spans, projected)
+    timing.describe_note_references(references, regular, report, warn, note_spans, projected, score["timeline"]["duration"])
     for shared, name in selected.items():
         rows = report.get("audioLayoutSnapshot", {}).get("noteReferences", [])
         visits = [row["visits"] for row in rows if row.get("splitWindows") and bool(row["bindings"]) == shared]

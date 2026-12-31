@@ -1684,6 +1684,28 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="routed-tail"></a>
+
+**Empty clip on a routed source · routedNoteTailTicks**
+
+Use the [seconds fixture](#nested-seconds) with `group=False, seconds=False`
+or `group=True, seconds=True`. Check the import route for
+`routedNoteTailTicks` and use the matching export worker. Save the original
+`audioLayoutSnapshot` with its source digest. With both split options enabled,
+one empty clip carrying only time and duration can be restored when another
+track extends beyond it. For a beat list the marker retains its index. For
+a seconds list it follows in a separate beat list. The timing example below
+is unchanged because this clip contains no notes.
+
+- EN · At 960 PPQ the marker starts at tick 6720 and lasts 960 ticks. The score ends at 10580. An invalid interval fails with `LAYOUT_NOTE_POSITION`. Older snapshots can still reorder generated padding.
+- 日本語 · 960 PPQで開始6720、長さ960ティックの空クリップを、曲の終端10580ティックとは別に復元します。秒単位のリストでは直後の拍単位のリストに戻します。範囲外の指定は拒否します。
+- Español · A 960 PPQ se recupera un clip vacío de 960 ticks desde el tick 6720 aunque la obra termine en 10580. Tras una lista en segundos se usa una lista en pulsos.
+- 简体中文 · 在960 PPQ下恢复从6720开始、长960个时钟单位的空片段，乐曲终点仍为10580。秒单位列表后使用单独的拍单位列表。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_ticks Worker.test_nested_lane_seconds Worker.test_nested_source_tail_position
+```
+
 <a id="nested-seconds"></a>
 
 **Child lane in seconds · nestedNoteSeconds**
@@ -1695,8 +1717,8 @@ DAWproject import route. Use `resolveLaneAutomation`, `resolveClipTiming`,
 only. Return the original `audioLayoutSnapshot` on export. Scope is one
 inline group inheriting seconds from its immediate lane, without local
 curves, cut gates or loops. Positions are reconstructed from score ticks.
-Conflicting units can return `NOTE_SECONDS_CLOCK`. A separate empty end
-marker can be lost with `LAYOUT_UNAVAILABLE`. Keep the source for fallback.
+Conflicting units can return `NOTE_SECONDS_CLOCK`. See [empty end markers](#routed-tail) for
+the separate beat list. Keep the source for fallback.
 
 | Gate / 音符 / Nota / 音符 | Seconds / 秒 / Segundos / 秒 | Tick at 960 PPQ |
 | --- | ---: | ---: |
@@ -1705,9 +1727,9 @@ marker can be lost with `LAYOUT_UNAVAILABLE`. Keep the source for fallback.
 | End / 終了 / Fin / 结束 | 2.0 | 3580 |
 
 - EN · Map onset and release separately. The first note spans 2620 ticks.
-- 日本語 · 子レーンの音符群1組が秒単位を継承する例です。テンポ変更をまたぐ音符は開始と終了を別々に換算し、長さは2620ティックになります。別トラックの末尾の空クリップが失われる場合は警告を確認し、原本を保持します。
-- Español · Un grupo hereda segundos. Al convertir inicio y fin por separado, la nota dura 2620 ticks. Conserve el original si se pierde un clip vacío final.
-- 简体中文 · 单组音符继承秒单位。起止时间分别换算，得到2620个时钟单位。若末尾空片段丢失，请保留原件。
+- 日本語 · 子レーンの音符群1組が秒単位を継承する例です。テンポ変更をまたぐ音符は開始と終了を別々に換算し、長さは2620ティックになります。別トラックの[末尾の空クリップ](#routed-tail)も照合します。
+- Español · Un grupo hereda segundos. Al convertir inicio y fin por separado, la nota dura 2620 ticks. Se comprueba el [clip vacío](#routed-tail).
+- 简体中文 · 单组音符继承秒单位。起止时间分别换算，得到2620个时钟单位。同时核对[末尾空片段](#routed-tail)。
 
 ```sh
 python sdk/python/tests/test_conversion_worker.py Worker.test_nested_lane_seconds Worker.test_standalone_nested_seconds Worker.test_single_nested_note_guards

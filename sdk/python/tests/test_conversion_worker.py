@@ -1868,6 +1868,10 @@ class Worker(unittest.TestCase):
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = [r for r in snap["noteReferences"] if "routes" in r]
                 size = 4 if repeat else 3
+                if second_lane:
+                    self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+                    tail, = [r for r in snap["noteReferences"] if "tailTicks" in r]
+                    self.assertEqual(tail["tailTicks"], [6720, 960])
                 offset = (8 if mode == "loop" else 4) if cross and repeat else 0
                 grouped = nested or destination in ("groups", "mixed")
                 self.assertEqual(row["routes"], [["strip2", offset, size], ["strip3", 2 if grouped and repeat else 0, size]])
@@ -1883,6 +1887,15 @@ class Worker(unittest.TestCase):
                     def layout(z):
                         lanes = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes")
                         dest = lanes.find("Lanes[@track='track3']")
+                        if second_lane:
+                            markers = [(i, c.attrib) for i, c in enumerate(
+                                lanes.findall("Lanes[@track='track1']/Clips/Clip"))
+                                if not len(c) and not c.get("reference")]
+                            self.assertEqual(markers, [(tail["tailIndex"], {"time": "7.0", "duration": "1.0"})])
+                            if seconds:
+                                lists = lanes.findall("Lanes[@track='track1']/Clips")
+                                self.assertEqual([g.get("timeUnit") for g in lists], ["seconds", "beats"])
+                                self.assertEqual(len(lists[1]), 1)
                         if curves:
                             xml = ET.fromstring(z.read("project.xml"))
                             channel = xml.find("Structure/Track[@id='track3']/Channel")
@@ -2093,6 +2106,44 @@ class Worker(unittest.TestCase):
             for track in ("track2", "track3"):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
+
+    def test_routed_note_tail_ticks(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("routedNoteTailTicks")]
+        self.assertEqual(sorted((r["source"], r["target"]) for r in routes),
+                         [(worker.DAW, "ostfp@1.2.0"), (worker.DAW, "ostfp@2.0.0")])
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=480,
+                   resolveClipTiming=True, resolveLaneAutomation=True, resolveNotes=True,
+                   splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.plain_destination_fixture(destination="seconds")
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        group = root.find("Arrangement/Lanes/Lanes/Clips")
+        marker = group[2]
+        group.remove(marker)
+        marker.attrib.update(time="7.25", duration="0.5")
+        for index in (0, 1, 2, 3):
+            group.insert(index, marker)
+            model["project"] = worker.archive_model.tree(root)
+            h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+            snap = h["report"]["audioLayoutSnapshot"]
+            row, = [r for r in snap["noteReferences"] if "tailTicks" in r]
+            self.assertEqual((row["tailIndex"], row["tailTicks"]), (index, [3480, 240]))
+            back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+            _, daw = convert(back, pack)
+            with ZipFile(BytesIO(daw)) as z:
+                restored = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes/Lanes/Clips")
+                self.assertEqual([c.attrib for c in restored], [c.attrib for c in group])
+            group.remove(marker)
+        for bad in (None, [], [False, 1], [-1, 1], [1, 0], [0, 5290], [0, 5291], [1, 1, 1]):
+            row["tailTicks"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["tailTicks"] = [3480, 240]
+        del row["tailIndex"]
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
 
     def test_nested_source_tail_position(self):
         import sys

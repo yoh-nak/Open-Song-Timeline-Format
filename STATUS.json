@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRoutedNoteTailTicksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "b2e321717563c5a10716dbcaa2ed8249cdc3f29b",
+    "localImportZipSha256": "c643f02211fe552db8cd5ebf3f6edf942b99529207d672da696303f617fe6598",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _daw_production.py, _production_daw.py and conversion_worker.py add routedNoteTailTicks for DAWproject 1.0 production imports. Restore one empty clip on a routed source when a later track determines the score end. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 17 focused tests passed. Worker.test_nested_lane_seconds checks 48 OSTFP 1.2/2.0 cases with both XSDs, position, start and duration of the empty marker and exact score and session bytes after reimport. Worker.test_routed_note_tail_ticks covers both capability routes, four positions at 480 PPQ and malformed intervals. Four legacy b2e32171 worker snapshots retained exact markers. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py plain_destination_fixture with destination=seconds via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with earlier or regenerated empty markers, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case."
+    ],
+    "limitations": "One beat marker with only time and duration, inline on a beat list or on a separate beat list after seconds. Requires split options and unchanged snapshot. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check multiple empty intervals and loss reporting for non-grid markers. Run python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_ticks Worker.test_nested_lane_seconds Worker.test_nested_source_tail_position."
+  },
   "conversionNestedNoteSecondsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "ccff497296de8cefe0de0e6ed4aef9b7704bfa0a",

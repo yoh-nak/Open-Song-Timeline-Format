@@ -645,10 +645,22 @@ def capture_note_references(root, *, standalone=False, split_shared=False, ppq=N
             continue
         seconds = groups[0].get("timeUnit") == "seconds"
         originals = [c for c in groups[0] if len(c) or c.get("reference")]
-        if standalone and not seconds and len(groups[0]) == len(originals) + 1:
-            for i, c in enumerate(groups[0]):
-                if not len(c) and set(c.attrib) == {"time", "duration"} and i < len(originals):
-                    tail_indices[track] = i
+        if standalone and ppq:
+            # Seconds lists place their empty marker in a following beat list.
+            lists = lane.findall("Clips")
+            candidates = []
+            if not seconds and len(lists) == 1 and len(groups[0]) == len(originals) + 1:
+                candidates = enumerate(groups[0])
+            elif (seconds and len(lists) == 2 and lists[0] is groups[0]
+                  and len(groups[0]) == len(originals) and len(lists[1]) == 1
+                  and lists[1].attrib == {"timeUnit": "beats"}):
+                candidates = [(len(originals), lists[1][0])]
+            for i, c in candidates:
+                if not len(c) and set(c.attrib) == {"time", "duration"}:
+                    times = [Fraction(c.get(k)) * ppq for k in ("time", "duration")]
+                    ticks = [round(t) for t in times]
+                    exact = all(abs(t - n) <= Fraction(1, 10**6) for t, n in zip(times, ticks))
+                    tail_indices[track] = (i, ticks if exact else None)
         entries = [_note_placement(c, to_beat if seconds else None) for c in originals]
         for index, entry in enumerate(entries):
             placement = originals[index]
@@ -710,7 +722,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False, ppq=N
                                          if ref is None and leaf[0].get("id")}
             extra["sourceUses"] = {key: references[key] for key in owners[pos[2]]}
         if pos[0] in tail_indices and ("sourceLeaves" in extra or source_ids.intersection(bindings)):
-            extra["tailIndex"] = tail_indices.pop(pos[0])
+            extra["tailIndex"], extra["_tailTicks"] = tail_indices.pop(pos[0])
         rows.append((bindings, pos, None, leaves, extra))
     return rows
 
@@ -776,7 +788,7 @@ def _read_picks(slot, visits, lookup, used, require, path):
     return notes
 
 
-def describe_note_references(rows, regular, report, warn, note_spans, projected):
+def describe_note_references(rows, regular, report, warn, note_spans, projected, duration):
     if not rows:
         return
     refs = []
@@ -815,7 +827,15 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
             if "tailIndex" in extra:
                 if projected_groups is None:
                     projected_groups = _projected_clips(projected["project"], regular)
-                if not any(not c[2] for c in projected_groups[target][2]):
+                ticks = extra.pop("_tailTicks")
+                padding = [c for c in projected_groups[target][2] if not c[2]]
+                if not padding and ticks and ticks[0] >= 0 and ticks[1] > 0 and sum(ticks) < duration:
+                    # Another track now sets the song end. No padding will be
+                    # generated here, so carry the original silent interval.
+                    extra["tailTicks"] = ticks
+                elif (len(padding) != 1 or not ticks or any(
+                        abs(Fraction(padding[0][1][k]) * report["ppq"] - n) > Fraction(1, 10**6)
+                        for k, n in zip(("time", "duration"), ticks))):
                     del extra["tailIndex"]
                     warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
             inline = [_inline_slot(leaf, note_spans, j, count) for leaf, ref in cursor if ref is None]
@@ -912,7 +932,7 @@ def _restore_destination_groups(lane, layout, ppq, require, path):
     lane[:] = children
 
 
-def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode):
+def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode, song_end):
     lanes = {l.get("track"): l for l in root.findall("Arrangement/Lanes/Lanes")}
     clips = {}
     for key, (track, _) in strips.items():
@@ -989,7 +1009,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -1055,10 +1075,16 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
                 bind(binding[:2], binding[2], key)
             _rebind_note_groups(tree, tracks)
+            if "tailTicks" in row:
+                ticks = row["tailTicks"]
+                require("tailIndex" in row and isinstance(ticks, list) and len(ticks) == 2
+                        and all(type(t) is int for t in ticks) and ticks[0] >= 0
+                        and ticks[1] > 0 and sum(ticks) < song_end,
+                        "invalid", "LAYOUT_NOTE_POSITION", path)
             if "tailIndex" in row:
-                require(row["targetUnit"] == "beats" and type(row["tailIndex"]) is int
+                require(type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
-                tail_indices[channel] = row["tailIndex"]
+                tail_indices[channel] = (row["tailIndex"], row.get("tailTicks"))
             used = set()
             for leaf in leaves:
                 if leaf.get("reference"):
@@ -1160,13 +1186,19 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         group = lanes[strips[key][0]].find("Clips")
         group[:] = [c for c in group if c not in redundant]
         if key in tail_indices:
-            # Reposition only the padding already generated from the score duration.
             markers = [c for c in group if not len(c) and c not in trees]
-            index = tail_indices[key]
-            require(len(markers) == 1 and 0 <= index < len(group) - 1,
+            index, ticks = tail_indices[key]
+            if ticks is None:
+                # Older snapshots only reposition generated end padding.
+                require(len(markers) == 1, "unsupported", "LAYOUT_NOTE_POSITION", path)
+                marker = markers[0]
+                group.remove(marker)
+            else:
+                require(not markers, "unsupported", "LAYOUT_NOTE_POSITION", path)
+                marker = ET.Element("Clip", time=beat(ticks[0], ppq), duration=beat(ticks[1], ppq))
+            require(0 <= index <= len(group) and (clocks[key] == "beats" or index == len(group)),
                     "unsupported", "LAYOUT_NOTE_POSITION", path)
-            group.remove(markers[0])
-            group.insert(index, markers[0])
+            group.insert(index, marker)
     _, seconds = archive.step_clock(root)
     for key, unit in clocks.items():
         if unit != "seconds":
@@ -1269,7 +1301,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     return verify, positions
 
 
-def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, loop_snapshot=False, warp_snapshot=False):
+def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, duration, loop_snapshot=False, warp_snapshot=False):
     """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
     require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes", "noteReferences"} == {"sourceSha256", "groups"}
@@ -1412,7 +1444,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     verify_notes = None
     if "noteReferences" in snapshot:
         verify_notes, positions = _restore_note_references(
-            snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
+            snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode, duration)
     # Restore the local hierarchy only after reference replay has taken
     # ownership of its visits in the flat, per-strip score.
     second_clock = None
