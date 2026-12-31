@@ -509,6 +509,9 @@ def convert(req, data, score, path, budget, require):
         meta["report"]["restoredAudioLayouts"] = timing.restore_layout(
             opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require,
             strips=strips, duration=core["timeline"]["duration"], loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
+        if "noteMarkers" in opts["audioLayoutSnapshot"]:
+            meta["report"]["restoredEmptyClips"] = sum(
+                len(row.get("tailMarkers", [None])) for row in opts["audioLayoutSnapshot"]["noteMarkers"].values())
         if "noteReferences" in opts["audioLayoutSnapshot"]:
             ids = {notes.get("id") for notes in root.iter("Notes") if notes.get("id")}
             meta["report"]["restoredNoteReferences"] = sum(c.get("reference") in ids for c in root.iter("Clip"))

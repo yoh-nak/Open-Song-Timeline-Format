@@ -1684,6 +1684,48 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="local-markers"></a>
+
+**Empty clips on ordinary note tracks · localNoteMarkers**
+
+Use `local_marker_fixture(count=3, both=True)` from `check_production_daw.py`.
+Check `localNoteMarkers` on both routes. This in-memory example uses the
+`convert` helper in `sdk/python/tests/test_conversion_worker.py`. Add
+`examples/sdk/conversion-host` and `sdk/python/tests` to the Python import path.
+No split or note reference options are required.
+
+```python
+import check_production_daw as case
+from test_conversion_worker import convert, worker
+
+data = case.local_marker_fixture(count=3, both=True)
+settings = dict(profile="production-daw-v1")
+target = "ostfp@2.0.0"
+preview, package = convert(dict(source=worker.DAW, target=target,
+    options=dict(settings, ppq=960, preserveEmptyClips=True)), data)
+snapshot = preview["report"]["audioLayoutSnapshot"]
+result, restored = convert(dict(source=target, target=worker.DAW,
+    options=dict(settings, audioLayoutSnapshot=snapshot)), package)
+assert result["report"]["restoredEmptyClips"] == 6
+```
+
+The host retains the original and checks warnings before acceptance.
+`preserveEmptyClips` defaults to false. It covers direct beat lists with
+inline notes on one or more tracks. A different track may use routed notes.
+Do not enable region rendering. Return `noteMarkers` as part of the unchanged
+snapshot, keeping its 16 KiB limit. A stale package returns `LAYOUT_SOURCE`.
+Check `LAYOUT_UNAVAILABLE` for unsupported layouts or metadata loss.
+The existing marker timing example still applies to these silent intervals.
+
+- EN · Each track keeps three empty clips, including names and enable states. The report counts only the local markers.
+- 日本語 · トラック間の参照がない通常の音符トラックでも、空クリップの位置、長さ、名前、有効・無効を保ちます。例では各トラック3個、計6個を復元します。復元数は通常トラック分です。
+- Español · Cada pista conserva tres clips vacíos con nombre y estado. El informe cuenta los seis clips locales.
+- 简体中文 · 普通音符轨道无需跨轨引用即可保留空片段的位置、时长、名称和启用状态。报告统计两条轨道共六个本地空片段。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_local_note_markers Worker.test_local_marker_guards Worker.test_local_and_routed_markers
+```
+
 <a id="repeated-tail"></a>
 
 **Repeated empty clip names · routedNoteTailAttributeIndices**

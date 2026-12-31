@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLocalNoteMarkersV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "1f929bca9dfc1ae0e604b26db9036efeef9e3e6f",
+    "localImportZipSha256": "67d13b7fc07e7c0a95bbd7cc2905757a13b6d4398f89c52d04a20d882f18951c",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _daw_production.py, _production_daw.py and conversion_worker.py add localNoteMarkers on DAWproject 1.0 production routes with OSTFP 1.2 and 2.0. preserveEmptyClips opt-in supports ordinary note tracks without reference resolution. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 19 focused tests passed after correcting a variable collision in reference replay. Separate Worker.test_local_and_routed_markers passed. Worker.test_local_note_markers checks 48 OSTFP 1.2/2.0 cases at 480 and 960 PPQ, both XSDs, marker positions and attributes and exact session and score bytes after reimport. Worker.test_local_marker_guards checks opt-in, invalid channel, source freshness and malformed positions. 13 catalog tests and the six-clip README example passed.",
+      "examples/sdk/conversion-host/check_production_daw.py local_marker_fixture with one and 24 markers per track via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 24 cases with 324 local markers, 96 clips and 96 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case."
+    ],
+    "limitations": "One direct beat list per local note track. No cursor, rendering or shared notes on that track. Snapshot budget 16 KiB. LAYOUT_UNAVAILABLE warns on fallback. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check multiple direct beat lists on a note track. Run python sdk/python/tests/test_conversion_worker.py Worker.test_local_note_markers Worker.test_local_marker_guards Worker.test_local_and_routed_markers."
+  },
   "conversionIndexedTailAttributesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "84bc11bca6f0a3efc11d03a08a71831563aa633d",

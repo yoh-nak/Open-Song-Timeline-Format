@@ -108,6 +108,7 @@ def capabilities(large=False):
             if route["source"].startswith("ostfp@") or route["target"].startswith("ostfp@"):
                 route["routedNoteTailAttributesZlib"] = True
                 route["routedNoteTailAttributeIndices"] = True
+                route["localNoteMarkers"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
@@ -144,6 +145,7 @@ def capabilities(large=False):
                 route["nestedNoteSeconds"] = True
                 route["routedNoteTailTicks"] = True
                 route["routedNoteTailMarkers"] = True
+                route["options"].append("preserveEmptyClips")
                 route["routedNoteTailAttributes"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True

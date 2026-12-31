@@ -98,7 +98,7 @@ def _route_envelopes(root, require, info, issues):
 
 def convert(req, data, budget, require):
     opts = req.get("options", {})
-    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "splitBranchNoteWindows", "splitInlineNoteWindows", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"}
+    require(isinstance(opts, dict) and set(opts) <= {"profile", "ppq", "projectId", "renderRegions", "allowNoteOnly", "drumChannels", "drumMapping", "zeroGainAtMinus100Db", "resolveNoteLoops", "resolveAudioLoops", "resolveClipTiming", "resolveLaneAutomation", "resolveNotes", "splitBranchNoteWindows", "splitInlineNoteWindows", "preserveEmptyClips", "gainAutomation", "renderVolumeAutomation", "splitWarpMarkers", "linearizeMixedPan", "linearizeLocalPan", "extendAutomationTail"}
             and opts.get("profile", PROFILE) == PROFILE and "trackIds" not in req,
             "unsupported", "OPTION", "/options")
     zero_floor = zero_gain_policy(opts, require)
@@ -137,6 +137,10 @@ def convert(req, data, budget, require):
     local_changes = {} if local_pan else None
     shared_layouts = (timing.capture_shared_lanes(root, ppq, note_envelopes=local_curves and not linearize, issues=issues)
                       if flatten and not printing else {})
+    preserve_empty = opts.get("preserveEmptyClips", False)
+    require(type(preserve_empty) is bool, "invalid", "OPTION", "/options/preserveEmptyClips")
+    require(not (preserve_empty and printing), "unsupported", "OPTION", "/options/preserveEmptyClips")
+    local_markers = timing.capture_local_markers(root, ppq, issues) if preserve_empty else {}
     lane_count, split_refs = clip_timing.lane_clocks(root, require)
     require(flatten or (not lane_count and root.find(".//Points[@timeUnit='seconds']") is None), "unsupported", "RESOLVE_CLIP_TIMING", "/options/resolveClipTiming")
     split_options = {True: "splitBranchNoteWindows", False: "splitInlineNoteWindows"}
@@ -508,6 +512,7 @@ def convert(req, data, budget, require):
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected, references, note_spans)
     timing.describe_note_references(references, regular, report, warn, note_spans, projected, score["timeline"]["duration"])
+    timing.describe_local_markers(local_markers, regular, report, warn, projected, score["timeline"]["duration"])
     for shared, name in selected.items():
         rows = report.get("audioLayoutSnapshot", {}).get("noteReferences", [])
         visits = [row["visits"] for row in rows if row.get("splitWindows") and bool(row["bindings"]) == shared]

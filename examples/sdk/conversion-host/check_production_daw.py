@@ -146,6 +146,26 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def local_marker_fixture(*, count=3, both=True, long_names=False):
+    """Plain note tracks with no shared notes or routed windows."""
+    from xml.etree import ElementTree as ET
+    _, data = worker.prepare(EXPORT, fixture())
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    groups = root.findall("Arrangement/Lanes/Lanes/Clips")
+    for track, group in enumerate(groups[:2 if both else 1]):
+        if track == 0:
+            tail = group[-1]
+            assert not len(tail)
+            tail.attrib.update(name="終端", enable="true")
+        for i in range(count - int(track == 0)):
+            name = ("空" * 1024 if long_names else f"空白 & <{i}>")
+            group.insert(i, ET.Element("Clip", time=str(i / 4), duration="0.25",
+                                       name=name, enable="true" if i % 2 else "false"))
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def repeated_marker_fixture(**options):
     """Twenty-four long labels with absent, enabled and disabled states."""
     from xml.etree import ElementTree as ET

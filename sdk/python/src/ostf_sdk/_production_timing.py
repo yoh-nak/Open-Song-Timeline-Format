@@ -630,6 +630,34 @@ def _capture_markers(lane, seconds, ppq):
     return result
 
 
+def capture_local_markers(root, ppq, issues):
+    """Only direct beat lists with no incoming, outgoing or nested note visits."""
+    lanes = root.findall("Arrangement/Lanes/Lanes")
+    counts = Counter(lane.get("track") for lane in lanes)
+    incoming = {node.get("track") for lane in lanes for child in lane
+                for node in child.iter() if node.get("track")}
+    referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
+    result = {}
+    for i, lane in enumerate(lanes):
+        track = lane.get("track")
+        groups = lane.findall("Clips")
+        if not any(g.find("Clip/Notes/Note") is not None for g in groups):
+            continue
+        markers = _capture_markers(lane, False, ppq)
+        if markers == []:
+            continue
+        if (not markers or not track or counts[track] != 1 or track in incoming
+                or lane.find("Lanes") is not None or groups[0].get("timeUnit", "beats") != "beats"
+                or any(n.get("id") in referenced for n in lane.iter())
+                or any(c.get("reference") or (len(c) and c.find("Notes/Note") is None)
+                       or _CURSORS.intersection(c.attrib) for c in groups[0])):
+            issues.append(dict(code="LAYOUT_UNAVAILABLE", path=f"/project/Arrangement/Lanes/{i}"))
+            continue
+        notes = [c for c in groups[0] if len(c)]
+        result[track] = (markers, _note_partition(notes, ppq))
+    return result
+
+
 def capture_note_references(root, *, standalone=False, split_shared=False, ppq=None):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
@@ -844,7 +872,7 @@ def _compact_tail_attributes(refs):
 
 def _fit_tail_attributes(snapshot, warn):
     """Prefer the previous wire form, then share identical marker attributes."""
-    refs = snapshot["noteReferences"]
+    refs = [*snapshot.get("noteReferences", []), *snapshot.get("noteMarkers", {}).values()]
     original = [(row, row["tailAttributes"]) for row in refs if "tailAttributes" in row]
     if not original or len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
         return
@@ -905,6 +933,54 @@ def _expand_tail_attributes(value, remaining, require, path):
     return attrs, remaining - len(raw)
 
 
+def _describe_markers(extra, captured, clips, report, duration):
+    markers = [item for item, _ in captured]
+    attributes = [attrs for _, attrs in captured]
+    padding = [_marker_ticks(c[1], report["ppq"]) for c in clips if not c[2]]
+    if not markers or not _markers_fit(markers, padding, duration):
+        return False
+    if len(markers) == 1:
+        # Retain the single-marker wire format for older consumers.
+        extra["tailIndex"] = markers[0][0]
+        if not padding:
+            extra["tailTicks"] = markers[0][1:]
+    else:
+        extra["tailMarkers"] = markers
+    if any(attributes) and ("tailIndex" in extra or "tailMarkers" in extra):
+        extra["tailAttributes"] = attributes
+    return True
+
+
+def describe_local_markers(local, regular, report, warn, projected, duration):
+    if not local:
+        return
+    groups = _projected_clips(projected["project"], regular)
+    entries = {}
+    for track, (markers, partition) in local.items():
+        if track not in regular or regular[track][1]:
+            continue
+        clips = groups[track][2]
+        notes = [c for c in clips if c[2]]
+        row = {}
+        if (not partition or _note_partition(notes, report["ppq"]) != partition
+                or not _describe_markers(row, markers, clips, report, duration)):
+            warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+            continue
+        entries[regular[track][0]] = row
+    if not entries:
+        return
+    snapshot = deepcopy(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
+    snapshot["noteMarkers"] = entries
+    # Previously fitted reference rows can already consume the inflation
+    # budget. Never re-encode or drop their metadata to fit another lane.
+    if "noteReferences" not in snapshot:
+        _fit_tail_attributes(snapshot, warn)
+    if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+        report["audioLayoutSnapshot"] = snapshot
+    else:
+        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+
+
 def describe_note_references(rows, regular, report, warn, note_spans, projected, duration):
     if not rows:
         return
@@ -945,20 +1021,8 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
                 if projected_groups is None:
                     projected_groups = _projected_clips(projected["project"], regular)
                 captured = extra.pop("_markers") or []
-                markers = [item for item, _ in captured]
-                attributes = [attrs for _, attrs in captured]
-                padding = [_marker_ticks(c[1], report["ppq"]) for c in projected_groups[target][2] if not c[2]]
-                if not markers or not _markers_fit(markers, padding, duration):
+                if not _describe_markers(extra, captured, projected_groups[target][2], report, duration):
                     warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
-                elif len(markers) == 1:
-                    # Retain the single-marker wire format for older consumers.
-                    extra["tailIndex"] = markers[0][0]
-                    if not padding:
-                        extra["tailTicks"] = markers[0][1:]
-                else:
-                    extra["tailMarkers"] = markers
-                if any(attributes) and ("tailIndex" in extra or "tailMarkers" in extra):
-                    extra["tailAttributes"] = attributes
             inline = [_inline_slot(leaf, note_spans, j, count) for leaf, ref in cursor if ref is None]
             if None in inline:
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
@@ -1054,7 +1118,7 @@ def _restore_destination_groups(lane, layout, ppq, require, path):
     lane[:] = children
 
 
-def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode, song_end):
+def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode, song_end, local_markers):
     lanes = {l.get("track"): l for l in root.findall("Arrangement/Lanes/Lanes")}
     clips = {}
     for key, (track, _) in strips.items():
@@ -1129,6 +1193,61 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                     "unsupported", "LAYOUT_NOTE_CONFLICT", path)
         return clip
 
+    def read_markers(channel, row):
+        nonlocal tail_budget
+        if "tailMarkers" in row:
+            markers = row["tailMarkers"]
+            require(isinstance(markers, list) and len(markers) >= 2 and channel not in tail_indices
+                    and "tailTicks" not in row and "tailIndex" not in row,
+                    "invalid", "LAYOUT_NOTE_POSITION", path)
+            previous = -1
+            for item in markers:
+                require(isinstance(item, list) and len(item) == 3 and all(type(t) is int for t in item)
+                        and item[0] > previous and item[1] >= 0 and item[2] > 0 and sum(item[1:]) <= song_end,
+                        "invalid", "LAYOUT_NOTE_POSITION", path)
+                previous = item[0]
+            tail_indices[channel] = markers
+        if "tailTicks" in row:
+            ticks = row["tailTicks"]
+            require("tailIndex" in row and isinstance(ticks, list) and len(ticks) == 2
+                    and all(type(t) is int for t in ticks) and ticks[0] >= 0
+                    and ticks[1] > 0 and sum(ticks) < song_end,
+                    "invalid", "LAYOUT_NOTE_POSITION", path)
+        if "tailIndex" in row:
+            require(type(row["tailIndex"]) is int
+                    and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
+            tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
+        if "tailAttributeIndices" in row:
+            require("tailMarkers" in row and ("tailAttributes" in row or "tailAttributesZlib" in row),
+                    "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+        if "tailAttributes" in row or "tailAttributesZlib" in row:
+            if "tailAttributesZlib" in row:
+                require("tailAttributes" not in row, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                attributes, tail_budget = _expand_tail_attributes(
+                    row["tailAttributesZlib"], tail_budget, require, path)
+            else:
+                attributes = row["tailAttributes"]
+            require(("tailIndex" in row or "tailMarkers" in row) and isinstance(attributes, list)
+                    and any(attributes), "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+            count = len(tail_indices[channel])
+            if "tailAttributeIndices" in row:
+                indices = row["tailAttributeIndices"]
+                require(isinstance(indices, list) and len(indices) == count and len(attributes) < count
+                        and all(type(i) is int and 0 <= i < len(attributes) for i in indices)
+                        and len(set(indices)) == len(attributes),
+                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+            else:
+                require(len(attributes) == count, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+            for attrs in attributes:
+                require(isinstance(attrs, dict) and set(attrs) <= {"name", "enable"}
+                        and attrs.get("enable", "true") in ("true", "false")
+                        and isinstance(attrs.get("name", ""), str) and len(attrs.get("name", "")) <= 1024
+                        and not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", attrs.get("name", "")),
+                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+            # Validate each value once, then share it until writing the XML.
+            tail_attributes[channel] = ([attributes[i] for i in indices]
+                                        if "tailAttributeIndices" in row else attributes)
+
     for row in rows:
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
@@ -1199,58 +1318,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
                 bind(binding[:2], binding[2], key)
             _rebind_note_groups(tree, tracks)
-            if "tailMarkers" in row:
-                markers = row["tailMarkers"]
-                require(isinstance(markers, list) and len(markers) >= 2 and channel not in tail_indices
-                        and "tailTicks" not in row and "tailIndex" not in row,
-                        "invalid", "LAYOUT_NOTE_POSITION", path)
-                previous = -1
-                for item in markers:
-                    require(isinstance(item, list) and len(item) == 3 and all(type(t) is int for t in item)
-                            and item[0] > previous and item[1] >= 0 and item[2] > 0 and sum(item[1:]) <= song_end,
-                            "invalid", "LAYOUT_NOTE_POSITION", path)
-                    previous = item[0]
-                tail_indices[channel] = markers
-            if "tailTicks" in row:
-                ticks = row["tailTicks"]
-                require("tailIndex" in row and isinstance(ticks, list) and len(ticks) == 2
-                        and all(type(t) is int for t in ticks) and ticks[0] >= 0
-                        and ticks[1] > 0 and sum(ticks) < song_end,
-                        "invalid", "LAYOUT_NOTE_POSITION", path)
-            if "tailIndex" in row:
-                require(type(row["tailIndex"]) is int
-                        and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
-                tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
-            if "tailAttributeIndices" in row:
-                require("tailMarkers" in row and ("tailAttributes" in row or "tailAttributesZlib" in row),
-                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-            if "tailAttributes" in row or "tailAttributesZlib" in row:
-                if "tailAttributesZlib" in row:
-                    require("tailAttributes" not in row, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                    attributes, tail_budget = _expand_tail_attributes(
-                        row["tailAttributesZlib"], tail_budget, require, path)
-                else:
-                    attributes = row["tailAttributes"]
-                require(("tailIndex" in row or "tailMarkers" in row) and isinstance(attributes, list)
-                        and any(attributes), "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                count = len(tail_indices[channel])
-                if "tailAttributeIndices" in row:
-                    indices = row["tailAttributeIndices"]
-                    require(isinstance(indices, list) and len(indices) == count and len(attributes) < count
-                            and all(type(i) is int and 0 <= i < len(attributes) for i in indices)
-                            and len(set(indices)) == len(attributes),
-                            "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                else:
-                    require(len(attributes) == count, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                for attrs in attributes:
-                    require(isinstance(attrs, dict) and set(attrs) <= {"name", "enable"}
-                            and attrs.get("enable", "true") in ("true", "false")
-                            and isinstance(attrs.get("name", ""), str) and len(attrs.get("name", "")) <= 1024
-                            and not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", attrs.get("name", "")),
-                            "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                # Validate each value once, then share it until writing the XML.
-                tail_attributes[channel] = ([attributes[i] for i in indices]
-                                            if "tailAttributeIndices" in row else attributes)
+            read_markers(channel, row)
             used = set()
             for leaf in leaves:
                 if leaf.get("reference"):
@@ -1340,6 +1408,14 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     for row in rows:
         for dest, _, _ in row.get("routes", []):
             clocks.setdefault(dest, "beats")
+    for channel, row in local_markers.items():
+        require(channel in clips and clips[channel] and channel not in clocks and isinstance(row, dict)
+                and set(row) <= {"tailIndex", "tailTicks", "tailMarkers", "tailAttributes",
+                                 "tailAttributesZlib", "tailAttributeIndices"}
+                and ("tailIndex" in row or "tailMarkers" in row),
+                "invalid", "LAYOUT_NOTE_POSITION", path)
+        read_markers(channel, row)
+        clocks[channel] = "beats"
     expected = {strips[key][0]: [signature(c) for c in clips[key]] for key in clocks}
     # Insert parents before collapsing visits. Empty end markers stay last.
     for (channel, index), anchor in sorted(anchors.items()):
@@ -1475,13 +1551,17 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
 def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, duration, loop_snapshot=False, warp_snapshot=False):
     """Reproject the supplied grouping independently and compare every native and fitted window."""
     path = "/options/audioLayoutSnapshot"
-    require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes", "noteReferences"} == {"sourceSha256", "groups"}
+    require(isinstance(snapshot, dict) and set(snapshot) - {"noteEnvelopes", "noteReferences", "noteMarkers"} == {"sourceSha256", "groups"}
             and isinstance(snapshot["groups"], dict)
             and ("noteEnvelopes" not in snapshot or
                  (isinstance(snapshot["noteEnvelopes"], dict) and snapshot["noteEnvelopes"]))
             and ("noteReferences" not in snapshot or
                  (isinstance(snapshot["noteReferences"], list) and snapshot["noteReferences"]))
-            and (snapshot["groups"] or snapshot.get("noteEnvelopes") or snapshot.get("noteReferences"))
+            and ("noteMarkers" not in snapshot or
+                 (isinstance(snapshot["noteMarkers"], dict) and snapshot["noteMarkers"]
+                  and not set(snapshot["noteMarkers"]).intersection(snapshot.get("noteEnvelopes", {}))))
+            and (snapshot["groups"] or snapshot.get("noteEnvelopes") or snapshot.get("noteReferences")
+                 or snapshot.get("noteMarkers"))
             and len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384,
             "invalid", "LAYOUT_SNAPSHOT", path)
     digest = snapshot["sourceSha256"]
@@ -1613,9 +1693,10 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         if curve.find("Target").get("parameter") in replaced:
             lane.remove(curve)
     verify_notes = None
-    if "noteReferences" in snapshot:
+    if "noteReferences" in snapshot or "noteMarkers" in snapshot:
         verify_notes, positions = _restore_note_references(
-            snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode, duration)
+            snapshot.get("noteReferences", []), root, strips, targets, ppq, require, path, decode,
+            duration, snapshot.get("noteMarkers", {}))
     # Restore the local hierarchy only after reference replay has taken
     # ownership of its visits in the flat, per-strip score.
     second_clock = None
