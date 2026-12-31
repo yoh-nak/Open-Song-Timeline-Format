@@ -146,6 +146,36 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def multi_route_fixture(*, destination="absent", **options):
+    """Two different note targets. One may have no arrangement lane yet."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(routed_note_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    structure = root.find("Structure")
+    lanes = root.find("Arrangement/Lanes")
+    structure[2].set("id", "track4")
+    lanes.find("Lanes[@track='track3']").set("track", "track4")
+    track = deepcopy(structure[1])
+    track.attrib.update(id="track3", name="Part 3")
+    structure.insert(2, track)
+    if destination != "absent":
+        lane = ET.Element("Lanes", track="track3")
+        if destination == "populated":
+            lane.append(deepcopy(lanes.find("Lanes[@track='track2']/Clips")))
+            for ref in lane[0].findall("Clip[@reference]"):
+                lane[0].remove(ref)
+        elif destination == "clips":
+            ET.SubElement(lane, "Clips")
+        else:
+            assert destination == "lane"
+        lanes.insert(2, lane)
+    other = next(g for g in lanes.iter("Clips") if g.find("Clip/Notes[@id='otherNotes']") is not None)
+    other.set("track", "track3")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def adjacent_routed_fixture(**options):
     """Two independent routed parents before the same local clip or end marker."""
     from copy import deepcopy

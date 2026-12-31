@@ -442,13 +442,17 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
     for lane in root.iter("Lanes"):
         for notes in lane.findall("Notes"):
             lane.remove(notes)
+    empty_lanes = {lane.get("track"): lane for lane in arrangement.findall("Lanes")
+                   if ordered and not len(lane) and set(lane.attrib) == {"track"}}
     for track, clips in routed.items():
         if not clips:
             continue
         if track in existing:
             existing[track].extend(clips)
         else:
-            lane = ET.SubElement(arrangement, "Lanes", track=track)
+            lane = empty_lanes.get(track)
+            if lane is None:
+                lane = ET.SubElement(arrangement, "Lanes", track=track)
             outputs.append((ET.SubElement(lane, "Clips"), clips))
     for group, out in outputs:
         group[:] = out

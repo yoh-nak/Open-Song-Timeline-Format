@@ -1617,6 +1617,29 @@ because the gate times do not change.
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_windows Worker.test_fully_routed_note_windows Worker.test_adjacent_routed_note_windows Worker.test_routed_note_guards`
 for 288 cases plus three consecutive parents and malformed snapshot checks.
+
+<a id="empty-note-destinations"></a>
+#### Empty note tracks · 空の音符トラック · Pistas de notas vacías · 空音符轨
+
+- 日本語　親クリップの音符を2つのトラックに送ります。振り分け先のトラックにレーンがない場合、空のレーンがある場合、空のクリップ一覧がある場合を区別して書き戻します。
+- English · Send the parent's notes to two tracks. Export distinguishes an absent arrangement lane, an empty lane and an empty clip list.
+- Español · Envíe las notas del clip padre a dos pistas. La exportación distingue un carril ausente, uno vacío y una lista de clips vacía.
+- 中文　将父片段的音符分配到两条音轨。导出时区分没有编排容器、空容器和空片段列表。
+
+Check `emptyNoteDestinations` on the DAWproject 1.0 production import route. Use the
+[split options](#nested-shared-lanes) and the unchanged snapshot. With
+`multi_route_fixture(destination="absent")`, both note tracks exist in `Structure`.
+The third track receives the second note group during import. On export it keeps
+its track definition and receives the notes through the parent again.
+
+The snapshot records `routeLanes` by strip ID only for missing lanes (`absent`) and
+plain empty lanes (`empty`). A lane with an empty `Clips` list retains that list.
+No track is inferred from a missing ID. Keep the original on `LAYOUT_NOTE_POSITION`
+or `LAYOUT_NOTE_CONFLICT`. The latter prevents removal of local clips or automation.
+The playback window diagram still applies because the gate times do not change.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_multiple_note_destinations Worker.test_empty_note_destination_guards`
+for 192 round trips with OSTFP 1.2 and 2.0 and invalid snapshot cases.
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

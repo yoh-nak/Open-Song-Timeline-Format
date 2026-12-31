@@ -1765,6 +1765,88 @@ class Worker(unittest.TestCase):
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
 
+    def test_multiple_note_destinations(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        for fmt, destination, mode, seconds, cross, repeat in product(
+                ("ostfp@1.2.0", "ostfp@2.0.0"), ("populated", "clips", "lane", "absent"),
+                ("plain", "trim", "loop"), (False, True), (False, True), (False, True)):
+            with self.subTest(fmt=fmt, destination=destination, mode=mode, seconds=seconds,
+                              cross=cross, repeat=repeat):
+                data = case.multi_route_fixture(destination=destination, mode=mode, seconds=seconds,
+                                                group=seconds, depth=2 if seconds else 1, cross=cross,
+                                                forward=repeat, parent_loop=repeat)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                           resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                row, = [r for r in snap["noteReferences"] if "routes" in r]
+                size = 4 if repeat else 3
+                offset = (8 if mode == "loop" else 4) if cross and repeat else 0
+                self.assertEqual(row["routes"], [["strip2", offset, size], ["strip3", 0, size]])
+                state = {"absent": "absent", "lane": "empty"}.get(destination)
+                self.assertEqual(row.get("routeLanes"), {"strip3": state} if state else None)
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredNoteReferences"], 2)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def layout(z):
+                        lanes = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes")
+                        dest = lanes.find("Lanes[@track='track3']")
+                        return ([l.get("track") for l in lanes],
+                                worker.archive_model.tree(lanes.find(".//Clip[Lanes]")),
+                                worker.archive_model.tree(dest) if dest is not None and destination != "populated" else None)
+                    self.assertEqual(layout(source), layout(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_empty_note_destination_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, case.multi_route_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = [r for r in snap["noteReferences"] if "routes" in r]
+        for bad in (None, {}, [], {"strip1": "absent"}, {"strip3": "clips"}, {"strip3": False},
+                    {"strip3": "other"}, {"strip4": "empty"}):
+            row["routeLanes"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["routeLanes"] = {"strip2": "absent"}
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
+
+        # Both track definitions remain even if neither has an arrangement lane.
+        model = worker.archive_model.unpack(case.multi_route_fixture(), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        lanes = root.find("Arrangement/Lanes")
+        lanes.remove(lanes.find("Lanes[@track='track2']"))
+        model["project"] = worker.archive_model.tree(root)
+        h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = [r for r in snap["noteReferences"] if "routes" in r]
+        self.assertEqual(row["routeLanes"], {"strip2": "absent", "strip3": "absent"})
+        back["options"]["audioLayoutSnapshot"] = snap
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(daw)) as z:
+            result = ET.fromstring(z.read("project.xml"))
+            for track in ("track2", "track3"):
+                self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
+                self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
+
     def test_nested_source_tail_position(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

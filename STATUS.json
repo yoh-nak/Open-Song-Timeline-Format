@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionEmptyNoteDestinationsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "ce10a73757b99d9f68b376717c6b0e2147444b61",
+    "localImportZipSha256": "8691a751f64dd1455582b19ff0e594b61206a794c865b267f039088c0fc56bc1",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py and conversion_worker.py add emptyNoteDestinations to DAWproject 1.0 production import to OSTFP 1.2/2.0. Preserve missing arrangement lanes, plain empty lanes and empty Clips on two note destinations. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 268 tests passed in three partitions without skips. Worker.test_multiple_note_destinations checks 192 cases with both XSDs and exact score/session bytes after reimport. Worker.test_empty_note_destination_guards checks invalid states and protection of populated tracks and was separately rerun for two absent destination lanes. Both import capabilities and 13 catalog checks passed. Four snapshots from ce10a737 test ZIP 1186ce23d5d7ec3a387a3239516a1e8dea43a4819b4be64b05471e5a34070885 restored two references each.",
+      "examples/sdk/conversion-host/check_production_daw.py multi_route_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 96 cases with two destinations, 1232 clips and 2128 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations."
+    ],
+    "limitations": "Tested two destination tracks defined in Structure. Plain empty lanes have only a track attribute. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Compare arrangements with automation-only destinations and multiple note groups. Run python sdk/python/tests/test_conversion_worker.py Worker.test_multiple_note_destinations Worker.test_empty_note_destination_guards."
+  },
   "conversionAdjacentRoutedNoteWindowsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a331eafb9cc3e5321bf6448d81ad8c900b77345e",

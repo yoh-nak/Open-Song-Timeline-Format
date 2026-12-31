@@ -477,6 +477,17 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
     counts = Counter(l.get("track") for l in lanes)
     lane_order = {t: i for i, t in enumerate(counts) if counts[t] == 1}
     note_tracks = {lane.get("track") for lane in lanes if lane.find(".//Audio") is None}
+    # A valid note destination may exist only in Structure. Keep this distinct
+    # from an empty Lanes element and from a lane containing an empty Clips list.
+    shells = {lane.get("track"): "empty" for lane in lanes
+              if not len(lane) and set(lane.attrib) == {"track"}}
+    for track in root.findall("Structure/Track"):
+        key = track.get("id")
+        if (key and key not in counts and track.get("contentType", "notes") == "notes"
+                and track.find("Channel") is not None and track.find("Channel").get("role") == "regular"):
+            note_tracks.add(key)
+            lane_order[key] = len(counts) + len(shells)
+            shells[key] = "absent"
     sources, placements, branches = {}, [], []
     references = Counter(c.get("reference") for c in root.iter("Clip") if c.get("reference"))
     # Discover sources before visiting lanes so that forward references work too.
@@ -557,7 +568,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
             for pos, key, cursor, extra in placements if key in sources]
     for pos, leaves, seconds, tree in branches:
         bindings = {key: sources.get(key) for _, key in leaves if key is not None}
-        extra = dict(branch=tree, _laneOrder=lane_order, targetUnit="seconds" if seconds else "beats")
+        extra = dict(branch=tree, _laneOrder=lane_order, _shells=shells, targetUnit="seconds" if seconds else "beats")
         if pos[2] in owners:
             if pos[2].find("Notes") is not None:
                 extra["sourceId"] = pos[2].find("Notes").get("id")
@@ -684,6 +695,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
                 slot.extend(source)
             tracks = {target: regular[target][0]}
             lane_order = extra.pop("_laneOrder")
+            shells = extra.pop("_shells")
             routes = note_spans.get((placement, "routes"), [])
             if routes:
                 if (not extra.get("splitWindows") or sum(n for _, _, n in routes) > count
@@ -694,6 +706,9 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
                 extra["routes"] = [[tracks[t], start, n] for t, start, n in routes]
                 extra["routeOrder"] = [lane_order[t] for t in tracks]
                 extra["arrangementOrder"] = True
+                empty = {tracks[t]: shells[t] for t, _, _ in routes if t in shells}
+                if empty:
+                    extra["routeLanes"] = empty
             if any(g.get("track") not in tracks for g in extra["branch"].iter() if "track" in g.attrib):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
@@ -780,6 +795,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     tail_indices = {}
     linked = set()
     lane_order = {}
+    route_lanes = {}
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -808,7 +824,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -830,6 +846,15 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 local -= size
             require("arrangementOrder" not in row or (routes and row["arrangementOrder"] is True),
                     "invalid", "LAYOUT_NOTE_POSITION", path)
+            shells = row.get("routeLanes", {})
+            require(isinstance(shells, dict) and ("routeLanes" not in row or
+                    (shells and row.get("arrangementOrder") and set(shells) <= set(tracks) - {channel})),
+                    "invalid", "LAYOUT_NOTE_POSITION", path)
+            for dest, _, _ in routes:
+                state = shells.get(dest, "clips")
+                require(state in ("empty", "absent", "clips") and (dest not in shells or state != "clips")
+                        and route_lanes.setdefault(tracks[dest], state) == state,
+                        "invalid", "LAYOUT_NOTE_POSITION", path)
             order = row.get("routeOrder", [])
             require(isinstance(order, list) and ("routeOrder" in row) == bool(routes)
                     and (not routes or len(order) == len(tracks)), "invalid", "LAYOUT_NOTE_POSITION", path)
@@ -1028,6 +1053,17 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 "invalid", "LAYOUT_NOTE_POSITION", path)
         for index, track in zip(indices, sorted(lane_order, key=lane_order.get)):
             arrangement[index] = lanes[track]
+        for track, state in route_lanes.items():
+            if state == "clips":
+                continue
+            lane = lanes[track]
+            # Never discard unrelated clips, end markers, automation or metadata.
+            require(set(lane.attrib) == {"track"} and len(lane) == 1 and lane[0].tag == "Clips"
+                    and not len(lane[0]) and not lane[0].attrib, "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+            if state == "absent":
+                arrangement.remove(lane)
+            else:
+                lane.remove(lane[0])
 
     def verify(projected):
         # Use the actual normalized placement, including parent windows and tempo changes.
