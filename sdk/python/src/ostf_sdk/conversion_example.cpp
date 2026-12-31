@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: MIT
 // C++20 client for a dedicated ostf_sdk.conversion_worker pipe pair.
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 #ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #include <fcntl.h>
 #include <io.h>
 #endif
@@ -57,22 +62,39 @@ Reply call(std::istream& in, std::ostream& out, const std::string& json, const B
 }
 } // namespace exchange
 
+// Keep OS file names in their native encoding. Only protocol text needs UTF-8.
+#ifdef _MSC_VER
+using Argument = wchar_t;
+static std::string utf8(const wchar_t* text) {
+    const auto size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, text, -1, nullptr, 0, nullptr, nullptr);
+    if (!size) throw std::runtime_error("invalid argument");
+    std::string bytes(size, '\0');
+    if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, text, -1, bytes.data(), size, nullptr, nullptr) != size)
+        throw std::runtime_error("argument encoding");
+    bytes.pop_back();
+    return bytes;
+}
+#else
+using Argument = char;
+static std::string utf8(const char* text) { return text; }
+#endif
+
 // Rendered stereo float32 LE. The example consumes preview bytes without publishing them.
 // A real host supplies its own render and staging callbacks, then checks the final digest.
-int renderExample(int argc, char** argv) {
+int renderExample(int argc, Argument** argv) {
     if (argc != 5 && argc != 6) return 64;
     const auto call = [&](const std::string& body, const exchange::Bytes& bytes = {}) {
         return exchange::call(std::cin, std::cout, R"({"v":1,)" + body, bytes);
     };
     const auto begin = [&](const std::string& op) {
-        return call(R"("op":")" + op + "\"," + argv[3]);
+        return call(R"("op":")" + op + "\"," + utf8(argv[3]));
     };
     const auto supply = [&](exchange::Reply reply) {
-        std::ifstream source(argv[2], std::ios::binary);
+        std::ifstream source(std::filesystem::path(argv[2]), std::ios::binary);
         if (!source) throw std::runtime_error("render source");
         std::uint64_t at = 0;
         exchange::Bytes block(512 * 8);
-        const auto frames = std::stoull(argv[4]);
+        const auto frames = std::stoull(utf8(argv[4]));
         while (reply.status == 0 && at < frames) {
             source.read(block.data(), 512 * 8);
             const auto n = source.gcount();
@@ -97,7 +119,7 @@ int renderExample(int argc, char** argv) {
         if (offset > 1073741824) return 67;
     }
     if (!offset) return 67;
-    if (argc != 6 || std::string(argv[5]) != "--accept-loss")
+    if (argc != 6 || utf8(argv[5]) != "--accept-loss")
         return call(R"("op":"cancel"})").status == 6 ? 0 : 66;
     auto result = supply(begin("acceptLoss"));
     std::cerr << result.json << '\n';
@@ -107,13 +129,17 @@ int renderExample(int argc, char** argv) {
 }
 
 // Only the example host reads paths. The worker receives bytes and UTF-8 JSON.
+#ifdef _MSC_VER
+int wmain(int argc, wchar_t** argv) try {
+#else
 int main(int argc, char** argv) try {
+#endif
 #ifdef _WIN32
     _setmode(_fileno(stdin), _O_BINARY);
     _setmode(_fileno(stdout), _O_BINARY);
 #endif
-    if (argc > 1 && std::string(argv[1]) == "--render") return renderExample(argc, argv);
-    const bool large = argc > 1 && std::string(argv[1]) == "--large-media";
+    if (argc > 1 && utf8(argv[1]) == "--render") return renderExample(argc, argv);
+    const bool large = argc > 1 && utf8(argv[1]) == "--large-media";
     if (large) { --argc; ++argv; }
     if (argc == 1) {
         auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"capabilities"})", {}, large);
@@ -121,10 +147,11 @@ int main(int argc, char** argv) try {
         return static_cast<int>(r.status);
     }
     if (argc != 3 && argc != 4) return 64;
+    const bool inspect = argc == 4 && utf8(argv[3]) == "--notation-parts";
     const auto snapshot = [&]() {
-        std::ifstream file(argv[1], std::ios::binary | std::ios::ate);
+        std::ifstream file(std::filesystem::path(argv[1]), std::ios::binary | std::ios::ate);
         auto size = file.tellg();
-        if (size <= 0 || size > (large ? 76 * 1024 * 1024 : 4194304)) throw std::runtime_error("input size");
+        if (size <= 0 || size > (large && !inspect ? 76 * 1024 * 1024 : 4194304)) throw std::runtime_error("input size");
         exchange::Bytes input(static_cast<std::size_t>(size));
         if (!file.seekg(0).read(input.data(), size) || file.peek() != std::char_traits<char>::eof())
             throw std::runtime_error("input changed during read");
@@ -132,12 +159,18 @@ int main(int argc, char** argv) try {
     };
     // argv[2] is a trusted, JSON-encoded request object suffix, including the final brace.
     const auto request = [&](const std::string& op) {
-        return exchange::call(std::cin, std::cout, R"({"v":1,"op":")" + op + "\"," + argv[2], snapshot(), large);
+        return exchange::call(std::cin, std::cout, R"({"v":1,"op":")" + op + "\"," + utf8(argv[2]), snapshot(), large);
     };
+    if (inspect) {
+        auto catalog = request("notationParts");
+        if (!catalog.bytes.empty()) return 67;
+        std::cerr << catalog.json << '\n';
+        return static_cast<int>(catalog.status);
+    }
     auto preview = request("preview");
     std::cerr << preview.json << '\n';
     if (preview.status != 1) return static_cast<int>(preview.status);
-    if (argc != 4 || std::string(argv[3]) != "--accept-loss") {
+    if (argc != 4 || utf8(argv[3]) != "--accept-loss") {
         auto r = exchange::call(std::cin, std::cout, R"({"v":1,"op":"cancel"})", {});
         std::cerr << r.json << '\n';
         return r.status == 6 ? 0 : 66;

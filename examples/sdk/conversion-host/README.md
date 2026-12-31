@@ -767,6 +767,25 @@ For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the r
 
 Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
 
+<a id="notation-source"></a>
+
+### notationParts · C++20 → sourceSha256 + scoreSha256
+
+```sh
+python -m ostf_sdk.conversion_demo ./client.exe ../score-pdf/meadow.ostf ostf@6.0.0 notationParts --track melody
+python check_notation_client.py ./client.exe
+```
+
+Rebuild the bundled client before using the read-only query. Omit `--track` to list all parts. The second command requires the PDF and WAV backends and tests a Unicode file name with MSVC. Use the JSON response from `exchange::call` in native applications. The example writes the query response to stderr.
+
+When `capabilities.notationParts.sourceSha256` is true, copy both hashes into `options.adoptedPart`. The optional `sourceSha256` binds the exact file, including ZIP metadata. The required `scoreSha256` binds the original score. A malformed outer digest gives `invalid/SOURCE_DIGEST`. On `stale/PART_SOURCE_CHANGED`, rediscover and ask the editor to confirm the current selection. Older hosts can omit the outer digest and compare files locally.
+
+日本語 · 照会時のファイル全体とスコアのハッシュを両方渡します。ZIPだけが変わっても照会をやり直し、採用譜面を再確認します。旧版ではホストがファイル全体を照合します。
+
+Español · Envíe los dos resúmenes de la consulta. Si cambia incluso solo el ZIP, repita la consulta y confirme la parte elegida. En versiones anteriores el anfitrión compara el archivo completo.
+
+简体中文 · 传入查询返回的文件和乐谱摘要。即使只有 ZIP 发生变化，也应重新查询并确认所选分谱。旧版由宿主核对整个文件。
+
 <a id="notation-track"></a>
 
 ### trackId → adoptedPart · MusicXML / MXL / PDF
@@ -785,7 +804,7 @@ track = "p2:lower"
 catalog = inspect_parts(worker.CORE, data, track_id=track)
 part, = catalog["parts"]
 assert part == dict(partId="p2:part", trackIds=["p2:melody", "p2:lower"])
-choice = dict(partId=part["partId"], revision="edit-8", trackId=track,
+choice = dict(partId=part["partId"], revision="edit-8", trackId=track, sourceSha256=catalog["sourceSha256"],
               scoreSha256=catalog["scoreSha256"])
 meta, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",
                                 options=dict(adoptedPart=choice)), data)

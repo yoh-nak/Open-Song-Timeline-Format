@@ -43,7 +43,7 @@ def main():
     parser.add_argument("client", type=Path)
     parser.add_argument("file", nargs="?")
     parser.add_argument("source", nargs="?", help="Source ID or auto-json for MIDI notes, events or arrangement")
-    parser.add_argument("target", nargs="?")
+    parser.add_argument("target", nargs="?", help="Target ID or notationParts for read-only discovery")
     parser.add_argument("--track", action="append")
     parser.add_argument("--voice", action="append")
     parser.add_argument("--voices-v1", action="store_true")
@@ -133,7 +133,14 @@ def main():
     command = [str(args.client.resolve(strict=True))]
     flags = ["--large-media"] if args.large_media else []
     command.extend(flags)
-    if args.file:
+    if args.target == "notationParts":
+        if not args.file or not args.source or args.accept_loss or (args.track and len(args.track) != 1):
+            parser.error("notationParts takes one source and at most one --track, without --accept-loss")
+        fields = dict(source=args.source)
+        if args.track:
+            fields["trackId"] = args.track[0]
+        command.extend([args.file, json.dumps(fields)[1:], "--notation-parts"])
+    elif args.file:
         if not args.source or not args.target:
             parser.error("specify source and target")
         if args.large_media:

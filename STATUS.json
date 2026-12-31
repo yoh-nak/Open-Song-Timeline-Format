@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationSourceV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "0fb972d5e3fc6304b986dbbd9bfadf33191a44c3",
+    "localImportZipSha256": "20774be13d3fb4a29129a7a817edc522110f72a9b26072e041df5ccdcdf0d24b",
+    "scope": "Development after 1.1.29, no release. sdk/python/src/ostf_sdk/conversion_worker.py adds optional options.adoptedPart.sourceSha256 validated before extraction. conversion_demo.py and conversion_example.cpp query notationParts. MSVC wide paths.",
+    "checks": [
+      "Windows x64, sdk/python/tests/test_conversion_worker.py 16 focused tests including Worker.test_part_source on repacked OSTFP 1.2 and 2.0, tools/test_feature_catalog.py 13 tests. Existing figures apply because notation bytes are unchanged.",
+      "VS 2022 C++20 examples/sdk/conversion-host/check_notation_client.py passed with a Unicode path for lookup, MusicXML and PDF acceptance, MXL cancellation and WAV rendering. README notation-track snippet executed.",
+      "Temporary SDK ZIP, 6 C++20 lookups matched on both voices of Core 6 and OSTFP 1.2/2.0. Studio fbc263ee unmodified Python script with simulated selection and approval, 18 MusicXML/MXL/PDF exports using both digests matched explicit track list bytes with unchanged sources."
+    ],
+    "limitations": "4 MiB discovery. Legacy hosts omitting sourceSha256 must check the whole file themselves. No live editor, native GUI or macOS verification. Studio MainComponent.cpp:5778-5795 still dispatches native writers. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_notation_client.py CLIENT on macOS arm64 with PDF and WAV backends. Check live editor adoption and ordinary menu dispatch in the consuming application."
+  },
   "conversionNotationTrackV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "4e246150606b72597030d871612b697512f3e98d",

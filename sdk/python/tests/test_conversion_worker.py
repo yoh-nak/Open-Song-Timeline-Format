@@ -8050,6 +8050,38 @@ class Worker(unittest.TestCase):
         (err, body), = replay(frame(dict(route, op="preview"), source))
         self.assertEqual((err["status"], body), ("invalid", b""))
 
+    def test_part_source(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))
+        source, _ = demo["fixture"]()
+        self.assertTrue(worker.capabilities()["notationParts"]["sourceSha256"])
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="case")), source)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0"), source)
+        _, old = convert(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
+        for fmt, data in ((worker.CORE, source), ("ostfp@2.0.0", package), ("ostfp@1.2.0", old)):
+            catalog = demo["inspect_parts"](fmt, data, track_id="p2:melody")
+            choice = dict(catalog["parts"][0], revision="edit-8", scoreSha256=catalog["scoreSha256"])
+            route = dict(source=fmt, target="musicxml@4.0", options=dict(adoptedPart=choice))
+            _, expected = convert(route, data)
+            if fmt == worker.CORE:
+                changed = data + b" "
+            else:
+                buf = BytesIO(data)
+                with ZipFile(buf, "a") as archive:
+                    archive.comment = b"another snapshot"
+                changed = buf.getvalue()
+                self.assertEqual(demo["inspect_parts"](fmt, changed)["scoreSha256"], choice["scoreSha256"])
+                self.assertEqual(convert(route, changed)[1], expected)
+            choice["sourceSha256"] = catalog["sourceSha256"]
+            self.assertEqual(convert(route, data)[1], expected)
+            self.assertEqual(choice["sourceSha256"], sha256(data).hexdigest())
+            for large in (False, True):
+                (err, body), = replay(frame(dict(route, op="preview"), changed), large=large)
+                self.assertEqual((err["status"], err["error"]["code"], body), ("stale", "PART_SOURCE_CHANGED", b""))
+            choice["sourceSha256"] = None
+            self.assertEqual(self.failure(route, data, "invalid", "SOURCE_DIGEST"),
+                             "/options/adoptedPart/sourceSha256")
+
     def test_track_part(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
@@ -8064,7 +8096,8 @@ class Worker(unittest.TestCase):
         for fmt, data in ((worker.CORE, source), ("ostfp@2.0.0", package), ("ostfp@1.2.0", old)):
             for track in ("p2:melody", "p2:lower"):
                 catalog = inspect(fmt, data, track_id=track)
-                choice = dict(demo["choice"](source), scoreSha256=catalog["scoreSha256"])
+                choice = dict(demo["choice"](source), scoreSha256=catalog["scoreSha256"],
+                              sourceSha256=catalog["sourceSha256"])
                 ids = choice.pop("trackIds")
                 self.assertEqual(catalog["parts"], [dict(partId=choice["partId"], trackIds=ids)])
                 for target in targets:

@@ -96,7 +96,7 @@ def capabilities(large=False):
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 identifyJson=dict(sources=list(_JSON_FIELDS), maxInputBytes=LIMIT, envelopeOnly=True),
                 notationParts=dict(sources=list(_PART_SOURCES), maxInputBytes=LIMIT, maxParts=8,
-                                   trackId=True),
+                                   trackId=True, sourceSha256=True),
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
                 routes=score_daw.routes() +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
@@ -358,6 +358,18 @@ def prepare(req, data, *, large=False):
     opts = req.get("options", {})
     incoming, outgoing = media.limits(src, dst) if large else (LIMIT, LIMIT)
     require(len(data) <= incoming, "limit", "FRAME", "/")
+    # Bind the outer bytes before any extraction or legacy score projection.
+    adopted = opts.get("adoptedPart") if isinstance(opts, dict) else None
+    if (src in _PART_SOURCES and dst in (notation.XML, notation.MXL, notation.PDF)
+            and isinstance(adopted, dict) and "sourceSha256" in adopted):
+        path = "/options/adoptedPart/sourceSha256"
+        selection = adopted.copy()
+        digest = selection.pop("sourceSha256")
+        require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+                "invalid", "SOURCE_DIGEST", path)
+        require(digest == sha256(data).hexdigest(), "stale", "PART_SOURCE_CHANGED", path)
+        opts = dict(opts, adoptedPart=selection)
+        req = dict(req, options=opts)
     if dst == DAW and isinstance(opts, dict) and "noteLoopSnapshot" in opts:
         path = "/options/noteLoopSnapshot"
         snapshot = opts["noteLoopSnapshot"]
