@@ -2107,7 +2107,56 @@ class Worker(unittest.TestCase):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
 
+    def test_local_group_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, preserveEmptyClips=True))
+        data = case.local_marker_fixture(grouped=True)
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row = snap["noteMarkers"]["strip1"]
+        for bad in (None, [], [[5, True]], [[True, False], [4, True]], [[-1, False], [6, True]],
+                    [[1, 0], [4, True]], [["1", False], [4, True]]):
+            row["localGroups"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        for size in (2, 4):
+            row["localGroups"] = [[size, False], [2, True]]
+            self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+
+    def test_local_groups_without_markers(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        model = worker.archive_model.unpack(case.local_marker_fixture(grouped=True), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        lane = "Arrangement/Lanes/Lanes[@track='track2']"
+        first = root.find(lane + "/Clips")
+        first[:] = [c for c in first if len(c)]
+        model["project"] = worker.archive_model.tree(root)
+        data = worker.archive_model.pack(model, worker.require)[0]
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, preserveEmptyClips=True))
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        self.assertEqual(snap["noteMarkers"]["strip2"], {"localGroups": [[1, False], [1, True]]})
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        result, daw = convert(back, pack)
+        self.assertEqual(result["report"]["restoredEmptyClips"], 3)
+        self.assertEqual(result["report"]["restoredLocalNoteGroups"], 4)
+        with ZipFile(BytesIO(daw)) as output:
+            restored = ET.fromstring(output.read("project.xml"))
+            self.assertEqual(worker.archive_model.tree(root.find(lane)), worker.archive_model.tree(restored.find(lane)))
+
+    def test_local_note_groups(self):
+        self.check_local_markers(True)
+
     def test_local_note_markers(self):
+        self.check_local_markers(False)
+
+    def check_local_markers(self, grouped):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -2117,6 +2166,7 @@ class Worker(unittest.TestCase):
         self.assertCountEqual([(r["source"], r["target"]) for r in routes],
                               [(worker.DAW, f) for f in formats] + [(f, worker.DAW) for f in formats])
         for route in routes:
+            self.assertTrue(route["localNoteGroups"])
             self.assertEqual("preserveEmptyClips" in route["options"], route["source"] == worker.DAW)
 
         def markers(z):
@@ -2128,7 +2178,7 @@ class Worker(unittest.TestCase):
         for fmt, ppq, count, both, long_names in product(formats, (480, 960), (1, 3, 24),
                                                         (False, True), (False, True)):
             with self.subTest(fmt=fmt, ppq=ppq, count=count, both=both, long_names=long_names):
-                data = case.local_marker_fixture(count=count, both=both, long_names=long_names)
+                data = case.local_marker_fixture(count=count, both=both, long_names=long_names, grouped=grouped)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=ppq, preserveEmptyClips=True))
                 h, pack = convert(req, data)
                 self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
@@ -2140,6 +2190,15 @@ class Worker(unittest.TestCase):
                 self.assertEqual(result["report"]["restoredEmptyClips"], count * (1 + both))
                 with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
                     self.assertEqual(markers(source), markers(output))
+                    if grouped:
+                        self.assertEqual(result["report"]["restoredLocalNoteGroups"], 2 * (1 + both))
+
+                        def layout(z):
+                            lanes = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes")
+                            return [[worker.archive_model.tree(g) for g in lane.findall("Clips")]
+                                    for lane in lanes[:1 + both]]
+
+                        self.assertEqual(layout(source), layout(output))
                     if os.getenv("OSTF_DAWPROJECT_XSD"):
                         from lxml import etree
                         root = Path(os.environ["OSTF_DAWPROJECT_XSD"])

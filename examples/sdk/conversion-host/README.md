@@ -1684,6 +1684,27 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="local-groups"></a>
+
+**Multiple beat lists · localNoteGroups**
+
+Check `localNoteGroups` on both routes before using the example below.
+Use `local_marker_fixture(count=3, both=True, grouped=True)` and check
+`result["report"]["restoredLocalNoteGroups"] == 4` alongside the six empty clips.
+Keep `preserveEmptyClips=True` even for groups without empty clips.
+The snapshot stores each boundary as a child count and an explicit-unit flag.
+Return it unchanged. Reject `LAYOUT_NOTE_GROUP` and review `LAYOUT_UNAVAILABLE`
+if padding or unsupported lane contents prevent reconstruction.
+
+- EN · Two direct beat lists per track retain their order and unit declarations. The existing timing figure applies because group boundaries do not move notes.
+- 日本語 · 通常の音符トラックごとに拍単位の2組を復元し、順序と単位指定の有無を保ちます。音符の位置は変わりません。
+- Español · Se conservan el orden y las unidades de dos grupos en pulsos por pista sin mover las notas.
+- 简体中文 · 每条普通音符轨恢复两组以拍计时的片段，保留顺序和单位声明，音符位置不变。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_local_note_groups Worker.test_local_group_guards Worker.test_local_groups_without_markers
+```
+
 <a id="local-markers"></a>
 
 **Empty clips on ordinary note tracks · localNoteMarkers**

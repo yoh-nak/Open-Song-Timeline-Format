@@ -109,6 +109,7 @@ def capabilities(large=False):
                 route["routedNoteTailAttributesZlib"] = True
                 route["routedNoteTailAttributeIndices"] = True
                 route["localNoteMarkers"] = True
+                route["localNoteGroups"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True

@@ -146,7 +146,7 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
-def local_marker_fixture(*, count=3, both=True, long_names=False):
+def local_marker_fixture(*, count=3, both=True, long_names=False, grouped=False):
     """Plain note tracks with no shared notes or routed windows."""
     from xml.etree import ElementTree as ET
     _, data = worker.prepare(EXPORT, fixture())
@@ -162,6 +162,11 @@ def local_marker_fixture(*, count=3, both=True, long_names=False):
             name = ("空" * 1024 if long_names else f"空白 & <{i}>")
             group.insert(i, ET.Element("Clip", time=str(i / 4), duration="0.25",
                                        name=name, enable="true" if i % 2 else "false"))
+        if grouped:
+            lane = root.findall("Arrangement/Lanes/Lanes")[track]
+            split = [i for i, c in enumerate(group) if len(c)][1]
+            ET.SubElement(lane, "Clips", timeUnit="beats").extend(group[split:])
+            del group[split:]
     model["project"] = worker.archive_model.tree(root)
     return worker.archive_model.pack(model, worker.require)[0]
 

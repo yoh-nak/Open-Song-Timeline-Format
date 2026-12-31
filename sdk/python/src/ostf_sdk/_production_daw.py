@@ -510,8 +510,12 @@ def convert(req, data, score, path, budget, require):
             opts["audioLayoutSnapshot"], data, root, model, targets, ppq, large, require,
             strips=strips, duration=core["timeline"]["duration"], loop_snapshot="audioLoopSnapshot" in opts, warp_snapshot="warpSnapshot" in opts)
         if "noteMarkers" in opts["audioLayoutSnapshot"]:
+            local = opts["audioLayoutSnapshot"]["noteMarkers"].values()
             meta["report"]["restoredEmptyClips"] = sum(
-                len(row.get("tailMarkers", [None])) for row in opts["audioLayoutSnapshot"]["noteMarkers"].values())
+                len(row["tailMarkers"]) if "tailMarkers" in row else int("tailIndex" in row) for row in local)
+            local_count = sum(len(row.get("localGroups", [])) for row in local)
+            if local_count:
+                meta["report"]["restoredLocalNoteGroups"] = local_count
         if "noteReferences" in opts["audioLayoutSnapshot"]:
             ids = {notes.get("id") for notes in root.iter("Notes") if notes.get("id")}
             meta["report"]["restoredNoteReferences"] = sum(c.get("reference") in ids for c in root.iter("Clip"))

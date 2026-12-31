@@ -643,18 +643,25 @@ def capture_local_markers(root, ppq, issues):
         groups = lane.findall("Clips")
         if not any(g.find("Clip/Notes/Note") is not None for g in groups):
             continue
-        markers = _capture_markers(lane, False, ppq)
-        if markers == []:
+        flat = [c for g in groups for c in g]
+        container = ET.Element("Lanes")
+        ET.SubElement(container, "Clips").extend(flat)
+        markers = _capture_markers(container, False, ppq)
+        split = len(groups) > 1
+        if markers == [] and not split:
             continue
-        if (not markers or not track or counts[track] != 1 or track in incoming
-                or lane.find("Lanes") is not None or groups[0].get("timeUnit", "beats") != "beats"
+        if (markers is None or not track or counts[track] != 1 or track in incoming
+                or lane.find("Lanes") is not None or lane.get("timeUnit", "beats") != "beats"
+                or any(g.get("timeUnit", "beats") != "beats" for g in groups)
+                or (split and (len(lane) != len(groups) or any(set(g.attrib) - {"timeUnit"} for g in groups)))
                 or any(n.get("id") in referenced for n in lane.iter())
                 or any(c.get("reference") or (len(c) and c.find("Notes/Note") is None)
-                       or _CURSORS.intersection(c.attrib) for c in groups[0])):
+                       or _CURSORS.intersection(c.attrib) for c in flat)):
             issues.append(dict(code="LAYOUT_UNAVAILABLE", path=f"/project/Arrangement/Lanes/{i}"))
             continue
-        notes = [c for c in groups[0] if len(c)]
-        result[track] = (markers, _note_partition(notes, ppq))
+        notes = [c for c in flat if len(c)]
+        layout = [[len(g), "timeUnit" in g.attrib] for g in groups] if split else None
+        result[track] = (markers, _note_partition(notes, ppq), layout)
     return result
 
 
@@ -956,16 +963,19 @@ def describe_local_markers(local, regular, report, warn, projected, duration):
         return
     groups = _projected_clips(projected["project"], regular)
     entries = {}
-    for track, (markers, partition) in local.items():
+    for track, (markers, partition, layout) in local.items():
         if track not in regular or regular[track][1]:
             continue
         clips = groups[track][2]
         notes = [c for c in clips if c[2]]
         row = {}
         if (not partition or _note_partition(notes, report["ppq"]) != partition
-                or not _describe_markers(row, markers, clips, report, duration)):
+                or (not markers and len(notes) != len(clips))
+                or (markers and not _describe_markers(row, markers, clips, report, duration))):
             warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
             continue
+        if layout:
+            row["localGroups"] = layout
         entries[regular[track][0]] = row
     if not entries:
         return
@@ -1411,10 +1421,17 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     for channel, row in local_markers.items():
         require(channel in clips and clips[channel] and channel not in clocks and isinstance(row, dict)
                 and set(row) <= {"tailIndex", "tailTicks", "tailMarkers", "tailAttributes",
-                                 "tailAttributesZlib", "tailAttributeIndices"}
-                and ("tailIndex" in row or "tailMarkers" in row),
+                                 "tailAttributesZlib", "tailAttributeIndices", "localGroups"}
+                and ("tailIndex" in row or "tailMarkers" in row or set(row) == {"localGroups"}),
                 "invalid", "LAYOUT_NOTE_POSITION", path)
-        read_markers(channel, row)
+        if "localGroups" in row:
+            layout = row["localGroups"]
+            require(isinstance(layout, list) and len(layout) >= 2
+                    and all(isinstance(item, list) and len(item) == 2 and type(item[0]) is int
+                            and item[0] >= 0 and type(item[1]) is bool for item in layout),
+                    "invalid", "LAYOUT_NOTE_GROUP", path)
+        if set(row) != {"localGroups"}:
+            read_markers(channel, row)
         clocks[channel] = "beats"
     expected = {strips[key][0]: [signature(c) for c in clips[key]] for key in clocks}
     # Insert parents before collapsing visits. Empty end markers stay last.
@@ -1446,6 +1463,21 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 if key in tail_attributes:
                     marker.attrib.update(tail_attributes[key][ordinal])
                 group.insert(index, marker)
+        layout = local_markers.get(key, {}).get("localGroups")
+        if layout:
+            # Boundaries count all children, including the restored empty clips.
+            require(sum(size for size, _ in layout) == len(group),
+                    "unsupported", "LAYOUT_NOTE_GROUP", path)
+            lane = lanes[strips[key][0]]
+            start = 0
+            groups = []
+            for size, explicit in layout:
+                child = ET.Element("Clips", {"timeUnit": "beats"} if explicit else {})
+                child.extend(group[start:start + size])
+                groups.append(child)
+                start += size
+            index = list(lane).index(group)
+            lane[index:index + 1] = groups
     _, seconds = archive.step_clock(root)
     for key, unit in clocks.items():
         if unit != "seconds":
