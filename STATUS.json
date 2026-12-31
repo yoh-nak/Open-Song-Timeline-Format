@@ -30557,6 +30557,15 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLoopTailV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "626b9a7f753d897e9a6d4cf9088226f46c7b8050",
+    "hostReference": "fbc263ee0d30b6640c0aea4ea3f5c4d2b81ca42e",
+    "scope": "sdk/python/src/ostf_sdk/_score_daw.py score-daw-v1 separates noteLoopTicks from other clip extensions. Loop window growth refused.",
+    "checks": "Windows x64 17 worker tests including Worker.test_loop_and_comp_tail. Core 5.2 and OSTFP 1.2 at 960 PPQ, temporary host and C++20 matched 822 bytes each. Native reader preserved six SDK note starts, durations, pitches and velocities. Native writer plus reader shortened 3300 to 960 in this case.",
+    "localImportZipSha256": "563fbde0c9d880cfe7d2fb79af45d0818e51d7bd0b9d91e7bdebc43335280d44",
+    "next": "Verify host loop selection and clip boundary policy via ordinary GUI on Windows and macOS. No host migration or release."
+  },
   "conversionScoreCompsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "89c95f240f369ef030363044eb2e0950eff04517",

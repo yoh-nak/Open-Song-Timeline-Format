@@ -58,7 +58,7 @@ def map_drums(score, channels, mapping, warn):
     score["soundSlots"] = list(slots.values())
 
 
-def project(score, ids, velocity, require, warn, *, has_audio=False, tail_stats=None):
+def project(score, ids, velocity, require, warn, *, has_audio=False, tail_stats=None, loop_periods=None):
     def integer(value, low, high, path):
         require(type(value) is int and low <= value <= high, "invalid", "RANGE", path)
         return value
@@ -162,6 +162,9 @@ def project(score, ids, velocity, require, warn, *, has_audio=False, tail_stats=
             if tail_stats is not None:
                 stop = max((n["start"] + n["duration"] for n in clip["notes"]), default=0)
                 if stop > size:
+                    # Changing a loop window could introduce another repeat.
+                    require(not isinstance(loop_periods, dict) or clip["id"] not in loop_periods,
+                            "unsupported", "LOOP_CLIP_TAIL", cp+"/duration")
                     require(start + stop <= tail_limits.get((track["id"], clip["id"]), end),
                             "unsupported", "CLIP_TAIL", cp)
                     warn("CLIP_EXTENDED", cp+"/duration")
@@ -636,9 +639,10 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
         comp_rows = score_comps(source, data, ids, opts, require, warn, audit=extent is not None)
         source = dict(source, timeline=timeline)
         tail_stats = None
-        if extent is not None and not has_audio and "noteLoopTicks" not in opts:
+        if extent is not None and not has_audio:
             tail_stats = dict(extendedClips=0)
-        model = project(source, ids, velocity, require, warn, has_audio=has_audio, tail_stats=tail_stats)
+        model = project(source, ids, velocity, require, warn, has_audio=has_audio,
+                        tail_stats=tail_stats, loop_periods=opts.get("noteLoopTicks"))
         output, _ = archive.pack(model, require)
         require(archive.unpack(output, require) == model, "failed", "READBACK", "/project")
     else:

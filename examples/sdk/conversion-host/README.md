@@ -3309,6 +3309,23 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 
 The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.
 
 <a id="active-lyrics"></a>
+<a id="loop-tail"></a>
+## DAWproject · noteLoopTicks + includeEventEnds
+
+- English · A verified loop can play alongside a sustained note in a different clip. Only the latter grows. If the loop itself needs a longer window, keep the original route (`unsupported/LOOP_CLIP_TAIL` at the clip duration).
+- 日本語 · 伴奏をループさせたまま、別クリップの歌の末尾を延ばせます。ループ自体の延長が必要な場合は `LOOP_CLIP_TAIL` を返すため、元の経路を維持します。
+- Español · El bucle conserva su duración mientras se prolonga la última nota de otro clip. Si el propio bucle necesita ampliarse, conserve la ruta original ante `LOOP_CLIP_TAIL`.
+- 简体中文 · 伴奏循环保持原长，另一个片段可延长至尾音结束。若循环本身需要延长，遇到 `LOOP_CLIP_TAIL` 时保留原转换路径。
+
+```python
+from check_vocal_comps import loop_tail_fixture, worker
+request, score = loop_tail_fixture()
+info, archive = worker.prepare(request, score)
+assert info["report"]["extendedClips"] == info["report"]["noteLoops"] == 1
+```
+
+[Worker.test_loop_and_comp_tail](../../../sdk/python/tests/test_conversion_worker.py) · Windows x64 · 960 PPQ · B 7440 → 7680 · 8 × 960 · `LOOP_MISMATCH` on altered velocity.
+
 <a id="score-extent"></a>
 ## voices-v1 / score-daw-v1 · includeEventEnds
 

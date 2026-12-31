@@ -54,6 +54,15 @@ def tail_fixture():
     return json.dumps(score).encode()
 
 
+def loop_tail_fixture():
+    score = json.loads(tail_fixture())
+    for note in score["tracks"][1]["clips"][0]["notes"]:
+        note.update(pitch=65, velocity=83)
+    opts = dict(profile="score-daw-v1", includeEventEnds=True, missingVelocity=90,
+                compSelections={"solo": "B"}, noteLoopTicks={"clip.upper": 960})
+    return dict(source=worker.CORE, target=worker.DAW, options=opts), json.dumps(score).encode()
+
+
 def check_exports():
     from io import BytesIO
     from zipfile import ZipFile

@@ -4573,6 +4573,32 @@ class Worker(unittest.TestCase):
         self.failure(req, loop(loopEnd="0.101"), "limit", "AUDIO_WINDOWS")
         self.failure(req, loop(fadeOutTime="0.25"), "unsupported", "FADE")
 
+    def test_loop_and_comp_tail(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_vocal_comps as case
+            import check_daw_note_loops as loops
+        req, data = case.loop_tail_fixture()
+        meta, archive = convert(req, data)
+        self.assertEqual(meta["report"]["extendedClips"], 1)
+        self.assertEqual(meta["report"]["noteLoops"], 1)
+        back = loops.inbound(worker.CORE)
+        h, raw = convert(back, archive)
+        self.assertIn("NOTE_LOOPS_EXPANDED", {w["code"] for w in h["warnings"]})
+        lead, upper, _ = json.loads(raw)["tracks"]
+        active, = [c for c in lead["clips"] if c["enabled"]]
+        last = active["notes"][-1]
+        self.assertEqual((active["duration"], last["pitch"], last["start"] + last["duration"]),
+                         (7680, 64, 7680))
+        self.assertEqual([(n["start"], n["duration"], n["pitch"], n["velocity"])
+                          for n in upper["clips"][0]["notes"]],
+                         [(i * 960, 960, 65, 83) for i in range(8)])
+        changed = json.loads(data)
+        changed["tracks"][1]["clips"][0]["notes"][-1]["velocity"] = 84
+        self.failure(req, json.dumps(changed).encode(), "unsupported", "LOOP_MISMATCH")
+        req["options"]["noteLoopTicks"] = {"alt": 960}
+        self.failure(req, data, "unsupported", "LOOP_CLIP_TAIL")
+
     def test_daw_note_loops(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
