@@ -1415,7 +1415,7 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note
 
 Check `mixedReferenceBranches` on DAWproject 1.0 import to OSTFP 1.2 or 2.0.
 Use the [shared note options](#linked-note-layout) and return the snapshot unchanged.
-Use plain beat-based `Notes` without attributes or clip cursors. For a complete pass the snapshot stores an
+Use plain beat-based `Notes` without attributes. For clip cursors see [child clip windows](#inline-note-windows). For a complete pass the snapshot stores an
 `InlineNotes` visit index. It is never written into DAWproject XML.
 
 | mixed_branch_fixture | Expanded visits | Restored reference clips |
@@ -1446,6 +1446,28 @@ Offsets and positions are in beats. Visits and ordinals start at zero.
 A missing intact gate produces `LAYOUT_UNAVAILABLE`. A repeated selection produces
 `LAYOUT_NOTE_POSITION`. The worker checks the reconstructed selections and lane playback
 before returning bytes. Run `python sdk/python/tests/test_conversion_worker.py Worker.test_partial_note_visits Worker.test_partial_note_guards`.
+
+<a id="inline-note-windows"></a>
+#### Child clip windows · 子クリップの再生範囲 · Intervalos de clips hijos · 子片段播放范围
+
+- 日本語　同じ親に参照と直書きの音符がある場合、子の再生開始・終了位置とループを保持します。長さを省略した場合は終了位置と開始位置の差で再生し、書き戻しでも長さを省略します。親の範囲を適用する前に、子の初回再生範囲に全音符が収まる必要があります。
+- English · Keep the local start, stop and loop of an inline clip beside a reference. An omitted duration plays for stop minus start and remains omitted on export. Before parent clipping, every gate must fit in the first child pass.
+- Español · Junto a una referencia se conservan el inicio, el fin y el bucle del clip local. Si falta la duración se usa la diferencia entre fin e inicio y se omite al exportar. Antes del recorte del padre, todas las notas deben caber en la primera pasada del hijo.
+- 中文　与引用并列的内嵌片段可保留播放起止位置及循环。省略时长时按终点减起点播放，导出时仍省略时长。在父片段裁剪之前，所有音符须完整落在子片段的第一次播放范围内。
+
+Check `inlineNoteWindows` on the import route. Use the [mixed note options](#mixed-reference-branches)
+and return the original snapshot. The [partial visit rule](#partial-note-visits) also applies.
+For `inline_window_fixture` the two gates start at 2.125 and 2.625 beats and last 0.25 beats.
+
+| window | playStart | playStop | duration | loopStart / loopEnd | Expanded branch visits |
+|---|---:|---:|---:|---|---:|
+| bounded | 2 | 2.875 | 1 | — | 2 |
+| split-derived | 2 | 3 | — | — | 4 |
+| split-loop | 2 | 2.875 | 2 | 2 / 3 | 4 |
+
+When a child window cuts or hides a gate, retain the original on `LAYOUT_UNAVAILABLE`.
+A changed window that cuts a restored note returns `LAYOUT_NOTE_REPLAY`.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_inline_note_windows Worker.test_inline_note_window_guards`.
 
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围

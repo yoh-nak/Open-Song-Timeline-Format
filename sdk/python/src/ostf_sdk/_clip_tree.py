@@ -353,7 +353,9 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     trim_notes(copy, offset, limit, counts)
             result.append(copy)
             if note_spans is not None and parents and child.tag == "Notes" and not ref:
-                windows[result] = (clip, offset, length)
+                # In an unsplit loop only use the first pass for source note ordinals.
+                span = min(length, Fraction(clip.get("loopEnd")) - offset) if "loopEnd" in clip.attrib else length
+                windows[result] = (clip, offset, span)
             if local_seconds and child.tag == "Warps":
                 resolve_warp(result, offset, length, path)
             out.append(result)

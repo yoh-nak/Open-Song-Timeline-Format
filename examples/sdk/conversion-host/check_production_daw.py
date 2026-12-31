@@ -146,6 +146,37 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def inline_window_fixture(*, window="bounded", **options):
+    """A local beat cursor inside a partial or repeating parent."""
+    from fractions import Fraction
+    model = worker.archive_model.unpack(partial_note_fixture(split=window.startswith("split"), **options),
+                                        worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    leaf = root.find(".//Clip[@name='Counter']")
+    for event in leaf.find("Notes"):
+        event.set("time", str(float(Fraction(event.get("time")) + 2)))
+    leaf.set("playStart", "2")
+    if window != "start":
+        leaf.set("playStop", "3" if window.endswith("derived") else "2.875")
+    if window.endswith("derived"):
+        del leaf.attrib["duration"]
+    if "loop" in window:
+        leaf.attrib.update(loopStart="2", loopEnd="3")
+        leaf.set("duration", "2")
+        if window == "loop":
+            parent = next(c for c in root.iter("Clip") if c.find("Clips") is not None
+                          and c.find(".//Clip[@name='Counter']") is not None)
+            parent.attrib.pop("playStart")
+            length = Fraction(4)
+            if options.get("seconds"):
+                to_beat, clock = worker.archive_model.step_clock(root)
+                at = Fraction(parent.get("time"))
+                length = clock(to_beat(at) + length) - at
+            parent.set("duration", str(float(length)))
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def partial_note_fixture(*, split=True, **options):
     """Two intact gates inside one trimmed pass or opposite halves of a loop."""
     from copy import deepcopy

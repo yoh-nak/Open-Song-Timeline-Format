@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionInlineNoteWindowsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "6a86019bc9779fa5ce910a48c96b6f5e0d8bde99",
+    "localImportZipSha256": "60f78f33ceb919ed523848aa131d421f005a7ec4e8feb91c4b056c3f5528c4f1",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py and conversion_worker.py support inlineNoteWindows on DAWproject 1.0 production import to OSTFP 1.2/2.0. Retain child playStart, playStop, implicit duration and loops. Check source windows before trimming on import and export. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 246 tests passed in three partitions without skips. test_inline_note_windows checks 112 local window cases with both XSDs and exact score/session bytes. test_inline_note_window_guards checks hidden or shortened gates and changed cursors. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py inline_window_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 28 cases, 220 notes at 960 PPQ matched track name, absolute onset, duration, pitch, channel, velocity, release velocity and enable. Clip grouping not compared."
+    ],
+    "limitations": "Beat-based inline notes within the first child pass. Every gate needs one uncut pass. Decimal second conversions allow 1e-13 beat endpoint noise, followed by lane replay at tick precision. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check direct references alongside a local note group with explicit beat units. Run python sdk/python/tests/test_conversion_worker.py Worker.test_inline_note_windows Worker.test_inline_note_window_guards."
+  },
   "conversionPartialInlineVisitsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "94559f907a85ddeac687fceeff4be7a7760e1620",

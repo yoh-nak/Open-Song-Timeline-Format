@@ -374,20 +374,21 @@ def _note_placement(clip, to_beat):
 
 def _branch_leaves(clip, *, slots=False):
     """Snapshots may point to expanded visits but cannot supply note events."""
-    if clip.tag != "Clip" or "time" not in clip.attrib or "duration" not in clip.attrib:
+    if clip.tag != "Clip" or "time" not in clip.attrib:
+        return []
+    if "duration" not in clip.attrib and not (
+            "playStop" in clip.attrib and len(clip) == 1 and clip[0].tag == ("InlineNotes" if slots else "Notes")):
         return []
     if clip.get("contentTimeUnit", "beats") != "beats":
         return []
     allowed = {"time", "duration", "contentTimeUnit", "name", "enable"} | _CURSORS
     if clip.get("reference"):
         return [clip] if not len(clip) and not set(clip.attrib) - allowed - {"reference"} else []
-    if len(clip) == 1 and not set(clip.attrib) - (allowed - _CURSORS):
+    if len(clip) == 1 and not set(clip.attrib) - allowed:
         notes = clip[0]
         if slots and notes.tag == "InlineNotes":
             return [clip]
-        if (not slots and notes.tag == "Notes" and len(notes) and not notes.attrib
-                and all(Fraction(n.get("time")) + Fraction(n.get("duration")) <= Fraction(clip.get("duration"))
-                        for n in notes)):
+        if not slots and notes.tag == "Notes" and len(notes) and not notes.attrib:
             return [clip]
     if (len(clip) != 1 or clip[0].tag != "Clips" or set(clip.attrib) - allowed
             or "playStop" in clip.attrib or set(clip[0].attrib) - {"timeUnit"}
@@ -400,6 +401,20 @@ def _branch_leaves(clip, *, slots=False):
             return []
         leaves.extend(branch)
     return leaves
+
+
+def _intact_inline_window(leaf):
+    """Check the original gates before note_stops mutates or removes them."""
+    start = Fraction(leaf.get("playStart", "0"))
+    end = (start + Fraction(leaf.get("duration")) if "duration" in leaf.attrib
+           else Fraction(leaf.get("playStop")))
+    if "loopEnd" in leaf.attrib:
+        # The first pass ends at loopEnd. An explicit duration may include repeats.
+        end = min(end, Fraction(leaf.get("loopEnd")))
+    elif "playStop" in leaf.attrib:
+        end = min(end, Fraction(leaf.get("playStop")))
+    return all(start <= Fraction(n.get("time")) and
+               Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in leaf[0])
 
 
 def capture_note_references(root):
@@ -425,6 +440,9 @@ def capture_note_references(root):
                 if len(leaves) > 1 and any(n.get("reference") for n in leaves):
                     # Detaching playStop references mutates the source XML on import.
                     refs = [(leaf, leaf.get("reference")) for leaf in leaves]
+                    if any(not _intact_inline_window(leaf) for leaf, key in refs if key is None):
+                        branches.append(((track, index, placement), refs, seconds, None))
+                        continue
                     tree = deepcopy(placement)
                     for events in tree.iter("Notes"):
                         events.clear()
@@ -531,7 +549,7 @@ def describe_note_references(rows, regular, report, warn, note_spans):
                 if size != 1 or source not in regular or regular[source][1]:
                     break
                 bindings[identifier] = [regular[source][0], index, "seconds" if seconds else "beats"]
-            if (target not in regular or regular[target][1] or len(bindings) != len(origin)
+            if (extra["branch"] is None or target not in regular or regular[target][1] or len(bindings) != len(origin)
                     or not count or not all(leaf in note_spans for leaf, _ in cursor)):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
@@ -928,7 +946,9 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                     leaves = _branch_leaves(clip)
                     if len(leaves) > 1 and any(n.get("reference") for n in leaves):
                         branch_leaves.extend(leaves)
-                        inline_leaves.append((lane.get("track"), clip, [n for n in leaves if not n.get("reference")]))
+                        inline = [n for n in leaves if not n.get("reference")]
+                        require(all(_intact_inline_window(n) for n in inline), "unsupported", "LAYOUT_NOTE_REPLAY", path)
+                        inline_leaves.append((lane.get("track"), clip, inline))
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)

@@ -1594,20 +1594,30 @@ class Worker(unittest.TestCase):
     def test_partial_note_visits(self):
         self.check_branched_note_layouts(True, partial=True)
 
-    def check_branched_note_layouts(self, mixed, partial=False):
+    def test_inline_note_windows(self):
+        self.check_branched_note_layouts(True, cursors=True)
+
+    def check_branched_note_layouts(self, mixed, partial=False, cursors=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
         opts = dict(profile="production-daw-v1")
+        if cursors:
+            windows = ("start", "bounded", "derived", "split", "split-derived", "loop", "split-loop")
+        elif partial:
+            windows = ("trim", "split")
+        else:
+            windows = (None, "tail", "loop") if mixed else (None, "head", "tail", "loop")
         for fmt, cross, forward, distinct, window, seconds in product(
                 ("ostfp@1.2.0", "ostfp@2.0.0"), (False, True), (False, True), (True,) if mixed else (False, True),
-                (("trim", "split") if partial else (None, "tail", "loop") if mixed
-                 else (None, "head", "tail", "loop")), (False, True)):
+                windows, (False, True)):
             with self.subTest(fmt=fmt, cross=cross, forward=forward, distinct=distinct, window=window, seconds=seconds):
                 fixture = case.mixed_branch_fixture if mixed else case.branched_note_fixture
                 args = dict(forward=forward, cross=cross, depth=2 if seconds else 1, seconds=seconds)
-                if partial:
+                if cursors:
+                    data = case.inline_window_fixture(window=window, **args)
+                elif partial:
                     data = case.partial_note_fixture(split=window == "split", **args)
                 else:
                     data = fixture(**args, distinct=distinct, mode="loop" if window == "loop" else "trim",
@@ -1618,7 +1628,8 @@ class Worker(unittest.TestCase):
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = snap["noteReferences"]
                 self.assertEqual(len(row["bindings"]), 2 if distinct and not mixed else 1)
-                self.assertEqual(row["visits"], {"loop": 7, "split": 4}.get(window, 2))
+                expected = 4 if (window or "").startswith("split") else 2
+                self.assertEqual(row["visits"], 7 if window == "loop" and not cursors else expected)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], 1 if mixed else 2)
@@ -1641,6 +1652,32 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_inline_note_window_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True))
+        data = case.inline_window_fixture(window="split")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        attrs = snap["noteReferences"][0]["branch"][2][0][2][1][1]
+        for key, value in (("playStart", "2.25"), ("playStop", "2.75"), ("playStop", "2.5")):
+            with self.subTest(key=key, value=value):
+                original = attrs[key]
+                attrs[key] = value
+                self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+                attrs[key] = original
+                model = worker.archive_model.unpack(data, worker.require)
+                _, root = worker.archive_model.pack(model, worker.require)
+                root.find(".//Clip[@name='Counter']").set(key, value)
+                model["project"] = worker.archive_model.tree(root)
+                result, _ = convert(req, worker.archive_model.pack(model, worker.require)[0])
+                self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in result["warnings"]})
+                self.assertNotIn("noteReferences", result["report"].get("audioLayoutSnapshot", {}))
 
     def test_partial_note_guards(self):
         import sys
