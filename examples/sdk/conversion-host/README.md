@@ -1684,6 +1684,26 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="plain-note-groups"></a>
+
+**Nested notes without curves · nestedNoteGroupsWithoutAutomation**
+
+Use `plain_destination_fixture(destination="siblings", depth=2)` from
+`check_production_daw.py` with the [parent and child settings](#mixed-depth-groups).
+Omit `gainAutomation` when there are no gain curves. Keep `resolveLaneAutomation`
+for nested lane expansion. Check the import capability before passing the
+unchanged `audioLayoutSnapshot` to the matching export worker. The existing
+timing diagram applies because grouping leaves note positions unchanged.
+
+- EN · Two beat groups can sit on sibling lanes or a parent and child. Reordering unequal partitions fails with `LAYOUT_NOTE_GROUP`. Empty branches or seconds in the layout fail with `LAYOUT_ENVELOPE`.
+- 日本語 · カーブがなくても子レーンの展開を指定します。兄弟レーンまたは親子レーンにある拍単位の音符群を復元します。異なる音符群の入れ替えや空の枝、秒単位への変更は拒否します。
+- Español · Active la expansión de carriles incluso sin curvas. Se recuperan dos grupos en pulsos en carriles hermanos o padre e hijo. Se rechazan el intercambio de grupos distintos, ramas vacías y segundos.
+- 简体中文 · 即使没有曲线也须启用子轨展开。支持同级或父子轨道上的两组拍单位音符。拒绝调换不同分组、空分支和改用秒单位的布局。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_plain_destination_groups Worker.test_plain_destination_guards
+```
+
 <a id="mixed-depth-groups"></a>
 
 **Parent and child note groups · mixedDepthNoteGroups**

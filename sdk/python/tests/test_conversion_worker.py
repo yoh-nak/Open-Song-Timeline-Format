@@ -1777,6 +1777,9 @@ class Worker(unittest.TestCase):
     def test_mixed_depth_note_groups(self):
         self.check_note_destinations(True, nested=True, mixed=True)
 
+    def test_plain_destination_groups(self):
+        self.check_note_destinations(False, nested=True)
+
     def check_note_destinations(self, curves, nested=False, mixed=False):
         import sys
         from itertools import product
@@ -1792,6 +1795,9 @@ class Worker(unittest.TestCase):
         if nested:
             fixture = case.nested_destination_fixture
             destinations = ("together", "separate")
+        if nested and not curves:
+            fixture = case.plain_destination_fixture
+            destinations = ("first", "last", "siblings")
         if mixed:
             fixture = case.mixed_depth_fixture
             destinations = ("directFirst", "directLast", "outerFirst", "outerLast")
@@ -1800,10 +1806,10 @@ class Worker(unittest.TestCase):
                 ("plain", "trim", "loop"), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, destination=destination, mode=mode, seconds=seconds,
                               cross=cross, repeat=repeat):
-                extra = {"before": repeat} if curves else {}
+                extra = {"before": repeat} if curves or nested else {}
                 if mixed:
                     extra.update(direct_last=destination.endswith("Last"), outer_curves=destination.startswith("outer"))
-                elif nested:
+                elif nested and curves:
                     extra["separate"] = destination == "separate"
                 else:
                     extra["destination"] = destination
@@ -1812,7 +1818,7 @@ class Worker(unittest.TestCase):
                                forward=repeat, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
-                if curves:
+                if curves or nested:
                     req["options"]["resolveLaneAutomation"] = True
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
@@ -1856,6 +1862,34 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_plain_destination_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True, splitInlineNoteWindows=True,
+                   splitBranchNoteWindows=True))
+        data = case.plain_destination_fixture()
+        self.failure(req, data, "unsupported", "LANE")
+        req["options"]["resolveLaneAutomation"] = True
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        children = snap["noteEnvelopes"]["strip3"][2]
+        children.reverse()
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        children.reverse()
+        lane = children[0]
+        lane[1]["timeUnit"] = "seconds"
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+        lane[1]["timeUnit"] = "beats"
+        lane[2].append(["Lanes", {}, []])
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+        lane[2].pop()
+        children.pop()
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
 
     def test_mixed_depth_guards(self):
         import sys

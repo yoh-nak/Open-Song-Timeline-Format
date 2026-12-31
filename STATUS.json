@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionPlainNoteGroupsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "198f1920ae3baee629f012ffd04238442636f53c",
+    "localImportZipSha256": "393ee98036740a4560be350fc33ba1a2b54f1bfd9729ea694a8f5f2f2866916b",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add nestedNoteGroupsWithoutAutomation for DAWproject 1.0 production imports. Preserve local beat groups in sibling or parent and child lanes without automation. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 13 focused tests passed. Worker.test_plain_destination_groups checks 144 OSTFP 1.2/2.0 cases with both XSDs, exact group layout and score/session bytes after reimport. Worker.test_plain_destination_guards rejects missing lane option, swapped groups, seconds, empty branches and missing groups.",
+      "examples/sdk/conversion-host/check_production_daw.py plain_destination_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Three cases both directions OSTFP 2.0. All six outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 72 cases without curves, 1032 clips and 1704 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations."
+    ],
+    "limitations": "Two local beat groups, one or two levels. Requires resolveLaneAutomation even without curves. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check single nested note groups and explicit fallback for non-beat layouts. Run python sdk/python/tests/test_conversion_worker.py Worker.test_plain_destination_groups Worker.test_plain_destination_guards."
+  },
   "conversionMixedDepthNoteGroupsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "057dc716de558629c834921785a885e3ebb7b0a5",

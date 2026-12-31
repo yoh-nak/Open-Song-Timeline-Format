@@ -146,6 +146,24 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def plain_destination_fixture(*, destination="siblings", depth=1, **options):
+    """Two local beat groups without any automation, with incoming note visits."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(curve_route_fixture(destination="groups", **options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    first, last = lane
+    lane[:] = []
+    for group, direct in ((first, "first"), (last, "last")):
+        node = lane
+        if destination != direct:
+            for _ in range(depth):
+                node = ET.SubElement(node, "Lanes", timeUnit="beats")
+        node.append(group)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def mixed_depth_fixture(*, depth=1, direct_last=False, outer_curves=False, **options):
     """Keep one local group on the destination and one under its child lanes."""
     from xml.etree import ElementTree as ET

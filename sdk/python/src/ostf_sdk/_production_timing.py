@@ -128,6 +128,13 @@ def _note_layout(node):
     direct = set(node.findall("NoteGroup"))
     if not nested:
         return False
+    plain = node.find(".//Points") is None
+    if plain:
+        # Without automation, accept only partitioned, beat-based note trees.
+        if len(slots) < 2 or any(
+                n.tag != "Lanes" or set(n.attrib) - {"timeUnit"} or n.get("timeUnit", "beats") != "beats"
+                or not len(n) for n in node.iter() if n.tag != "NoteGroup"):
+            return False
     for slot in slots:
         if len(slot) or (slot not in nested and slot not in direct):
             return False
@@ -135,13 +142,13 @@ def _note_layout(node):
             if slot.attrib:
                 return False
         elif (set(slot.attrib) - {"implicitBeats"} != {"count", "sha256"}
-              or ("implicitBeats" in slot.attrib and (not direct or slot.get("implicitBeats") != "true"))
+              or ("implicitBeats" in slot.attrib and ((not direct and not plain) or slot.get("implicitBeats") != "true"))
               or not 1 <= len(slot.get("count")) <= 5
               or not slot.get("count").isascii() or not slot.get("count").isdigit()
               or slot.get("count").startswith("0") or len(slot.get("sha256")) != 64):
             return False
     return all(n.tag in ("Lanes", "Points", "Target", "RealPoint", "NoteGroup")
-               and "track" not in n.attrib for n in node.iter()) and node.find(".//RealPoint") is not None
+               and "track" not in n.attrib for n in node.iter()) and (plain or node.find(".//RealPoint") is not None)
 
 
 def _note_partition(clips, ppq):
@@ -174,9 +181,10 @@ def _mixed_note_children(lane, clock, referenced, ppq):
         return {}
     children = {c: {} for c in lane.findall("Lanes") if c.find(".//Clips") is not None}
     direct = lane.findall("Clips")
-    if not children or lane.find(".//Points") is None:
+    plain = lane.find(".//Points") is None
+    if not children or (plain and len(groups) < 2):
         return {}
-    if direct:
+    if direct or plain:
         # A direct group occupies a sibling position beside child lanes.
         # Only admit groups whose original clock can be represented exactly.
         if lane.get("timeUnit", clock) != "beats" or any(set(g.attrib) - {"timeUnit"} for g in groups):
@@ -214,7 +222,7 @@ def _mixed_note_children(lane, clock, referenced, ppq):
             attrs = _note_partition(group, ppq)
             if not attrs:
                 return {}
-            if direct and "timeUnit" not in group.attrib:
+            if (direct or plain) and "timeUnit" not in group.attrib:
                 attrs["implicitBeats"] = "true"
             partitions[group] = attrs
     return children
