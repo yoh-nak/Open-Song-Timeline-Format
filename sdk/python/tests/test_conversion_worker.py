@@ -1685,7 +1685,10 @@ class Worker(unittest.TestCase):
     def test_explicit_owner_note_tracks(self):
         self.check_nested_shared_sources(True, explicit=True)
 
-    def check_nested_shared_sources(self, lanes, explicit=False):
+    def test_routed_note_windows(self):
+        self.check_nested_shared_sources(True, routed=True)
+
+    def check_nested_shared_sources(self, lanes, explicit=False, routed=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1697,8 +1700,14 @@ class Worker(unittest.TestCase):
             with self.subTest(fmt=fmt, mode=mode, seconds=seconds, cross=cross, pair=pair, repeat=repeat):
                 fixture = case.lane_source_fixture if lanes else case.nested_source_fixture
                 kwargs = {"explicit": explicit} if lanes else {}
+                if routed:
+                    fixture = case.routed_note_fixture
+                    kwargs = {"group": pair}
+                    pair = True
+                else:
+                    kwargs["pair"] = pair
                 data = fixture(**kwargs, mode=mode, seconds=seconds, cross=cross, forward=repeat,
-                               depth=2 if seconds else 1, pair=pair, parent_loop=repeat)
+                               depth=2 if seconds else 1, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
                 h, pack = convert(req, data)
@@ -1707,6 +1716,12 @@ class Worker(unittest.TestCase):
                 expected = {"sharedNotes": 0, "otherNotes": 1} if pair else {"sharedNotes": 0}
                 self.assertEqual(owner["sourceLeaves"], expected)
                 self.assertEqual(owner["visits"], len(expected) * (4 if repeat else 3))
+                if routed:
+                    offset = (8 if mode == "loop" else 4) if cross else 2
+                    self.assertEqual(owner["routes"], [["strip2", offset, 4 if repeat else 3]])
+                    self.assertIn("local and routed note clip order in the intermediate score",
+                                  h["report"]["notPreserved"])
+                    self.assertEqual(owner["routeOrder"], [1, 0] if cross and repeat else [0, 1])
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], len(expected))
@@ -1719,6 +1734,11 @@ class Worker(unittest.TestCase):
                                       for group in lane.findall("Clips") for i, c in enumerate(group)
                                       if c.get("reference") or c.find("Clips") is not None or c.find("Lanes") is not None)
                     self.assertEqual(layout(source), layout(output))
+                    if routed:
+                        def order(z):
+                            xml = ET.fromstring(z.read("project.xml"))
+                            return [l.get("track") for l in xml.findall("Arrangement/Lanes/Lanes")]
+                        self.assertEqual(order(source), order(output))
                     if os.getenv("OSTF_DAWPROJECT_XSD"):
                         from lxml import etree
                         root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
@@ -1842,12 +1862,43 @@ class Worker(unittest.TestCase):
         model = worker.archive_model.unpack(data, worker.require)
         _, root = worker.archive_model.pack(model, worker.require)
         for lane in root.findall("Arrangement/Lanes/Lanes"):
-            if lane.find("Clips/Clip/Lanes") is not None:
+            if lane.find("Clips/Clip/Audio") is None:
                 continue
             root.find(".//Clip/Lanes/Lanes").set("track", lane.get("track"))
             model["project"] = worker.archive_model.tree(root)
             self.failure(req, worker.archive_model.pack(model, worker.require)[0],
                          "unsupported", "LAYOUT_NOTE_BRANCH")
+
+    def test_routed_note_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.routed_note_fixture()
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        parent = root.find(".//Clip/Lanes")
+        parent.set("track", parent.find("Lanes[@track]").get("track"))
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(req, worker.archive_model.pack(model, worker.require)[0],
+                     "unsupported", "LAYOUT_NOTE_BRANCH")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = [r for r in snap["noteReferences"] if "routes" in r]
+        for route in (["strip1", 0, 1], ["strip2", -1, 1], ["strip2", 2, 4],
+                      ["strip2", True, 1], ["strip2", 2, 0], ["missing", 0, 1]):
+            row["routes"] = [route]
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["routes"] = [["strip2", 2, 3]]
+        for order in ([0, 0], [1], [False, 1]):
+            row["routeOrder"] = order
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["routeOrder"] = [0, 1]
+        row["routes"][0][1] = 1
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
 
     def test_nested_source_guards(self):
         import sys

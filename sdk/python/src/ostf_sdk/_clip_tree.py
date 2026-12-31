@@ -173,6 +173,10 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                 yield from lists(item, node.get("track", track), path, window)
 
     windows = {}
+    routed_notes = {}
+    routed_counts = {}
+    local_counts = {}
+
 
     def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
         nonlocal remaining
@@ -362,7 +366,25 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                 windows[result] = (clip, offset, span)
             if local_seconds and child.tag == "Warps":
                 resolve_warp(result, offset, length, path)
+            if note_spans is not None and child.tag == "Notes" and out is not owner_output:
+                # Routed lists are appended after all local clips, including later lanes.
+                ordinal = routed_counts.get(target, 0)
+                routed_counts[target] = ordinal + 1
+                routed_notes.setdefault(outer_clip, {}).setdefault(target, []).append((ordinal, result))
             out.append(result)
+
+    def remember(clip, result, index):
+        window = windows.pop(result, None)
+        if window is not None:
+            leaf, offset, length = window
+            if leaf is clip:
+                # The outer clip also owns the aggregate span. Keep its source visits separate.
+                note_spans.setdefault((leaf, "direct"), []).append((index, offset, length))
+            elif not offset and length == Fraction(leaf.get("duration", "0")):
+                if not note_spans[leaf][1]:
+                    note_spans[leaf] = (index, 1)
+            elif not note_spans[leaf][1]:
+                note_spans.setdefault((leaf, "windows"), []).append((index, offset, length))
 
     arrangement = root.find("Arrangement/Lanes")
     routed, existing = {}, {}
@@ -377,6 +399,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             out = original if track == inherited else routed.setdefault(track, [])
         note_index = 0
         for i, clip in enumerate(group):
+            outer_clip, owner_output = clip, out
             before = len(out)
             local = group.get("timeUnit") == "seconds"
             # No parent trim. Let emit derive the end from duration or playStop.
@@ -385,23 +408,25 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             if note_spans is not None:
                 count = 0
                 for result in out[before:]:
-                    if result.find("Notes") is None:
-                        continue
-                    window = windows.pop(result, None)
-                    if window is not None:
-                        leaf, offset, length = window
-                        index = note_index + count
-                        if leaf is clip:
-                            # The outer clip also owns the aggregate span. Keep its source visits separate.
-                            note_spans.setdefault((leaf, "direct"), []).append((index, offset, length))
-                        elif not offset and length == Fraction(leaf.get("duration", "0")):
-                            if not note_spans[leaf][1]:
-                                note_spans[leaf] = (index, 1)
-                        elif not note_spans[leaf][1]:
-                            note_spans.setdefault((leaf, "windows"), []).append((index, offset, length))
-                    count += 1
+                    if result.find("Notes") is not None:
+                        remember(clip, result, note_index + count)
+                        count += 1
                 note_spans[clip] = (note_index, count)
                 note_index += count
+        if note_spans is not None and out is existing.get(track):
+            local_counts[track] = note_index
+    # Use one virtual visit range per parent. It starts with local visits, then
+    # each destination slice in first-encounter order, independent of lane order.
+    for owner, routes in routed_notes.items():
+        start, count = note_spans[owner]
+        spans = []
+        for dest, visits in routes.items():
+            spans.append((dest, local_counts.get(dest, 0) + visits[0][0], len(visits)))
+            for _, result in visits:
+                remember(owner, result, start + count)
+                count += 1
+        note_spans[owner] = (start, count)
+        note_spans[owner, "routes"] = spans
     for lane in root.iter("Lanes"):
         for notes in lane.findall("Notes"):
             lane.remove(notes)

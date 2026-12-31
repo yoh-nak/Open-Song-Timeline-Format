@@ -146,6 +146,19 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def routed_note_fixture(*, group=False, **options):
+    """Route one of two shared sources to a second populated note track."""
+    model = worker.archive_model.unpack(lane_source_fixture(pair=True, **options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lanes = root.findall("Arrangement/Lanes/Lanes")
+    owner = next(l for l in lanes if l.find("Clips/Clip/Lanes") is not None)
+    dest = next(l for l in lanes if l is not owner and l.find("Clips/Clip/Notes") is not None)
+    child = next(l for l in owner.iter("Lanes") if l.find("Clips/Clip/Notes[@id='sharedNotes']") is not None)
+    (child.find("Clips") if group else child).set("track", dest.get("track"))
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def lane_source_fixture(*, explicit=False, **options):
     """Place siblings in separate beat lanes under a shared parent window."""
     from xml.etree import ElementTree as ET
