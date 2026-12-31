@@ -105,6 +105,8 @@ def capabilities(large=False):
         if route.get("productionProfile", route.get("profile")) == "production-daw-v1":
             from ._clip_warp import backend
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db", "gainAutomation"]
+            if route["source"].startswith("ostfp@") or route["target"].startswith("ostfp@"):
+                route["routedNoteTailAttributesZlib"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True

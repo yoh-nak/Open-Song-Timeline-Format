@@ -2113,7 +2113,14 @@ class Worker(unittest.TestCase):
     def test_routed_note_tail_attributes(self):
         self.check_routed_markers(True)
 
-    def check_routed_markers(self, named):
+    def test_compact_routed_note_attributes(self):
+        routes = [(r["source"], r["target"]) for r in worker.capabilities()["routes"]
+                  if r.get("routedNoteTailAttributesZlib")]
+        pairs = [(worker.DAW, fmt) for fmt in ("ostfp@1.2.0", "ostfp@2.0.0")]
+        self.assertCountEqual(routes, pairs + [(b, a) for a, b in pairs])
+        self.check_routed_markers(True, long_names=True)
+
+    def check_routed_markers(self, named, long_names=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -2134,7 +2141,8 @@ class Worker(unittest.TestCase):
                 ("ostfp@1.2.0", "ostfp@2.0.0"), ("seconds", "single"), ("plain", "trim", "loop"),
                 (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, dest=dest, mode=mode, sec=sec, cross=cross, repeat=repeat):
-                data = case.routed_markers_fixture(named=named, destination=dest, mode=mode, seconds=sec, group=sec,
+                data = case.routed_markers_fixture(named=named, long_names=long_names,
+                                                   destination=dest, mode=mode, seconds=sec, group=sec,
                                                    depth=1+sec, before=repeat, cross=cross,
                                                    forward=repeat, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
@@ -2144,7 +2152,9 @@ class Worker(unittest.TestCase):
                 self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = [r for r in snap["noteReferences"] if "tailMarkers" in r]
-                self.assertEqual("tailAttributes" in row, named)
+                self.assertEqual("tailAttributes" in row, named and not long_names)
+                self.assertEqual("tailAttributesZlib" in row, long_names)
+                self.assertLessEqual(len(json.dumps(snap, separators=(",", ":")).encode()), 16384)
                 self.assertEqual([m[1:] for m in row["tailMarkers"]], [[1200, 480], [6720, 960], [6240, 240]])
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
@@ -2221,7 +2231,10 @@ class Worker(unittest.TestCase):
             group = root.find("Arrangement/Lanes/Lanes/Clips")
             marker = group[2]
             marker.attrib.update(name="歌" * 1024, enable="false")
-            for count in (1, 3):
+            for count in (1, 3, 22):
+                if count == 22:
+                    for _ in range(19):
+                        ET.SubElement(group, "Clip", time="2", duration="0.5", name="空" * 1024)
                 if count == 3:
                     for at in ("2", "3"):
                         ET.SubElement(group, "Clip", time=at, duration="0.5", name="空" * 1024)
@@ -2229,7 +2242,7 @@ class Worker(unittest.TestCase):
                 h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
                 snap = h["report"]["audioLayoutSnapshot"]
                 self.assertLessEqual(len(json.dumps(snap, separators=(",", ":")).encode()), 16384)
-                self.assertEqual("LAYOUT_UNAVAILABLE" in [w["code"] for w in h["warnings"]], count == 3)
+                self.assertEqual("LAYOUT_UNAVAILABLE" in [w["code"] for w in h["warnings"]], count == 22)
                 result, daw = convert(dict(source=req["target"], target=worker.DAW,
                                       options=dict(opts, audioLayoutSnapshot=snap)), pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], 2)
@@ -2237,10 +2250,40 @@ class Worker(unittest.TestCase):
                     clips = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes/Lanes/Clips")
                     empty = [c for c in clips if not len(c) and not c.get("reference")]
                     self.assertEqual(len(empty), count)
-                    if count == 1:
+                    if count < 22:
                         self.assertEqual(empty[0].attrib, marker.attrib)
+                        self.assertTrue(all(c.get("name") == "空" * 1024 for c in empty[1:]))
                     else:
                         self.assertTrue(all("name" not in c.attrib for c in empty))
+
+    def test_compact_routed_note_guards(self):
+        import sys
+        import zlib
+        from base64 import b64encode, b64decode
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveLaneAutomation=True, resolveNotes=True,
+                   splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.routed_markers_fixture(destination="seconds", named=True, long_names=True)
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = [r for r in snap["noteReferences"] if "tailAttributesZlib" in r]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        raw = b64decode(row["tailAttributesZlib"])
+        def encoded(b):
+            return b64encode(b).decode("ascii")
+        for bad in (None, "!bad", encoded(raw[:-1]), encoded(raw + raw), encoded(raw + b"x"),
+                    encoded(zlib.compress(b"[")), encoded(zlib.compress(b"[{},{}]")),
+                    encoded(zlib.compress(b'[{"name":"a","name":"b"},{},{}]')),
+                    encoded(zlib.compress(b'[{"time":"0"},{},{}]'))):
+            row["tailAttributesZlib"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_TAIL_ATTRIBUTES")
+        row["tailAttributesZlib"] = encoded(zlib.compress(b" " * 65537))
+        self.failure(back, pack, "limit", "LAYOUT_TAIL_ATTRIBUTES")
+        row.update(tailAttributesZlib=encoded(raw), tailAttributes=[{}, {}, {}])
+        self.failure(back, pack, "invalid", "LAYOUT_TAIL_ATTRIBUTES")
 
     def test_routed_note_tail_ticks(self):
         import sys

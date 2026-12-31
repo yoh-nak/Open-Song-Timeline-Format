@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionCompactTailAttributesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "f4f20745cee776171dd09e91bda7791dbd644c8b",
+    "localImportZipSha256": "d1514d61660b6311e254b5d7c29f5a8e1f3c1c793c7ee69c99028a8c6d9c061b",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add routedNoteTailAttributesZlib on both DAWproject 1.0 production directions with OSTFP 1.2 and 2.0. Compact only oversized snapshots, preserve ordinary rows. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 15 focused tests passed. Worker.test_compact_routed_note_attributes covers 96 OSTFP 1.2/2.0 cases with both XSDs and exact score/session bytes after reimport. Worker.test_compact_routed_note_guards rejects malformed, duplicate, truncated, conflicting, trailing and excessive payloads. Worker.test_routed_note_attribute_budget retains three 1024-character labels, warns and preserves references for 22. Eight f4f20745 snapshots restored exact markers. 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py routed_markers_fixture with named=True, long_names=True and destination=seconds via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with 144 long labels, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case. Measured JSON sizes before and after compression: 20451 to 2118 bytes and 20527 to 2194 bytes."
+    ],
+    "limitations": "Aggregate inflated metadata bounded to 64 KiB. LAYOUT_UNAVAILABLE warns if compression is insufficient. Repetitive names are not representative of all inputs. Require matching capability both ways. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check retention of empty intervals outside routed sources. Run python sdk/python/tests/test_conversion_worker.py Worker.test_compact_routed_note_attributes Worker.test_compact_routed_note_guards Worker.test_routed_note_attribute_budget."
+  },
   "conversionRoutedNoteTailAttributesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "081d638cbc154eb3ee59b0bafcb459d64ecece57",

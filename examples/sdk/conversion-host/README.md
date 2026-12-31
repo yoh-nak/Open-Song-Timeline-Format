@@ -1684,6 +1684,29 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="compact-tail"></a>
+
+**Long empty clip names · routedNoteTailAttributesZlib**
+
+Check `routedNoteTailAttributesZlib` on both production routes before using
+`routed_markers_fixture(named=True, long_names=True, destination="seconds",
+depth=2, mode="loop", group=True, seconds=True, parent_loop=True, forward=True,
+cross=True)` with [the marker settings](#routed-markers). Pass the snapshot
+back unchanged. Its limit remains 16 KiB. If necessary, a reference row can
+use `tailAttributesZlib` instead of `tailAttributes`. The payload is base64
+of one zlib stream containing compact UTF-8 JSON. The total inflated payload
+is limited to 64 KiB. Conflicting fields, invalid streams and excessive size
+fail with `LAYOUT_TAIL_ATTRIBUTES`. No timing positions change.
+
+- EN · Three repetitive 1024-character labels reduced the snapshot from 20527 to 2194 bytes in this example. Compression depends on the text.
+- 日本語 · 同じ文字列を繰り返す1024文字の名前3個で、配置情報が20,527バイトから2,194バイトになりました。圧縮率は名前によって変わります。
+- Español · Con tres nombres repetitivos de 1024 caracteres, la captura pasó de 20527 a 2194 bytes. La compresión depende del texto.
+- 简体中文 · 三个各含1024个字符的重复名称使布局信息从20527字节降至2194字节。压缩率取决于文本。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_compact_routed_note_attributes Worker.test_compact_routed_note_guards Worker.test_routed_note_attribute_budget
+```
+
 <a id="routed-attributes"></a>
 
 **Empty clip names and enable flags · routedNoteTailAttributes**
@@ -1697,10 +1720,10 @@ metadata, `tailAttributes` has one object per marker in list order. Only
 values fail with `LAYOUT_TAIL_ATTRIBUTES`. The timing table below still
 applies because these clips contain no notes.
 
-- EN · Preserve Unicode, absent and empty names and explicit enable flags. If the snapshot exceeds 16 KiB the worker warns with `LAYOUT_UNAVAILABLE` and retries without marker attributes. Keep the original file.
-- 日本語 · 日本語の名前、名前の省略と空文字の違い、明示した有効・無効を保ちます。配置情報が16 KiBを超えると警告を出し、空クリップの名前と有効・無効を省いて再試行します。原本を保持してください。
-- Español · Se distinguen nombres omitidos y vacíos y se conserva el estado activo. Si se superan 16 KiB, se avisa y se reintenta sin los atributos de los clips vacíos. Conserve el original.
-- 简体中文 · 区分未设置的名称与空字符串，保留启用状态。布局超过16 KiB时会发出警告，省略空片段属性后重试。请保留原件。
+- EN · Preserve Unicode, absent and empty names and explicit enable flags. If the snapshot still exceeds 16 KiB after [compression](#compact-tail) the worker warns with `LAYOUT_UNAVAILABLE` and retries without marker attributes. Keep the original file.
+- 日本語 · 日本語の名前、名前の省略と空文字の違い、明示した有効・無効を保ちます。[圧縮](#compact-tail)後も配置情報が16 KiBを超えると警告を出し、空クリップの名前と有効・無効を省いて再試行します。原本を保持してください。
+- Español · Se distinguen nombres omitidos y vacíos y se conserva el estado activo. Si tras la [compresión](#compact-tail) se superan 16 KiB, se avisa y se reintenta sin los atributos de los clips vacíos. Conserve el original.
+- 简体中文 · 区分未设置的名称与空字符串，保留启用状态。[压缩](#compact-tail)后布局仍超过16 KiB时会发出警告，省略空片段属性后重试。请保留原件。
 
 ```sh
 python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_attributes Worker.test_routed_note_attribute_budget Worker.test_routed_note_marker_guards

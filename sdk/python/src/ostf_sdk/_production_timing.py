@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Exchange editable two-point source maps or explicitly print selected region edits."""
-from base64 import b64decode
+from base64 import b64decode, b64encode
+import zlib
 from collections import Counter
 from copy import deepcopy
 import json
@@ -818,6 +819,47 @@ def _markers_fit(markers, padding, duration):
     return end <= duration and len(padding) == 1 and any(m[1:] == padding[0] for m in markers)
 
 
+_TAIL_BYTES = 65536
+
+
+def _tail_json(attributes):
+    return json.dumps(attributes, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+
+
+def _compact_tail_attributes(refs):
+    """Only retry oversized snapshots. Bound total inflated bytes across rows."""
+    remaining = _TAIL_BYTES
+    for row in refs:
+        if "tailAttributes" not in row:
+            continue
+        raw = _tail_json(row["tailAttributes"])
+        if len(raw) > remaining:
+            continue
+        encoded = b64encode(zlib.compress(raw)).decode("ascii")
+        if len(encoded) + 6 < len(json.dumps(row["tailAttributes"], separators=(",", ":"))):
+            row["tailAttributesZlib"] = encoded
+            del row["tailAttributes"]
+            remaining -= len(raw)
+
+
+def _expand_tail_attributes(value, remaining, require, path):
+    """Accept one complete zlib stream containing compact UTF-8 JSON."""
+    require(isinstance(value, str), "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+    try:
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(b64decode(value, validate=True), remaining + 1)
+        if len(raw) > remaining:
+            require(False, "limit", "LAYOUT_TAIL_ATTRIBUTES", path)
+        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+            raise ValueError
+        attrs = json.loads(raw.decode("utf-8"))
+        if _tail_json(attrs) != raw:
+            raise ValueError
+    except (ValueError, RecursionError, zlib.error):
+        require(False, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+    return attrs, remaining - len(raw)
+
+
 def describe_note_references(rows, regular, report, warn, note_spans, projected, duration):
     if not rows:
         return
@@ -933,10 +975,13 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
     snapshot["noteReferences"] = refs
     if (any("tailAttributes" in row for row in refs)
             and len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384):
-        # Keep reference replay available even if labels exceed the snapshot budget.
-        for row in refs:
-            row.pop("tailAttributes", None)
-        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+        _compact_tail_attributes(refs)
+        if len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384:
+            # Keep reference replay available if even compact labels exceed the budget.
+            for row in refs:
+                row.pop("tailAttributes", None)
+                row.pop("tailAttributesZlib", None)
+            warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
     if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
         report["audioLayoutSnapshot"] = snapshot
     else:
@@ -1019,6 +1064,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     loop_sources = {}
     tail_indices = {}
     tail_attributes = {}
+    tail_budget = _TAIL_BYTES
     linked = set()
     lane_order = {}
     route_lanes, route_groups = {}, {}
@@ -1050,7 +1096,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "tailAttributes", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "tailAttributes", "tailAttributesZlib", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -1138,8 +1184,13 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
                 tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
-            if "tailAttributes" in row:
-                attributes = row["tailAttributes"]
+            if "tailAttributes" in row or "tailAttributesZlib" in row:
+                if "tailAttributesZlib" in row:
+                    require("tailAttributes" not in row, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                    attributes, tail_budget = _expand_tail_attributes(
+                        row["tailAttributesZlib"], tail_budget, require, path)
+                else:
+                    attributes = row["tailAttributes"]
                 require(("tailIndex" in row or "tailMarkers" in row) and isinstance(attributes, list)
                         and len(attributes) == len(tail_indices[channel]) and any(attributes),
                         "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
