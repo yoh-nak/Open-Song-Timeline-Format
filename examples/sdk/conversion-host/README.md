@@ -1549,6 +1549,34 @@ The first note starts at beat 2.125 and lasts 240 ticks. The second starts at 2.
 At 1079 ticks instead of 1080, the first note has no complete visit.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_later_note_loop_visits Worker.test_later_note_loop_guards`.
 
+<a id="shared-note-loop-sources"></a>
+#### Looping sources · 共有元のループ · Fuentes en bucle · 共享源循环
+
+- 日本語　共有元をループ再生し、同じ音符群を別トラックから異なる範囲で参照できます。共有元は直接配置し、各音符が少なくとも一度は共有元で最初から最後まで鳴る必要があります。元のスナップショットと未変更の OSTFP を使って書き戻すと、音符群は一つに戻ります。
+- English · Loop a directly placed phrase and reference its notes from another track with a different playback window. Each gate must play in full at least once in the source. Export the unchanged OSTFP with its original snapshot to restore one shared group.
+- Español · Repita una frase colocada directamente y use sus notas en otra pista con otro intervalo. Cada nota debe sonar completa al menos una vez en la fuente. Exporte el OSTFP sin cambios con su instantánea original para recuperar un solo grupo compartido.
+- 中文　可循环播放直接放置的乐句，并在另一轨道以不同区间引用其音符。每个音符须在源片段中至少完整播放一次。使用未修改的 OSTFP 和原始快照导出，即可恢复同一组共享音符。
+
+Check `sharedNoteLoopSources` on the DAWproject 1.0 → OSTFP 1.2 or 2.0 import route.
+Use `splitInlineNoteWindows` for the source and add `splitBranchNoteWindows` for its references.
+
+```json
+{"profile":"production-daw-v1","ppq":960,"resolveClipTiming":true,"resolveNotes":true,"splitInlineNoteWindows":true,"splitBranchNoteWindows":true}
+```
+
+For the C++20 demo use `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes --split-inline-note-windows --split-branch-note-windows`.
+Return the unchanged `audioLayoutSnapshot`. A `sourceId` row identifies a single shared source.
+The worker checks all placements against their expanded playback before returning bytes.
+
+| shared_loop_fixture | Source visits | Reference visits | Restored references |
+|---|---:|---:|---:|
+| start="0", mode="plain" | 2 | 1 | 1 |
+| start="1.5", mode="trim" | 3 | 1 | 1 |
+| start="1.5", mode="loop" | 3 | 3 | 1 |
+
+On `LAYOUT_NOTE_BRANCH` or `LAYOUT_NOTE_CONFLICT`, retain the original.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_note_loop_sources Worker.test_shared_note_loop_guards`.
+
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
 
@@ -1614,7 +1642,7 @@ Check `restoredNoteReferences` before applying. The mapping contains no replacem
 | loop | 4 | 1.25 | 1.25 → 2.25 |
 
 The loop runs to the placement end. The SDK compares note gates on the session tick grid and checks note attributes after expansion.
-The source must be intact and direct. For parent clips and seconds see [nested placements](#placed-note-layout).
+Keep the source direct. For a repeated source see [looping sources](#shared-note-loop-sources). For parent clips and seconds see [nested placements](#placed-note-layout).
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_linked_note_layouts Worker.test_linked_note_guards`.
 
 <a id="split-note-layout"></a>

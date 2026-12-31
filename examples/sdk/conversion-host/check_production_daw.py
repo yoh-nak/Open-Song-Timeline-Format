@@ -146,6 +146,35 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def shared_loop_fixture(*, mode="trim", forward=False, cross=False, start="1.5", seconds=False):
+    """A looping source and an independent placement of the original notes."""
+    from fractions import Fraction
+    from xml.etree import ElementTree as ET
+    data = linked_note_fixture(mode=mode, forward=forward, cross=cross)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    source = next(c for c in root.iter("Clip") if c.find("Notes[@id='sharedNotes']") is not None)
+    source.attrib.update(playStart=start, loopStart="0", loopEnd="2", duration="4")
+    if seconds:
+        _, clock = worker.archive_model.step_clock(root)
+        for group in list(root.findall("Arrangement/Lanes/Lanes/Clips")):
+            if source not in group:
+                continue
+            lane = next(l for l in root.iter("Lanes") if group in l)
+            group.set("timeUnit", "seconds")
+            for clip in list(group):
+                if not len(clip) and not clip.get("reference"):
+                    group.remove(clip)
+                    ET.SubElement(lane, "Clips", timeUnit="beats").append(clip)
+                    continue
+                at = Fraction(clip.get("time"))
+                stop = at + Fraction(clip.get("duration"))
+                clip.attrib.update(time=str(float(clock(at))), duration=str(float(clock(stop)-clock(at))),
+                                   contentTimeUnit="beats")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def later_visit_fixture(*, layout="direct", start="2.25", length="2", **options):
     """A loop entered partway through the first gate, recovering it on a later visit."""
     from fractions import Fraction

@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSharedNoteLoopSourcesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "954893be906ce115c67cd224bb17ced0e5c5ecbb",
+    "localImportZipSha256": "ea8761ced9e30bd59f06d29761041680277a049340d854555b09ce7141346b84",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py support sharedNoteLoopSources on DAWproject 1.0 production import to OSTFP 1.2/2.0. With splitInlineNoteWindows, recover directly placed loop sources. Add splitBranchNoteWindows to split their references independently. Keep a single source on export and verify all lane visits. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 254 tests passed in three partitions without skips. test_shared_note_loop_sources checks 96 cases with both XSDs and exact score/session bytes. test_shared_note_loop_guards checks multiple references, missing gates, duplicate sources and misbinding. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py shared_loop_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 48 cases, 296 clips and 496 notes at 960 PPQ matched track name, clip order, name, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities."
+    ],
+    "limitations": "Direct beat note sources with at least one complete source occurrence per gate. Requires resolveClipTiming and resolveNotes. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check nested shared source clips and their reference bindings. Run python sdk/python/tests/test_conversion_worker.py Worker.test_shared_note_loop_sources Worker.test_shared_note_loop_guards."
+  },
   "conversionLaterNoteLoopVisitsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "76eca356cd87dd1983adfadf946e059f0c3aa245",
