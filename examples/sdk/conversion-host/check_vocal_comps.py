@@ -46,6 +46,45 @@ def route(target, alternate):
     return dict(source=worker.CORE, target=target, options=opts)
 
 
+def tail_fixture():
+    """The last edited gate ends at the group end, 240 ticks beyond its clip."""
+    score = json.loads(fixture())
+    score["takeGroups"][0]["comps"][1]["noteBoundary"] = "authored"
+    score["tracks"][0]["clips"][-1]["duration"] -= 240
+    return json.dumps(score).encode()
+
+
+def check_exports():
+    from io import BytesIO
+    from zipfile import ZipFile
+    from xml.etree import ElementTree as ET
+    data = tail_fixture()
+    for key, expected in (("A", 62), ("B", 64)):
+        for target in ("smf@0", "smf@1", worker.DAW, *worker.arrangement.TARGETS):
+            opts = dict(compSelections={"solo": key}, includeEventEnds=True)
+            if target == worker.DAW:
+                opts["profile"] = "score-daw-v1"
+            elif target in worker.arrangement.TARGETS:
+                opts.update(profile="voices-v1", parts="lead")
+            request = dict(source=worker.CORE, target=target, trackIds=["lead"], options=opts)
+            meta, out = worker.prepare(request, data)
+            assert meta["report"]["compSelections"][0]["selectedCompId"] == key
+            if target == worker.DAW:
+                with ZipFile(BytesIO(out)) as z:
+                    root = ET.fromstring(z.read("project.xml"))
+                clips = [c for c in root.iter("Clip") if c.find("Notes") is not None]
+                assert [c.get("enable") for c in clips].count("false") == 3
+                notes = [n for c in clips if c.get("enable") == "true" for n in c.findall("Notes/Note")]
+                pitches = [int(n.get("key")) for n in notes]
+            elif target.startswith("smf"):
+                model = worker.midi.decode(out, int(target[-1]), worker.require)
+                pitches = [bytes.fromhex(e["data"])[0] for t in model["tracks"] for e in t if e["status"] >> 4 == 9]
+            else:
+                pitches = [n[2] for _, notes in worker.arrangement.decode(target, out)[2] for n in notes]
+            assert len(pitches) == 8 and pitches[0] == expected
+    print("Two comp choices, six formats, eight active notes each")
+
+
 def check():
     data = fixture()
     for target in worker.arrangement.TARGETS:
@@ -63,3 +102,4 @@ def check():
 
 if __name__ == "__main__":
     check()
+    check_exports()

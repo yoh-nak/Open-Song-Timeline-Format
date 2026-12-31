@@ -10,6 +10,97 @@ LIMIT = 4 << 20
 PPQ = 480
 
 
+def take_outputs(parsed, tracks, selected, opts, require, warn, *, vocal=False):
+    """Check the saved state first. Only select existing materialized outputs."""
+    from ._validation import _audit_core_take_groups
+
+    choices = opts.get("compSelections", {})
+    require(isinstance(choices, dict) and ("compSelections" not in opts or
+            ((not vocal or "parts" in opts) and choices)), "invalid", "COMP_SELECTION", "/options/compSelections")
+    if "takeGroups" not in parsed and not choices:
+        return {}, []
+    issues = _audit_core_take_groups(parsed, 100000)
+    if issues:
+        require(False, "invalid", "TAKE_" + issues[0].code.upper().replace("-", "_"), issues[0].pointer)
+    groups = parsed.get("takeGroups", [])
+    require(len(groups) <= 256, "limit", "TAKE_GROUPS", "/takeGroups")
+    require(set(choices) <= {g["id"] for g in groups}, "invalid", "COMP_SELECTION", "/options/compSelections")
+    flags, report = {}, []
+    for i, group in enumerate(groups):
+        gid, tid = group["id"], group["trackId"]
+        path = f"/takeGroups/{i}"
+        saved = group["activeCompId"]
+        choice = choices.get(gid, saved)
+        if gid in choices:
+            require(tid in selected and (not vocal or tracks[tid].get("trackType") != "drum") and
+                    (choice is None or isinstance(choice, str) and
+                     any(comp["id"] == choice for comp in group["comps"])),
+                    "invalid", "COMP_SELECTION", "/options/compSelections")
+            require(not parsed.get("clipChoices"), "unsupported", "CLIP_CHOICES", "/clipChoices")
+        if tid not in selected:
+            continue
+        if choice != saved:
+            warn("COMP_OVERRIDE", path + "/activeCompId")
+        if "performancePlanId" in opts:
+            if group.get("liveSelection"):
+                warn("LIVE_SELECTION_OMITTED", path + "/liveSelection")
+            continue
+        if group.get("visitSelections") or group.get("liveSelection"):
+            warn("STATIC_COMP", path)
+        for comp in group["comps"]:
+            for key in comp["outputClipIds"]:
+                flags[tid, key] = comp["id"] == choice
+        report.append(dict(groupId=gid, trackId=tid, savedCompId=saved, selectedCompId=choice))
+    return flags, report
+
+
+def score_comps(score, data, ids, opts, require, warn, *, audit=False, midi=False):
+    """Apply checked output flags to a private export model only."""
+    if "compSelections" not in opts and not (audit and score.get("takeGroups")):
+        return []
+    tracks = {t["id"]: t for t in score["tracks"]}
+    require(ids is None or isinstance(ids, list) and all(isinstance(k, str) for k in ids),
+            "invalid", "TRACK_SELECTION", "/trackIds")
+    selected = set(tracks if ids is None else ids)
+    flags, rows = take_outputs(parse_json(data), tracks, selected, opts, require, warn)
+    if "compSelections" not in opts:
+        return []
+    require(len(json.dumps(rows).encode()) <= 24576, "limit", "COMP_REPORT", "/takeGroups")
+    limits = comp_tail_limits(score) if midi else {}
+    for i, track in enumerate(score["tracks"]):
+        for j, clip in enumerate(track["clips"]):
+            key = track["id"], clip["id"]
+            if key in flags:
+                clip["enabled"] = flags[key]
+                if midi and flags[key]:
+                    for k, note in enumerate(clip["notes"]):
+                        if note.get("enabled", True):
+                            end = note["start"] + note["duration"]
+                            require(end <= clip["duration"] or clip["start"] + end <= limits[key],
+                                    "unsupported", "CLIP_TAIL", f"/tracks/{i}/clips/{j}/notes/{k}")
+    return rows
+
+
+def comp_tail_limits(score):
+    """After take validation, allow authored gates up to the next output or group end."""
+    if not score.get("takeGroups"):
+        return {}
+    starts = {(t["id"], c["id"]): c["start"] for t in score["tracks"] for c in t["clips"]}
+    limits = {}
+    for group in score["takeGroups"]:
+        tid = group["trackId"]
+        for take in group["takes"]:
+            for key in take["clipIds"]:
+                limits[tid, key] = -1
+        for comp in group["comps"]:
+            stop = group["startTick"] + group["durationTicks"]
+            outputs = [(tid, key) for key in comp["outputClipIds"]]
+            for key in sorted(outputs, key=starts.__getitem__, reverse=True):
+                limits[key] = stop if comp.get("noteBoundary") == "authored" else -1
+                stop = starts[key]
+    return limits
+
+
 def _score_extent(score, require, limit):
     """Absolute EOT across the entire score, including silent placements."""
     timeline = score["timeline"]

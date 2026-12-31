@@ -7,7 +7,7 @@ import uuid
 from xml.etree import ElementTree as ET
 
 from ._json import parse_json
-from ._note_exchange import LIMIT, export_timeline
+from ._note_exchange import LIMIT, export_timeline, take_outputs, comp_tail_limits
 
 SOURCES = ("ostf@5.1.0", "ostf@5.2.0", "ostf@5.4.0", "ostf@6.0.0")
 TARGETS = ("svp@113", "vsqx@4", "ustx@0.6")
@@ -72,50 +72,6 @@ def routes():
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
                  ppq=BLICK if t == TARGETS[0] else 480, codec="builtin")
             for s in SOURCES for t in TARGETS]
-
-
-def _take_outputs(parsed, tracks, selected, opts, require, warn):
-    """Check the saved state first. Only select existing materialized outputs."""
-    from ._validation import _audit_core_take_groups
-
-    choices = opts.get("compSelections", {})
-    require(isinstance(choices, dict) and ("compSelections" not in opts or
-            ("parts" in opts and choices)), "invalid", "COMP_SELECTION", "/options/compSelections")
-    if "takeGroups" not in parsed and not choices:
-        return {}, []
-    issues = _audit_core_take_groups(parsed, 100000)
-    if issues:
-        require(False, "invalid", "TAKE_" + issues[0].code.upper().replace("-", "_"), issues[0].pointer)
-    groups = parsed.get("takeGroups", [])
-    require(len(groups) <= 256, "limit", "TAKE_GROUPS", "/takeGroups")
-    require(set(choices) <= {g["id"] for g in groups}, "invalid", "COMP_SELECTION", "/options/compSelections")
-    flags, report = {}, []
-    for i, group in enumerate(groups):
-        gid, tid = group["id"], group["trackId"]
-        path = f"/takeGroups/{i}"
-        saved = group["activeCompId"]
-        choice = choices.get(gid, saved)
-        if gid in choices:
-            require(tid in selected and tracks[tid].get("trackType") != "drum" and
-                    (choice is None or isinstance(choice, str) and
-                     any(comp["id"] == choice for comp in group["comps"])),
-                    "invalid", "COMP_SELECTION", "/options/compSelections")
-            require(not parsed.get("clipChoices"), "unsupported", "CLIP_CHOICES", "/clipChoices")
-        if tid not in selected:
-            continue
-        if choice != saved:
-            warn("COMP_OVERRIDE", path + "/activeCompId")
-        if "performancePlanId" in opts:
-            if group.get("liveSelection"):
-                warn("LIVE_SELECTION_OMITTED", path + "/liveSelection")
-            continue
-        if group.get("visitSelections") or group.get("liveSelection"):
-            warn("STATIC_COMP", path)
-        for comp in group["comps"]:
-            for key in comp["outputClipIds"]:
-                flags[tid, key] = comp["id"] == choice
-        report.append(dict(groupId=gid, trackId=tid, savedCompId=saved, selectedCompId=choice))
-    return flags, report
 
 
 def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
@@ -241,7 +197,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
             if "name" in row:
                 label(row["name"], loc+"/name")
         warn("VOCAL_TRACK_SNAPSHOT", path)
-    comp_flags, comp_report = _take_outputs(parsed, tracks, selected, opts, require, warn)
+    comp_flags, comp_report = take_outputs(parsed, tracks, selected, opts, require, warn, vocal=True)
+    tail_limits = comp_tail_limits(score) if extent is not None else {}
     lyrics = score.get("lyrics", {})
     if "performancePlanId" in opts:
         from ._vocal_visits import project as project_visits
@@ -359,7 +316,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                 check(offset + end <= duration, np)
                 if end > size:
                     check(extent is not None, np)
-                    require(occurrences is None and not parsed.get("takeGroups"),
+                    require(occurrences is None and offset + end <= tail_limits.get((tid, clip["id"]), duration),
                             "unsupported", "CLIP_TAIL", np)
                     warn("NOTE_BEYOND_CLIP", np)
                     tail_notes += 1

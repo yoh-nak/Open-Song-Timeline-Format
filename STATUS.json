@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionScoreCompsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "89c95f240f369ef030363044eb2e0950eff04517",
+    "localImportZipSha256": "27ee4c77510ef0c2e5abdd7fd4366f17a90caae0092f7fffcc8a1d03e6fd878a",
+    "scope": "After SDK 1.1.29. Shared take validation in sdk/python/src/ostf_sdk/_note_exchange.py for SMF, DAWproject score projection and voice export. Authored tails bounded by group and next output. Explicit score-daw-v1 for OSTFP 1.2, default production unchanged. No release.",
+    "checks": [
+      "Windows x64, 28 focused sdk/python/tests/test_conversion_worker.py tests, 13 catalog tests. examples/sdk/conversion-host/check_vocal_comps.py and README score-comps snippet executed. Measured 8 active notes per selection.",
+      "Temporary MSVC harness with Studio fbc263ee native readers, selectScoreComp and writers. tests/fixtures/ostf52/03-midi-take-comp.ostf data and a temporary authored variant with a 2100-tick output clip and release at 2400. Core 5.2 and OSTFP 1.2 score-only wrappers, A and B. 16 SMF 0/1 byte matches with compatible meter and running status, 24 SVP 113/VSQX 4/USTX 0.6 lane and event matches with live vocal assignment, 8 DAWproject clip enable and gate/pitch/velocity/channel matches. Original inputs unchanged.",
+      "Development ZIP with unmodified Studio Python conversion script and simulated choices plus SDK C++20 client. Alternate comp B across both inputs and six outputs. 12 byte matches and 12 matching hashes respectively."
+    ],
+    "limitations": "DAWproject retains inactive material and may extend clip boundaries. No new audio take, loop or dynamic visit behavior. GUI and macOS unverified. Studio unchanged, MainComponent.cpp:5778-5795 retains native writers. PDF recognition excluded.",
+    "next": "Run python sdk/python/tests/test_conversion_worker.py Worker.test_score_comp_exports Worker.test_score_comp_silence on macOS arm64. Verify native save selection and loop windows in the consuming host."
+  },
   "conversionExportExtentV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "a14664630dbcecaa5c41e3ed53c529aab5ef0a0a",

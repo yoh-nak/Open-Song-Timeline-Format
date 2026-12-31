@@ -3435,6 +3435,38 @@ python -c "import check_active_lyrics as a; open('inactive.ostf','xb').write(a.f
 python -m ostf_sdk.conversion_demo ./client.exe inactive.ostf ostf@6.0.0 svp@113 --parts lead --active-lyrics --accept-loss
 ```
 
+<a id="score-comps"></a>
+## compSelections · SMF 0/1, DAWproject, SVP 113, VSQX 4, USTX 0.6
+
+Use an existing MIDI comp for one export and keep the saved choice. Check `compSelections` in the route options. Pass the group and comp IDs, or a JSON null value to silence a group. Unlisted groups use the saved selection. For example, use [check_vocal_comps.py](check_vocal_comps.py) to compare the first note of each projected performance.
+
+| solo | First MIDI pitch / 最初の音高 / Altura inicial / 起始音高 | Active notes / 発音数 / Notas activas / 发声音符 |
+|---|---:|---:|
+| A | 62 | 8 |
+| B | 64 | 8 |
+
+```python
+from check_vocal_comps import tail_fixture, worker
+
+source = tail_fixture()
+opts = dict(compSelections={"solo": "B"}, includeEventEnds=True)
+req = dict(source=worker.CORE, target="smf@1", trackIds=["lead"], options=opts)
+meta, midi = worker.prepare(req, source)
+assert meta["report"]["notes"] == 8
+assert meta["report"]["compSelections"][0]["selectedCompId"] == "B"
+```
+
+- Use `--comp solo B` for SMF, add `--score-daw` for DAWproject, or add `--parts lead` for vocal export. See [vocal restrictions](#vocal-comps). No audio take selection or reconstruction from candidate recordings.
+- **DAWproject keeps inactive clips.** Review `INACTIVE_CLIPS_RETAINED` before sharing. Clip enable flags select playback. The note count includes inactive material. For OSTFP 1.2 explicitly choose `score-daw-v1` to omit audio and mix state (`SCORE_ONLY`). The default remains `production-daw-v1`, which does not accept these comp overrides.
+- With [includeEventEnds](#score-extent), an authored output may sustain through its clip boundary up to the next output of that comp or group end. Existing silence checks still apply. Unsupported tails return `CLIP_TAIL`. SMF and singing output omit disabled clips. With no active notes SMF requires explicit `allowEmptyPerformance`.
+- Review `report.compSelections` and `COMP_OVERRIDE`. Unknown or unselected groups and unknown comp IDs return `invalid/COMP_SELECTION`. Conflicting saved flags return `invalid/TAKE_SAVED_MATERIAL_FLAG`. Changing selection after preview returns `stale/PREVIEW_CHANGED`. Omitting compSelections keeps existing export behavior.
+
+日本語 · 保存済みの選択を変えずに、書き出すテイクの組み合わせを指定します。MIDIと歌声には有効なクリップの音符を渡します。DAWprojectには未選択のクリップも無効状態で残るため、共有前に確認してください。OSTFP 1.2のスコアだけを渡す場合は score-daw-v1 を明示します。
+
+Español · Elija una combinación de tomas sin cambiar la guardada. MIDI y voz incluyen las notas activas. DAWproject conserva también los clips desactivados. Revise el contenido antes de compartirlo. Use score-daw-v1 para exportar solo la partitura de OSTFP 1.2.
+
+简体中文 · 可为本次导出选择已有的组合，不改变保存的选择。MIDI 和歌声仅输出启用片段中的音符。DAWproject 还会保留未启用的片段，分享前请核对内容。仅导出 OSTFP 1.2 的乐谱时请明确指定 score-daw-v1。
+
 <a id="vocal-comps"></a>
 ## voices-v1 · compSelections
 

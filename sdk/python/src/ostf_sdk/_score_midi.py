@@ -9,7 +9,7 @@ from fractions import Fraction
 from . import _midi_events as smf
 from . import _midi_chords as harmony
 from ._json import parse_json
-from ._note_exchange import export_timeline
+from ._note_exchange import export_timeline, score_comps
 from ._vocal_arrangement import SOURCES
 
 CORE = "ostf@6.0.0"
@@ -20,7 +20,7 @@ def _options(target):
     if target not in smf.FILES:
         return ["overlap", "drumChannels", "chordMarkerTrack", "multiChannelChords", "omitChannelMode",
                 "maxParts", "maxNotes", "maxControls"]
-    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick", "includeEventEnds", "runningStatus"]
+    result = ["channels", "missingVelocity", "defaultChannel", "meterBytes", "allowEmptyPerformance", "endTick", "includeEventEnds", "runningStatus", "compSelections"]
     if target == "smf@1":
         result.extend(["trackOnly", "keepEmptyTracks", "chordMarkerTrack", "multiChannelChords", "chordPartIds"])
     return result
@@ -417,6 +417,7 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
             parse_json(data)
         score = json.loads(data)
         require(score["format"] == "OSTF" and score["version"] == src.split("@")[1], "invalid", "BINDING", "/version")
+        comp_rows = score_comps(score, data, ids, opts, require, warn, midi=True)
         timeline, extent = export_timeline(score, opts, require, warn, 0xfffffff)
         score = dict(score, timeline=timeline)
         model = export_score(score, smf.FILES.index(dst), ids, opts, require, warn)
@@ -460,6 +461,8 @@ def convert(src, dst, data, ids, opts, require, budget=smf.LIMIT):
         if "chordPartIds" in opts:
             report["chordPartIds"] = opts["chordPartIds"]
             losses.extend(["individual part names", "track grouping"])
+        if comp_rows:
+            report["compSelections"] = comp_rows
         if compact:
             report["runningStatus"] = True
         if extent is not None:

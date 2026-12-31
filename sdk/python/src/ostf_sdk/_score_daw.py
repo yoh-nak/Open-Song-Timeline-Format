@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 from . import ByteSequence, SDK_VERSION
 from . import _arrangement_archive as archive
 from ._dawproject import beat
-from ._note_exchange import LIMIT, export_timeline
+from ._note_exchange import LIMIT, export_timeline, score_comps, comp_tail_limits
 from ._validation import _inspect_edition_core
 
 PROFILE = "score-daw-v1"
@@ -19,7 +19,7 @@ DAW = "dawproject@1.0"
 def routes():
     common = dict(scoreProfile=PROFILE, scorePpq=[1, 960000], scoreMaxTracks=64,
                   scoreMaxNotes=60000, scoreClock="step", scoreClips=True)
-    return [dict(common, source=CORE, target=DAW, options=["trackIds", "missingVelocity", "profile", "includeEventEnds"]),
+    return [dict(common, source=CORE, target=DAW, options=["trackIds", "missingVelocity", "profile", "includeEventEnds", "compSelections"]),
             dict(common, source=DAW, target=CORE, options=["profile", "ppq", "drumChannels", "drumMapping"])]
 
 
@@ -129,6 +129,7 @@ def project(score, ids, velocity, require, warn, *, has_audio=False, tail_stats=
             require(slot["id"] not in slots, "invalid", "DUPLICATE_ID", f"/soundSlots/{i}")
             slots[slot["id"]] = mapping.get("note")
     first, latest, count = None, 0, 0
+    tail_limits = comp_tail_limits(score) if tail_stats is not None else {}
     for i, track in enumerate(score["tracks"]):
         path = f"/tracks/{i}"
         if ids is not None and track["id"] not in ids:
@@ -161,7 +162,8 @@ def project(score, ids, velocity, require, warn, *, has_audio=False, tail_stats=
             if tail_stats is not None:
                 stop = max((n["start"] + n["duration"] for n in clip["notes"]), default=0)
                 if stop > size:
-                    require(not score.get("takeGroups"), "unsupported", "CLIP_TAIL", cp)
+                    require(start + stop <= tail_limits.get((track["id"], clip["id"]), end),
+                            "unsupported", "CLIP_TAIL", cp)
                     warn("CLIP_EXTENDED", cp+"/duration")
                     tail_stats["extendedClips"] += 1
                     size = stop
@@ -603,7 +605,7 @@ def _write_note_loops(source, ids, periods, root, require):
 
 def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
     exporting = src in (CORE, "ostf@5.2.0")
-    allowed = {"profile", "missingVelocity", "noteLoopTicks", "includeEventEnds"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
+    allowed = {"profile", "missingVelocity", "noteLoopTicks", "includeEventEnds", "compSelections"} if exporting else {"profile", "ppq", "drumChannels", "drumMapping"}
     require(set(opts) <= allowed and (exporting or ids is None), "unsupported", "OPTION", "/options")
     warnings = {}
 
@@ -631,6 +633,7 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                     track["midi"] = dict(track.get("midi", {}), channel=midi[track["id"]])
         ppq = source["ppq"]
         timeline, extent = export_timeline(source, opts, require, warn)
+        comp_rows = score_comps(source, data, ids, opts, require, warn, audit=extent is not None)
         source = dict(source, timeline=timeline)
         tail_stats = None
         if extent is not None and not has_audio and "noteLoopTicks" not in opts:
@@ -690,6 +693,10 @@ def convert(src, dst, data, ids, opts, require, *, has_audio=False, midi=None):
                   meterChanges=len(reopened["timeline"]["meterChanges"]),
                   notPreserved=["IDs", "mixer and routing", "instruments", "lyrics and expression",
                                 "non-note MIDI", "notation", "section ends", "extensions and history"])
+    if exporting and comp_rows:
+        report["compSelections"] = comp_rows
+        report["notPreserved"].append("take selection history")
+        warn("INACTIVE_CLIPS_RETAINED", "/takeGroups")
     if exporting and extent is not None:
         report["scoreExtentTick"] = extent
         if tail_stats:

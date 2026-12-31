@@ -734,6 +734,78 @@ class Worker(unittest.TestCase):
         score["performancePlans"][0]["visits"][0]["ordinal"] = 0
         self.failure(req, json.dumps(score).encode(), "invalid", "SDK.INVALID_STRUCTURE")
 
+    def test_legacy_score_daw_selection(self):
+        xml = (ROOT.parent / "musicxml-playback/choir-input.musicxml").read_bytes()
+        _, pkg = convert(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
+        route = dict(source="ostfp@1.2.0", target=worker.DAW)
+        self.failure(route, pkg, "unsupported", "SESSION")
+        route["options"] = dict(profile="score-daw-v1")
+        info, result = convert(route, pkg)
+        _, raw = convert(dict(source=route["source"], target="ostf@5.2.0"), pkg)
+        self.assertEqual(result, convert(dict(route, source="ostf@5.2.0"), raw)[1])
+        self.assertEqual(info["report"]["scoreSha256"], sha256(raw).hexdigest())
+        self.assertIn("SCORE_ONLY", {w["code"] for w in info["warnings"]})
+        caps, = [r for r in worker.capabilities()["routes"] if r["source"] == route["source"]
+                 and r["target"] == route["target"]]
+        self.assertEqual(caps["scoreProfile"], "score-daw-v1")
+        self.assertFalse(caps["defaultScoreOnly"])
+        self.assertIn("compSelections", caps["options"])
+
+    def test_score_comp_silence(self):
+        import runpy
+        data = runpy.run_path(str(ROOT / "check_vocal_comps.py"))["fixture"]()
+        req = dict(source=worker.CORE, trackIds=["lead"], target="smf@1",
+                   options=dict(compSelections={"solo": None}))
+        self.failure(req, data, "unsupported", "NO_PERFORMANCE")
+        req["options"]["allowEmptyPerformance"] = True
+        meta, out = convert(req, data)
+        self.assertEqual(meta["report"]["notes"], 0)
+        self.assertIsNone(meta["report"]["compSelections"][0]["selectedCompId"])
+        req.update(target=worker.DAW, options=dict(profile="score-daw-v1", compSelections={"solo": None}))
+        meta, out = convert(req, data)
+        with ZipFile(BytesIO(out)) as z:
+            root = ET.fromstring(z.read("project.xml"))
+        self.assertEqual([c.get("enable") for c in root.iter("Clip") if c.find("Notes") is not None], ["false"]*4)
+        self.assertIn("INACTIVE_CLIPS_RETAINED", {w["code"] for w in meta["warnings"]})
+        bad = json.loads(data)
+        bad["tracks"][0]["clips"][-1]["enabled"] = True
+        self.failure(req, json.dumps(bad).encode(), "invalid", "TAKE_SAVED_MATERIAL_FLAG")
+
+    def test_score_comp_exports(self):
+        import runpy
+        comp = runpy.run_path(str(ROOT / "check_vocal_comps.py"))
+        comp["check_exports"]()
+        data = comp["tail_fixture"]()
+        _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="take")), data)
+        for target in ("smf@0", "smf@1", worker.DAW, *worker.arrangement.TARGETS):
+            opts = dict(compSelections={"solo": "B"}, includeEventEnds=True)
+            if target == worker.DAW:
+                opts["profile"] = "score-daw-v1"
+            elif target in worker.arrangement.TARGETS:
+                opts.update(profile="voices-v1", parts="lead")
+            route = dict(source=worker.CORE, target=target, trackIds=["lead"], options=opts)
+            meta, result = convert(route, data)
+            self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), pkg)[1], result)
+            self.assertIn("COMP_OVERRIDE", {w["code"] for w in meta["warnings"]})
+            if target == worker.DAW:
+                self.assertEqual(meta["report"]["extendedClips"], 1)
+                self.assertIn("INACTIVE_CLIPS_RETAINED", {w["code"] for w in meta["warnings"]})
+            elif target in worker.arrangement.TARGETS:
+                self.assertEqual(meta["report"]["notesBeyondClip"], 1)
+            other = dict(route, options=dict(opts, compSelections={"solo": "A"}))
+            _, (err, body) = replay(frame(dict(route, op="preview"), data) +
+                                    frame(dict(other, op="acceptLoss"), data))
+            self.assertEqual((err["status"], body), ("stale", b""))
+            for choice in ({}, {"solo": "unknown"}, {"missing": "A"}):
+                self.failure(dict(route, options=dict(opts, compSelections=choice)), data, "invalid", "COMP_SELECTION")
+            self.failure(dict(route, trackIds=["upper"]), data, "invalid", "COMP_SELECTION")
+            changed = json.loads(data)
+            changed["takeGroups"][0]["comps"][1]["noteBoundary"] = "truncate"
+            self.failure(route, json.dumps(changed).encode(), "unsupported", "CLIP_TAIL")
+            changed = json.loads(data)
+            changed["tracks"][0]["clips"][-1]["notes"][-1]["duration"] += 1
+            self.failure(route, json.dumps(changed).encode(), "unsupported", "CLIP_TAIL")
+
     def test_voice_comps(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

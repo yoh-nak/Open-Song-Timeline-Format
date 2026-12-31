@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--vocal-track-snapshot", type=_snapshot_object, help="JSON live track names and vocal membership with sourceSha256 (Core) or packageSha256 (OSTFP)")
     parser.add_argument("--performance-plan", help="Flatten an ordered finite plan with --parts.")
     parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
-                        help="With --parts, select a materialized output for one take group.")
+                        help="Select a saved comp output for voices, SMF or --score-daw.")
     parser.add_argument("--fixed-trigger-lyrics", action="store_true",
                         help="With --active-lyrics, reserve trigger lyric positions without singing triggers.")
     parser.add_argument("--disabled-clip-lyrics", action="store_true",
@@ -165,8 +165,11 @@ def main():
             fields["options"] = dict(missingVelocity=args.velocity)
         if args.performance_plan is not None and (not args.parts or args.comp):
             parser.error("--performance-plan requires --parts and excludes --comp")
-        if args.comp and (not args.parts or len(dict(args.comp)) != len(args.comp)):
-            parser.error("--comp requires --parts and distinct group IDs")
+        if args.comp:
+            if not (args.parts or args.score_daw or args.target in ("smf@0", "smf@1")):
+                parser.error("--comp requires --parts, --score-daw or SMF export")
+            if len(dict(args.comp)) != len(args.comp):
+                parser.error("--comp requires distinct group IDs")
         if args.fixed_trigger_lyrics and not args.active_lyrics:
             parser.error("--fixed-trigger-lyrics requires --active-lyrics")
         if args.disabled_clip_lyrics and not args.active_lyrics:
@@ -185,8 +188,6 @@ def main():
                 fields["options"]["parts"] = args.parts
             if args.performance_plan is not None:
                 fields["options"]["performancePlanId"] = args.performance_plan
-            if args.comp:
-                fields["options"]["compSelections"] = dict(args.comp)
             if args.fixed_trigger_lyrics:
                 fields["options"]["fixedTriggerLyrics"] = True
             if args.disabled_clip_lyrics:
@@ -307,6 +308,8 @@ def main():
             fields.setdefault("options", {})["allowEmptyPerformance"] = True
         if args.running_status:
             fields.setdefault("options", {})["runningStatus"] = True
+        if args.comp:
+            fields.setdefault("options", {})["compSelections"] = dict(args.comp)
         if args.include_event_ends:
             fields.setdefault("options", {})["includeEventEnds"] = True
         if args.end_tick is not None:

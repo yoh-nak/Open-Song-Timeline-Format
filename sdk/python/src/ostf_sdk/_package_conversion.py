@@ -34,7 +34,9 @@ def routes(base):
                                  sendTypes=["pre", "post"], panModes=["step", "linear"])
                 result.append(entry)
     result.append(dict(source="ostfp@1.2.0", target="dawproject@1.0", profile="production-daw-v1",
-                       productionProfile="production-daw-v1", options=["profile", "missingVelocity", "omitHostExtensions"],
+                       productionProfile="production-daw-v1", scoreProfile="score-daw-v1", defaultScoreOnly=False,
+                       options=["profile", "missingVelocity", "omitHostExtensions", "trackIds",
+                                "compSelections", "includeEventEnds"],
                        scoreOnly=False, nativeAudioRegions=256, staticMixer=True, maxSubmixes=8, maxReturns=8,
                                  sendTypes=["pre", "post"], panModes=["step", "linear"]))
     return result
@@ -98,7 +100,8 @@ def convert(req, data, require, prepare, budget=LIMIT):
                     "invalid", "VOCAL_PACKAGE_DIGEST", key)
             require(digest == report["sourceSha256"], "stale", "VOCAL_PACKAGE_CHANGED", key)
         score, path = extract(data, src, require, OstfpLimits(budget, 256, budget))
-        if src == "ostfp@1.2.0" and dst == "dawproject@1.0":
+        if (src == "ostfp@1.2.0" and dst == "dawproject@1.0"
+                and opts.get("profile") != "score-daw-v1"):
             require(opts.get("profile", "production-daw-v1") == "production-daw-v1",
                     "unsupported", "PROFILE", "/options/profile")
             from ._production_daw import convert as mixed
