@@ -80,7 +80,7 @@ def main():
     parser.add_argument("--drum-channel", type=int, action="append")
     parser.add_argument("--drum-mapping", choices=("gm1", "custom"))
     parser.add_argument("--end-tick", type=int, help="Extend SMF end-of-track to this absolute score tick.")
-    parser.add_argument("--include-event-ends", action="store_true", help="Extend SMF to all score placements and events.")
+    parser.add_argument("--include-event-ends", action="store_true", help="Include score placements and event ends for SMF, voices-v1 or score-daw-v1.")
     parser.add_argument("--running-status", action="store_true", help="Omit repeated channel status bytes in SMF score export.")
     parser.add_argument("--track-only", action="store_true", help="Export one SMF 1 track without a conductor.")
     parser.add_argument("--keep-empty-tracks", action="store_true")

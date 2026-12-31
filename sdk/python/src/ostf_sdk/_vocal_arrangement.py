@@ -7,7 +7,7 @@ import uuid
 from xml.etree import ElementTree as ET
 
 from ._json import parse_json
-from ._note_exchange import LIMIT
+from ._note_exchange import LIMIT, export_timeline
 
 SOURCES = ("ostf@5.1.0", "ostf@5.2.0", "ostf@5.4.0", "ostf@6.0.0")
 TARGETS = ("svp@113", "vsqx@4", "ustx@0.6")
@@ -66,7 +66,7 @@ UNASSIGNED_POLICIES = ("include", "exclude", "reject")
 
 
 def routes():
-    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
+    return [dict(source=s, target=t, profile="voices-v1", options=["profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "includeEventEnds", "compSelections", "performancePlanId", "vocalTrackSnapshot"],
                  vocalUnassignedPolicies=list(UNASSIGNED_POLICIES),
                  laneReports=["lanes", "laneRuns-v1", "laneRefs-v1"] if t != "vsqx@4" else ["lanes", "laneRefs-v1"],
                  parts=["all", "lead", "chorus"], maxPartNotes=8192, maxTracks=TRACK_LIMITS[t], maxLanes=LANE_LIMITS[t], constantTempo=False, meter="bar-boundary",
@@ -123,7 +123,7 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
     score = json.loads(data)
     require(score["format"] == "OSTF" and score["version"] == source.split("@")[1],
             "invalid", "BINDING", "/version")
-    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
+    require(set(opts) <= {"profile", "voiceIds", "fallbackLyric", "parts", "primaryTrackId", "activeLyrics", "disabledClipLyrics", "fixedTriggerLyrics", "includeEventEnds", "compSelections", "performancePlanId", "vocalTrackSnapshot"} and
             opts.get("profile", "voices-v1") == "voices-v1", "unsupported", "OPTION", "/options")
     warnings = [dict(code="NOTES_ONLY", path="/tracks")]
     seen = set()
@@ -160,7 +160,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
 
     ppq = number(score["ppq"], "/ppq", 1, 1000000)
     scale = BLICK if target == TARGETS[0] else 480
-    timeline = score["timeline"]
+    timeline, extent = export_timeline(score, opts, require, warn)
+    tail_notes = 0
     duration = number(timeline["duration"], "/timeline/duration", 1)
 
     def tick(n, path):
@@ -355,7 +356,13 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                 check(key not in notes, np)
                 start = number(n["start"], np, -offset)
                 end = start + number(n["duration"], np, 1)
-                check(end <= size and offset + end <= duration, np)
+                check(offset + end <= duration, np)
+                if end > size:
+                    check(extent is not None, np)
+                    require(occurrences is None and not parsed.get("takeGroups"),
+                            "unsupported", "CLIP_TAIL", np)
+                    warn("NOTE_BEYOND_CLIP", np)
+                    tail_notes += 1
                 if explicit and (n.get("enabled") is False or n.get("pitchRole") == "fixedTrigger"):
                     trigger = n.get("pitchRole") == "fixedTrigger"
                     if trigger and trigger_lyrics:
@@ -568,6 +575,8 @@ def project(data, source, target, ids, opts, require, *, output_limit=LIMIT):
                   outputSha256=sha256(output).hexdigest(), tracks=len(lanes), notes=sum(len(x) for _, x in lanes),
                   notPreserved=["audio", "mixer", "expression", "phonemes", "takes", "voice banks",
                                 "source IDs", "clip boundaries"] + ([] if target == "vsqx@4" else ["velocity"]))
+    if extent is not None:
+        report.update(scoreExtentTick=extent, notesBeyondClip=tail_notes)
     if occurrences is not None:
         report["performancePlan"] = plan_report
         report["notPreserved"].append("performance plan structure and live choices")

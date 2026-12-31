@@ -247,6 +247,58 @@ class Worker(unittest.TestCase):
         self.assertIn(b'"beat_per_bar": 4', actual)
         self.assertEqual(actual, expected)
 
+    def test_export_extent_routes(self):
+        for route in worker.capabilities()["routes"]:
+            if route.get("profile") == "voices-v1" or (
+                    route.get("scoreProfile") == "score-daw-v1" and route["target"] == worker.DAW):
+                self.assertIn("includeEventEnds", route["options"])
+        import runpy
+        case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        raw = json.loads(case["tail_fixture"]())
+        raw["tracks"][0]["clips"][0]["notes"][2]["duration"] = 2**31
+        for target in (*worker.arrangement.TARGETS, worker.DAW):
+            opts = dict(profile="score-daw-v1") if target == worker.DAW else dict(profile="voices-v1")
+            req = dict(source=worker.CORE, target=target, options=opts)
+            self.failure(req, json.dumps(raw).encode(), "invalid", "RANGE")
+
+    def test_export_event_ends(self):
+        import runpy
+        case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
+        for nominal in (False, True):
+            data = case["tail_fixture"](nominal=nominal)
+            _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="tail")), data)
+            for target in (*worker.arrangement.TARGETS, worker.DAW):
+                daw = target == worker.DAW
+                opts = dict(profile="score-daw-v1") if daw else dict(profile="voices-v1", parts="all")
+                route = dict(source=worker.CORE, target=target, options=opts)
+                if nominal:
+                    self.failure(route, data, "invalid", "RANGE" if daw else "VALUE")
+                    opts["includeEventEnds"] = True
+                meta, out = convert(route, data)
+                self.assertEqual(meta["report"]["scoreExtentTick"], 1680)
+                self.assertEqual(meta["report"]["extendedClips" if daw else "notesBeyondClip"], 1)
+                codes = {w["code"] for w in meta["warnings"]}
+                self.assertIn("EXTENDED_DURATION" if nominal else "DERIVED_DURATION", codes)
+                self.assertIn("CLIP_EXTENDED" if daw else "NOTE_BEYOND_CLIP", codes)
+                self.assertEqual(convert(dict(route, source="ostfp@2.0.0"), pkg)[1], out)
+                if daw:
+                    _, raw = convert(dict(source=target, target=worker.CORE,
+                                          options=dict(profile="score-daw-v1", ppq=480)), out)
+                    clip = json.loads(raw)["tracks"][0]["clips"][0]
+                    self.assertEqual((clip["start"], clip["duration"]), (0, 1680))
+                    self.assertEqual([(n["start"], n["duration"]) for n in clip["notes"]],
+                                     [(0, 480), (480, 480), (960, 720)])
+                else:
+                    notes = worker.arrangement.decode(target, out)[2][0][1]
+                    scale = worker.arrangement.BLICK if target == "svp@113" else 480
+                    self.assertEqual([e[:2] for e in notes], [(0, scale), (scale, scale), (2*scale, 3*scale//2)])
+                bad = dict(route, options=dict(opts, includeEventEnds=1))
+                self.failure(bad, data, "invalid", "OPTION")
+                changed = dict(route, options=dict(opts, includeEventEnds=False))
+                _, (err, body) = replay(frame(dict(route, op="preview"), data) +
+                                        frame(dict(changed, op="acceptLoss"), data))
+                self.assertEqual((err["status"], body), ("stale", b""))
+
     def test_clip_preroll(self):
         import runpy
         case = runpy.run_path(str(ROOT / "check_vocal_lanes.py"))
@@ -6211,6 +6263,20 @@ class Worker(unittest.TestCase):
                 self.failure(req, package, "invalid", "LOOP_CURSOR")
             window["playTick"] = 500
             self.failure(req, package, "unsupported", "LOOP_MISMATCH")
+
+    def test_derived_end_snapshot(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_daw_mix_snapshot as case
+        score = json.loads(case.score())
+        end = score["timeline"].pop("duration")
+        data = json.dumps(score).encode()
+        req = case.with_pan(case.request(data))
+        meta, out = convert(req, data)
+        self.assertEqual(meta["report"]["scoreExtentTick"], end)
+        self.assertEqual(meta["report"]["sourceSha256"], sha256(data).hexdigest())
+        case.verify_pan(case.verify(out))
+        self.failure(req, data + b" ", "stale", "MIX_SOURCE")
 
     def test_daw_snapshot_pan(self):
         import sys

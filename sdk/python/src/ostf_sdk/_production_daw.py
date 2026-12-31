@@ -260,7 +260,8 @@ def score_snapshot(req, data, require):
         write_controls(strip, ch, zero, mapped, cp, {})
         if "_snapshotPan" in ch:
             key = track.get("id")
-            curves += snapshot_pan(ch, lane_map[key], key, strip, score["ppq"], score["timeline"]["duration"],
+            curves += snapshot_pan(ch, lane_map[key], key, strip, score["ppq"],
+                                   meta["report"].get("scoreExtentTick") or score["timeline"]["duration"],
                                    meta["warnings"], require)
     model["project"] = archive.tree(root)
     output, _ = archive.pack(model, require)
@@ -348,6 +349,8 @@ def convert(req, data, score, path, budget, require):
     structure = root.find("Structure")
     lanes = root.find("Arrangement/Lanes")
     core = json.loads(score)
+    if "scoreExtentTick" in meta["report"]:
+        core["timeline"]["duration"] = meta["report"]["scoreExtentTick"]
     ppq = core["ppq"]
     tracks = {t["id"]: el for t, el in zip(core["tracks"], structure, strict=True)}
     groups = {lane.get("track"): lane.find("Clips") for lane in lanes}

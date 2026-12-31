@@ -3309,6 +3309,36 @@ python -m ostf_sdk.conversion_demo ./client.exe parts.dawproject dawproject@1.0 
 The fixture compares gain within 0.00001 dB, static pan within 0.000001 and the six automation points exactly. Both package versions are reopened. No playback claim.
 
 <a id="active-lyrics"></a>
+<a id="score-extent"></a>
+## voices-v1 / score-daw-v1 · includeEventEnds
+
+A clip can end before the last note stops. Check the route for `includeEventEnds` and enable it to extend a saved duration. If `timeline.duration` is absent, the worker automatically derives the [score end](#midi-extent) from all tracks, up to 2147483647 ticks. Read `report.scoreExtentTick` in source PPQ. The last note need not fill the whole song.
+
+```python
+from check_vocal_lanes import tail_fixture, worker
+
+data = tail_fixture(nominal=True)
+for target in (*worker.arrangement.TARGETS, worker.DAW):
+    opts = dict(profile="score-daw-v1") if target == worker.DAW else dict(profile="voices-v1", parts="all")
+    opts["includeEventEnds"] = True
+    info, output = worker.prepare(dict(source=worker.CORE, target=target, options=opts), data)
+    assert info["report"]["scoreExtentTick"] == 1680
+```
+
+| PPQ 480 | Start / 開始 / Inicio / 开头 | End / 終了 / Fin / 结束 |
+|---|---:|---:|
+| Source clip | 480 | 1440 |
+| Last note | 960 | 1680 |
+| DAWproject clip | 0 | 1680 |
+
+The pickup starts at tick 0. The clip expands on both sides. The three note starts stay at 0, 480 and 960. SVP 113, VSQX 4 and USTX 0.6 carry the same gates without the original clip grouping. See `Worker.test_export_event_ends` for readback. Use `--include-event-ends` with `--score-daw` or `--parts all`. This option does not authorize extending loop windows, take selections, performance plans or production audio. Keep the original route on refusal.
+
+日本語 · 曲長がない場合は全トラックから曲末を求めます。指定済みの曲長を越える音符を残す場合はこの設定を有効にします。例では先行音と最後の音符に合わせ、DAWprojectのクリップを両側に広げます。歌声3形式には発音区間を渡します。
+
+Español · Si falta la duración, se calcula el final con todas las pistas. Active la opción para conservar notas que superen el final declarado. El ejemplo amplía ambos extremos del clip DAWproject sin mover las notas. Los tres formatos vocales mantienen los intervalos de las notas.
+
+简体中文 · 未指定曲长时按所有轨道计算结束位置。启用此选项可保留超过原曲长的音符。示例将 DAWproject 片段两端扩展，保留原音符位置。三种歌声格式保留音符起止时间。
+
 <a id="clip-preroll"></a>
 ## Notes before a clip · クリップより前に鳴る音符 · Notas anticipadas · 片段前的音符
 

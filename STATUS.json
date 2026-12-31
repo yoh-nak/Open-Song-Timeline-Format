@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionExportExtentV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a14664630dbcecaa5c41e3ed53c529aab5ef0a0a",
+    "localImportZipSha256": "43623e08ca2f4281fd4dacbf417f465e701333edfdb732b233e7e01a1249e84d",
+    "scope": "Development after 1.1.29. Shared score extent calculation in sdk/python/src/ostf_sdk/_note_exchange.py for _score_midi.py, _score_daw.py and _vocal_arrangement.py, with pan timing in _production_daw.py. Missing duration derives an end. Optional includeEventEnds preserves notes beyond nominal duration. No release.",
+    "checks": [
+      "Windows x64, 24 focused sdk/python/tests/test_conversion_worker.py tests, 13 catalog checks, examples/sdk/conversion-host/README.md#score-extent executed. Measured pickup and extended release at 0 and 1680 ticks.",
+      "Temporary MSVC harness with Studio fbc263ee native readers and writers. Two temporary variants of tests/fixtures/ostf52/30-special-tracks-shared-lyrics. Removed nominal duration or extended note 2 to tick 4260. Core 5.2 and score-only OSTFP 1.2, all/lead/chorus, SVP 113, VSQX 4 and USTX 0.6. 36/36 lane names and note projections matched.",
+      "Core 5.2 score-daw-v1 vs native writer at 960 PPQ. Both cases matched six notes, starts, durations, pitches, velocities, channels and arrangement ends 3840/4260. Native readDawProject reopened both SDK outputs with matching notes and ends. SDK extends clip boundaries in the second case. Temporary SDK ZIP with unchanged Python conversion script and simulated choices, and C++20 client, 8 matching outputs per client."
+    ],
+    "limitations": "No whole DAWproject byte identity. No new loop, take, visit or audio tail guarantee. Native GUI, macOS and product playback unverified. MainComponent.cpp:5778-5795 still dispatches independent writers. PDF recognition excluded.",
+    "next": "Run python sdk/python/tests/test_conversion_worker.py Worker.test_export_event_ends Worker.test_derived_end_snapshot on macOS arm64. Compare loop and selected take boundaries before switching native dispatch."
+  },
   "conversionMidiExtentV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f864457f483f79cda6ccb47c0a5776931ba82a4f",

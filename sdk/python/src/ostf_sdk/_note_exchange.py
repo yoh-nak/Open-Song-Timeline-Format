@@ -10,6 +10,56 @@ LIMIT = 4 << 20
 PPQ = 480
 
 
+def _score_extent(score, require, limit):
+    """Absolute EOT across the entire score, including silent placements."""
+    timeline = score["timeline"]
+    end = timeline.get("duration", 0)
+    require(type(end) is int and 0 <= end <= limit, "invalid", "RANGE", "/timeline/duration")
+
+    def include(rows, path, field="start", origin=0, point=False):
+        nonlocal end
+        require(isinstance(rows, list), "invalid", "VALUE", path)
+        for i, row in enumerate(rows):
+            loc = f"{path}/{i}"
+            require(isinstance(row, dict), "invalid", "VALUE", loc)
+            start = row.get(field)
+            length = row.get("duration", 1 if point else None)
+            require(type(start) is int and 0 <= origin + start <= limit, "invalid", "RANGE", loc+"/"+field)
+            require(type(length) is int and 0 < length <= limit - origin - start,
+                    "invalid", "RANGE", loc+"/duration" if "duration" in row or not point else loc+"/"+field)
+            end = max(end, origin + start + length)
+
+    include(timeline.get("sections", []), "/timeline/sections")
+    for field in ("meterChanges", "tempoChanges", "keyChanges"):
+        include(timeline.get(field, []), "/timeline/"+field, "at", point=True)
+    for field in ("chords", "scales"):
+        include(score.get("harmony", {}).get(field, []), "/harmony/"+field, point=True)
+    for i, track in enumerate(score["tracks"]):
+        path = f"/tracks/{i}/clips"
+        clips = track["clips"]
+        include(clips, path)
+        for j, clip in enumerate(clips):
+            include(clip.get("notes", []), f"{path}/{j}/notes", origin=clip["start"])
+            include(clip.get("midiEvents", []), f"{path}/{j}/midiEvents", origin=clip["start"], point=True)
+    require(end > 0, "unsupported", "NO_EXTENT", "/timeline")
+    return end
+
+
+def export_timeline(score, opts, require, warn, limit=2**31-1):
+    """Keep nominal timing unless absent or the caller requests all event ends."""
+    include_ends = opts.get("includeEventEnds", False)
+    require(type(include_ends) is bool, "invalid", "OPTION", "/options/includeEventEnds")
+    timeline = score["timeline"]
+    if not include_ends and "duration" in timeline:
+        return timeline, None
+    extent = _score_extent(score, require, limit)
+    if "duration" not in timeline:
+        warn("DERIVED_DURATION", "/timeline/duration")
+    elif extent > timeline["duration"]:
+        warn("EXTENDED_DURATION", "/timeline/duration")
+    return dict(timeline, duration=extent), extent
+
+
 def ticks(value):
     result = Fraction(value) * PPQ
     if result.denominator != 1 or not 0 <= result <= 10_000_000:

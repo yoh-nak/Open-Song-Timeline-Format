@@ -40,6 +40,15 @@ def shared_route(fmt, data, policy, parts="all"):
                 options=dict(profile="voices-v1", parts=parts, vocalTrackSnapshot=snapshot))
 
 
+def tail_fixture(*, nominal=False):
+    """A pickup plus a last note held 240 ticks past the clip."""
+    score = json.loads(pickup_fixture())
+    if not nominal:
+        del score["timeline"]["duration"]
+    score["tracks"][0]["clips"][0]["notes"][-1]["duration"] = 720
+    return json.dumps(score, separators=(",", ":")).encode()
+
+
 def pickup_fixture():
     """A pickup at tick zero and an unchanged release at the clip end."""
     score = json.loads(fixture(3))
