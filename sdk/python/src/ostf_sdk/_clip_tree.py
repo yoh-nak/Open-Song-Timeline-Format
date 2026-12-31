@@ -213,7 +213,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
         left, right = max(start, lower), end if upper is None else min(end, upper)
         if right <= left:
             return
-        if note_spans is not None and parents and child is not None and child.tag == "Notes":
+        if note_spans is not None and (parents or separate) and child is not None and child.tag == "Notes":
             # Nested leaves are recorded only when reached through a visible parent pass.
             note_spans.setdefault(clip, (None, 0))
         enabled = enabled and clip.get("enable") != "false"
@@ -356,7 +356,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     limit = min(offset+length, Fraction(stop)) if stop is not None else offset+length
                     trim_notes(copy, offset, limit, counts)
             result.append(copy)
-            if note_spans is not None and parents and child.tag == "Notes" and not ref:
+            if note_spans is not None and (parents or separate) and child.tag == "Notes" and not ref:
                 # In an unsplit loop only use the first pass for source note ordinals.
                 span = min(length, Fraction(clip.get("loopEnd")) - offset) if "loopEnd" in clip.attrib else length
                 windows[result] = (clip, offset, span)
@@ -391,7 +391,10 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                     if window is not None:
                         leaf, offset, length = window
                         index = note_index + count
-                        if not offset and length == Fraction(leaf.get("duration", "0")):
+                        if leaf is clip:
+                            # The outer clip also owns the aggregate span. Keep its source visits separate.
+                            note_spans.setdefault((leaf, "direct"), []).append((index, offset, length))
+                        elif not offset and length == Fraction(leaf.get("duration", "0")):
                             if not note_spans[leaf][1]:
                                 note_spans[leaf] = (index, 1)
                         elif not note_spans[leaf][1]:

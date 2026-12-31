@@ -388,7 +388,7 @@ def _branch_leaves(clip, *, slots=False):
         notes = clip[0]
         if slots and notes.tag == "InlineNotes":
             return [clip]
-        if not slots and notes.tag == "Notes" and len(notes) and not notes.attrib:
+        if not slots and notes.tag == "Notes" and len(notes) and notes.attrib in ({}, {"timeUnit": "beats"}):
             return [clip]
     if (len(clip) != 1 or clip[0].tag != "Clips" or set(clip.attrib) - allowed
             or "playStop" in clip.attrib or set(clip[0].attrib) - {"timeUnit"}
@@ -403,11 +403,17 @@ def _branch_leaves(clip, *, slots=False):
     return leaves
 
 
-def _intact_inline_window(leaf):
+def _intact_inline_window(leaf, to_beat=None):
     """Check the original gates before note_stops mutates or removes them."""
     start = Fraction(leaf.get("playStart", "0"))
-    end = (start + Fraction(leaf.get("duration")) if "duration" in leaf.attrib
-           else Fraction(leaf.get("playStop")))
+    if "duration" in leaf.attrib:
+        span = Fraction(leaf.get("duration"))
+        if to_beat:
+            at = Fraction(leaf.get("time"))
+            span = to_beat(at + span) - to_beat(at)
+        end = start + span
+    else:
+        end = Fraction(leaf.get("playStop"))
     if "loopEnd" in leaf.attrib:
         # The first pass ends at loopEnd. An explicit duration may include repeats.
         end = min(end, Fraction(leaf.get("loopEnd")))
@@ -424,7 +430,12 @@ def branch_windows(leaves):
             for leaf in leaves}
 
 
-def capture_note_references(root):
+def _standalone(clip, leaves):
+    return (bool(leaves) and not any(n.get("reference") for n in leaves)
+            and (clip.find("Clips") is not None or bool(_CURSORS.intersection(clip.attrib))))
+
+
+def capture_note_references(root, *, standalone=False):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(l.get("track") for l in lanes)
@@ -441,13 +452,15 @@ def capture_note_references(root):
         originals = [c for c in groups[0] if len(c) or c.get("reference")]
         entries = [_note_placement(c, to_beat if seconds else None) for c in originals]
         for index, entry in enumerate(entries):
-            if entry is None:
-                placement = originals[index]
-                leaves = _branch_leaves(placement)
-                if len(leaves) > 1 and any(n.get("reference") for n in leaves):
+            placement = originals[index]
+            leaves = _branch_leaves(placement) if standalone or entry is None else []
+            local = standalone and _standalone(placement, leaves)
+            if entry is None or local:
+                if local or (len(leaves) > 1 and any(n.get("reference") for n in leaves)):
                     # Detaching playStop references mutates the source XML on import.
                     refs = [(leaf, leaf.get("reference")) for leaf in leaves]
-                    if any(not _intact_inline_window(leaf) for leaf, key in refs if key is None):
+                    if any(not _intact_inline_window(leaf, to_beat if seconds and leaf is placement else None)
+                           for leaf, key in refs if key is None):
                         branches.append(((track, index, placement), refs, seconds, None))
                         continue
                     tree = deepcopy(placement)
@@ -489,8 +502,16 @@ def capture_note_references(root):
 def _inline_slot(leaf, spans, start, count):
     """Prefer the old full-visit encoding. Otherwise locate every uncut gate."""
     index, full = spans[leaf]
+    direct = spans.get((leaf, "direct"))
+    slot = ET.Element("InlineNotes", leaf[0].attrib)
+    if direct and not direct[0][1]:
+        # A direct first pass covers all gates by construction.
+        index, full = direct[0][0], True
+    elif direct:
+        full = False
     if full and start <= index < start + count:
-        return ET.Element("InlineNotes", visit=str(index - start))
+        slot.set("visit", str(index - start))
+        return slot
     events = []
     for n in leaf[0]:
         onset = Fraction(n.get("time"))
@@ -499,7 +520,7 @@ def _inline_slot(leaf, spans, start, count):
     # Decimal seconds at tempo boundaries may miss a beat by a fraction of a tick.
     epsilon = Fraction(1, 10**13)
     picks = [None] * len(events)
-    for index, left, length in spans.get((leaf, "windows"), ()):
+    for index, left, length in direct or spans.get((leaf, "windows"), ()):
         if not start <= index < start + count or not 0 <= left < 10**12:
             return None
         right = left + length
@@ -511,7 +532,6 @@ def _inline_slot(leaf, spans, start, count):
                                       offset=beat(left.numerator, left.denominator))
     if not picks or None in picks:
         return None
-    slot = ET.Element("InlineNotes")
     slot.extend(picks)
     return slot
 
@@ -629,7 +649,8 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
             tree = decode(row["branch"])
             leaves = _branch_leaves(tree, slots=True)
-            require(len(leaves) > 1 and row["bindings"]
+            local = row.get("splitWindows") and _standalone(tree, leaves)
+            require((local or (len(leaves) > 1 and row["bindings"]))
                     and {n.get("reference") for n in leaves if n.get("reference")} == set(row["bindings"]),
                     "unsupported", "LAYOUT_NOTE_BRANCH", path)
             for key, binding in row["bindings"].items():
@@ -642,10 +663,14 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 if leaf.get("reference"):
                     continue
                 slot = leaf[0]
+                unit = slot.attrib.pop("timeUnit", None)
+                require(unit in (None, "beats"), "invalid", "LAYOUT_NOTE_BRANCH", path)
                 if len(slot) and not slot.attrib:
                     leaf[0] = _read_picks(slot, row["visits"],
                                           lambda i: lookup([channel, start + i]).find("Notes"),
                                           used, require, path)
+                    if unit:
+                        leaf[0].set("timeUnit", unit)
                     continue
                 value = slot.get("visit", "")
                 require(not len(slot) and set(slot.attrib) == {"visit"} and len(value) <= 9
@@ -655,6 +680,8 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(index < row["visits"] and index not in used, "invalid", "LAYOUT_NOTE_POSITION", path)
                 used.add(index)
                 leaf[0] = deepcopy(lookup([channel, start + index]).find("Notes"))
+                if unit:
+                    leaf[0].set("timeUnit", unit)
             trees[target] = tree
         else:
             require(set(row) - {"parents", "offset", "sourceUnit", "targetUnit", "visits", "leafDuration"}
@@ -776,7 +803,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             require(key in selected and [signature(c) for c in selected[key].findall("Clips/Clip")
                                          if c.find("Notes") is not None] == rows,
                     "unsupported", "LAYOUT_NOTE_REPLAY", path)
-    return verify
+    positions = {(track, i): destinations[c] for track in expected
+                 for i, c in enumerate(lanes[track].findall("Clips/Clip")) if c in trees}
+    return verify, positions
 
 
 def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *, strips, loop_snapshot=False, warp_snapshot=False):
@@ -935,34 +964,39 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             lane.remove(curve)
     verify_notes = None
     if "noteReferences" in snapshot:
-        verify_notes = _restore_note_references(snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
+        verify_notes, positions = _restore_note_references(
+            snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     branch_leaves = []
     inline_leaves = []
     slots = {}
-    note_windows = None
+    note_windows = {}
     if verify_notes:
-        if any("branch" in row for row in snapshot["noteReferences"]):
-            for row in snapshot["noteReferences"]:
-                if "branch" in row:
-                    channel, start = row["target"]
-                    slots[strips[channel][0], start] = [
-                        archive.tree(n) for n in decode(row["branch"]).iter("InlineNotes")
-                    ]
-            for lane in projected.findall("Arrangement/Lanes/Lanes"):
-                for clip in lane.findall("Clips/Clip"):
-                    leaves = _branch_leaves(clip)
-                    if len(leaves) > 1 and any(n.get("reference") for n in leaves):
-                        branch_leaves.extend(leaves)
-                        inline = [n for n in leaves if not n.get("reference")]
-                        require(all(_intact_inline_window(n) for n in inline), "unsupported", "LAYOUT_NOTE_REPLAY", path)
-                        inline_leaves.append((lane.get("track"), clip, inline))
+        # Locate only the restored trees, including direct clips. Unrelated plain clips
+        # and shared branches can keep their own independent playback policy.
+        to_beat, _ = archive.step_clock(projected)
+        for lane in projected.findall("Arrangement/Lanes/Lanes"):
+            track = lane.get("track")
+            for i, clip in enumerate(lane.findall("Clips/Clip")):
+                row = positions.pop((track, i), None)
+                if row is None:
+                    continue
+                leaves = _branch_leaves(clip)
+                require(leaves, "unsupported", "LAYOUT_NOTE_BRANCH", path)
+                branch_leaves.extend(leaves)
+                if row.get("splitWindows"):
+                    note_windows.update(branch_windows(leaves))
+                slots[track, row["target"][1]] = [
+                    archive.tree(n) for n in decode(row["branch"]).iter("InlineNotes")
+                ]
+                inline = [n for n in leaves if not n.get("reference")]
+                clock = to_beat if row["targetUnit"] == "seconds" else None
+                require(all(_intact_inline_window(n, clock if n is clip else None) for n in inline),
+                        "unsupported", "LAYOUT_NOTE_REPLAY", path)
+                inline_leaves.append((track, clip, inline))
+        require(not positions, "unsupported", "LAYOUT_NOTE_BRANCH", path)
         from ._score_daw import note_stops
-        modes = {row.get("splitWindows", False) for row in snapshot["noteReferences"] if "branch" in row}
-        require(len(modes) <= 1, "invalid", "LAYOUT_NOTE_BRANCH", path)
-        if True in modes:
-            note_windows = branch_windows(branch_leaves)
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
     spans = {} if branch_leaves else None

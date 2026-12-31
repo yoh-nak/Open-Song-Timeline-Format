@@ -1415,7 +1415,7 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_branched_note
 
 Check `mixedReferenceBranches` on DAWproject 1.0 import to OSTFP 1.2 or 2.0.
 Use the [shared note options](#linked-note-layout) and return the snapshot unchanged.
-Use plain beat-based `Notes` without attributes. For clip cursors see [child clip windows](#inline-note-windows). For a complete pass the snapshot stores an
+Use `Notes` with no attributes or only `timeUnit="beats"`. For clip cursors see [child clip windows](#inline-note-windows). For a complete pass the snapshot stores an
 `InlineNotes` visit index. It is never written into DAWproject XML.
 
 | mixed_branch_fixture | Expanded visits | Restored reference clips |
@@ -1496,6 +1496,35 @@ Rendering is excluded. The switch only affects captured beat-based reference bra
 
 Counts refer to the branch. Read `report.splitBranchNoteWindows.leaves` and `.clips` for the source and expanded totals.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_split_branch_note_windows Worker.test_split_branch_window_guards`.
+
+<a id="standalone-note-windows"></a>
+#### Independent clips · 単独クリップ · Clips independientes · 独立片段
+
+- 日本語　共有参照を使わないクリップのループを一回ずつ編集できます。再生位置を指定した単独クリップと、親にまとめた音符クリップが対象です。書き戻しには変換時のスナップショットをそのまま使います。末尾の無音を保ちたい場合は既定の設定を使ってください。
+- English · Edit individual passes of a local loop. Use a direct clip with playback cursors or nested note clips without references. Return the unchanged snapshot when exporting. Keep the default to retain silent tails.
+- Español · Edite cada vuelta de un clip local con posiciones de reproducción o de clips anidados sin referencias. Devuelva la instantánea sin cambios al exportar. La opción predeterminada conserva el silencio final.
+- 中文　可逐次编辑本地循环，适用于指定播放位置的独立片段或无引用的嵌套音符片段。导出时原样返回快照。若需保留尾部静音，请使用默认设置。
+
+Check for `splitInlineNoteWindows` in the DAWproject 1.0 → OSTFP 1.2 or 2.0 route options.
+Use the [separate passes example](#split-branch-windows) with the following options.
+
+```json
+{"profile":"production-daw-v1","ppq":960,"resolveClipTiming":true,"resolveNotes":true,"splitInlineNoteWindows":true}
+```
+
+For the C++20 demo use `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes --split-inline-note-windows`.
+Add `splitBranchNoteWindows` only to split shared branches too. Each selected category requires an eligible
+tree. Keep the original on `LAYOUT_NOTE_BRANCH`. Use beat notes with complete gates in the initial child
+window. Direct placements in seconds require explicit beat content. The unchanged `audioLayoutSnapshot`
+binds restoration to the imported package and is limited to 16,384 bytes.
+
+| standalone_note_fixture | Local leaves | Expanded local clips | Restored references |
+|---|---:|---:|---:|
+| window="bounded" | 1 | 1 | 0 |
+| window="loop" | 1 | 2 | 0 |
+| window="split", nested=True | 1 | 2 | 0 |
+
+Read `report.splitInlineNoteWindows.leaves` and `.clips`. Run `python sdk/python/tests/test_conversion_worker.py Worker.test_standalone_note_windows Worker.test_standalone_and_shared_windows`.
 
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围

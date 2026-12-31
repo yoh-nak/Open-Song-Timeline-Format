@@ -443,7 +443,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
         result["nestedLanes"] = nested_lanes
     if seconds_fades:
         result["secondsFades"] = seconds_fades
-    if nested or warp_loops or seconds_fades or direct or overrides:
+    if nested or warp_loops or seconds_fades or direct or overrides or branch_windows:
         result.update(nestedClips=nested, warpLoops=warp_loops)
         if resolve:
             def resolve_warp(clip, offset, length, path):

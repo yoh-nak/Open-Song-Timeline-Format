@@ -146,6 +146,34 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def standalone_note_fixture(*, nested=False, **options):
+    """Independent beat notes, optionally nested, with no shared reference."""
+    from fractions import Fraction
+    model = worker.archive_model.unpack(inline_window_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    outer = next(c for c in root.findall("Arrangement/Lanes/Lanes/Clips/Clip")
+                 if c.find(".//Clip[@name='Counter']") is not None)
+    group = next(g for g in root.iter("Clips") if outer in g)
+    siblings = next(g for g in outer.iter("Clips") if g.find("Clip[@name='Counter']") is not None)
+    siblings.remove(siblings.find("Clip[@reference]"))
+    if options.get("forward"):
+        siblings[0].find("Notes").set("timeUnit", "beats")
+    root.find(".//Notes[@id='sharedNotes']").attrib.pop("id")
+    if not nested:
+        leaf = siblings[0]
+        leaf.set("time", outer.get("time"))
+        if group.get("timeUnit") == "seconds":
+            leaf.set("contentTimeUnit", "beats")
+            if "duration" in leaf.attrib:
+                to_beat, clock = worker.archive_model.step_clock(root)
+                at = Fraction(leaf.get("time"))
+                span = clock(to_beat(at) + Fraction(leaf.get("duration"))) - at
+                leaf.set("duration", str(float(span)))
+        group[list(group).index(outer)] = leaf
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def inline_window_fixture(*, window="bounded", **options):
     """A local beat cursor inside a partial or repeating parent."""
     from fractions import Fraction
