@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionRoutedNoteTailMarkersV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "d768072fa73db1c0b579bc52ef4cb7002f56d238",
+    "localImportZipSha256": "6719174c85f7ff0fc025d9d29e56b9b5be1182e3acf61127de55df2d66dc693e",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add routedNoteTailMarkers on both DAWproject 1.0 production imports. Preserve multiple unnamed empty intervals on routed sources in document order, including generated padding. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 19 focused tests passed. Worker.test_routed_note_tail_markers covers 96 OSTFP 1.2/2.0 cases with both XSDs, marker positions and exact score/session bytes after reimport. Worker.test_routed_note_marker_guards covers conflicting, unordered and malformed metadata, generated padding mismatch, off-grid input and named clips. Eight legacy d768072f worker snapshots retained exact markers. 13 catalog tests passed.",
+      "examples/sdk/conversion-host/check_production_daw.py routed_markers_fixture with destination=seconds via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with 144 empty markers, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case."
+    ],
+    "limitations": "Three beat markers with time and duration only. Inline on a beat list or in a separate beat list after seconds. Named markers may cause LAYOUT_UNAVAILABLE. Off-grid input rejected with OFF_GRID. Requires split options and unchanged snapshot. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check named empty clips and routing without split options. Run python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_marker_guards Worker.test_routed_note_tail_markers."
+  },
   "conversionRoutedNoteTailTicksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b2e321717563c5a10716dbcaa2ed8249cdc3f29b",

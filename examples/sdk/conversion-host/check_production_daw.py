@@ -146,6 +146,19 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def routed_markers_fixture(**options):
+    """Multiple silent intervals, with the song end on this or another track."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(plain_destination_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track1']")
+    group = lane.findall("Clips")[-1]
+    group.insert(0, ET.Element("Clip", time="1.25", duration="0.5"))
+    group.append(ET.Element("Clip", time="6.5", duration="0.25"))
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def plain_destination_fixture(*, destination="siblings", depth=1, **options):
     """One or two local beat groups without automation, with incoming note visits."""
     from xml.etree import ElementTree as ET

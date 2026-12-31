@@ -1684,6 +1684,33 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="routed-markers"></a>
+
+**Multiple empty clips · routedNoteTailMarkers**
+
+Use `routed_markers_fixture(destination="seconds", group=True, seconds=True)`
+in `check_production_daw.py` with the [single marker settings](#routed-tail).
+Select `destination="single"` to test generated end padding instead.
+Require `routedNoteTailMarkers` before import and pass the unchanged
+`audioLayoutSnapshot` (16 KiB maximum) to the matching export worker.
+For multiple clips the worker stores `tailMarkers` in document order.
+The existing timing example applies because no notes are added.
+
+| Clip / クリップ / Clip / 片段 | Start tick / 開始 / Inicio / 开始 | Length / 長さ / Duración / 时长 |
+| --- | ---: | ---: |
+| 1 | 1200 | 480 |
+| 2 | 6720 | 960 |
+| 3 | 6240 | 240 |
+
+- EN · Keep list order even when start times differ. At 960 PPQ these three empty clips occupy a separate beat list after a seconds list. A named clip can cause `LAYOUT_UNAVAILABLE`. Off-grid starts can fail with `OFF_GRID`. Invalid positions fail with `LAYOUT_NOTE_POSITION`.
+- 日本語 · 開始時刻順に並べ替えず、元のリスト順で復元します。960 PPQの例では秒単位のリストの後に拍単位の空クリップ3個が続きます。名前付きは配置を復元できない旨を警告し、ティックに合わない開始位置は拒否します。
+- Español · Se conserva el orden original de los tres clips vacíos a 960 PPQ. La lista en pulsos sigue a la lista en segundos. Revise las advertencias si los clips tienen nombre.
+- 简体中文 · 在960 PPQ下按原顺序恢复三个空片段。拍单位列表位于秒单位列表之后。若空片段带有名称，请检查布局警告。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_markers Worker.test_routed_note_marker_guards
+```
+
 <a id="routed-tail"></a>
 
 **Empty clip on a routed source · routedNoteTailTicks**

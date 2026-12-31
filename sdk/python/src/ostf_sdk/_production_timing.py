@@ -595,6 +595,39 @@ def _destination_groups(lane, ppq):
     return layout
 
 
+def _marker_ticks(attrs, ppq):
+    if set(attrs) != {"time", "duration"}:
+        return None
+    times = [Fraction(attrs[k]) * ppq for k in ("time", "duration")]
+    ticks = [round(t) for t in times]
+    if ticks[0] < 0 or ticks[1] <= 0 or any(abs(t - n) > Fraction(1, 10**6) for t, n in zip(times, ticks)):
+        return None
+    return ticks
+
+
+def _capture_markers(lane, seconds, ppq):
+    lists = lane.findall("Clips")
+    if not any(not len(c) and not c.get("reference") for group in lists for c in group):
+        return []
+    # Seconds lists keep padding in a separate beat list immediately after them.
+    if seconds:
+        if (len(lists) != 2 or lists[1].attrib != {"timeUnit": "beats"}
+                or any(not len(c) and not c.get("reference") for c in lists[0])
+                or any(len(c) or c.get("reference") for c in lists[1])):
+            return None
+    elif len(lists) != 1:
+        return None
+    result = []
+    for i, clip in enumerate(lists[-1], len(lists[0]) if seconds else 0):
+        if len(clip) or clip.get("reference"):
+            continue
+        ticks = _marker_ticks(clip.attrib, ppq)
+        if ticks is None:
+            return None
+        result.append([i, *ticks])
+    return result
+
+
 def capture_note_references(root, *, standalone=False, split_shared=False, ppq=None):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
@@ -646,21 +679,9 @@ def capture_note_references(root, *, standalone=False, split_shared=False, ppq=N
         seconds = groups[0].get("timeUnit") == "seconds"
         originals = [c for c in groups[0] if len(c) or c.get("reference")]
         if standalone and ppq:
-            # Seconds lists place their empty marker in a following beat list.
-            lists = lane.findall("Clips")
-            candidates = []
-            if not seconds and len(lists) == 1 and len(groups[0]) == len(originals) + 1:
-                candidates = enumerate(groups[0])
-            elif (seconds and len(lists) == 2 and lists[0] is groups[0]
-                  and len(groups[0]) == len(originals) and len(lists[1]) == 1
-                  and lists[1].attrib == {"timeUnit": "beats"}):
-                candidates = [(len(originals), lists[1][0])]
-            for i, c in candidates:
-                if not len(c) and set(c.attrib) == {"time", "duration"}:
-                    times = [Fraction(c.get(k)) * ppq for k in ("time", "duration")]
-                    ticks = [round(t) for t in times]
-                    exact = all(abs(t - n) <= Fraction(1, 10**6) for t, n in zip(times, ticks))
-                    tail_indices[track] = (i, ticks if exact else None)
+            markers = _capture_markers(lane, seconds, ppq)
+            if markers != []:
+                tail_indices[track] = markers
         entries = [_note_placement(c, to_beat if seconds else None) for c in originals]
         for index, entry in enumerate(entries):
             placement = originals[index]
@@ -722,7 +743,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False, ppq=N
                                          if ref is None and leaf[0].get("id")}
             extra["sourceUses"] = {key: references[key] for key in owners[pos[2]]}
         if pos[0] in tail_indices and ("sourceLeaves" in extra or source_ids.intersection(bindings)):
-            extra["tailIndex"], extra["_tailTicks"] = tail_indices.pop(pos[0])
+            extra["_markers"] = tail_indices.pop(pos[0])
         rows.append((bindings, pos, None, leaves, extra))
     return rows
 
@@ -788,6 +809,14 @@ def _read_picks(slot, visits, lookup, used, require, path):
     return notes
 
 
+def _markers_fit(markers, padding, duration):
+    """Never discard generated padding or extend the projected song."""
+    end = max(start + length for _, start, length in markers)
+    if not padding:
+        return end < duration
+    return end <= duration and len(padding) == 1 and any(m[1:] == padding[0] for m in markers)
+
+
 def describe_note_references(rows, regular, report, warn, note_spans, projected, duration):
     if not rows:
         return
@@ -824,20 +853,20 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
                     or not count or not all(leaf in note_spans for leaf, _ in cursor)):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
-            if "tailIndex" in extra:
+            if "_markers" in extra:
                 if projected_groups is None:
                     projected_groups = _projected_clips(projected["project"], regular)
-                ticks = extra.pop("_tailTicks")
-                padding = [c for c in projected_groups[target][2] if not c[2]]
-                if not padding and ticks and ticks[0] >= 0 and ticks[1] > 0 and sum(ticks) < duration:
-                    # Another track now sets the song end. No padding will be
-                    # generated here, so carry the original silent interval.
-                    extra["tailTicks"] = ticks
-                elif (len(padding) != 1 or not ticks or any(
-                        abs(Fraction(padding[0][1][k]) * report["ppq"] - n) > Fraction(1, 10**6)
-                        for k, n in zip(("time", "duration"), ticks))):
-                    del extra["tailIndex"]
+                markers = extra.pop("_markers")
+                padding = [_marker_ticks(c[1], report["ppq"]) for c in projected_groups[target][2] if not c[2]]
+                if not markers or not _markers_fit(markers, padding, duration):
                     warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+                elif len(markers) == 1:
+                    # Retain the single-marker wire format for older consumers.
+                    extra["tailIndex"] = markers[0][0]
+                    if not padding:
+                        extra["tailTicks"] = markers[0][1:]
+                else:
+                    extra["tailMarkers"] = markers
             inline = [_inline_slot(leaf, note_spans, j, count) for leaf, ref in cursor if ref is None]
             if None in inline:
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
@@ -1009,7 +1038,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -1075,6 +1104,18 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
                 bind(binding[:2], binding[2], key)
             _rebind_note_groups(tree, tracks)
+            if "tailMarkers" in row:
+                markers = row["tailMarkers"]
+                require(isinstance(markers, list) and len(markers) >= 2 and channel not in tail_indices
+                        and "tailTicks" not in row and "tailIndex" not in row,
+                        "invalid", "LAYOUT_NOTE_POSITION", path)
+                previous = -1
+                for item in markers:
+                    require(isinstance(item, list) and len(item) == 3 and all(type(t) is int for t in item)
+                            and item[0] > previous and item[1] >= 0 and item[2] > 0 and sum(item[1:]) <= song_end,
+                            "invalid", "LAYOUT_NOTE_POSITION", path)
+                    previous = item[0]
+                tail_indices[channel] = markers
             if "tailTicks" in row:
                 ticks = row["tailTicks"]
                 require("tailIndex" in row and isinstance(ticks, list) and len(ticks) == 2
@@ -1084,7 +1125,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             if "tailIndex" in row:
                 require(type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
-                tail_indices[channel] = (row["tailIndex"], row.get("tailTicks"))
+                tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
             used = set()
             for leaf in leaves:
                 if leaf.get("reference"):
@@ -1187,18 +1228,21 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         group[:] = [c for c in group if c not in redundant]
         if key in tail_indices:
             markers = [c for c in group if not len(c) and c not in trees]
-            index, ticks = tail_indices[key]
-            if ticks is None:
-                # Older snapshots only reposition generated end padding.
+            entries = tail_indices[key]
+            if len(entries[0]) == 1:
+                # Legacy snapshots only reposition generated padding.
                 require(len(markers) == 1, "unsupported", "LAYOUT_NOTE_POSITION", path)
-                marker = markers[0]
-                group.remove(marker)
             else:
-                require(not markers, "unsupported", "LAYOUT_NOTE_POSITION", path)
-                marker = ET.Element("Clip", time=beat(ticks[0], ppq), duration=beat(ticks[1], ppq))
-            require(0 <= index <= len(group) and (clocks[key] == "beats" or index == len(group)),
-                    "unsupported", "LAYOUT_NOTE_POSITION", path)
-            group.insert(index, marker)
+                padding = [_marker_ticks(c.attrib, ppq) for c in markers]
+                require(_markers_fit(entries, padding, song_end), "unsupported", "LAYOUT_NOTE_POSITION", path)
+            for marker in markers:
+                group.remove(marker)
+            for index, *ticks in entries:
+                require(0 <= index <= len(group) and (clocks[key] == "beats" or index == len(group)),
+                        "unsupported", "LAYOUT_NOTE_POSITION", path)
+                marker = (ET.Element("Clip", time=beat(ticks[0], ppq), duration=beat(ticks[1], ppq))
+                          if ticks else markers[0])
+                group.insert(index, marker)
     _, seconds = archive.step_clock(root)
     for key, unit in clocks.items():
         if unit != "seconds":

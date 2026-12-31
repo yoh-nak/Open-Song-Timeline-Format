@@ -2107,6 +2107,87 @@ class Worker(unittest.TestCase):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
 
+    def test_routed_note_tail_markers(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("routedNoteTailMarkers")]
+        self.assertEqual(sorted((r["source"], r["target"]) for r in routes),
+                         [(worker.DAW, "ostfp@1.2.0"), (worker.DAW, "ostfp@2.0.0")])
+        opts = dict(profile="production-daw-v1")
+
+        def markers(z):
+            root = ET.fromstring(z.read("project.xml"))
+            lane = root.find("Arrangement/Lanes/Lanes[@track='track1']")
+            return [(g.get("timeUnit"), i, c.attrib) for g in lane.findall("Clips")
+                    for i, c in enumerate(g) if not len(c) and not c.get("reference")]
+
+        for fmt, dest, mode, sec, cross, repeat in product(
+                ("ostfp@1.2.0", "ostfp@2.0.0"), ("seconds", "single"), ("plain", "trim", "loop"),
+                (False, True), (False, True), (False, True)):
+            with self.subTest(fmt=fmt, dest=dest, mode=mode, sec=sec, cross=cross, repeat=repeat):
+                data = case.routed_markers_fixture(destination=dest, mode=mode, seconds=sec, group=sec,
+                                                   depth=1+sec, before=repeat, cross=cross,
+                                                   forward=repeat, parent_loop=repeat)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                           resolveNotes=True, resolveLaneAutomation=True, splitInlineNoteWindows=True,
+                           splitBranchNoteWindows=True))
+                h, pack = convert(req, data)
+                self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+                snap = h["report"]["audioLayoutSnapshot"]
+                row, = [r for r in snap["noteReferences"] if "tailMarkers" in r]
+                self.assertEqual([m[1:] for m in row["tailMarkers"]], [[1200, 480], [6720, 960], [6240, 240]])
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    self.assertEqual(markers(source), markers(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_routed_note_marker_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveLaneAutomation=True, resolveNotes=True,
+                   splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.routed_markers_fixture(destination="single")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = [r for r in snap["noteReferences"] if "tailMarkers" in r]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        a, b, c = row["tailMarkers"]
+        for bad in (None, [], [a], [a, a], [b, a], [a, [2, -1, 1]], [a, [2, 0, False]],
+                    [a, [2, 0, 0]], [a, [2, 7680, 1]], [a, [2, 1]]):
+            row["tailMarkers"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        for bad in ([a, c], [a, b, [100, 1, 1]]):
+            row["tailMarkers"] = bad
+            self.failure(back, pack, "unsupported", "LAYOUT_NOTE_POSITION")
+        row.update(tailMarkers=[a, b, c], tailIndex=1)
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        root.find("Arrangement/Lanes/Lanes/Clips/Clip").set("time", "1.2501")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(req, worker.archive_model.pack(model, worker.require)[0], "unsupported", "OFF_GRID")
+        root.find("Arrangement/Lanes/Lanes/Clips/Clip").attrib.update(time="1.25", name="Marker")
+        model["project"] = worker.archive_model.tree(root)
+        h, _ = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        self.assertIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+        self.assertFalse(any("tailMarkers" in r for r in h["report"]["audioLayoutSnapshot"]["noteReferences"]))
+
     def test_routed_note_tail_ticks(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
