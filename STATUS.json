@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedSharedNoteLanesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "77bbf763c4a3bca4be11adba6da35615be488815",
+    "localImportZipSha256": "9230c14a6a8b2ddd20b094463219343b17683ac120769edee323fcffcb2f00a3",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py support nestedSharedNoteLanes on both DAWproject 1.0 production import routes. Restore inherited beat lane groups inside clips with shared sources and cross-track references via the unchanged snapshot. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 260 tests passed in three partitions without skips. Worker.test_nested_shared_lanes checks 96 cases with both XSDs and exact score/session bytes. Worker.test_nested_lane_guards separately rerun with explicit import tracks and snapshot mutations. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py lane_source_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 48 cases, 468 clips and 804 notes at 960 PPQ matched track name, clip order, name, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities."
+    ],
+    "limitations": "No explicit child track bindings, empty groups or child seconds in this layout. Studio fbc263ee pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Resolve explicit child track bindings across routed note groups with independent per-track positions. Run python sdk/python/tests/test_conversion_worker.py Worker.test_nested_shared_lanes Worker.test_nested_lane_guards."
+  },
   "conversionNestedSharedNoteSourcesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "54191241780a19f01db8f21d3a89588b755b339e",

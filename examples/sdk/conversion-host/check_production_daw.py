@@ -146,6 +146,22 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def lane_source_fixture(**options):
+    """Place siblings in separate beat lanes under a shared parent window."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(nested_source_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    for clip in root.findall(".//Clip[Clips]"):
+        group = clip[0]
+        clip.remove(group)
+        lanes = ET.SubElement(clip, "Lanes", timeUnit="beats")
+        for child in group:
+            lane = ET.SubElement(lanes, "Lanes")
+            ET.SubElement(lane, "Clips", timeUnit="beats").append(child)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def nested_source_fixture(*, depth=1, pair=False, parent_loop=False, siblings=False, **options):
     """Put one or two separately referenced note groups inside beat containers."""
     from copy import deepcopy

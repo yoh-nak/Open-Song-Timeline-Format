@@ -392,13 +392,24 @@ def _branch_leaves(clip, *, slots=False, source=False):
         if (not slots and notes.tag == "Notes" and len(notes) and not set(notes.attrib) - allowed_notes
                 and notes.get("timeUnit", "beats") == "beats"):
             return [clip]
-    if (len(clip) != 1 or clip[0].tag != "Clips" or set(clip.attrib) - allowed
-            or "playStop" in clip.attrib or set(clip[0].attrib) - {"timeUnit"}
-            or clip[0].get("timeUnit", "beats") != "beats"):
+    if len(clip) != 1 or set(clip.attrib) - allowed or "playStop" in clip.attrib:
         return []
+    return _container_leaves(clip[0], slots=slots, source=source)
+
+
+def _note_container(clip):
+    return len(clip) == 1 and clip[0].tag in ("Clips", "Lanes")
+
+
+def _container_leaves(group, *, slots, source):
+    # Follow the expander's document order. Routed groups need separate track bindings.
+    if (group.tag not in ("Clips", "Lanes") or set(group.attrib) - {"timeUnit"}
+            or group.get("timeUnit", "beats") != "beats"):
+        return []
+    visit = _branch_leaves if group.tag == "Clips" else _container_leaves
     leaves = []
-    for child in clip[0]:
-        branch = _branch_leaves(child, slots=slots, source=source)
+    for child in group:
+        branch = visit(child, slots=slots, source=source)
         if not branch:
             return []
         leaves.extend(branch)
@@ -448,7 +459,7 @@ def branch_windows(leaves):
 
 def _standalone(clip, leaves):
     return (bool(leaves) and not any(n.get("reference") for n in leaves)
-            and (clip.find("Clips") is not None or bool(_CURSORS.intersection(clip.attrib))))
+            and (_note_container(clip) or bool(_CURSORS.intersection(clip.attrib))))
 
 
 def capture_note_references(root, *, standalone=False, split_shared=False):
@@ -462,7 +473,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
     tail_indices = {}
     if standalone or split_shared:
         for clip in root.findall("Arrangement/Lanes/Lanes/Clips/Clip"):
-            if "loopStart" not in clip.attrib and clip.find("Clips") is None:
+            if "loopStart" not in clip.attrib and not _note_container(clip):
                 continue
             ids = {n.get("id") for n in clip.iter("Notes") if n.get("id")}
             # Mixed source/reference trees also need the branch splitting option.
@@ -778,7 +789,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             if "sourceId" in row:
                 tree[0].set("id", row["sourceId"])
             if "sourceLeaves" in row:
-                require(tree.find("Clips") is not None and row.get("splitWindows") is True,
+                require(_note_container(tree) and row.get("splitWindows") is True,
                         "unsupported", "LAYOUT_NOTE_BRANCH", path)
                 for identifier, index in row["sourceLeaves"].items():
                     require(type(index) is int and 0 <= index < len(leaves)

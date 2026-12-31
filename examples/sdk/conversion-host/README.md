@@ -1577,6 +1577,26 @@ The worker checks all placements against their expanded playback before returnin
 On `LAYOUT_NOTE_BRANCH` or `LAYOUT_NOTE_CONFLICT`, retain the original.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_note_loop_sources Worker.test_shared_note_loop_guards`.
 
+<a id="nested-shared-lanes"></a>
+#### Beat lanes inside clips · クリップ内のレーン · Carriles dentro de clips · 片段内的轨道容器
+
+- 日本語　同じ親の別レーンにある音符群を他のトラックから参照しても、元のレーン順と参照先を復元します。子は親のトラックを継承し、拍単位で配置してください。子のトラック指定には未対応です。
+- English · Separate beat lanes keep their order and shared note IDs even when referenced from another track. Children must inherit the track. Explicit child track assignments are unsupported.
+- Español · Los carriles en pulsos conservan su orden y los identificadores de notas aunque otra pista los use. Las pistas se heredan. No se admiten asignaciones explícitas en los hijos.
+- 中文　按拍排列的子容器可保留顺序与共享音符标识，其他音轨也可引用。子容器必须继承父音轨，不支持显式指定音轨。
+
+Check `nestedSharedNoteLanes` on the DAWproject 1.0 production import route before using
+the [nested source options](#nested-shared-sources). Each `Clip` may contain one nonempty
+`Lanes` grouping nonempty `Lanes` or `Clips`. The groups allow only optional `timeUnit="beats"`.
+The outer placement may use seconds with beat content. If preview rejects the layout
+(`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
+Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_shared_lanes Worker.test_nested_lane_guards`.
+The [fixture](check_production_daw.py) `lane_source_fixture(pair=True, cross=True)` places two
+sources in separate lanes. The test compares lane order, references and reimported score and
+session bytes across 96 combinations with OSTFP 1.2 and 2.0.
+
 <a id="nested-shared-sources"></a>
 #### Nested shared sources · 親クリップ内の共有元 · Fuentes compartidas anidadas · 嵌套共享源
 

@@ -1677,6 +1677,12 @@ class Worker(unittest.TestCase):
                         self.assertEqual(before.read(name), after.read(name))
 
     def test_nested_shared_sources(self):
+        self.check_nested_shared_sources(False)
+
+    def test_nested_shared_lanes(self):
+        self.check_nested_shared_sources(True)
+
+    def check_nested_shared_sources(self, lanes):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1686,8 +1692,9 @@ class Worker(unittest.TestCase):
                 ("ostfp@1.2.0", "ostfp@2.0.0"), ("plain", "trim", "loop"),
                 (False, True), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, mode=mode, seconds=seconds, cross=cross, pair=pair, repeat=repeat):
-                data = case.nested_source_fixture(mode=mode, seconds=seconds, cross=cross, forward=repeat,
-                                                  depth=2 if seconds else 1, pair=pair, parent_loop=repeat)
+                fixture = case.lane_source_fixture if lanes else case.nested_source_fixture
+                data = fixture(mode=mode, seconds=seconds, cross=cross, forward=repeat,
+                               depth=2 if seconds else 1, pair=pair, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
                 h, pack = convert(req, data)
@@ -1706,7 +1713,7 @@ class Worker(unittest.TestCase):
                                        worker.archive_model.tree(c))
                                       for lane in root.findall("Arrangement/Lanes/Lanes")
                                       for group in lane.findall("Clips") for i, c in enumerate(group)
-                                      if c.get("reference") or c.find("Clips") is not None)
+                                      if c.get("reference") or c.find("Clips") is not None or c.find("Lanes") is not None)
                     self.assertEqual(layout(source), layout(output))
                     if os.getenv("OSTF_DAWPROJECT_XSD"):
                         from lxml import etree
@@ -1769,6 +1776,37 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_nested_lane_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.lane_source_fixture(pair=True, cross=True)
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        owner, = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
+        lanes = owner["branch"][2][0][2]
+        for key, value in (("track", "other"), ("timeUnit", "seconds"), ("id", "extra")):
+            lanes[0][1][key] = value
+            self.failure(back, pack, "unsupported", "LAYOUT_NOTE_BRANCH")
+            del lanes[0][1][key]
+        lanes.append(["Lanes", {}, []])
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_BRANCH")
+        lanes.pop()
+        lanes.reverse()
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        for lane in root.findall("Arrangement/Lanes/Lanes"):
+            root.find(".//Clip/Lanes/Lanes").set("track", lane.get("track"))
+            model["project"] = worker.archive_model.tree(root)
+            self.failure(req, worker.archive_model.pack(model, worker.require)[0],
+                         "unsupported", "LAYOUT_NOTE_BRANCH")
 
     def test_nested_source_guards(self):
         import sys
