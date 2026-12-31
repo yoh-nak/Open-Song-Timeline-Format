@@ -1599,15 +1599,24 @@ the four local clips on the destination. With `fully=True`, all six precede thos
 Check `routedArrangementOrder` and `fullyRoutedNoteWindows` on the import route.
 Older snapshots without `arrangementOrder` still replay local clips first.
 
-The opaque snapshot records destination ranges and lane order. A parent without a local
-visit uses a gap before clip index `j`, encoded as `-1-j` in the target and source bindings.
-For example, `-1` inserts before the first local clip. The snapshot cannot supply note events.
-The 16 KiB limit still applies. Keep the original if two such parents occupy the same gap,
-if audio is targeted or if the range or replay checks fail. The playback window diagram
-still applies because the gate times do not change.
+Check `adjacentRoutedNoteWindows` before using `adjacent_routed_fixture(cross=True)`.
 
-Run `python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_windows Worker.test_fully_routed_note_windows Worker.test_routed_note_guards`
-for 192 cases and malformed snapshot checks.
+- 日本語　すべての音符を別トラックに送る親クリップが連続しても、元の順番と参照先を復元します。スナップショットは変更せずに渡してください。
+- English · Consecutive parents routing all notes to another track retain order and references. Return the snapshot unchanged.
+- Español · Los clips padre consecutivos que envían todas sus notas a otra pista conservan el orden y las referencias. Devuelva la instantánea sin cambios.
+- 中文　连续的父片段将全部音符发送到另一音轨时保留顺序和引用。请原样传回快照。
+
+The opaque snapshot records destination ranges and lane order. For a fully routed parent
+before local clip index `j`, the binding is `-1-j-gapOffset`. The optional `gapOffset`
+counts earlier fully routed parents on that strip. Two parents before the first clip
+use targets `-1` and `-2` and offsets zero (omitted) and one. Earlier snapshots with
+only distinct gaps still decode without offsets. The snapshot cannot supply note events.
+The 16 KiB limit still applies. Keep the original on audio targets, invalid positions
+(`LAYOUT_NOTE_POSITION`) or failed replay. The playback window diagram still applies
+because the gate times do not change.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_windows Worker.test_fully_routed_note_windows Worker.test_adjacent_routed_note_windows Worker.test_routed_note_guards`
+for 288 cases plus three consecutive parents and malformed snapshot checks.
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

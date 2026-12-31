@@ -146,6 +146,22 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def adjacent_routed_fixture(**options):
+    """Two independent routed parents before the same local clip or end marker."""
+    from copy import deepcopy
+    model = worker.archive_model.unpack(routed_note_fixture(fully=True, **options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = next(g for g in root.findall("Arrangement/Lanes/Lanes/Clips") if g.find("Clip/Lanes") is not None)
+    first = group.find("Clip[Lanes]")
+    second = deepcopy(first)
+    for parent, remove in ((first, 1), (second, 0)):
+        siblings = next(l for l in parent.iter("Lanes") if len(l.findall("Lanes")) == 2)
+        del siblings[remove]
+    group.insert(list(group).index(first) + 1, second)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def routed_note_fixture(*, group=False, fully=False, **options):
     """Route one of two shared sources to a second populated note track."""
     model = worker.archive_model.unpack(lane_source_fixture(pair=True, **options), worker.require)

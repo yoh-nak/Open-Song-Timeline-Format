@@ -1691,7 +1691,10 @@ class Worker(unittest.TestCase):
     def test_fully_routed_note_windows(self):
         self.check_nested_shared_sources(True, routed=True, fully=True)
 
-    def check_nested_shared_sources(self, lanes, explicit=False, routed=False, fully=False):
+    def test_adjacent_routed_note_windows(self):
+        self.check_nested_shared_sources(True, routed=True, fully=True, adjacent=True)
+
+    def check_nested_shared_sources(self, lanes, explicit=False, routed=False, fully=False, adjacent=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1704,8 +1707,10 @@ class Worker(unittest.TestCase):
                 fixture = case.lane_source_fixture if lanes else case.nested_source_fixture
                 kwargs = {"explicit": explicit} if lanes else {}
                 if routed:
-                    fixture = case.routed_note_fixture
-                    kwargs = {"group": pair, "fully": fully}
+                    fixture = case.adjacent_routed_fixture if adjacent else case.routed_note_fixture
+                    kwargs = {"group": pair}
+                    if not adjacent:
+                        kwargs["fully"] = fully
                     pair = True
                 else:
                     kwargs["pair"] = pair
@@ -1715,19 +1720,23 @@ class Worker(unittest.TestCase):
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
-                owner, = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
+                owners = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
                 expected = {"sharedNotes": 0, "otherNotes": 1} if pair else {"sharedNotes": 0}
-                self.assertEqual(owner["sourceLeaves"], expected)
-                self.assertEqual(owner["visits"], len(expected) * (4 if repeat else 3))
-                if routed:
-                    offset = (8 if mode == "loop" else 4) if cross and repeat else 0
-                    size = (4 if repeat else 3) * (2 if fully else 1)
-                    self.assertEqual(owner["routes"], [["strip2", offset, size]])
-                    self.assertIs(owner["arrangementOrder"], True)
-                    self.assertEqual(owner["target"][1] < 0, fully)
-                    self.assertNotIn("local and routed note clip order in the intermediate score",
-                                     h["report"]["notPreserved"])
-                    self.assertEqual(owner["routeOrder"], [1, 0] if cross and repeat else [0, 1])
+                sources = [{"sharedNotes": 0}, {"otherNotes": 0}] if adjacent else [expected]
+                self.assertEqual([r["sourceLeaves"] for r in owners], sources)
+                offset = (8 if mode == "loop" else 4) if cross and repeat else 0
+                for index, owner in enumerate(owners):
+                    self.assertEqual(owner["visits"], len(sources[index]) * (4 if repeat else 3))
+                    if routed:
+                        size = owner["visits"] if fully else (4 if repeat else 3)
+                        self.assertEqual(owner["routes"], [["strip2", offset, size]])
+                        offset += size
+                        self.assertIs(owner["arrangementOrder"], True)
+                        self.assertEqual(owner["target"][1] < 0, fully)
+                        self.assertEqual(owner.get("gapOffset", 0), index)
+                        self.assertNotIn("local and routed note clip order in the intermediate score",
+                                         h["report"]["notPreserved"])
+                        self.assertEqual(owner["routeOrder"], [1, 0] if cross and repeat else [0, 1])
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], len(expected))
@@ -1898,16 +1907,42 @@ class Worker(unittest.TestCase):
         row["target"][1] = -1
         del row["arrangementOrder"]
         self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
-        # Two consecutive parents would compete for the same insertion gap.
         from copy import deepcopy
+        model = worker.archive_model.unpack(case.adjacent_routed_fixture(), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
         group = root.find("Arrangement/Lanes/Lanes/Clips")
-        second = deepcopy(group[0])
-        del second[0][0]
-        del parent[1]
-        group.insert(1, second)
+        third = deepcopy(group[1])
+        third.find(".//Notes").set("id", "thirdNotes")
+        third.find(".//Note").set("key", "72")
+        ref = deepcopy(group.find("Clip[@reference='otherNotes']"))
+        ref.set("reference", "thirdNotes")
+        group.insert(2, third)
+        group.append(ref)
         model["project"] = worker.archive_model.tree(root)
-        self.failure(req, worker.archive_model.pack(model, worker.require)[0],
-                     "unsupported", "LAYOUT_NOTE_BRANCH")
+        h, three = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        snap = h["report"]["audioLayoutSnapshot"]
+        back["options"]["audioLayoutSnapshot"] = snap
+        rows = [r for r in snap["noteReferences"] if "routes" in r]
+        self.assertEqual([r.get("gapOffset", 0) for r in rows], [0, 1, 2])
+        _, out = convert(back, three)
+        with ZipFile(BytesIO(out)) as z:
+            parents = ET.fromstring(z.read("project.xml")).findall("Arrangement/Lanes/Lanes/Clips/Clip[Lanes]")
+            self.assertEqual([c.find(".//Notes").get("id") for c in parents],
+                             ["sharedNotes", "otherNotes", "thirdNotes"])
+        rows[2]["gapOffset"] = 1
+        self.failure(back, three, "invalid", "LAYOUT_NOTE_POSITION")
+
+        h, adjacent = convert(req, case.adjacent_routed_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        back["options"]["audioLayoutSnapshot"] = snap
+        first, second = [r for r in snap["noteReferences"] if "routes" in r]
+        self.assertEqual([first["target"], second["target"]], [["strip1", -1], ["strip1", -2]])
+        for invalid in (True, "1", 0, -1, 2):
+            second["gapOffset"] = invalid
+            self.failure(back, adjacent, "invalid", "LAYOUT_NOTE_POSITION")
+        second["gapOffset"] = 1
+        second["target"][1] = -1
+        self.failure(back, adjacent, "invalid", "LAYOUT_NOTE_POSITION")
         h, pack = convert(req, data)
         snap = h["report"]["audioLayoutSnapshot"]
         back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))

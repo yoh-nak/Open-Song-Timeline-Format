@@ -640,18 +640,19 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
     projected_groups = None
     uses = Counter()
     loop_sources = {placement for _, (_, _, placement), _, _, extra in rows if "sourceUses" in extra}
-    # A fully routed parent has no local note clip to bind to. A negative
-    # position encodes the gap before local index j, never a Python index.
+    # Count earlier fully routed parents on the same track as extra positions.
+    # This keeps every source binding distinct even when no local notes intervene.
     gaps = {}
-    for _, (track, _, clip), _, _, _ in rows:
+    preceding = Counter()
+    for _, (track, _, clip), _, _, extra in rows:
         routes = note_spans.get((clip, "routes"))
         if routes:
             start, count = note_spans[clip]
             if count == sum(n for _, _, n in routes):
-                gaps[clip] = -1 - start
-    if len({(track, gaps[c]) for _, (track, _, c), _, _, _ in rows if c in gaps}) != len(gaps):
-        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
-        return
+                if preceding[track]:
+                    extra["gapOffset"] = preceding[track]
+                gaps[clip] = -1 - start - preceding[track]
+                preceding[track] += 1
     for origin, (target, j, placement), key, cursor, extra in rows:
         j, count = note_spans.get(placement, (j, 1))
         if key is None:
@@ -739,15 +740,28 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             clips[key] = [c for c in lanes[track].findall("Clips/Clip") if c.find("Notes") is not None]
 
     anchors = {}
+    offsets = {}
     for row in rows:
         if not isinstance(row, dict) or not row.get("routes") or row.get("arrangementOrder") is not True:
             continue
         pos = row.get("target")
         if isinstance(pos, list) and len(pos) == 2 and type(pos[1]) is int and pos[1] < 0:
             channel, index = pos
-            require(isinstance(channel, str) and channel in clips and -1-index <= len(clips[channel])
-                    and (channel, index) not in anchors, "invalid", "LAYOUT_NOTE_POSITION", path)
+            offset = row.get("gapOffset", 0)
+            require(isinstance(channel, str) and channel in clips and type(offset) is int
+                    and ("gapOffset" not in row or offset > 0)
+                    and 0 <= -1-index-offset <= len(clips[channel]) and (channel, index) not in anchors,
+                    "invalid", "LAYOUT_NOTE_POSITION", path)
             anchors[channel, index] = ET.Element("Clip")
+            offsets[channel, index] = offset
+
+    # Earlier snapshots used only distinct gaps and omitted offsets throughout.
+    numbered = {channel for (channel, _), offset in offsets.items() if offset}
+    preceding = Counter()
+    for channel, index in sorted(anchors, reverse=True):
+        if channel in numbered:
+            require(offsets[channel, index] == preceding[channel], "invalid", "LAYOUT_NOTE_POSITION", path)
+            preceding[channel] += 1
 
     def lookup(pos):
         if (isinstance(pos, list) and len(pos) == 2 and isinstance(pos[0], str)
@@ -794,7 +808,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -824,9 +838,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                         "invalid", "LAYOUT_NOTE_POSITION", path)
             if start < 0:
                 require(local == 0, "invalid", "LAYOUT_NOTE_POSITION", path)
-                start = -1 - start
+                start = -1 - start - offsets[channel, start]
             else:
-                require(0 < local <= len(clips[channel]) - start, "invalid", "LAYOUT_NOTE_POSITION", path)
+                require("gapOffset" not in row and 0 < local <= len(clips[channel]) - start, "invalid", "LAYOUT_NOTE_POSITION", path)
             visits = clips[channel][start:start + local]
             for dest, offset, size in routes:
                 visits.extend(clips[dest][offset:offset + size])
@@ -941,7 +955,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     for (channel, index), anchor in sorted(anchors.items()):
         group = lanes[strips[channel][0]].find("Clips")
         require(group is not None and anchor in trees, "unsupported", "LAYOUT_NOTE_POSITION", path)
-        group.insert(-1 - index, anchor)
+        group.insert(-1 - index - offsets[channel, index], anchor)
     # Preserve the entire expanded signature, then collapse only the recorded visits.
     redundant = consumed.difference(destinations)
     for key in clocks:
@@ -1226,7 +1240,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 require(all(_intact_inline_window(n, clock if n is clip else None,
                                                   split=row.get("splitWindows", False)) for n in inline),
                         "unsupported", "LAYOUT_NOTE_REPLAY", path)
-                inline_leaves.append((row["target"][1], clip, inline, routes))
+                inline_leaves.append((row["target"][1] + row.get("gapOffset", 0), clip, inline, routes))
         require(not positions, "unsupported", "LAYOUT_NOTE_BRANCH", path)
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.

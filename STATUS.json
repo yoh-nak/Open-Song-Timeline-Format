@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionAdjacentRoutedNoteWindowsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "a331eafb9cc3e5321bf6448d81ad8c900b77345e",
+    "localImportZipSha256": "1186ce23d5d7ec3a387a3239516a1e8dea43a4819b4be64b05471e5a34070885",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add adjacentRoutedNoteWindows to DAWproject 1.0 production import to OSTFP 1.2/2.0. Restore fully routed parents sharing an insertion gap using validated per-strip offsets. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 266 tests passed in three partitions without skips. Worker.test_adjacent_routed_note_windows checks 96 cases with both XSDs and exact score/session bytes after reimport. Worker.test_routed_note_guards separately rerun for three consecutive parents and duplicate offsets. Both import capabilities and 13 catalog checks passed. Four snapshots from a331eafb test ZIP 6eefee09f557a24e86663575864568419ea4e6bb4e362be44e8b17ca81bb48f0 restored two references each.",
+      "examples/sdk/conversion-host/check_production_daw.py adjacent_routed_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with consecutive parents, 592 clips and 1040 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations."
+    ],
+    "limitations": "Tested one additional populated note track and groups of two and three parents. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Compare routing across several destinations including originally empty tracks. Run python sdk/python/tests/test_conversion_worker.py Worker.test_adjacent_routed_note_windows Worker.test_routed_note_guards."
+  },
   "conversionRoutedArrangementOrderV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "b546252e70475a2a134eabcdfbeebc4cfe62755f",
