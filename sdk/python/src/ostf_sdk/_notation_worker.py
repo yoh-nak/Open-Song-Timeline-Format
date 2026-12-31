@@ -34,11 +34,48 @@ def routes():
             for src, dst in PAIRS]
 
 
-def _adopted(data, score, choice, require, original):
-    """Select only a host-confirmed written part. Never infer a staff from performance notes."""
+def _written_sources(data, score, require):
+    """Share the checked multipart projection with the export path."""
     from ._musicxml_parts import _split_scores
     from ._musicxml_tempos import split_steps
 
+    bindings = _plain_score(score, require)
+    if bindings:
+        data = json.dumps(score, separators=(",", ":")).encode()
+    base, steps, marks = split_steps(data)
+    return _split_scores(base), bindings, steps or any(marks)
+
+
+def _part_catalog(data, require):
+    from ._core_references import _inspect_notation
+
+    checked = parse_json(data)
+    score = json.loads(data)
+    require(score["format"] == "OSTF" and score["version"] == "6.0.0", "invalid", "BINDING", "/version")
+    require(isinstance(score.get("notation"), dict), "unsupported", "WRITTEN_PART_REQUIRED", "/notation")
+    parts = score["notation"]["parts"]
+    require(isinstance(parts, list) and 1 <= len(parts) <= 8, "unsupported", "PART_COUNT", "/notation/parts")
+    _inspect_notation(checked)
+    sources = [data] if len(parts) == 1 else _written_sources(data, score, require)[0]
+    result, seen, bound = [], set(), set()
+    for index, (part, source) in enumerate(zip(parts, sources, strict=True)):
+        path = f"/notation/parts/{index}"
+        key = part["id"]
+        require(isinstance(key, str) and key.strip() and len(key) <= 256 and key not in seen,
+                "invalid", "PART_SELECTION", path + "/id")
+        seen.add(key)
+        prefix = "" if len(parts) == 1 else f"p{index + 1}:"
+        ids = [t["id"] for t in json.loads(source)["tracks"]]
+        require(ids and all(isinstance(i, str) and i for i in ids), "invalid", "PART_TRACKS", path)
+        ids = [prefix + i for i in ids]
+        require(len(set(ids)) == len(ids) and bound.isdisjoint(ids), "invalid", "PART_TRACKS", path)
+        bound.update(ids)
+        result.append(dict(partId=key, trackIds=ids))
+    return result
+
+
+def _adopted(data, score, choice, require, original):
+    """Select only a host-confirmed written part. Never infer a staff from performance notes."""
     path = "/options/adoptedPart"
     require(isinstance(choice, dict) and set(choice) - {"tablature"} == {"scoreSha256", "revision", "partId", "trackIds"},
             "invalid", "ADOPTED_PART", path)
@@ -62,13 +99,10 @@ def _adopted(data, score, choice, require, original):
     else:
         # Only the checked multipart profile defines these prefixes. Display
         # names and track ordinals alone are not a binding.
-        bindings = _plain_score(score, require)
-        if bindings:
-            data = json.dumps(score, separators=(",", ":")).encode()
-        base, steps, marks = split_steps(data)
-        selected = _split_scores(base)[index]
+        sources, bindings, restore_timeline = _written_sources(data, score, require)
+        selected = sources[index]
         prefix = f"p{index+1}:"
-        if steps or any(marks):
+        if restore_timeline:
             local = json.loads(selected)
             local["timeline"] = score["timeline"]
             local["harmony"] = score["harmony"]

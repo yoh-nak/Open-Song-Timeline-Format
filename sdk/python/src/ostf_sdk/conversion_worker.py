@@ -56,6 +56,7 @@ def available(suffix):
         return False
 
 
+_PART_SOURCES = (CORE, notation_project.OLD, notation_project.CURRENT)
 _JSON_FIELDS = {
     midi.NOTES: {"version", "ppq", "notes"},
     midi.MODEL: {"version", "ppq", "format", "tracks"},
@@ -94,6 +95,7 @@ def capabilities(large=False):
     binding = json.loads(describe_capabilities())["implementation"]
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 identifyJson=dict(sources=list(_JSON_FIELDS), maxInputBytes=LIMIT, envelopeOnly=True),
+                notationParts=dict(sources=list(_PART_SOURCES), maxInputBytes=LIMIT, maxParts=8),
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
                 routes=score_daw.routes() +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
@@ -484,7 +486,7 @@ def receive(stream, large=False):
             "unsupported", "PROTOCOL", "/v")
     if large:
         maximum = media.limits(req.get("source"), req.get("target"))[0] if req.get("op") in ("preview", "acceptLoss") else 0
-        if req.get("op") == "identifyJson":
+        if req.get("op") in ("identifyJson", "notationParts"):
             maximum = LIMIT
         require(length <= maximum, "limit", "FRAME", "/")
     data = stream.read(length)
@@ -503,6 +505,18 @@ def send(stream, status, meta, data=b"", budget=LIMIT):
 
 def transaction(reader, writer, large=False):
     req, source = receive(reader, large)
+    if req.get("op") == "notationParts":
+        require(set(req) == {"op", "v", "source"}, "invalid", "UNEXPECTED_INPUT", "/")
+        src = req["source"]
+        require(src in _PART_SOURCES, "unsupported", "ROUTE", "/source")
+        original = source if src == CORE else package.extract(source, src, require, package.LIMITS)[0]
+        current = original
+        if src == notation_project.OLD:
+            current = notation_project.project_fields(json.loads(original), False, require)
+        parts = notation._part_catalog(current, require)
+        send(writer, "ok", dict(source=src, sourceSha256=sha256(source).hexdigest(),
+                                scoreSha256=sha256(original).hexdigest(), parts=parts))
+        return
     if req.get("op") == "identifyJson":
         require(set(req) == {"op", "v"}, "invalid", "UNEXPECTED_INPUT", "/")
         send(writer, "ok", _identify_json(source))
@@ -524,6 +538,8 @@ def transaction(reader, writer, large=False):
             result["formatKinds"] = kinds
             visible = {r["source"] for r in result["routes"]}
             result["identifyJson"]["sources"] = [s for s in _JSON_FIELDS if s in visible]
+            written = {r["source"] for r in result["routes"] if "adoptedPart" in r.get("options", [])}
+            result["notationParts"]["sources"] = [s for s in _PART_SOURCES if s in written]
         send(writer, "ok", result)
         return
     require(req.get("op") == "preview", "unsupported", "OPERATION", "/op")

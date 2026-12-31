@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationPartsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "cd929468cfd5e6c6572132b4a8578a8de6e6fa6b",
+    "localImportZipSha256": "9097233c1e194647bbb6d82892a0a0342a56d17912565d5f77a7bab392c2e1d4",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/conversion_worker.py adds protocol 1 notationParts for Core 6.0 and OSTFP 1.2/2.0. _notation_worker.py shares the written part splitter with adoptedPart exports. No release.",
+    "checks": [
+      "Windows x64, sdk/python/tests/test_conversion_worker.py 13 focused tests passed. examples/sdk/conversion-host/check_adopted_part.py and README example checked. ReportLab 4.4.10. Catalog 13 tests passed.",
+      "Temporary adapted Studio fbc263ee Python host with JSON identification, additional fixtures, SoundFile and LibreSVIP. 103/103 routes saved. Separate notationParts requests bound p2:part and p2:melody on Core 6 and OSTFP 1.2/2.0 to the exact original score digest. MusicXML 4.0, MXL and PDF matched standalone output bytes in all nine cases. Editor revision edit-8 was supplied by the test. No Studio source changes."
+    ],
+    "limitations": "Up to 8 written parts and 4 MiB even in large mode. Discovery does not adopt notation, validate the target or regenerate a missing staff. Studio fbc263ee remains unchanged, including native MainComponent.cpp:5778-5795. No GUI or macOS verification. PDF recognition excluded.",
+    "next": "Have consuming hosts compare the IDs and revision against live editor adoption before preview and acceptance. Verify native GUI dispatch and macOS. SDK command: python sdk/python/tests/test_conversion_worker.py Worker.test_notation_parts Worker.test_notation_parts_guards Worker.test_adopted_part."
+  },
   "conversionJsonIdentificationV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "0c30316db923812bb9dd0a13571c22dda2ab736c",

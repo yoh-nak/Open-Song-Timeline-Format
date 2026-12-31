@@ -28,6 +28,22 @@ def choice(raw):
                 scoreSha256=sha256(raw).hexdigest())
 
 
+def inspect_parts(fmt, data):
+    """Ask for written bindings without previewing or adopting a part."""
+    from io import BytesIO
+    import struct
+    header = json.dumps(dict(v=1, op="notationParts", source=fmt)).encode()
+    request = struct.pack(">II", len(header), len(data)) + header + data
+    out = BytesIO()
+    worker.serve(BytesIO(request), out)
+    out.seek(0)
+    status, length, size = struct.unpack(">III", out.read(12))
+    result = json.loads(out.read(length))
+    assert status == size == 0 and not out.read() and result["status"] == "ok"
+    assert result["sourceSha256"] == sha256(data).hexdigest()
+    return result
+
+
 def check():
     source, selected = fixture()
     targets = ["musicxml@4.0", "mxl@4.0"]
@@ -38,6 +54,13 @@ def check():
     _, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0"), source)
     _, old = worker.prepare(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
     _, embedded = worker.prepare(dict(source="ostfp@1.2.0", target="ostf@5.2.0"), old)
+    for fmt, data, original in [(worker.CORE, source, source), ("ostfp@2.0.0", package, source),
+                                ("ostfp@1.2.0", old, embedded)]:
+        info = inspect_parts(fmt, data)
+        assert info["parts"] == [dict(partId=f"p{i}:part", trackIds=[f"p{i}:melody"]) for i in (1, 2)]
+        # The editor, not the ordering of the catalog, supplies this adoption.
+        part, = [p for p in info["parts"] if p["partId"] == "p2:part"]
+        assert dict(part, revision="edit-8", scoreSha256=info["scoreSha256"]) == choice(original)
     for target in targets:
         _, expected = worker.prepare(dict(source=worker.CORE, target=target), selected)
         for fmt, data in [(worker.CORE, source), ("ostfp@2.0.0", package)]:

@@ -8020,6 +8020,53 @@ class Worker(unittest.TestCase):
         data = json.dumps(raw).encode()
         self.failure(dict(req, options=dict(adoptedPart=demo["choice"](data))), data, "unsupported", "TAB_POSITION")
 
+    def test_notation_parts(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))
+        source, selected = demo["fixture"]()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="parts")), source)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0"), source)
+        _, old = convert(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
+        targets = ["musicxml@4.0", "mxl@4.0"]
+        if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+            targets.append("score-pdf@1")
+        for fmt, data in ((worker.CORE, source), ("ostfp@2.0.0", package), ("ostfp@1.2.0", old)):
+            req = dict(op="notationParts", source=fmt)
+            catalog = demo["inspect_parts"](fmt, data)
+            self.assertEqual(replay(frame(req, data), large=True), [(catalog, b"")])
+            part, = [p for p in catalog["parts"] if p["trackIds"] == ["p2:melody"]]
+            choice = dict(part, revision="edit-8", scoreSha256=catalog["scoreSha256"])
+            for target in targets:
+                route = dict(source=fmt, target=target, options=dict(adoptedPart=choice))
+                _, output = convert(route, data)
+                self.assertEqual(output, convert(dict(source=worker.CORE, target=target), selected)[1])
+        single = demo["inspect_parts"](worker.CORE, selected)
+        self.assertEqual(single["parts"], [dict(partId="part", trackIds=["melody"])])
+        for large in (True, False):
+            (caps, _), = replay(frame(dict(op="capabilities", formatKinds=["ostfp", "musicxml"])), large=large)
+            self.assertCountEqual(caps["notationParts"]["sources"], ["ostfp@1.2.0", "ostfp@2.0.0"])
+
+    def test_notation_parts_guards(self):
+        import runpy
+        source, selected = runpy.run_path(str(ROOT / "check_adopted_part.py"))["fixture"]()
+        request = dict(op="notationParts", source=worker.CORE)
+        score = json.loads(selected)
+        del score["notation"]
+        for req, data, status in [
+                (dict(request, target="musicxml@4.0"), source, "invalid"),
+                (dict(request, source="smf@1"), source, "unsupported"),
+                (dict(request, source="ostfp@2.0.0"), b"PK", "invalid"),
+                (request, json.dumps(score).encode(), "unsupported"),
+                (request, b"{", "invalid"),
+                (request, b" " * (worker.LIMIT + 1), "limit")]:
+            (r, body), = replay(frame(req, data), large=True)
+            self.assertEqual((r["status"], body), (status, b""))
+        score = json.loads(source)
+        score["tracks"][1]["id"] = "unbound"
+        (r, body), = replay(frame(request, json.dumps(score).encode()))
+        self.assertIn(r["status"], ("invalid", "unsupported"))
+        self.assertFalse(body)
+
     def test_adopted_part(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))

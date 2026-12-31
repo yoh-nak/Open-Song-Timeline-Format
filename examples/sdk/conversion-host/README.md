@@ -767,6 +767,42 @@ For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the r
 
 Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
 
+<a id="notation-parts"></a>
+
+### notationParts · Core / OSTFP → partId + trackIds
+
+Use a separate protocol 1 request. Check `capabilities.notationParts.sources`
+and send the exact current score or project bytes, at most 4 MiB.
+For example, use `{"v":1,"op":"notationParts","source":"ostfp@2.0.0"}`.
+Check the response status before reading the list. Match the editor's
+confirmed IDs, including **all** tracks of a multi-voice part.
+
+```python
+from check_adopted_part import fixture, inspect_parts, worker
+
+score, expected = fixture()
+catalog = inspect_parts(worker.CORE, score)
+part, = [p for p in catalog["parts"] if p["partId"] == "p2:part"
+         and p["trackIds"] == ["p2:melody"]]
+choice = dict(part, scoreSha256=catalog["scoreSha256"], revision="edit-8")
+for target in ("musicxml@4.0", "mxl@4.0", "score-pdf@1"):
+    request = dict(source=worker.CORE, target=target, options=dict(adoptedPart=choice))
+    _, output = worker.prepare(request, score)
+    assert output == worker.prepare(dict(source=worker.CORE, target=target), expected)[1]
+```
+
+Use ReportLab 4.4.10 for this PDF example. The fixture's second part changes
+the first written pitch and fingering. For real saves use preview and approval
+on a fresh worker, checking the current revision, IDs and bytes again.
+No rendering or selection occurs during discovery. The digest of an OSTFP
+archive is distinct from the score digest. The existing notation examples
+still apply because discovery uses the same written part splitter as export.
+
+- EN · Match the editor's adopted part against the returned IDs. Stop on a mismatch. The nine test exports matched the standalone part byte for byte.
+- 日本語 · 楽譜編集画面で採用されたパートと全トラックのIDを照会結果と照合します。一致しなければ保存を止めます。3入力から3形式への9件で、選択パート単独の出力とバイト単位で一致しました。
+- Español · Compruebe la parte adoptada y todas sus pistas por ID. Detenga la exportación si difieren. Las nueve salidas coincidieron byte a byte con la parte aislada.
+- 简体中文 · 按 ID 核对编辑器已采用的分谱及其全部轨道。不一致时停止保存。九项输出均与单独导出的分谱逐字节一致。
+
 ### adoptedPart · MusicXML / MXL / PDF
 
 - 日本語　トラックの楽譜編集で採用した譜面を各形式の共通の出力元にします。ホストは未保存の採用済み編集を含むスコアを渡し、試聴中の候補や演奏データから作った代替譜を出力しません。確定時に採用状態を読み直してください。PDFが表現できない場合は出力を止めます。
