@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNoteDestinationLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "13d079cc25e64a26e41c4e47b0e9c9972c0434d6",
+    "localImportZipSha256": "c12a8cd946dc7ebe3a2cb39654138752eda06597a4fd8e78f00dfa6ce9b53a17",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _clip_tree.py, _daw_production.py and conversion_worker.py add noteDestinationLayouts on DAWproject 1.0 production import to OSTFP 1.2/2.0. Preserve curve-only targets and partitions of direct beat notes around pan and gain. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 270 tests passed in three partitions without skips. Worker.test_note_destination_layouts checks 192 cases with both XSDs, curve targets by parameter role, layout and exact score/session bytes after reimport. Worker.test_note_destination_layout_guards checks invalid partitions, ordering and conflicts. Both import routes and 13 catalog checks passed. Four snapshots from 13d079cc test ZIP 8691a751f64dd1455582b19ff0e594b61206a794c865b267f039088c0fc56bc1 restored two references each.",
+      "examples/sdk/conversion-host/check_production_daw.py curve_route_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 96 cases with curves or grouped notes, 1280 clips and 2176 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations.",
+      "Windows probe readDawProject + writeDawProject. Pan tick, normalized value and interpolation matched original, SDK output and native rewrite of each for 12 cases. Eight volume curves retained by SDK were absent on native rewrite (src/ui/DawProject.cpp:346-350)."
+    ],
+    "limitations": "Direct nonempty beat note lists and linear pan and dB gain with resolveLaneAutomation on import and gainAutomation both ways. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check routed clips with nested automation and clip groups inside child lanes. Run python sdk/python/tests/test_conversion_worker.py Worker.test_note_destination_layouts Worker.test_note_destination_layout_guards."
+  },
   "conversionEmptyNoteDestinationsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "ce10a73757b99d9f68b376717c6b0e2147444b61",

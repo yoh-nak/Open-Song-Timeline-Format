@@ -1640,6 +1640,28 @@ The playback window diagram still applies because the gate times do not change.
 
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_multiple_note_destinations Worker.test_empty_note_destination_guards`
 for 192 round trips with OSTFP 1.2 and 2.0 and invalid snapshot cases.
+
+<a id="note-destination-layouts"></a>
+#### Automation on destination tracks · 振り分け先のオートメーション · Automatización de destino · 目标音轨自动化
+
+- 日本語　振り分け先にパンや音量の変化だけがある場合は、空のクリップ一覧を追加しません。2つの音符グループの間にカーブがある場合も順番を保ちます。音量は入出力の両方で `gainAutomation` を有効にしてください。
+- English · Keep curve-only destinations free of empty clip lists. Preserve curves between two local note groups. Enable `gainAutomation` in both directions for volume.
+- Español · Las pistas con solo curvas se conservan sin listas de clips vacías. Se respeta el orden de las curvas entre dos grupos de notas. Active `gainAutomation` en ambos sentidos para el volumen.
+- 中文　仅有自动化曲线的目标音轨不会增加空片段列表。两个音符组之间的曲线保持原顺序。音量曲线需在导入和导出时均启用 `gainAutomation`。
+
+Check `noteDestinationLayouts` on the DAWproject 1.0 production import route.
+Use the [split settings](#nested-shared-lanes), enable `resolveLaneAutomation` on import
+and `gainAutomation` in both directions. Pass the unchanged `audioLayoutSnapshot` on export.
+In `curve_route_fixture(destination="mixed", before=True)`, two local note clips precede
+incoming notes. During export the worker checks each group's size and digest against
+the score, then puts pan and volume between the original groups. It stores no note
+events in `routeGroups`. The snapshot limit remains 16 KiB.
+
+Use direct nonempty beat groups containing plain notes and linear pan or dB volume.
+Keep the original on `LAYOUT_NOTE_GROUP` or `LAYOUT_NOTE_CONFLICT`. The timing diagrams
+still apply because these changes affect placement and grouping only.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_note_destination_layouts Worker.test_note_destination_layout_guards`
+for 192 cases and invalid snapshots.
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

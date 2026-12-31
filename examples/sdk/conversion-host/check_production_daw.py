@@ -146,6 +146,39 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def curve_route_fixture(*, destination="pan", before=False, **options):
+    """Note visits routed to a strip with pan, gain or two local clip groups."""
+    from xml.etree import ElementTree as ET
+    grouped = destination in ("groups", "mixed")
+    source = multi_route_fixture(destination="populated" if grouped else "lane", **options)
+    model = worker.archive_model.unpack(source, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lanes = root.find("Arrangement/Lanes")
+    lane = lanes.find("Lanes[@track='track3']")
+    if before:
+        lanes.remove(lane)
+        lanes.insert(0, lane)
+    channel = root.find("Structure/Track[@id='track3']/Channel")
+    for tag, values in (("Pan", ("0.125", "0.875")), ("Volume", ("-12", "0"))):
+        if destination == "groups" or (destination == "pan" and tag != "Pan"):
+            continue
+        param = channel.find(tag)
+        if tag == "Volume":
+            param.attrib.update(unit="decibel", value="0")
+        param.set("id", "dest" + tag)
+        curve = ET.SubElement(lane, "Points", unit=param.get("unit"), timeUnit="beats")
+        ET.SubElement(curve, "Target", parameter=param.get("id"))
+        for time, value in zip(("0.5", "2.5"), values):
+            ET.SubElement(curve, "RealPoint", time=time, value=value, interpolation="linear")
+    if grouped:
+        first = lane.find("Clips")
+        second = ET.SubElement(lane, "Clips", timeUnit="beats")
+        second.append(first[1])
+        del first[1]
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def multi_route_fixture(*, destination="absent", **options):
     """Two different note targets. One may have no arrangement lane yet."""
     from copy import deepcopy

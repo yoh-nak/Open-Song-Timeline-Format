@@ -389,7 +389,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                 note_spans.setdefault((leaf, "windows"), []).append((index, offset, length))
 
     arrangement = root.find("Arrangement/Lanes")
-    routed, existing = {}, {}
+    routed, existing, last_groups = {}, {}, {}
     for group, inherited in lists(arrangement, None):
         track = group.get("track", inherited)
         if group in virtual:
@@ -400,6 +400,9 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             outputs.append((group, original))
             out = original if track == inherited else routed.setdefault(track, [])
         note_index = 0
+        if ordered and group not in virtual and track == inherited:
+            last_groups[track] = out
+            note_index = prefixes.get(track, 0) + local_counts.get(track, 0)
         if ordered and out is existing.get(track):
             # Earlier lanes have already emitted their routed visits. Insert these
             # before the local clips, leaving later routes for the final append.
@@ -422,7 +425,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                         count += 1
                 note_spans[clip] = (note_index, count)
                 note_index += count
-        if note_spans is not None and out is existing.get(track):
+        if note_spans is not None and (out is existing.get(track) or out is last_groups.get(track)):
             local_counts[track] = note_index - prefixes.get(track, 0)
     # Use one virtual visit range per parent. It starts with local visits, then
     # each destination slice in first-encounter order, independent of lane order.
@@ -443,12 +446,12 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
         for notes in lane.findall("Notes"):
             lane.remove(notes)
     empty_lanes = {lane.get("track"): lane for lane in arrangement.findall("Lanes")
-                   if ordered and not len(lane) and set(lane.attrib) == {"track"}}
+                   if ordered and set(lane.attrib) == {"track"} and all(n.tag == "Points" for n in lane)}
     for track, clips in routed.items():
         if not clips:
             continue
         if track in existing:
-            existing[track].extend(clips)
+            last_groups.get(track, existing[track]).extend(clips)
         else:
             lane = empty_lanes.get(track)
             if lane is None:

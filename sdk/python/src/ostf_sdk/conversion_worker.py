@@ -133,6 +133,7 @@ def capabilities(large=False):
                 route["fullyRoutedNoteWindows"] = True
                 route["adjacentRoutedNoteWindows"] = True
                 route["emptyNoteDestinations"] = True
+                route["noteDestinationLayouts"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True

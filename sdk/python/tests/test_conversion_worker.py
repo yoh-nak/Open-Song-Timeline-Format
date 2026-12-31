@@ -1766,28 +1766,45 @@ class Worker(unittest.TestCase):
                         self.assertEqual(before.read(name), after.read(name))
 
     def test_multiple_note_destinations(self):
+        self.check_note_destinations(False)
+
+    def test_note_destination_layouts(self):
+        self.check_note_destinations(True)
+
+    def check_note_destinations(self, curves):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
             import check_production_daw as case
         opts = dict(profile="production-daw-v1")
+        fixture = case.multi_route_fixture
+        destinations = ("populated", "clips", "lane", "absent")
+        if curves:
+            fixture = case.curve_route_fixture
+            opts["gainAutomation"] = True
+            destinations = ("pan", "both", "groups", "mixed")
         for fmt, destination, mode, seconds, cross, repeat in product(
-                ("ostfp@1.2.0", "ostfp@2.0.0"), ("populated", "clips", "lane", "absent"),
+                ("ostfp@1.2.0", "ostfp@2.0.0"), destinations,
                 ("plain", "trim", "loop"), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, destination=destination, mode=mode, seconds=seconds,
                               cross=cross, repeat=repeat):
-                data = case.multi_route_fixture(destination=destination, mode=mode, seconds=seconds,
-                                                group=seconds, depth=2 if seconds else 1, cross=cross,
-                                                forward=repeat, parent_loop=repeat)
+                extra = {"before": repeat} if curves else {}
+                data = fixture(**extra, destination=destination, mode=mode, seconds=seconds,
+                               group=seconds, depth=2 if seconds else 1, cross=cross,
+                               forward=repeat, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+                if curves:
+                    req["options"]["resolveLaneAutomation"] = True
                 h, pack = convert(req, data)
                 snap = h["report"]["audioLayoutSnapshot"]
                 row, = [r for r in snap["noteReferences"] if "routes" in r]
                 size = 4 if repeat else 3
                 offset = (8 if mode == "loop" else 4) if cross and repeat else 0
-                self.assertEqual(row["routes"], [["strip2", offset, size], ["strip3", 0, size]])
-                state = {"absent": "absent", "lane": "empty"}.get(destination)
+                grouped = destination in ("groups", "mixed")
+                self.assertEqual(row["routes"], [["strip2", offset, size], ["strip3", 2 if grouped and repeat else 0, size]])
+                self.assertEqual("routeGroups" in row, grouped)
+                state = {"absent": "absent", "lane": "empty", "pan": "curves", "both": "curves"}.get(destination)
                 self.assertEqual(row.get("routeLanes"), {"strip3": state} if state else None)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
@@ -1796,6 +1813,15 @@ class Worker(unittest.TestCase):
                     def layout(z):
                         lanes = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes")
                         dest = lanes.find("Lanes[@track='track3']")
+                        if curves:
+                            xml = ET.fromstring(z.read("project.xml"))
+                            channel = xml.find("Structure/Track[@id='track3']/Channel")
+                            roles = {node.get("id"): node.tag for node in channel if node.get("id")}
+                            for curve in dest.findall("Points"):
+                                target = curve.find("Target")
+                                role = roles[target.get("parameter")]
+                                self.assertEqual(role, "Pan" if curve.get("unit") == "normalized" else "Volume")
+                                target.set("parameter", role)
                         return ([l.get("track") for l in lanes],
                                 worker.archive_model.tree(lanes.find(".//Clip[Lanes]")),
                                 worker.archive_model.tree(dest) if dest is not None and destination != "populated" else None)
@@ -1810,6 +1836,30 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_note_destination_layout_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, resolveLaneAutomation=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, case.curve_route_fixture(destination="mixed", before=True))
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = [r for r in snap["noteReferences"] if "routes" in r]
+        parts = row["routeGroups"]["strip3"]
+        self.assertEqual([p and p[0] for p in parts], ["1", None, None, "1"])
+        for bad in (None, {}, {"strip1": parts}, {"strip3": [None] * 3}, {"strip3": [["-1", "", False]]}):
+            row["routeGroups"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        row["routeGroups"] = {"strip3": parts[::-1]}
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        row["routeGroups"] = {"strip3": parts}
+        row["routeLanes"] = {"strip3": "curves"}
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        del row["routeGroups"]
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_CONFLICT")
 
     def test_empty_note_destination_guards(self):
         import sys

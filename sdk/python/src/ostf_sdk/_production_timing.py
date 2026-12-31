@@ -471,7 +471,27 @@ def _standalone(clip, leaves):
             and (_note_container(clip) or bool(_CURSORS.intersection(clip.attrib))))
 
 
-def capture_note_references(root, *, standalone=False, split_shared=False):
+def _destination_groups(lane, ppq):
+    """Remember direct beat partitions and curve positions, never note events."""
+    if set(lane.attrib) != {"track"} or len(lane.findall("Clips")) < 2:
+        return None
+    layout = []
+    for child in lane:
+        if child.tag == "Points":
+            layout.append(None)
+        elif (child.tag == "Clips" and child.attrib in ({}, {"timeUnit": "beats"}) and len(child)
+              and all(c.find("Notes/Note") is not None and not _CURSORS.intersection(c.attrib)
+                      and c.get("contentTimeUnit", "beats") == "beats" for c in child)):
+            part = _note_partition(child, ppq)
+            if not part:
+                return None
+            layout.append([part["count"], part["sha256"], "timeUnit" in child.attrib])
+        else:
+            return None
+    return layout
+
+
+def capture_note_references(root, *, standalone=False, split_shared=False, ppq=None):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(l.get("track") for l in lanes)
@@ -481,6 +501,14 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
     # from an empty Lanes element and from a lane containing an empty Clips list.
     shells = {lane.get("track"): "empty" for lane in lanes
               if not len(lane) and set(lane.attrib) == {"track"}}
+    partitions = {}
+    for lane in lanes:
+        if set(lane.attrib) != {"track"} or not len(lane):
+            continue
+        if all(n.tag == "Points" for n in lane):
+            shells[lane.get("track")] = "curves"
+        elif ppq and (layout := _destination_groups(lane, ppq)):
+            partitions[lane.get("track")] = layout
     for track in root.findall("Structure/Track"):
         key = track.get("id")
         if (key and key not in counts and track.get("contentType", "notes") == "notes"
@@ -568,7 +596,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
             for pos, key, cursor, extra in placements if key in sources]
     for pos, leaves, seconds, tree in branches:
         bindings = {key: sources.get(key) for _, key in leaves if key is not None}
-        extra = dict(branch=tree, _laneOrder=lane_order, _shells=shells, targetUnit="seconds" if seconds else "beats")
+        extra = dict(branch=tree, _laneOrder=lane_order, _shells=shells, _partitions=partitions, targetUnit="seconds" if seconds else "beats")
         if pos[2] in owners:
             if pos[2].find("Notes") is not None:
                 extra["sourceId"] = pos[2].find("Notes").get("id")
@@ -696,6 +724,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
             tracks = {target: regular[target][0]}
             lane_order = extra.pop("_laneOrder")
             shells = extra.pop("_shells")
+            partitions = extra.pop("_partitions")
             routes = note_spans.get((placement, "routes"), [])
             if routes:
                 if (not extra.get("splitWindows") or sum(n for _, _, n in routes) > count
@@ -709,6 +738,9 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
                 empty = {tracks[t]: shells[t] for t, _, _ in routes if t in shells}
                 if empty:
                     extra["routeLanes"] = empty
+                grouped = {tracks[t]: partitions[t] for t, _, _ in routes if t in partitions}
+                if grouped:
+                    extra["routeGroups"] = grouped
             if any(g.get("track") not in tracks for g in extra["branch"].iter() if "track" in g.attrib):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
@@ -745,6 +777,35 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
         report["audioLayoutSnapshot"] = snapshot
     else:
         warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+
+
+def _restore_destination_groups(lane, layout, ppq, require, path):
+    groups = lane.findall("Clips")
+    curves = lane.findall("Points")
+    require(len(groups) == 1 and len(lane) == 1 + len(curves) and not groups[0].attrib,
+            "unsupported", "LAYOUT_NOTE_GROUP", path)
+    clips = groups[0]
+    parts, children = [], []
+    offset = point = 0
+    for item in layout:
+        if item is None:
+            require(point < len(curves), "invalid", "LAYOUT_NOTE_GROUP", path)
+            children.append(curves[point])
+            point += 1
+            continue
+        require(isinstance(item, list) and len(item) == 3 and type(item[2]) is bool
+                and isinstance(item[0], str) and item[0].isascii() and item[0].isdigit()
+                and len(item[0]) <= 9 and not item[0].startswith("0") and isinstance(item[1], str),
+                "invalid", "LAYOUT_NOTE_GROUP", path)
+        parts.append(ET.Element("NoteGroup", count=item[0], sha256=item[1]))
+        group = ET.Element("Clips", {"timeUnit": "beats"} if item[2] else {})
+        end = offset + int(item[0])
+        group.extend(clips[offset:end])
+        children.append(group)
+        offset = end
+    require(point == len(curves) and len(parts) >= 2 and _partition_matches(parts, clips, ppq),
+            "unsupported", "LAYOUT_NOTE_GROUP", path)
+    lane[:] = children
 
 
 def _restore_note_references(rows, root, strips, targets, ppq, require, path, decode):
@@ -795,7 +856,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
     tail_indices = {}
     linked = set()
     lane_order = {}
-    route_lanes = {}
+    route_lanes, route_groups = {}, {}
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -824,7 +885,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -850,9 +911,17 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             require(isinstance(shells, dict) and ("routeLanes" not in row or
                     (shells and row.get("arrangementOrder") and set(shells) <= set(tracks) - {channel})),
                     "invalid", "LAYOUT_NOTE_POSITION", path)
+            groups = row.get("routeGroups", {})
+            require(isinstance(groups, dict) and ("routeGroups" not in row or
+                    (groups and row.get("arrangementOrder") and set(groups) <= set(tracks) - {channel} - set(shells))),
+                    "invalid", "LAYOUT_NOTE_GROUP", path)
             for dest, _, _ in routes:
+                layout = groups.get(dest)
+                require((dest not in groups or isinstance(layout, list))
+                        and route_groups.setdefault(tracks[dest], layout) == layout,
+                        "invalid", "LAYOUT_NOTE_GROUP", path)
                 state = shells.get(dest, "clips")
-                require(state in ("empty", "absent", "clips") and (dest not in shells or state != "clips")
+                require(state in ("empty", "absent", "curves", "clips") and (dest not in shells or state != "clips")
                         and route_lanes.setdefault(tracks[dest], state) == state,
                         "invalid", "LAYOUT_NOTE_POSITION", path)
             order = row.get("routeOrder", [])
@@ -1054,9 +1123,18 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         for index, track in zip(indices, sorted(lane_order, key=lane_order.get)):
             arrangement[index] = lanes[track]
         for track, state in route_lanes.items():
-            if state == "clips":
-                continue
             lane = lanes[track]
+            if state == "clips":
+                if route_groups[track] is not None:
+                    _restore_destination_groups(lane, route_groups[track], ppq, require, path)
+                continue
+            if state == "curves":
+                group = lane.find("Clips")
+                require(group is not None and not len(group) and not group.attrib and len(lane) > 1
+                        and all(n is group or n.tag == "Points" for n in lane),
+                        "unsupported", "LAYOUT_NOTE_CONFLICT", path)
+                lane.remove(group)
+                continue
             # Never discard unrelated clips, end markers, automation or metadata.
             require(set(lane.attrib) == {"track"} and len(lane) == 1 and lane[0].tag == "Clips"
                     and not len(lane[0]) and not lane[0].attrib, "unsupported", "LAYOUT_NOTE_CONFLICT", path)
