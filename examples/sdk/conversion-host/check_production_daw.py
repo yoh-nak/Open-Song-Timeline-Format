@@ -212,7 +212,7 @@ def local_curve_fixture(*, gain=False, slot=1, mode="linear", single=False, cloc
 
 
 def local_clip_clock_fixture(*, content="beats", inherited=False, curves=True, count=3, inline=False):
-    """A second-based note list and beat spacers on each track."""
+    """Seconds placements, per-clip content clocks and inline or separate spacers."""
     from xml.etree import ElementTree as ET
     from fractions import Fraction
     data = local_curve_fixture(single=True, clock="inherited" if inherited else "seconds", count=count)
@@ -228,12 +228,13 @@ def local_clip_clock_fixture(*, content="beats", inherited=False, curves=True, c
             group.attrib.clear()
         else:
             group.set("timeUnit", "seconds")
-        for clip in group:
+        for index, clip in enumerate(group):
+            unit = content[index] if isinstance(content, tuple) else content
             at = Fraction(clip.get("time"))
             origin = seconds(at)
-            clip.attrib.update(time=str(float(origin)), contentTimeUnit=content,
+            clip.attrib.update(time=str(float(origin)), contentTimeUnit=unit,
                                duration=str(float(seconds(at + Fraction(clip.get("duration"))) - origin)))
-            if content == "seconds":
+            if unit == "seconds":
                 for note in clip[0]:
                     start = at + Fraction(note.get("time"))
                     end = start + Fraction(note.get("duration"))
@@ -242,12 +243,11 @@ def local_clip_clock_fixture(*, content="beats", inherited=False, curves=True, c
         if not curves:
             lane[:] = [group]
         if inline:
-            group.set("timeUnit", "seconds")
             for clip in markers:
                 at = Fraction(clip.get("time"))
                 clip.attrib.update(time=str(float(seconds(at))),
                                    duration=str(float(seconds(at + Fraction(clip.get("duration"))) - seconds(at))))
-                group.append(clip)
+                group.insert(1, clip)
         else:
             lane.append(markers)
     model["project"] = worker.archive_model.tree(root)

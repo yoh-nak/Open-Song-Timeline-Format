@@ -30557,6 +30557,20 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionMixedNoteClipClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "3791970133c92c09a50c31cbb94ef09e6aa83d9a",
+    "localImportZipSha256": "5db53bd6de6b8fc0a917ccdea9f0a8f473fd0c0cac5adc9063d76e86a14e3ff4",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _daw_timing.py and conversion_worker.py add mixedNoteClipClocks for DAWproject 1.0 production routes with OSTFP 1.2 and 2.0 and optional protocol 1 capabilities.formatKinds filtering. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 27 focused and 18 additional archive, timing, warp and audio regression tests passed. Worker.test_local_clip_clocks covers 256 fixed-projectId OSTFP 1.2/2.0 byte round trips at 480/960 PPQ with both XSDs, ordered lane trees rounded to 12 decimals, one and 24 empty clips per track, both single and mixed clock orders, with and without automation. Worker.test_local_clip_tempo_cut checks a 1320 tick gate crossing 120 to 87.5 BPM. Worker.test_local_clip_guards checks invalid units, marker count and opt-in. 13 catalog tests and README example passed. Worker.test_format_kinds and Worker.test_capabilities passed with default and large framing.",
+      "examples/sdk/conversion-host/check_production_daw.py local_clip_clock_fixture mixed in both orders with inline markers. Isolated Studio tests/sdk_conversion.py and C++20 client matched four outputs per host by bytes or SHA-256, both directions OSTFP 2.0.",
+      "Windows native probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2. 48 comparisons across both orders of mixed beat and second note content with optional pan and two marker placements. Native reads of original and restored files matched SDK score for 192 clips and notes including timing, pitch, channel and velocities. Native writes matched 96 pan points by time, value and interpolation against SDK session at 960 PPQ.",
+      "Windows x64 Studio fbc263ee, original host test passed on pinned SDK. Development ZIP diagnosed with the same unmodified src/ui/sdk_conversion.py in a temporary directory. In-memory test only: both discovery calls used formatKinds from host.EXT and 15 missing fixture cases were added before saved_routes equality. 93/102 saved without optional libraries, 102/102 with LibreSVIP 2.9.3 and SoundFile 0.13.1. MIDI JSON notes outside host menu verified separately via examples/sdk/conversion-host/check_midi_notes.py and C++20 against exact 45-byte SMF. No Studio edits or GUI acceptance."
+    ],
+    "limitations": "Explicit beats or seconds contentTimeUnit on each sounding clip. Studio src/ui/sdk_conversion.py identifies midi-notes JSON as arrangement@1. Original tests/sdk_conversion.py stops at KeyError midi-notes. Default projectId derives from input bytes and can differ on reimport. Decibel gain needs gainAutomation both ways. Native comparison covers pan only. No cursor, rendering or shared notes on that track. Snapshot budget 16 KiB. LAYOUT_UNAVAILABLE warns on fallback. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Host adoption requires handling midi-notes@1 explicitly and adding missing fixture cases to the consuming project. Verify native GUI workflows and macOS. Run python sdk/python/tests/test_conversion_worker.py Worker.test_format_kinds Worker.test_local_clip_clocks Worker.test_local_clip_guards."
+  },
   "conversionLocalNoteClipClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "06999ab1eea571713d2d77542404a092768581d8",

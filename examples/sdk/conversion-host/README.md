@@ -1231,6 +1231,30 @@ Measured on a 4801-frame stereo impulse fixture at 48 kHz. WAV, AIFF, FLAC, MP3 
 <a id="wire"></a>
 ## Protocol 1
 
+<a id="format-kinds"></a>
+
+**Format selection · 対応形式の照会 · Selección de formatos · 格式筛选**
+
+- EN · A MIDI editor can request only the formats it recognizes. Check both endpoints and codec availability before displaying a route.
+- 日本語 · MIDI編集ソフトで扱える形式だけを照会できます。入力・出力両方の版とコーデックの有無を確認してから表示します。
+- Español · Un editor MIDI puede consultar sus formatos conocidos. Compruebe las versiones de ambos extremos y el códec.
+- 简体中文 · MIDI 编辑器可只查询已知格式。显示前检查输入和输出版本及编解码器。
+
+Send this protocol 1 header with zero payload bytes. Expect the same
+`formatKinds` and only routes between the requested kinds. For example,
+`midi-notes@1` → `smf@1` remains available in full discovery and is absent here.
+
+```json
+{"v":1,"op":"capabilities","formatKinds":["smf","midi-events"]}
+```
+
+Use the same framing and limits as below. Omit the array for all routes or
+send an empty array for none. Older workers can reject the field. In that
+case query without it and check both endpoints locally. The filter does
+not authorize a conversion or change any preview. See
+[parameter and error details](../../../sdk/API_REFERENCE.md).
+
+
 Run `python -m ostf_sdk.conversion_worker` with a trusted interpreter and dedicated binary pipes. No paths, prompts or project writes cross this boundary. Drain stderr separately. Frame lengths are unsigned 32-bit big-endian byte counts. A request is `headerBytes | payloadBytes | UTF-8 JSON | raw bytes`. A response prefixes that layout with `statusCode` (also uint32). Read exact lengths. The JSON header is 1–65,536 bytes and the default raw body is 0–4,194,304 bytes. The opt-in large media profile above sets route-specific body limits. Reject truncation, unknown protocol or status, inconsistent counts, unexpected bodies, duplicate keys and size violations. Treat lost pipes, timeouts, bad frames and abnormal process exit as failures. A host should limit concurrent jobs and terminate a blocked worker after its own deadline. The demo uses 90 seconds. Use one worker per transaction and serialize writes to its input. A host must never issue a second preview in a pending session.
 
 - Send `{"v":1,"op":"capabilities"}` with no payload. The response reuses the binding identity from `describe_capabilities()` and reports the worker's own directed routes, allowed options, limits and per-target codec availability. This process exits. Missing module, version mismatch or unavailable codec means keep the existing route.
@@ -1693,18 +1717,21 @@ use `case.local_clip_clock_fixture(content="seconds", inherited=True)`.
 Pass `resolveClipTiming=True, resolveNotes=True, projectId="clock-check"`
 alongside `preserveEmptyClips=True` on import. Keep the snapshot intact on export.
 Use a stable host project ID on reimport for byte comparison. The default ID derives
-from the input bytes. Use a separate beat list for empty markers or set `inline=True` for an explicitly second-based list containing both notes and markers. Select one content
-unit per seconds list. Check `LAYOUT_UNAVAILABLE` before accepting the projection.
+from the input bytes. Use a separate beat list for empty markers or set `inline=True` for a seconds list containing both notes and markers.
+Check `mixedNoteClipClocks` on both routes before using
+`case.local_clip_clock_fixture(content=("beats", "seconds"), inherited=True, inline=True)`.
+An empty interval between the two clips inherits seconds and has no note clock.
+The example below still shows the gate conversion for the second-based notes. Check `LAYOUT_UNAVAILABLE` before accepting the projection.
 
 | 960 PPQ | Start | 120 → 87.5 BPM | End |
 |---|---:|---:|---:|
 | s | 1.25 | 1.5 | 2.1 |
 | tick | 2400 | 2880 | 3720 |
 
-- EN · With a fixed project ID, 128 round trips preserved the entire OSTFP package, including both marker placements.
-- 日本語 · プロジェクトIDを固定し、空クリップを拍単位の別グループに置く場合と、秒指定の音符グループに含める場合の計128条件でOSTFP全体が一致しました。
-- Español · Con un ID fijo y los clips vacíos separados o junto a las notas, los 128 casos conservaron el paquete OSTFP completo.
-- 简体中文 · 固定工程 ID 后，空片段单独分组或与音符混排的 128 个测试均保留完整 OSTFP 字节。
+- EN · With a fixed project ID, 256 round trips preserved the entire OSTFP package, including both marker placements.
+- 日本語 · プロジェクトIDを固定し、空クリップを拍単位の別グループに置く場合と、秒指定の音符グループに含める場合の計256条件でOSTFP全体が一致しました。
+- Español · Con un ID fijo y los clips vacíos separados o junto a las notas, los 256 casos conservaron el paquete OSTFP completo.
+- 简体中文 · 固定工程 ID 后，空片段单独分组或与音符混排的 256 个测试均保留完整 OSTFP 字节。
 
 - EN · The tempo-cut test maps each end of the note separately. A duration of 0.85 seconds spans 1320 ticks and returns to 0.85 seconds.
 - 日本語 · 秒指定のクリップ内で音符に拍または秒を指定できます。テンポ変更をまたぐ試験では開始と終了を別々に換算し、0.85秒の音符が1320ティックを経て0.85秒に戻ります。

@@ -170,6 +170,10 @@ def lane_clocks(root, require):
             child.set("timeUnit", "seconds")
             if child.tag == "Clips":
                 for clip in child:
+                    # A silent interval inherits placement only. The direct
+                    # group and opt-in checks still run in inspect().
+                    if not len(clip) and not clip.get("reference"):
+                        continue
                     if "contentTimeUnit" not in clip.attrib:
                         tag = clip[0].tag if len(clip) else source_tags.get(clip.get("reference"))
                         require(tag in ("Notes", "Audio"),

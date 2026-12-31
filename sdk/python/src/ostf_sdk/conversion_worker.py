@@ -113,6 +113,7 @@ def capabilities(large=False):
                 route["localNoteCurves"] = True
                 route["localNoteCurveClocks"] = True
                 route["localNoteClipClocks"] = True
+                route["mixedNoteClipClocks"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True
@@ -466,8 +467,21 @@ def send(stream, status, meta, data=b"", budget=LIMIT):
 def transaction(reader, writer, large=False):
     req, source = receive(reader, large)
     if req.get("op") == "capabilities":
-        require(not source and set(req) == {"op", "v"}, "invalid", "UNEXPECTED_INPUT", "/")
-        send(writer, "ok", capabilities(large))
+        require(not source and set(req) <= {"op", "v", "formatKinds"}, "invalid", "UNEXPECTED_INPUT", "/")
+        if "formatKinds" in req:
+            kinds = req["formatKinds"]
+            require(isinstance(kinds, list) and len(kinds) <= 128
+                    and all(isinstance(k, str) and 1 <= len(k) <= 64 and k.isascii()
+                            and k[0].isalnum() and all(c.isalnum() or c in "-_." for c in k) for k in kinds)
+                    and len(set(kinds)) == len(kinds), "invalid", "FORMAT_KINDS", "/formatKinds")
+        result = capabilities(large)
+        if "formatKinds" in req:
+            accepted = set(kinds)
+            result["routes"] = [r for r in result["routes"]
+                                if r["source"].partition("@")[0] in accepted
+                                and r["target"].partition("@")[0] in accepted]
+            result["formatKinds"] = kinds
+        send(writer, "ok", result)
         return
     require(req.get("op") == "preview", "unsupported", "OPERATION", "/op")
     meta, candidate = prepare(req, source, large=large)

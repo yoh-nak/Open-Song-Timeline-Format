@@ -642,11 +642,11 @@ def _local_note_groups(groups, clock, to_beat, ppq):
             flat.extend(group)
             notes.extend(c for c in group if len(c))
             continue
-        units = {c.get("contentTimeUnit") for c in group if len(c)}
-        if len(units) != 1 or not units <= {"beats", "seconds"}:
+        units = [c.get("contentTimeUnit") for c in group if len(c)]
+        if not units or not set(units) <= {"beats", "seconds"}:
             return None
-        unit = units.pop()
-        item.append(unit)
+        # Markers occupy positions, but have no note content clock.
+        item.append(units[0] if len(set(units)) == 1 else units)
         projected = deepcopy(group)
         flat.extend(projected)
         empty = [c for c in projected if not len(c)]
@@ -656,19 +656,40 @@ def _local_note_groups(groups, clock, to_beat, ppq):
             item.append(len(empty))
             _map_local_positions(empty, to_beat)
             projected[:] = [c for c in projected if len(c)]
-        for clip in projected:
+        for clip, unit in zip(projected, units, strict=True):
             if clip.find("Notes/Note") is None or "duration" not in clip.attrib:
                 return None
             del clip.attrib["contentTimeUnit"]
-        if unit == "seconds":
-            if not _map_note_clock(projected, to_beat, ppq, to_seconds=False):
+            if not _map_local_clip(clip, unit, to_beat, ppq, to_seconds=False):
                 return None
-        else:
-            _map_local_positions(projected, to_beat)
         notes.extend(projected)
     markers = _capture_markers(lane, False, ppq)
     if markers is not None:
         return layout, _note_partition(notes, ppq), markers
+
+
+def _map_local_clip(clip, unit, convert, ppq, *, to_seconds):
+    if unit == "seconds":
+        return _map_note_clock([clip], convert, ppq, to_seconds=to_seconds)
+    _map_local_positions([clip], convert)
+    return True
+
+
+def _valid_local_group(item, lane_seconds):
+    if not (isinstance(item, list) and len(item) in (2, 3, 4)
+            and type(item[0]) is int and item[0] >= 0 and type(item[1]) is bool):
+        return False
+    if not item[1] and (len(item) >= 3) != lane_seconds:
+        return False
+    if len(item) == 2:
+        return True
+    count, _, units, *markers = item
+    if not count or (markers and not (type(markers[0]) is int and 0 < markers[0] < count)):
+        return False
+    if isinstance(units, list):
+        return (len(units) == count - sum(markers)
+                and all(u in ("beats", "seconds") for u in units))
+    return units in ("beats", "seconds")
 
 
 def _map_local_positions(group, convert):
@@ -1494,11 +1515,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         if "localGroups" in row:
             layout = row["localGroups"]
             require(isinstance(layout, list) and layout
-                    and all(isinstance(item, list) and len(item) in (2, 3, 4) and type(item[0]) is int
-                            and item[0] >= 0 and type(item[1]) is bool
-                            and (len(item) == 2 or (item[0] > 0 and item[2] in ("beats", "seconds")))
-                            and (len(item) != 4 or (type(item[3]) is int and 0 < item[3] < item[0]))
-                            and (item[1] or (len(item) >= 3) == ("localLaneSeconds" in row)) for item in layout)
+                    and all(_valid_local_group(item, "localLaneSeconds" in row) for item in layout)
                     and (len(layout) >= 2 or "localCurves" in row or len(layout[0]) >= 3),
                     "invalid", "LAYOUT_NOTE_GROUP", path)
         if "localCurves" in row:
@@ -1568,13 +1585,11 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                             and all(c.find("Notes/Note") is not None for c in sounding),
                             "unsupported", "LAYOUT_NOTE_GROUP", path)
                     _map_local_positions(empty, seconds)
-                    if content[0] == "seconds":
-                        require(_map_note_clock(sounding, seconds, ppq, to_seconds=True),
+                    units = content[0] if isinstance(content[0], list) else [content[0]] * len(sounding)
+                    for clip, clock in zip(sounding, units, strict=True):
+                        require(_map_local_clip(clip, clock, seconds, ppq, to_seconds=True),
                                 "unsupported", "LAYOUT_NOTE_GROUP", path)
-                    else:
-                        _map_local_positions(sounding, seconds)
-                    for clip in sounding:
-                        clip.set("contentTimeUnit", content[0])
+                        clip.set("contentTimeUnit", clock)
                 groups.append(child)
                 start += size
             slots = local_markers[key].get("localCurves")

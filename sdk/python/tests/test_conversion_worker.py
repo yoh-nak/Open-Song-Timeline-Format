@@ -76,6 +76,27 @@ class Worker(unittest.TestCase):
         self.assertTrue(r["error"]["path"])
         return r["error"]["path"]
 
+    def test_format_kinds(self):
+        with patch.object(worker, "available", return_value=False):
+            for large in (False, True):
+                full, = replay(frame(dict(op="capabilities")), large=large)
+                self.assertNotIn("formatKinds", full[0])
+                self.assertTrue(any(r["source"] == "midi-notes@1" for r in full[0]["routes"]))
+                for kinds in ([], ["future"], ["smf", "midi-events"], ["ostfp", "dawproject", "future"],
+                              ["midi-notes", "smf"], ["svp", "ustx", "vsqx", "ostf"]):
+                    req = dict(op="capabilities", formatKinds=kinds)
+                    (r, payload), = replay(frame(req), large=large)
+                    self.assertEqual((r["status"], payload, r["formatKinds"]), ("ok", b"", kinds))
+                    expected = [route for route in full[0]["routes"]
+                                if all(route[k].split("@")[0] in kinds for k in ("source", "target"))]
+                    self.assertEqual(r["routes"], expected)
+                self.assertEqual(replay(frame(dict(op="capabilities")), large=large), [full])
+        for bad in (None, "smf", [True], [[]], [""], ["*"], ["smf@1"], ["smf", "smf"],
+                    ["a" * 65], [str(i) for i in range(129)]):
+            (r, _), = replay(frame(dict(op="capabilities", formatKinds=bad)))
+            self.assertEqual((r["status"], r["error"]["code"], r["error"]["path"]),
+                             ("invalid", "FORMAT_KINDS", "/formatKinds"))
+
     def test_capabilities(self):
         with patch.object(worker, "available", return_value=False):
             (r, _), = replay(frame(dict(op="capabilities")))
@@ -2114,9 +2135,11 @@ class Worker(unittest.TestCase):
             import check_production_daw as case
         routes = [r for r in worker.capabilities()["routes"] if r.get("localNoteClipClocks")]
         self.assertEqual(len(routes), 4)
+        self.assertTrue(all(r["mixedNoteClipClocks"] for r in routes))
         opts = dict(profile="production-daw-v1")
+        clocks = ("beats", "seconds", ("beats", "seconds"), ("seconds", "beats"))
         for fmt, ppq, unit, inherited, curves, count, inline in product(
-                ("ostfp@1.2.0", "ostfp@2.0.0"), (480, 960), ("beats", "seconds"),
+                ("ostfp@1.2.0", "ostfp@2.0.0"), (480, 960), clocks,
                 (False, True), (False, True), (1, 24), (False, True)):
             with self.subTest(fmt=fmt, ppq=ppq, unit=unit, inherited=inherited, curves=curves, count=count, inline=inline):
                 data = case.local_clip_clock_fixture(content=unit, inherited=inherited, curves=curves,
@@ -2191,12 +2214,17 @@ class Worker(unittest.TestCase):
         for bad in ([2, False, "seconds"], [2, True, "ticks"], [2, True, 0], [0, True, "beats"]):
             layout[0] = bad
             self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        for bad in ([], ["beats"], ["beats", "seconds", "beats"], ["beats", "ticks"], ["seconds", 1]):
+            layout[0] = [2, True, bad]
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
         layout[0] = [2, True, "beats", True]
         self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
         layout[:] = [[3, True, "beats"], [2, True]]
         self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
         del req["options"]["preserveEmptyClips"]
-        self.failure(req, case.local_clip_clock_fixture(inline=True), "unsupported", "EMPTY_CLOCK")
+        for inherited in (False, True):
+            self.failure(req, case.local_clip_clock_fixture(inline=True, inherited=inherited),
+                         "unsupported", "EMPTY_CLOCK")
 
     def test_local_seconds_tempo_boundary(self):
         import sys
