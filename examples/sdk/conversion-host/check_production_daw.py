@@ -146,6 +146,44 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def nested_source_fixture(*, depth=1, pair=False, parent_loop=False, siblings=False, **options):
+    """Put one or two separately referenced note groups inside beat containers."""
+    from copy import deepcopy
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(shared_loop_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = next(g for g in root.iter("Clips") if g.find("Clip/Notes[@id='sharedNotes']") is not None)
+    leaf = next(c for c in group if c.find("Notes[@id='sharedNotes']") is not None)
+    outer = ET.Element("Clip", time=leaf.get("time"), duration=leaf.get("duration"), contentTimeUnit="beats")
+    group[list(group).index(leaf)] = outer
+    if parent_loop:
+        outer.attrib.update(loopStart="0", loopEnd="2.5")
+    for i in range(depth):
+        children = ET.SubElement(outer, "Clips", timeUnit="beats")
+        if i + 1 < depth:
+            outer = ET.SubElement(children, "Clip", time="0", duration="4")
+    leaf.attrib.update(time="0", duration="4")
+    children.append(leaf)
+    if pair:
+        other = deepcopy(leaf)
+        other.set("name", "Other")
+        other[0].set("id", "otherNotes")
+        other[0][0].set("key", "67")
+        children.append(other)
+        destinations = next(g for g in root.iter("Clips") if g.find("Clip[@reference]") is not None)
+        ref = deepcopy(destinations.find("Clip[@reference]"))
+        ref.set("reference", "otherNotes")
+        destinations.append(ref)
+    if siblings:
+        for ref in group.findall("Clip[@reference]"):
+            group.remove(ref)
+            # The sibling list is in beats, even when the outer placements use seconds.
+            ref.attrib.update(time="0", duration="3")
+            children.insert(0 if options.get("forward") else len(children), ref)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def shared_loop_fixture(*, mode="trim", forward=False, cross=False, start="1.5", seconds=False):
     """A looping source and an independent placement of the original notes."""
     from fractions import Fraction

@@ -162,7 +162,12 @@ def convert(req, data, budget, require):
                 note_windows.update(timing.branch_windows(leaf for leaf, _ in leaves))
                 leaves_count += len(leaves)
                 trees_count += 1
-        require(trees_count, "unsupported", "LAYOUT_NOTE_BRANCH", "/options/" + name)
+        # Shared branches already count their own inline sources. Avoid double counting
+        # when the caller asks for both policies and all owners are inside such branches.
+        if not trees_count:
+            covered = not shared and True in selected and any(
+                bindings and "sourceLeaves" in extra for bindings, _, _, _, extra in references)
+            require(covered, "unsupported", "LAYOUT_NOTE_BRANCH", "/options/" + name)
         split_counts[shared] = (trees_count, leaves_count)
     stops = score_daw.note_stops(root, require, notes=opts.get("resolveNotes") is True,
                                  loops=opts.get("resolveNotes") is True or opts.get("resolveNoteLoops") is True)
@@ -502,7 +507,7 @@ def convert(req, data, budget, require):
         report["panCurves"] -= report["gainCurves"]
     if layouts:
         timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
-    timing.describe_note_references(references, regular, report, warn, note_spans)
+    timing.describe_note_references(references, regular, report, warn, note_spans, projected)
     for shared, name in selected.items():
         rows = report.get("audioLayoutSnapshot", {}).get("noteReferences", [])
         visits = [row["visits"] for row in rows if row.get("splitWindows") and bool(row["bindings"]) == shared]

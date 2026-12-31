@@ -1514,7 +1514,7 @@ Use the [separate passes example](#split-branch-windows) with the following opti
 
 For the C++20 demo use `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes --split-inline-note-windows`.
 Add `splitBranchNoteWindows` only to split shared branches too. Each selected category requires an eligible
-tree. Keep the original on `LAYOUT_NOTE_BRANCH`. Use beat notes with complete gates in at least one [eligible pass](#later-note-loop-visits). Direct placements in seconds require explicit beat content. The unchanged `audioLayoutSnapshot`
+tree. See [nested sources](#nested-shared-sources) for a parent containing both categories. Keep the original on `LAYOUT_NOTE_BRANCH`. Use beat notes with complete gates in at least one [eligible pass](#later-note-loop-visits). Direct placements in seconds require explicit beat content. The unchanged `audioLayoutSnapshot`
 binds restoration to the imported package and is limited to 16,384 bytes.
 
 | standalone_note_fixture | Local leaves | Expanded local clips | Restored references |
@@ -1577,6 +1577,40 @@ The worker checks all placements against their expanded playback before returnin
 On `LAYOUT_NOTE_BRANCH` or `LAYOUT_NOTE_CONFLICT`, retain the original.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_note_loop_sources Worker.test_shared_note_loop_guards`.
 
+<a id="nested-shared-sources"></a>
+#### Nested shared sources · 親クリップ内の共有元 · Fuentes compartidas anidadas · 嵌套共享源
+
+- 日本語　親クリップに複数の音符群を置き、別のトラックから個別に参照できます。共有元の各音符は親の再生範囲内で少なくとも一度は最後まで鳴る必要があります。元のスナップショットと未変更の OSTFP を使って書き戻してください。
+- English · Put multiple note groups in a parent clip and reference them separately from another track. Each note must play in full at least once within its parent. Export the unchanged OSTFP with the original snapshot.
+- Español · Coloque varios grupos de notas en un clip padre y haga referencia a cada uno desde otra pista. Cada nota debe sonar completa al menos una vez dentro del padre. Exporte el OSTFP sin cambios con la instantánea original.
+- 中文　父片段可包含多个音符组，另一轨道可分别引用它们。每个源音符须在父片段播放范围内至少完整播放一次。请使用原始快照和未修改的 OSTFP 导出。
+
+Check `nestedSharedNoteSources` on the import route. Use both options from
+[looping sources](#shared-note-loop-sources). Keep `audioLayoutSnapshot` opaque.
+
+- 日本語　同じ親に共有元と参照先を置いた場合、分岐側の設定だけでも分割できます。両方の設定を使っても、同じ音符クリップを二重に数えません。
+- English · For a source and reference inside the same parent, the branch option alone suffices. Selecting both options counts each clip once.
+- Español · Si la fuente y la referencia tienen el mismo padre, basta con la opción de ramas. Al activar ambas opciones cada clip se cuenta una sola vez.
+- 中文　共享源和引用位于同一父片段时，仅需启用分支选项。两项同时启用也不会重复计数。
+
+For `nested_source_fixture(siblings=True)`, `splitBranchNoteWindows` counts the whole tree.
+With no independent clips, `splitInlineNoteWindows` reports zero leaves and clips when selected.
+
+`nested_source_fixture(pair=True, parent_loop=True)` restores two groups inside the same parent.
+The source clip list may use seconds. Nested note content uses beats.
+
+| Source · 共有元 · Fuente · 共享源 | Leaf index | Expanded source clips | Restored references |
+|---|---:|---:|---:|
+| sharedNotes | 0 | 4 | 1 |
+| otherNotes | 1 | 4 | 1 |
+
+The worker checks each source ID, placement and expanded playback before returning bytes.
+On `LAYOUT_NOTE_POSITION`, `LAYOUT_NOTE_REPLAY` or `LAYOUT_NOTE_BRANCH`, keep the original.
+A single regenerated empty end marker can retain its position among beat clips.
+Its length follows the score duration. Arbitrary empty intervals are outside this check.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_shared_sources Worker.test_nested_source_guards Worker.test_nested_source_tail_position Worker.test_shared_source_siblings`.
+
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围
 
@@ -1601,10 +1635,10 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_parent_note_w
 <a id="placed-note-layout"></a>
 #### Nested placements · 入れ子の参照配置 · Referencias anidadas · 嵌套引用
 
-- 日本語　共有元を直接配置し、参照側だけを入れ子にできます。外側のクリップ一覧が秒単位でも、内側の音符は拍単位を維持します。複数の子を持つ場合は音符参照の分岐を参照してください。
-- English · Keep the complete source directly on a track. The reference may be nested. Outer lists can use seconds while inner notes stay in beats. See sibling references for parents with multiple children.
-- Español · La fuente completa va directamente en la pista. La referencia puede estar anidada. La lista exterior admite segundos y las notas conservan los pulsos. Para varios hijos, consulte las referencias hermanas.
-- 中文　完整音符源直接放在轨道上，引用可以嵌套。外层列表可用秒，内部音符仍按拍计时。多个子片段请参阅同级引用。
+- 日本語　既定では共有元を直接配置し、参照側を入れ子にできます。外側のクリップ一覧が秒単位でも、内側の音符は拍単位を維持します。複数の子を持つ場合は音符参照の分岐を参照してください。
+- English · By default, keep the complete source directly on a track. The reference may be nested. Outer lists can use seconds while inner notes stay in beats. See sibling references for parents with multiple children.
+- Español · Por defecto, la fuente completa va directamente en la pista. La referencia puede estar anidada. La lista exterior admite segundos y las notas conservan los pulsos. Para varios hijos, consulte las referencias hermanas.
+- 中文　默认将完整音符源直接放在轨道上，引用可以嵌套。外层列表可用秒，内部音符仍按拍计时。多个子片段请参阅同级引用。
 
 Check `nestedNoteReferenceLayouts` and `secondsNoteReferenceLayouts` on the import route.
 Use the [shared note options](#linked-note-layout) and keep the complete snapshot.
@@ -1642,7 +1676,7 @@ Check `restoredNoteReferences` before applying. The mapping contains no replacem
 | loop | 4 | 1.25 | 1.25 → 2.25 |
 
 The loop runs to the placement end. The SDK compares note gates on the session tick grid and checks note attributes after expansion.
-Keep the source direct. For a repeated source see [looping sources](#shared-note-loop-sources). For parent clips and seconds see [nested placements](#placed-note-layout).
+For a source inside a parent see [nested sources](#nested-shared-sources). For a repeated source see [looping sources](#shared-note-loop-sources). For parent clips and seconds see [nested placements](#placed-note-layout).
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_linked_note_layouts Worker.test_linked_note_guards`.
 
 <a id="split-note-layout"></a>

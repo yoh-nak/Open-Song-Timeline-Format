@@ -1676,6 +1676,126 @@ class Worker(unittest.TestCase):
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
 
+    def test_nested_shared_sources(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        for fmt, mode, seconds, cross, pair, repeat in product(
+                ("ostfp@1.2.0", "ostfp@2.0.0"), ("plain", "trim", "loop"),
+                (False, True), (False, True), (False, True), (False, True)):
+            with self.subTest(fmt=fmt, mode=mode, seconds=seconds, cross=cross, pair=pair, repeat=repeat):
+                data = case.nested_source_fixture(mode=mode, seconds=seconds, cross=cross, forward=repeat,
+                                                  depth=2 if seconds else 1, pair=pair, parent_loop=repeat)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                           resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                owner, = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
+                expected = {"sharedNotes": 0, "otherNotes": 1} if pair else {"sharedNotes": 0}
+                self.assertEqual(owner["sourceLeaves"], expected)
+                self.assertEqual(owner["visits"], len(expected) * (4 if repeat else 3))
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredNoteReferences"], len(expected))
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def layout(z):
+                        root = ET.fromstring(z.read("project.xml"))
+                        return sorted((lane.get("track"), group.get("timeUnit", "beats"), i,
+                                       worker.archive_model.tree(c))
+                                      for lane in root.findall("Arrangement/Lanes/Lanes")
+                                      for group in lane.findall("Clips") for i, c in enumerate(group)
+                                      if c.get("reference") or c.find("Clips") is not None)
+                    self.assertEqual(layout(source), layout(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_nested_source_tail_position(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.nested_source_fixture(pair=True, mode="plain")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+            def group(z):
+                root = ET.fromstring(z.read("project.xml"))
+                return [c.attrib for c in root.find("Arrangement/Lanes/Lanes/Clips")]
+            self.assertEqual(group(source), group(output))
+        row, = [r for r in snap["noteReferences"] if "tailIndex" in r]
+        row["tailIndex"] = 200
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_POSITION")
+
+    def test_shared_source_siblings(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        for forward, pair, mode, both, seconds in product(
+                (False, True), (False, True), ("plain", "trim", "loop"), (False, True), (False, True)):
+            with self.subTest(forward=forward, pair=pair, mode=mode, both=both, seconds=seconds):
+                data = case.nested_source_fixture(siblings=True, forward=forward, pair=pair, mode=mode,
+                                                  seconds=seconds, parent_loop=seconds, depth=2 if seconds else 1)
+                req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                           resolveNotes=True, splitInlineNoteWindows=both, splitBranchNoteWindows=True))
+                h, pack = convert(req, data)
+                if both:
+                    self.assertEqual(h["report"]["splitInlineNoteWindows"], dict(leaves=0, clips=0))
+                self.assertEqual(h["report"]["splitBranchNoteWindows"]["leaves"], 4 if pair else 2)
+                snap = h["report"]["audioLayoutSnapshot"]
+                back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredNoteReferences"], 2 if pair else 1)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def children(z):
+                        return worker.archive_model.tree(ET.fromstring(z.read("project.xml")).find(".//Clip/Clips"))
+                    self.assertEqual(children(source), children(output))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_nested_source_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.nested_source_fixture(pair=True, cross=True, forward=True, mode="plain")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        owner, = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
+        mapping = owner["sourceLeaves"]
+        for index in (-1, 0, 2, True, "1"):
+            mapping["otherNotes"] = index
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        mapping.update(sharedNotes=1, otherNotes=0)
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+        owner["sourceId"] = "sharedNotes"
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_BRANCH")
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        root.find(".//Clip[Clips]").set("duration", "0.25")
+        model["project"] = worker.archive_model.tree(root)
+        self.failure(req, worker.archive_model.pack(model, worker.require)[0], "unsupported", "LAYOUT_NOTE_BRANCH")
+
     def test_shared_note_loop_sources(self):
         import sys
         from itertools import product

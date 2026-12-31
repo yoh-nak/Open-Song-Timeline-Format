@@ -125,6 +125,7 @@ def capabilities(large=False):
                 route["inlineNoteWindows"] = True
                 route["laterNoteLoopVisits"] = True
                 route["sharedNoteLoopSources"] = True
+                route["nestedSharedNoteSources"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
