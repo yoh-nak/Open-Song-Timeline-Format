@@ -1684,6 +1684,27 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="single-note-group"></a>
+
+**One child group · singleNestedNoteGroup**
+
+Use [the nested lane options](#plain-note-groups) with
+`plain_destination_fixture(destination="single", depth=2)` or
+`destination="explicit"` for an explicit beat clock. Require
+`singleNestedNoteGroup` on import, even with only one group. Pass the
+unchanged snapshot to export. The existing timing diagram applies because
+incoming visits do not count toward the local group. A missing partition
+fails with `LAYOUT_ENVELOPE`, a changed digest with `LAYOUT_NOTE_GROUP`.
+
+- EN · Inspect the preview before saving. A child lane ID can cause `LAYOUT_UNAVAILABLE`. Keep the original for fallback. Inherited seconds in the sample fail with `NOTE_SECONDS_CLOCK`.
+- 日本語 · 子レーンに音符群が1つだけでも元の位置に戻せます。子レーンのIDなどで配置を保持できない場合は、プレビューの警告と対象位置を確認し、原本を残して従来の経路を使います。この例では秒単位を継承する音符は変換できません。
+- Español · Se recupera un solo grupo hijo. Revise la advertencia de ubicación si el carril tiene ID y conserve el original. El ejemplo rechaza notas que heredan segundos.
+- 简体中文 · 可还原子轨中的单个音符组。子轨有标识时请检查预览中的布局警告和位置，保留原件。本例拒绝继承秒单位的音符。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_single_nested_note_group Worker.test_single_nested_note_guards
+```
+
 <a id="plain-note-groups"></a>
 
 **Nested notes without curves · nestedNoteGroupsWithoutAutomation**

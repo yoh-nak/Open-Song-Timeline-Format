@@ -131,14 +131,14 @@ def _note_layout(node):
     plain = node.find(".//Points") is None
     if plain:
         # Without automation, accept only partitioned, beat-based note trees.
-        if len(slots) < 2 or any(
+        if any(
                 n.tag != "Lanes" or set(n.attrib) - {"timeUnit"} or n.get("timeUnit", "beats") != "beats"
                 or not len(n) for n in node.iter() if n.tag != "NoteGroup"):
             return False
     for slot in slots:
         if len(slot) or (slot not in nested and slot not in direct):
             return False
-        if len(slots) == 1:
+        if len(slots) == 1 and not plain:
             if slot.attrib:
                 return False
         elif (set(slot.attrib) - {"implicitBeats"} != {"count", "sha256"}
@@ -182,7 +182,7 @@ def _mixed_note_children(lane, clock, referenced, ppq):
     children = {c: {} for c in lane.findall("Lanes") if c.find(".//Clips") is not None}
     direct = lane.findall("Clips")
     plain = lane.find(".//Points") is None
-    if not children or (plain and len(groups) < 2):
+    if not children:
         return {}
     if direct or plain:
         # A direct group occupies a sibling position beside child lanes.
@@ -192,7 +192,7 @@ def _mixed_note_children(lane, clock, referenced, ppq):
         children.update((group, {}) for group in direct)
     elif not any(c.find(".//Points") is not None for c in children):
         return {}
-    if len(groups) == 1:
+    if len(groups) == 1 and not plain:
         return children
 
     # Only inline, beat-based lists with one generated clip per source clip.
@@ -250,11 +250,12 @@ def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
                 continue
             candidate = ET.Element("Lanes")
             mixed = _mixed_note_children(lane, clock, referenced, ppq)
+            plain = lane.find(".//Points") is None
             for index, child in enumerate(lane):
                 eligible = (child in mixed or _envelope_tree(child)) and not any(
                     n.get("id") in referenced for n in child.iter())
                 if (not eligible and issues is not None and child.tag == "Lanes"
-                        and child.find(".//Clips") is not None and child.find(".//Points") is not None):
+                        and child.find(".//Clips") is not None and (plain or child.find(".//Points") is not None)):
                     issues.append(dict(code="LAYOUT_UNAVAILABLE",
                                        path=f"/project/Arrangement/Lanes/{lane_index}/{index}"))
                 if eligible:
@@ -269,6 +270,10 @@ def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
                         envelope.attrib.setdefault("timeUnit", "seconds")
                     candidate.append(envelope)
             if not len(candidate):
+                continue
+            if plain and not _note_layout(candidate):
+                if issues is not None:
+                    issues.append(dict(code="LAYOUT_UNAVAILABLE", path=f"/project/Arrangement/Lanes/{lane_index}"))
                 continue
         else:
             if lane.find(".//Clip[@reference]") is None:
@@ -339,7 +344,8 @@ def describe_layout(layouts, regular, descriptors, report, warn, projected, refe
         if key not in regular or (not regular[key][1] and not _note_layout(group)):
             continue
         slots = group.findall(".//NoteGroup")
-        if len(slots) > 1:
+        # Legacy single slots with automation have no partition metadata.
+        if slots and "count" in slots[0].attrib:
             if projected_groups is None:
                 projected_groups = _projected_clips(projected["project"], regular)
             clips = projected_groups[key][2]
@@ -1353,11 +1359,11 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
                 "unsupported", "LAYOUT_NOTE_GROUP", path)
         generated_group = groups[0]
-        if len(slots) > 1:
+        if "count" in slots[0].attrib:
             require(_partition_matches(slots, generated_group, ppq), "unsupported", "LAYOUT_NOTE_GROUP", path)
         offset = 0
         for slot in slots:
-            count = int(slot.get("count")) if len(slots) > 1 else len(generated_group)
+            count = int(slot.get("count", len(generated_group)))
             clips = generated_group[offset:offset+count]
             slot.tag = "Clips"
             slot.attrib = {} if slot.get("implicitBeats") == "true" else {"timeUnit": "beats"}

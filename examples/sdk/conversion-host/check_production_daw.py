@@ -147,14 +147,20 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
 
 
 def plain_destination_fixture(*, destination="siblings", depth=1, **options):
-    """Two local beat groups without any automation, with incoming note visits."""
+    """One or two local beat groups without automation, with incoming note visits."""
     from xml.etree import ElementTree as ET
     model = worker.archive_model.unpack(curve_route_fixture(destination="groups", **options), worker.require)
     _, root = worker.archive_model.pack(model, worker.require)
     lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
     first, last = lane
     lane[:] = []
-    for group, direct in ((first, "first"), (last, "last")):
+    parts = ((first, "first"), (last, "last"))
+    if destination in ("single", "explicit"):
+        first.extend(last)
+        if destination == "explicit":
+            first.set("timeUnit", "beats")
+        parts = ((first, None),)
+    for group, direct in parts:
         node = lane
         if destination != direct:
             for _ in range(depth):

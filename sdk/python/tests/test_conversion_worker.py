@@ -1780,7 +1780,10 @@ class Worker(unittest.TestCase):
     def test_plain_destination_groups(self):
         self.check_note_destinations(False, nested=True)
 
-    def check_note_destinations(self, curves, nested=False, mixed=False):
+    def test_single_nested_note_group(self):
+        self.check_note_destinations(False, nested=True, single=True)
+
+    def check_note_destinations(self, curves, nested=False, mixed=False, single=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1797,7 +1800,7 @@ class Worker(unittest.TestCase):
             destinations = ("together", "separate")
         if nested and not curves:
             fixture = case.plain_destination_fixture
-            destinations = ("first", "last", "siblings")
+            destinations = ("single", "explicit") if single else ("first", "last", "siblings")
         if mixed:
             fixture = case.mixed_depth_fixture
             destinations = ("directFirst", "directLast", "outerFirst", "outerLast")
@@ -1863,6 +1866,51 @@ class Worker(unittest.TestCase):
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
 
+    def test_single_nested_note_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("singleNestedNoteGroup")]
+        self.assertEqual(sorted((r["source"], r["target"]) for r in routes),
+                         [(worker.DAW, "ostfp@1.2.0"), (worker.DAW, "ostfp@2.0.0")])
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveNotes=True, resolveLaneAutomation=True,
+                   splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        data = case.plain_destination_fixture(destination="single")
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        slot = snap["noteEnvelopes"]["strip3"][2][0][2][0]
+        self.assertEqual(slot[1]["count"], "2")
+        self.assertEqual(slot[1]["implicitBeats"], "true")
+        slot[1]["sha256"] = "0" * 64
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        slot[1].clear()
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+
+        # Preserve the host's fallback when the lane carries an unsupported ID.
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        root.find("Arrangement/Lanes/Lanes[@track='track3']/Lanes").set("id", "localLane")
+        model["project"] = worker.archive_model.tree(root)
+        candidate, _ = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        self.assertIn(dict(code="LAYOUT_UNAVAILABLE", path="/project/Arrangement/Lanes/2"),
+                      candidate["warnings"])
+        self.assertNotIn("noteEnvelopes", candidate["report"]["audioLayoutSnapshot"])
+
+        # The archive writer rejects this clock too. Exercise raw input bytes.
+        buf = BytesIO()
+        with ZipFile(BytesIO(data)) as source, ZipFile(buf, "w") as out:
+            for name in source.namelist():
+                raw = source.read(name)
+                if name == "project.xml":
+                    xml = ET.fromstring(raw)
+                    xml.find("Arrangement/Lanes/Lanes[@track='track3']/Lanes").set("timeUnit", "seconds")
+                    raw = ET.tostring(xml)
+                out.writestr(name, raw)
+        self.failure(req, buf.getvalue(), "unsupported", "NOTE_SECONDS_CLOCK")
+
     def test_plain_destination_guards(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1889,7 +1937,8 @@ class Worker(unittest.TestCase):
         self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
         lane[2].pop()
         children.pop()
-        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+        # One slot is now legal, but its partition must cover all local clips.
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
 
     def test_mixed_depth_guards(self):
         import sys

@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionSingleNestedNoteGroupV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "7a78a1cf2e3517f49eaf972c11c963b6def4e2ac",
+    "localImportZipSha256": "90b8cda1c094a3e43a97bdf6f66df570817eb60b7afc6b3c3e013476994762f1",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add singleNestedNoteGroup for DAWproject 1.0 production imports. Restore a single nested beat group without curves and warn on unrepresentable lane layouts. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 16 focused tests passed. Worker.test_single_nested_note_group checks 96 OSTFP 1.2/2.0 cases with both XSDs, exact layout and score/session bytes after reimport. Worker.test_single_nested_note_guards verifies both capability routes, changed digest, missing partition and LAYOUT_UNAVAILABLE with location for a child lane ID. Separate rerun includes unsupported NOTE_SECONDS_CLOCK. 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py plain_destination_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 single-group cases, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations."
+    ],
+    "limitations": "One local beat group without curves, one or two levels. Requires resolveLaneAutomation even without curves. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check conversion of seconds-based local notes and exact tick mapping across tempo changes. Run python sdk/python/tests/test_conversion_worker.py Worker.test_single_nested_note_group Worker.test_single_nested_note_guards."
+  },
   "conversionPlainNoteGroupsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "198f1920ae3baee629f012ffd04238442636f53c",

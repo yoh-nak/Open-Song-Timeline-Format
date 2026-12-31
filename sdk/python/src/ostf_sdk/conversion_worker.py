@@ -137,6 +137,7 @@ def capabilities(large=False):
                 route["nestedNoteDestinationLayouts"] = True
                 route["mixedDepthNoteGroups"] = True
                 route["nestedNoteGroupsWithoutAutomation"] = True
+                route["singleNestedNoteGroup"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True
