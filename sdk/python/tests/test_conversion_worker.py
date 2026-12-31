@@ -2107,6 +2107,97 @@ class Worker(unittest.TestCase):
                 self.assertIsNotNone(result.find(f"Structure/Track[@id='{track}']"))
                 self.assertIsNone(result.find(f"Arrangement/Lanes/Lanes[@track='{track}']"))
 
+    def test_local_clip_clocks(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("localNoteClipClocks")]
+        self.assertEqual(len(routes), 4)
+        opts = dict(profile="production-daw-v1")
+        for fmt, ppq, unit, inherited, curves, count, inline in product(
+                ("ostfp@1.2.0", "ostfp@2.0.0"), (480, 960), ("beats", "seconds"),
+                (False, True), (False, True), (1, 24), (False, True)):
+            with self.subTest(fmt=fmt, ppq=ppq, unit=unit, inherited=inherited, curves=curves, count=count, inline=inline):
+                data = case.local_clip_clock_fixture(content=unit, inherited=inherited, curves=curves,
+                                                     count=count, inline=inline)
+                req = dict(source=worker.DAW, target=fmt, options=dict(
+                    opts, ppq=ppq, projectId="clock-check", preserveEmptyClips=True, resolveClipTiming=True, resolveNotes=True))
+                h, pack = convert(req, data)
+                snap = h["report"]["audioLayoutSnapshot"]
+                self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                self.assertEqual(result["report"]["restoredEmptyClips"], 2 * count)
+                trees = []
+                for item in (data, daw):
+                    with ZipFile(BytesIO(item)) as z:
+                        lanes = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes")[:2]
+                        for lane in lanes:
+                            for node in lane.iter():
+                                for attr in ("time", "duration"):
+                                    if attr in node.attrib:
+                                        node.set(attr, str(round(float(node.get(attr)), 12)))
+                        trees.append([worker.archive_model.tree(l) for l in lanes])
+                        if os.getenv("OSTF_DAWPROJECT_XSD"):
+                            from lxml import etree
+                            folder = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(folder/schema))).assertValid(etree.fromstring(z.read(name)))
+                self.assertEqual(*trees)
+                _, again = convert(req, daw)
+                self.assertEqual(pack, again)
+
+    def test_local_clip_tempo_cut(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(
+            opts, ppq=960, projectId="tempo-cut", preserveEmptyClips=True, resolveClipTiming=True, resolveNotes=True))
+        model = worker.archive_model.unpack(case.local_clip_clock_fixture(content="seconds"), worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        path = "Arrangement/Lanes/Lanes/Clips/Clip"
+        # 120 -> 87.5 BPM at 1.5 s. Gate 1.25..2.1 s maps to beats 2.5..3.875.
+        clip = root.find(path)
+        clip.set("duration", "2.1")
+        clip.find("Notes/Note").attrib.update(time="1.25", duration="0.85")
+        model["project"] = worker.archive_model.tree(root)
+        h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        with ZipFile(BytesIO(pack)) as z:
+            score = json.loads(z.read(next(n for n in z.namelist() if n.endswith(".ostf"))))
+            note = score["tracks"][0]["clips"][0]["notes"][0]
+            self.assertEqual((note["start"], note["duration"]), (2400, 1320))
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(daw)) as z:
+            gate = ET.fromstring(z.read("project.xml")).find(path + "/Notes/Note")
+            self.assertEqual((gate.get("time"), gate.get("duration")), ("1.25", "0.85"))
+        self.assertEqual(convert(req, daw)[1], pack)
+
+    def test_local_clip_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.local_clip_clock_fixture()
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(
+            opts, ppq=960, preserveEmptyClips=True, resolveClipTiming=True, resolveNotes=True))
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        layout = snap["noteMarkers"]["strip1"]["localGroups"]
+        for bad in ([2, False, "seconds"], [2, True, "ticks"], [2, True, 0], [0, True, "beats"]):
+            layout[0] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        layout[0] = [2, True, "beats", True]
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_GROUP")
+        layout[:] = [[3, True, "beats"], [2, True]]
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        del req["options"]["preserveEmptyClips"]
+        self.failure(req, case.local_clip_clock_fixture(inline=True), "unsupported", "EMPTY_CLOCK")
+
     def test_local_seconds_tempo_boundary(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):

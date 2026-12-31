@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLocalNoteClipClocksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "06999ab1eea571713d2d77542404a092768581d8",
+    "localImportZipSha256": "16ba232a5572f5c9f30436ee338b88560068ce8ea8cd59e2ce4473f683c99c14",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _daw_timing.py, _daw_production.py and conversion_worker.py add localNoteClipClocks on DAWproject 1.0 production routes with OSTFP 1.2 and 2.0. preserveEmptyClips, resolveClipTiming and resolveNotes support direct second-based clips containing beat or second notes with separate beat markers or inline empty intervals. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 27 focused and 17 additional archive, timing, warp and audio regression tests passed. Worker.test_local_clip_clocks covers 128 fixed-projectId OSTFP 1.2/2.0 byte round trips at 480/960 PPQ with both XSDs, ordered lane trees rounded to 12 decimals, one and 24 empty clips per track, both clock types, with and without automation. Worker.test_local_clip_tempo_cut checks a 1320 tick gate crossing 120 to 87.5 BPM. Worker.test_local_clip_guards checks invalid units, marker count and opt-in. 13 catalog tests and README example passed.",
+      "examples/sdk/conversion-host/check_production_daw.py local_clip_clock_fixture. Isolated Studio tests/sdk_conversion.py and C++20 client matched four outputs per host by bytes or SHA-256, both directions OSTFP 2.0 on inherited second clips with separate beat markers and explicit seconds clips with inline markers.",
+      "Windows native probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2. 48 comparisons across beat and second note content with optional pan and two marker placements. Native reads of original and restored files matched SDK score for 192 clips and notes including timing, pitch, channel and velocities. Native writes matched 96 pan points by time, value and interpolation against SDK session at 960 PPQ."
+    ],
+    "limitations": "Uniform explicit contentTimeUnit per seconds list. Inline empty clips require an explicit seconds list. Default projectId derives from input bytes and can differ on reimport. Decibel gain needs gainAutomation both ways. Native comparison covers pan only. No cursor, rendering or shared notes on that track. Snapshot budget 16 KiB. LAYOUT_UNAVAILABLE warns on fallback. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check mixed note content units within one list and inherited second-based empty intervals. Run python sdk/python/tests/test_conversion_worker.py Worker.test_local_clip_clocks Worker.test_local_clip_guards Worker.test_local_clip_tempo_cut."
+  },
   "conversionLocalNoteCurveClocksV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "03f0e08a2dd2fe28589ab0e0edefcfdfbb7fea2a",

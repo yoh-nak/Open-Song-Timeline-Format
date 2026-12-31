@@ -630,8 +630,59 @@ def _capture_markers(lane, seconds, ppq):
     return result
 
 
+def _local_note_groups(groups, clock, to_beat, ppq):
+    """Compare on the score grid while keeping original group and content clocks."""
+    layout, notes = [], []
+    lane = ET.Element("Lanes")
+    flat = ET.SubElement(lane, "Clips")
+    for group in groups:
+        item = [len(group), "timeUnit" in group.attrib]
+        layout.append(item)
+        if group.get("timeUnit", clock) == "beats":
+            flat.extend(group)
+            notes.extend(c for c in group if len(c))
+            continue
+        units = {c.get("contentTimeUnit") for c in group if len(c)}
+        if len(units) != 1 or not units <= {"beats", "seconds"}:
+            return None
+        unit = units.pop()
+        item.append(unit)
+        projected = deepcopy(group)
+        flat.extend(projected)
+        empty = [c for c in projected if not len(c)]
+        if empty:
+            if any("duration" not in c.attrib for c in empty):
+                return None
+            item.append(len(empty))
+            _map_local_positions(empty, to_beat)
+            projected[:] = [c for c in projected if len(c)]
+        for clip in projected:
+            if clip.find("Notes/Note") is None or "duration" not in clip.attrib:
+                return None
+            del clip.attrib["contentTimeUnit"]
+        if unit == "seconds":
+            if not _map_note_clock(projected, to_beat, ppq, to_seconds=False):
+                return None
+        else:
+            _map_local_positions(projected, to_beat)
+        notes.extend(projected)
+    markers = _capture_markers(lane, False, ppq)
+    if markers is not None:
+        return layout, _note_partition(notes, ppq), markers
+
+
+def _map_local_positions(group, convert):
+    for clip in group:
+        start = Fraction(clip.get("time"))
+        origin = convert(start)
+        span = convert(start + Fraction(clip.get("duration"))) - origin
+        clip.attrib.update(time=beat(origin.numerator, origin.denominator),
+                           duration=beat(span.numerator, span.denominator))
+
+
 def capture_local_markers(root, ppq, issues):
-    """Only direct beat lists with no incoming, outgoing or nested note visits."""
+    """Direct lists with no incoming, outgoing or nested note visits."""
+    to_beat = None
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(lane.get("track") for lane in lanes)
     incoming = {node.get("track") for lane in lanes for child in lane
@@ -644,18 +695,15 @@ def capture_local_markers(root, ppq, issues):
         if not any(g.find("Clip/Notes/Note") is not None for g in groups):
             continue
         flat = [c for g in groups for c in g]
-        container = ET.Element("Lanes")
-        ET.SubElement(container, "Clips").extend(flat)
-        markers = _capture_markers(container, False, ppq)
         clock = lane.get("timeUnit", root.find("Arrangement/Lanes").get("timeUnit", "beats"))
         curves = [[j, c.get("unit"), "seconds" if c.get("timeUnit") == "seconds" else "timeUnit" in c.attrib]
                   for j, c in enumerate(lane) if c.tag == "Points"]
-        grouped = len(groups) > 1 or bool(curves)
-        if markers == [] and not grouped:
+        timed = any(g.get("timeUnit", clock) == "seconds" for g in groups)
+        grouped = len(groups) > 1 or bool(curves) or timed
+        if not grouped and not any(not len(c) and not c.get("reference") for c in flat):
             continue
-        if (markers is None or not track or counts[track] != 1 or track in incoming
-                or lane.find("Lanes") is not None or (clock == "seconds" and not curves)
-                or any(g.get("timeUnit", clock) != "beats" for g in groups)
+        if (not track or counts[track] != 1 or track in incoming
+                or lane.find("Lanes") is not None or (clock == "seconds" and not (curves or timed))
                 or (grouped and (len(lane) != len(groups) + len(curves)
                                  or any(set(g.attrib) - {"timeUnit"} for g in groups)
                                  or any(c.get("unit") not in ("normalized", "decibel")
@@ -665,9 +713,14 @@ def capture_local_markers(root, ppq, issues):
                        or _CURSORS.intersection(c.attrib) for c in flat)):
             issues.append(dict(code="LAYOUT_UNAVAILABLE", path=f"/project/Arrangement/Lanes/{i}"))
             continue
-        notes = [c for c in flat if len(c)]
-        layout = [[len(g), "timeUnit" in g.attrib] for g in groups] if grouped else None
-        result[track] = (markers, _note_partition(notes, ppq), layout, curves, clock)
+        if timed and to_beat is None:
+            to_beat, _ = archive.step_clock(root)
+        captured = _local_note_groups(groups, clock, to_beat, ppq)
+        if captured is None:
+            issues.append(dict(code="LAYOUT_UNAVAILABLE", path=f"/project/Arrangement/Lanes/{i}"))
+            continue
+        layout, partition, markers = captured
+        result[track] = (markers, partition, layout if grouped else None, curves, clock)
     return result
 
 
@@ -984,8 +1037,8 @@ def describe_local_markers(local, regular, report, warn, projected, duration):
             row["localGroups"] = layout
             if curves:
                 row["localCurves"] = curves
-                if clock == "seconds":
-                    row["localLaneSeconds"] = True
+            if clock == "seconds":
+                row["localLaneSeconds"] = True
         entries[regular[track][0]] = row
     if not entries:
         return
@@ -1433,17 +1486,20 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 and set(row) <= {"tailIndex", "tailTicks", "tailMarkers", "tailAttributes",
                                  "tailAttributesZlib", "tailAttributeIndices", "localGroups", "localCurves",
                                  "localLaneSeconds"}
-                and ("localLaneSeconds" not in row or ("localCurves" in row and row["localLaneSeconds"] is True))
+                and ("localLaneSeconds" not in row or ("localGroups" in row and row["localLaneSeconds"] is True))
                 and ("localCurves" not in row or "localGroups" in row)
                 and ("tailIndex" in row or "tailMarkers" in row
                      or set(row) - {"localCurves", "localLaneSeconds"} == {"localGroups"}),
                 "invalid", "LAYOUT_NOTE_POSITION", path)
         if "localGroups" in row:
             layout = row["localGroups"]
-            require(isinstance(layout, list) and len(layout) >= (1 if "localCurves" in row else 2)
-                    and all(isinstance(item, list) and len(item) == 2 and type(item[0]) is int
+            require(isinstance(layout, list) and layout
+                    and all(isinstance(item, list) and len(item) in (2, 3, 4) and type(item[0]) is int
                             and item[0] >= 0 and type(item[1]) is bool
-                            and (item[1] or "localLaneSeconds" not in row) for item in layout),
+                            and (len(item) == 2 or (item[0] > 0 and item[2] in ("beats", "seconds")))
+                            and (len(item) != 4 or (type(item[3]) is int and 0 < item[3] < item[0]))
+                            and (item[1] or (len(item) >= 3) == ("localLaneSeconds" in row)) for item in layout)
+                    and (len(layout) >= 2 or "localCurves" in row or len(layout[0]) >= 3),
                     "invalid", "LAYOUT_NOTE_GROUP", path)
         if "localCurves" in row:
             slots = row["localCurves"]
@@ -1493,14 +1549,32 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         layout = local_markers.get(key, {}).get("localGroups")
         if layout:
             # Boundaries count all children, including the restored empty clips.
-            require(sum(size for size, _ in layout) == len(group),
+            require(sum(item[0] for item in layout) == len(group),
                     "unsupported", "LAYOUT_NOTE_GROUP", path)
             lane = lanes[strips[key][0]]
             start = 0
             groups = []
-            for size, explicit in layout:
-                child = ET.Element("Clips", {"timeUnit": "beats"} if explicit else {})
+            lane_seconds = local_markers[key].get("localLaneSeconds", False)
+            if lane_seconds:
+                lane.set("timeUnit", "seconds")
+            for size, explicit, *content in layout:
+                unit = "seconds" if content else "beats"
+                child = ET.Element("Clips", {"timeUnit": unit} if explicit else {})
                 child.extend(group[start:start + size])
+                if content:
+                    empty = [c for c in child if not len(c)]
+                    sounding = [c for c in child if len(c)]
+                    require(len(empty) == (content[1] if len(content) == 2 else 0)
+                            and all(c.find("Notes/Note") is not None for c in sounding),
+                            "unsupported", "LAYOUT_NOTE_GROUP", path)
+                    _map_local_positions(empty, seconds)
+                    if content[0] == "seconds":
+                        require(_map_note_clock(sounding, seconds, ppq, to_seconds=True),
+                                "unsupported", "LAYOUT_NOTE_GROUP", path)
+                    else:
+                        _map_local_positions(sounding, seconds)
+                    for clip in sounding:
+                        clip.set("contentTimeUnit", content[0])
                 groups.append(child)
                 start += size
             slots = local_markers[key].get("localCurves")
@@ -1510,9 +1584,6 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 curves = lane.findall("Points")
                 require(len(curves) == len(slots) and len(lane) == len(curves) + 1,
                         "unsupported", "LAYOUT_NOTE_CURVE", path)
-                lane_seconds = local_markers[key].get("localLaneSeconds", False)
-                if lane_seconds:
-                    lane.set("timeUnit", "seconds")
                 for curve, (index, unit, explicit) in zip(curves, slots):
                     require(curve.get("unit") == unit and curve.get("timeUnit") == "beats",
                             "unsupported", "LAYOUT_NOTE_CURVE", path)
@@ -1850,7 +1921,8 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     require(len(modes) <= 1, "invalid", "LAYOUT_NOTE_POSITION", path)
     spans = {"arrangementOrder": True in modes} if branch_leaves else None
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
-                   resolve_notes=bool(verify_notes) or second_clock is not None, note_spans=spans, branch_windows=note_windows)
+                   resolve_notes=bool(verify_notes) or second_clock is not None, note_spans=spans, branch_windows=note_windows,
+                   marker_tracks={strips[k][0] for k in snapshot.get("noteMarkers", {})})
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
     for position, clip, leaves, routes in inline_leaves:
         require(spans.get((clip, "routes"), []) == routes, "unsupported", "LAYOUT_NOTE_REPLAY", path)

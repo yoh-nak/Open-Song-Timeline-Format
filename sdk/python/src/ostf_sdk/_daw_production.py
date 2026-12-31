@@ -188,7 +188,7 @@ def convert(req, data, budget, require):
                                           lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,
                                           linearize_pan=linearize, local_changes=local_changes,
                                           keep_audio_loops=expand_audio and not printing, note_spans=note_spans,
-                                          branch_windows=note_windows)
+                                          branch_windows=note_windows, marker_tracks=local_markers)
         for key, code in (("panTargets", "MATERIALIZED_PAN"), ("volumeTargets", "MATERIALIZED_VOLUME"), ("mergedTargets", "MERGED_AUTOMATION")):
             if key in timing_info:
                 issues.append(dict(code=code, path="/project/Arrangement/Lanes"))

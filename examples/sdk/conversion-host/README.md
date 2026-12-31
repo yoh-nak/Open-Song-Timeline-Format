@@ -1684,6 +1684,37 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="local-clip-clocks"></a>
+
+**Second-based clips · localNoteClipClocks**
+
+Check `localNoteClipClocks` on both production routes. In the [empty clip example](#local-markers),
+use `case.local_clip_clock_fixture(content="seconds", inherited=True)`.
+Pass `resolveClipTiming=True, resolveNotes=True, projectId="clock-check"`
+alongside `preserveEmptyClips=True` on import. Keep the snapshot intact on export.
+Use a stable host project ID on reimport for byte comparison. The default ID derives
+from the input bytes. Use a separate beat list for empty markers or set `inline=True` for an explicitly second-based list containing both notes and markers. Select one content
+unit per seconds list. Check `LAYOUT_UNAVAILABLE` before accepting the projection.
+
+| 960 PPQ | Start | 120 → 87.5 BPM | End |
+|---|---:|---:|---:|
+| s | 1.25 | 1.5 | 2.1 |
+| tick | 2400 | 2880 | 3720 |
+
+- EN · With a fixed project ID, 128 round trips preserved the entire OSTFP package, including both marker placements.
+- 日本語 · プロジェクトIDを固定し、空クリップを拍単位の別グループに置く場合と、秒指定の音符グループに含める場合の計128条件でOSTFP全体が一致しました。
+- Español · Con un ID fijo y los clips vacíos separados o junto a las notas, los 128 casos conservaron el paquete OSTFP completo.
+- 简体中文 · 固定工程 ID 后，空片段单独分组或与音符混排的 128 个测试均保留完整 OSTFP 字节。
+
+- EN · The tempo-cut test maps each end of the note separately. A duration of 0.85 seconds spans 1320 ticks and returns to 0.85 seconds.
+- 日本語 · 秒指定のクリップ内で音符に拍または秒を指定できます。テンポ変更をまたぐ試験では開始と終了を別々に換算し、0.85秒の音符が1320ティックを経て0.85秒に戻ります。
+- Español · Las notas usan pulsos o segundos. Al convertir ambos extremos por separado, una nota de 0,85 segundos pasa por 1320 ticks y recupera su duración.
+- 简体中文 · 秒单位片段中的音符可用拍或秒。变速测试分别换算起止位置，0.85 秒的音符转换为 1320 刻度后恢复原时长。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_local_clip_clocks Worker.test_local_clip_guards Worker.test_local_clip_tempo_cut
+```
+
 <a id="local-clocks"></a>
 
 **Automation in seconds · localNoteCurveClocks**

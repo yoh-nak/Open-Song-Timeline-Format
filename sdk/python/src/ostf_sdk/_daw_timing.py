@@ -243,7 +243,8 @@ def _second_curves(root, curves, clock, referenced, require, linearize_pan):
 
 
 def inspect(root, clock, require, *, resolve=False, lane_automation=False, resolve_notes=False,
-            linearize_pan=False, local_changes=None, keep_audio_loops=False, note_spans=None, branch_windows=None):
+            linearize_pan=False, local_changes=None, keep_audio_loops=False, note_spans=None, branch_windows=None,
+            marker_tracks=()):
     """Validate references even on passthrough. Expand only on explicit request."""
     original = root
     relative_warps = 0
@@ -262,6 +263,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     # reused or windowed lists need the parent placement before expansion.
     direct_groups = set()
     pending = root.findall("Arrangement/Lanes/Lanes")
+    marker_groups = {g for lane in pending if lane.get("track") in marker_tracks for g in lane.findall("Clips")}
     while pending:
         lane = pending.pop()
         direct_groups.update(lane.findall("Clips"))
@@ -278,6 +280,7 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     points = 0
     for i, clips in enumerate(root.iter("Clips")):
         in_seconds = clips.get("timeUnit") == "seconds"
+        inline_markers = in_seconds and not resolve and clips.find("Clip/Notes/Note") is not None
         if in_seconds and resolve:
             seconds_groups += 1
             if clips not in local_seconds:
@@ -286,7 +289,17 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
             path = f"project.xml//Clips[{i+1}]/Clip[{j+1}]"
             ref = clip.get("reference")
             if not ref and not len(clip):
-                require(not in_seconds, "unsupported", "EMPTY_CLOCK", path)
+                if in_seconds:
+                    require(clips in direct_groups and clips not in nested_groups and "duration" in clip.attrib
+                            and (clips in marker_groups if resolve else inline_markers),
+                            "unsupported", "EMPTY_CLOCK", path)
+                    if not resolve:
+                        continue
+                    if beat is None:
+                        beat, seconds = clock(root)
+                    start = Fraction(clip.get("time"))
+                    stop = start + Fraction(clip.get("duration"))
+                    clip.attrib.update(time=decimal(beat(start)), duration=decimal(beat(stop) - beat(start)))
                 continue
             content = timelines[ref] if ref else clip[0]
             nested += int(content.tag in ("Clips", "Lanes"))

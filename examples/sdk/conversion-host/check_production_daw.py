@@ -211,6 +211,49 @@ def local_curve_fixture(*, gain=False, slot=1, mode="linear", single=False, cloc
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def local_clip_clock_fixture(*, content="beats", inherited=False, curves=True, count=3, inline=False):
+    """A second-based note list and beat spacers on each track."""
+    from xml.etree import ElementTree as ET
+    from fractions import Fraction
+    data = local_curve_fixture(single=True, clock="inherited" if inherited else "seconds", count=count)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    seconds = worker.archive_model.step_clock(root)[1]
+    for lane in root.findall("Arrangement/Lanes/Lanes")[:2]:
+        group = lane.find("Clips")
+        markers = ET.Element("Clips", timeUnit="beats")
+        markers.extend(c for c in group if not len(c))
+        group[:] = [c for c in group if len(c)]
+        if inherited:
+            group.attrib.clear()
+        else:
+            group.set("timeUnit", "seconds")
+        for clip in group:
+            at = Fraction(clip.get("time"))
+            origin = seconds(at)
+            clip.attrib.update(time=str(float(origin)), contentTimeUnit=content,
+                               duration=str(float(seconds(at + Fraction(clip.get("duration"))) - origin)))
+            if content == "seconds":
+                for note in clip[0]:
+                    start = at + Fraction(note.get("time"))
+                    end = start + Fraction(note.get("duration"))
+                    note.attrib.update(time=str(float(seconds(start) - origin)),
+                                       duration=str(float(seconds(end) - seconds(start))))
+        if not curves:
+            lane[:] = [group]
+        if inline:
+            group.set("timeUnit", "seconds")
+            for clip in markers:
+                at = Fraction(clip.get("time"))
+                clip.attrib.update(time=str(float(seconds(at))),
+                                   duration=str(float(seconds(at + Fraction(clip.get("duration"))) - seconds(at))))
+                group.append(clip)
+        else:
+            lane.append(markers)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def repeated_marker_fixture(**options):
     """Twenty-four long labels with absent, enabled and disabled states."""
     from xml.etree import ElementTree as ET
