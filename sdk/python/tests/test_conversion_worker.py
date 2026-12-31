@@ -1682,7 +1682,10 @@ class Worker(unittest.TestCase):
     def test_nested_shared_lanes(self):
         self.check_nested_shared_sources(True)
 
-    def check_nested_shared_sources(self, lanes):
+    def test_explicit_owner_note_tracks(self):
+        self.check_nested_shared_sources(True, explicit=True)
+
+    def check_nested_shared_sources(self, lanes, explicit=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1693,7 +1696,8 @@ class Worker(unittest.TestCase):
                 (False, True), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, mode=mode, seconds=seconds, cross=cross, pair=pair, repeat=repeat):
                 fixture = case.lane_source_fixture if lanes else case.nested_source_fixture
-                data = fixture(mode=mode, seconds=seconds, cross=cross, forward=repeat,
+                kwargs = {"explicit": explicit} if lanes else {}
+                data = fixture(**kwargs, mode=mode, seconds=seconds, cross=cross, forward=repeat,
                                depth=2 if seconds else 1, pair=pair, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
@@ -1777,6 +1781,41 @@ class Worker(unittest.TestCase):
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
 
+    def test_owner_note_track_remap(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        data = case.lane_source_fixture(explicit=True, cross=True, pair=True)
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        owner = next(l for l in root.findall("Arrangement/Lanes/Lanes") if l.find("Clips/Clip/Lanes") is not None)
+        original = owner.get("track")
+        for node in root.iter():
+            for key in ("id", "track"):
+                if node.get(key) == original:
+                    node.set(key, "customOwner")
+        model["project"] = worker.archive_model.tree(root)
+        data = worker.archive_model.pack(model, worker.require)[0]
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, data)
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = [r for r in snap["noteReferences"] if "sourceLeaves" in r]
+        group = row["branch"][2][0][2][0][2][0]
+        self.assertEqual(group[1]["track"], row["target"][0])
+        _, daw = convert(back, pack)
+        with ZipFile(BytesIO(daw)) as output:
+            root = ET.fromstring(output.read("project.xml"))
+            lane = next(l for l in root.findall("Arrangement/Lanes/Lanes") if l.find("Clips/Clip/Lanes") is not None)
+            self.assertNotEqual(lane.get("track"), "customOwner")
+            groups = lane.findall("Clips/Clip/Lanes/Lanes/Clips")
+            self.assertEqual([g.get("track") for g in groups], [lane.get("track")] * 2)
+        group[1]["track"] = next(r["target"][0] for r in snap["noteReferences"]
+                                  if r["target"][0] != row["target"][0])
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_BRANCH")
+
     def test_nested_lane_guards(self):
         import sys
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1803,6 +1842,8 @@ class Worker(unittest.TestCase):
         model = worker.archive_model.unpack(data, worker.require)
         _, root = worker.archive_model.pack(model, worker.require)
         for lane in root.findall("Arrangement/Lanes/Lanes"):
+            if lane.find("Clips/Clip/Lanes") is not None:
+                continue
             root.find(".//Clip/Lanes/Lanes").set("track", lane.get("track"))
             model["project"] = worker.archive_model.tree(root)
             self.failure(req, worker.archive_model.pack(model, worker.require)[0],

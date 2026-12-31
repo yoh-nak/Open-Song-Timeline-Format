@@ -127,6 +127,7 @@ def capabilities(large=False):
                 route["sharedNoteLoopSources"] = True
                 route["nestedSharedNoteSources"] = True
                 route["nestedSharedNoteLanes"] = True
+                route["explicitOwnerNoteTracks"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True

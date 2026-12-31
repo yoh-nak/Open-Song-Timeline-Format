@@ -372,7 +372,7 @@ def _note_placement(clip, to_beat):
     return clip, parents
 
 
-def _branch_leaves(clip, *, slots=False, source=False):
+def _branch_leaves(clip, *, track, slots=False, source=False):
     """Snapshots may point to expanded visits but cannot supply note events."""
     if clip.tag != "Clip" or "time" not in clip.attrib:
         return []
@@ -394,22 +394,23 @@ def _branch_leaves(clip, *, slots=False, source=False):
             return [clip]
     if len(clip) != 1 or set(clip.attrib) - allowed or "playStop" in clip.attrib:
         return []
-    return _container_leaves(clip[0], slots=slots, source=source)
+    return _container_leaves(clip[0], track=track, slots=slots, source=source)
 
 
 def _note_container(clip):
     return len(clip) == 1 and clip[0].tag in ("Clips", "Lanes")
 
 
-def _container_leaves(group, *, slots, source):
+def _container_leaves(group, *, track, slots, source):
     # Follow the expander's document order. Routed groups need separate track bindings.
-    if (group.tag not in ("Clips", "Lanes") or set(group.attrib) - {"timeUnit"}
+    if (group.tag not in ("Clips", "Lanes") or set(group.attrib) - {"timeUnit", "track"}
+            or group.get("track", track) != track
             or group.get("timeUnit", "beats") != "beats"):
         return []
     visit = _branch_leaves if group.tag == "Clips" else _container_leaves
     leaves = []
     for child in group:
-        branch = visit(child, slots=slots, source=source)
+        branch = visit(child, track=track, slots=slots, source=source)
         if not branch:
             return []
         leaves.extend(branch)
@@ -457,6 +458,14 @@ def branch_windows(leaves):
             for leaf in leaves}
 
 
+def _rebind_note_groups(tree, track):
+    # Only called after validating every explicit binding against its owner.
+    # Snapshot IDs are strip IDs, independent of generated DAWproject IDs.
+    for node in tree.iter():
+        if node.tag in ("Lanes", "Clips") and "track" in node.attrib:
+            node.set("track", track)
+
+
 def _standalone(clip, leaves):
     return (bool(leaves) and not any(n.get("reference") for n in leaves)
             and (_note_container(clip) or bool(_CURSORS.intersection(clip.attrib))))
@@ -499,7 +508,7 @@ def capture_note_references(root, *, standalone=False, split_shared=False):
         for index, entry in enumerate(entries):
             placement = originals[index]
             owner = placement in owners
-            leaves = _branch_leaves(placement, source=owner) if standalone or entry is None else []
+            leaves = _branch_leaves(placement, track=track, source=owner) if standalone or entry is None else []
             single = (split_shared and len(leaves) == 1 and leaves[0].get("reference") in source_ids)
             local = standalone and _standalone(placement, leaves)
             if entry is None or local or single:
@@ -659,6 +668,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
                 slot.attrib.update(source.attrib)
                 slot.extend(source)
             uses.update(ref for _, ref in cursor if ref is not None)
+            _rebind_note_groups(extra["branch"], regular[target][0])
             extra["branch"] = archive.tree(extra["branch"])
             refs.append(dict(target=[regular[target][0], j], visits=count, bindings=bindings, **extra))
             continue
@@ -744,7 +754,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
             tree = decode(row["branch"])
-            leaves = _branch_leaves(tree, slots=True)
+            target = bind(row["target"], row["targetUnit"])
+            channel, start = row["target"]
+            leaves = _branch_leaves(tree, track=channel, slots=True)
             local = row.get("splitWindows") and _standalone(tree, leaves)
             single = (row.get("splitWindows") and len(leaves) == 1 and leaves[0].get("reference") in loop_sources)
             if "sourceId" in row:
@@ -756,8 +768,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
             for key, binding in row["bindings"].items():
                 require(isinstance(binding, list) and len(binding) == 3, "invalid", "LAYOUT_NOTE_BRANCH", path)
                 bind(binding[:2], binding[2], key)
-            target = bind(row["target"], row["targetUnit"])
-            channel, start = row["target"]
+            _rebind_note_groups(tree, strips[channel][0])
             if "tailIndex" in row:
                 require(row["targetUnit"] == "beats" and type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
@@ -1105,7 +1116,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 row = positions.pop((track, i), None)
                 if row is None:
                     continue
-                leaves = _branch_leaves(clip, source="sourceId" in row or "sourceLeaves" in row)
+                leaves = _branch_leaves(clip, track=track, source="sourceId" in row or "sourceLeaves" in row)
                 require(leaves, "unsupported", "LAYOUT_NOTE_BRANCH", path)
                 branch_leaves.extend(leaves)
                 if row.get("splitWindows"):

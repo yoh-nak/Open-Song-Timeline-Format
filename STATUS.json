@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionExplicitOwnerNoteTracksV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "884f7764fbdf7a83476d8d4e9d2c3d9744ef105b",
+    "localImportZipSha256": "b780a8a6021f05707b0bca9f6520ca6246c93d911336d6c70da8c99cfaf3c33b",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py support explicitOwnerNoteTracks on both DAWproject 1.0 production import routes. Bind nested Lanes and Clips explicitly naming their owner through the strip ID to regenerated track IDs. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 262 tests passed in three partitions without skips. Worker.test_explicit_owner_note_tracks checks 96 cases with both XSDs and exact score/session bytes. Worker.test_owner_note_track_remap checks custom IDs and rejects another valid strip. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py lane_source_fixture(explicit=True) via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 48 cases, 468 clips and 804 notes at 960 PPQ matched track name, clip order, name, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities."
+    ],
+    "limitations": "No child routing to a different track, empty groups or child seconds in this layout. Studio fbc263ee pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Resolve groups routed to different tracks with separate note visit offsets. Run python sdk/python/tests/test_conversion_worker.py Worker.test_explicit_owner_note_tracks Worker.test_owner_note_track_remap Worker.test_nested_lane_guards."
+  },
   "conversionNestedSharedNoteLanesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "77bbf763c4a3bca4be11adba6da35615be488815",

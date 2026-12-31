@@ -146,7 +146,7 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
-def lane_source_fixture(**options):
+def lane_source_fixture(*, explicit=False, **options):
     """Place siblings in separate beat lanes under a shared parent window."""
     from xml.etree import ElementTree as ET
     model = worker.archive_model.unpack(nested_source_fixture(**options), worker.require)
@@ -158,6 +158,12 @@ def lane_source_fixture(**options):
         for child in group:
             lane = ET.SubElement(lanes, "Lanes")
             ET.SubElement(lane, "Clips", timeUnit="beats").append(child)
+    if explicit:
+        for lane in root.findall("Arrangement/Lanes/Lanes"):
+            for placement in lane.findall("Clips/Clip"):
+                for group in placement.iter():
+                    if group.tag in ("Lanes", "Clips"):
+                        group.set("track", lane.get("track"))
     model["project"] = worker.archive_model.tree(root)
     return worker.archive_model.pack(model, worker.require)[0]
 
