@@ -1688,7 +1688,10 @@ class Worker(unittest.TestCase):
     def test_routed_note_windows(self):
         self.check_nested_shared_sources(True, routed=True)
 
-    def check_nested_shared_sources(self, lanes, explicit=False, routed=False):
+    def test_fully_routed_note_windows(self):
+        self.check_nested_shared_sources(True, routed=True, fully=True)
+
+    def check_nested_shared_sources(self, lanes, explicit=False, routed=False, fully=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1702,7 +1705,7 @@ class Worker(unittest.TestCase):
                 kwargs = {"explicit": explicit} if lanes else {}
                 if routed:
                     fixture = case.routed_note_fixture
-                    kwargs = {"group": pair}
+                    kwargs = {"group": pair, "fully": fully}
                     pair = True
                 else:
                     kwargs["pair"] = pair
@@ -1717,10 +1720,13 @@ class Worker(unittest.TestCase):
                 self.assertEqual(owner["sourceLeaves"], expected)
                 self.assertEqual(owner["visits"], len(expected) * (4 if repeat else 3))
                 if routed:
-                    offset = (8 if mode == "loop" else 4) if cross else 2
-                    self.assertEqual(owner["routes"], [["strip2", offset, 4 if repeat else 3]])
-                    self.assertIn("local and routed note clip order in the intermediate score",
-                                  h["report"]["notPreserved"])
+                    offset = (8 if mode == "loop" else 4) if cross and repeat else 0
+                    size = (4 if repeat else 3) * (2 if fully else 1)
+                    self.assertEqual(owner["routes"], [["strip2", offset, size]])
+                    self.assertIs(owner["arrangementOrder"], True)
+                    self.assertEqual(owner["target"][1] < 0, fully)
+                    self.assertNotIn("local and routed note clip order in the intermediate score",
+                                     h["report"]["notPreserved"])
                     self.assertEqual(owner["routeOrder"], [1, 0] if cross and repeat else [0, 1])
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
@@ -1882,6 +1888,24 @@ class Worker(unittest.TestCase):
         parent = root.find(".//Clip/Lanes")
         parent.set("track", parent.find("Lanes[@track]").get("track"))
         model["project"] = worker.archive_model.tree(root)
+        h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        row, = [r for r in snap["noteReferences"] if "routes" in r]
+        self.assertEqual(row["target"], ["strip1", -1])
+        row["target"][1] = -100
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        row["target"][1] = -1
+        del row["arrangementOrder"]
+        self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
+        # Two consecutive parents would compete for the same insertion gap.
+        from copy import deepcopy
+        group = root.find("Arrangement/Lanes/Lanes/Clips")
+        second = deepcopy(group[0])
+        del second[0][0]
+        del parent[1]
+        group.insert(1, second)
+        model["project"] = worker.archive_model.tree(root)
         self.failure(req, worker.archive_model.pack(model, worker.require)[0],
                      "unsupported", "LAYOUT_NOTE_BRANCH")
         h, pack = convert(req, data)
@@ -1892,7 +1916,7 @@ class Worker(unittest.TestCase):
                       ["strip2", True, 1], ["strip2", 2, 0], ["missing", 0, 1]):
             row["routes"] = [route]
             self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")
-        row["routes"] = [["strip2", 2, 3]]
+        row["routes"] = [["strip2", 0, 3]]
         for order in ([0, 0], [1], [False, 1]):
             row["routeOrder"] = order
             self.failure(back, pack, "invalid", "LAYOUT_NOTE_POSITION")

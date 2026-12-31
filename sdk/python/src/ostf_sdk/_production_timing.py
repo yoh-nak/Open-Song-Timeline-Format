@@ -640,6 +640,18 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
     projected_groups = None
     uses = Counter()
     loop_sources = {placement for _, (_, _, placement), _, _, extra in rows if "sourceUses" in extra}
+    # A fully routed parent has no local note clip to bind to. A negative
+    # position encodes the gap before local index j, never a Python index.
+    gaps = {}
+    for _, (track, _, clip), _, _, _ in rows:
+        routes = note_spans.get((clip, "routes"))
+        if routes:
+            start, count = note_spans[clip]
+            if count == sum(n for _, _, n in routes):
+                gaps[clip] = -1 - start
+    if len({(track, gaps[c]) for _, (track, _, c), _, _, _ in rows if c in gaps}) != len(gaps):
+        warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+        return
     for origin, (target, j, placement), key, cursor, extra in rows:
         j, count = note_spans.get(placement, (j, 1))
         if key is None:
@@ -651,7 +663,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
                 index, size = note_spans.get(original, (index, 1))
                 if (size != 1 and original not in loop_sources) or source not in regular or regular[source][1]:
                     break
-                bindings[identifier] = [regular[source][0], index, "seconds" if seconds else "beats"]
+                bindings[identifier] = [regular[source][0], gaps.get(original, index), "seconds" if seconds else "beats"]
             if (extra["branch"] is None or target not in regular or regular[target][1] or len(bindings) != len(origin)
                     or not count or not all(leaf in note_spans for leaf, _ in cursor)):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
@@ -673,20 +685,21 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
             lane_order = extra.pop("_laneOrder")
             routes = note_spans.get((placement, "routes"), [])
             if routes:
-                if (not extra.get("splitWindows") or sum(n for _, _, n in routes) >= count
+                if (not extra.get("splitWindows") or sum(n for _, _, n in routes) > count
                         or any(t == target or t not in lane_order or t not in regular or regular[t][1] for t, _, _ in routes)):
                     warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                     continue
                 tracks.update((t, regular[t][0]) for t, _, _ in routes)
                 extra["routes"] = [[tracks[t], start, n] for t, start, n in routes]
                 extra["routeOrder"] = [lane_order[t] for t in tracks]
+                extra["arrangementOrder"] = True
             if any(g.get("track") not in tracks for g in extra["branch"].iter() if "track" in g.attrib):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
             uses.update(ref for _, ref in cursor if ref is not None)
             _rebind_note_groups(extra["branch"], tracks)
             extra["branch"] = archive.tree(extra["branch"])
-            refs.append(dict(target=[regular[target][0], j], visits=count, bindings=bindings, **extra))
+            refs.append(dict(target=[regular[target][0], gaps.get(placement, j)], visits=count, bindings=bindings, **extra))
             continue
         source, i, seconds, original = origin
         i, source_count = note_spans.get(original, (i, 1))
@@ -700,7 +713,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
             continue
         if seconds:
             extra["sourceUnit"] = "seconds"
-        refs.append(dict(source=[regular[source][0], i], target=[regular[target][0], j],
+        refs.append(dict(source=[regular[source][0], gaps.get(original, i)], target=[regular[target][0], j],
                          id=key, cursor=cursor, **extra))
     if loop_sources:
         uses.update(r["id"] for r in refs if "id" in r)
@@ -711,9 +724,6 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected)
     if not refs:
         return
     snapshot = dict(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
-    if any(row.get("routes") for row in refs):
-        report["notPreserved"].append("local and routed note clip order in the intermediate score")
-        warn("ROUTED_NOTE_ORDER", "/project/Arrangement")
     snapshot["noteReferences"] = refs
     if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
         report["audioLayoutSnapshot"] = snapshot
@@ -728,7 +738,21 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         if key not in targets and track in lanes:
             clips[key] = [c for c in lanes[track].findall("Clips/Clip") if c.find("Notes") is not None]
 
+    anchors = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("routes") or row.get("arrangementOrder") is not True:
+            continue
+        pos = row.get("target")
+        if isinstance(pos, list) and len(pos) == 2 and type(pos[1]) is int and pos[1] < 0:
+            channel, index = pos
+            require(isinstance(channel, str) and channel in clips and -1-index <= len(clips[channel])
+                    and (channel, index) not in anchors, "invalid", "LAYOUT_NOTE_POSITION", path)
+            anchors[channel, index] = ET.Element("Clip")
+
     def lookup(pos):
+        if (isinstance(pos, list) and len(pos) == 2 and isinstance(pos[0], str)
+                and type(pos[1]) is int and tuple(pos) in anchors):
+            return anchors[tuple(pos)]
         require(isinstance(pos, list) and len(pos) == 2 and isinstance(pos[0], str)
                 and pos[0] in clips and type(pos[1]) is int and 0 <= pos[1] < len(clips[pos[0]]),
                 "invalid", "LAYOUT_NOTE_POSITION", path)
@@ -770,7 +794,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "routes", "routeOrder", "arrangementOrder"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -790,13 +814,19 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 dest, offset, size = route
                 tracks[dest] = strips[dest][0]
                 local -= size
+            require("arrangementOrder" not in row or (routes and row["arrangementOrder"] is True),
+                    "invalid", "LAYOUT_NOTE_POSITION", path)
             order = row.get("routeOrder", [])
             require(isinstance(order, list) and ("routeOrder" in row) == bool(routes)
                     and (not routes or len(order) == len(tracks)), "invalid", "LAYOUT_NOTE_POSITION", path)
             for track_id, rank in zip(tracks.values(), order):
                 require(type(rank) is int and rank >= 0 and lane_order.setdefault(track_id, rank) == rank,
                         "invalid", "LAYOUT_NOTE_POSITION", path)
-            require(0 < local <= len(clips[channel]) - start, "invalid", "LAYOUT_NOTE_POSITION", path)
+            if start < 0:
+                require(local == 0, "invalid", "LAYOUT_NOTE_POSITION", path)
+                start = -1 - start
+            else:
+                require(0 < local <= len(clips[channel]) - start, "invalid", "LAYOUT_NOTE_POSITION", path)
             visits = clips[channel][start:start + local]
             for dest, offset, size in routes:
                 visits.extend(clips[dest][offset:offset + size])
@@ -877,6 +907,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                     "invalid", "LAYOUT_NOTE_PARENT", path)
         channel, start = row["target"]
         if visits is None:
+            require(start >= 0, "invalid", "LAYOUT_NOTE_POSITION", path)
             end = start + row.get("visits", 1)
             require(end <= len(clips[channel]), "invalid", "LAYOUT_NOTE_POSITION", path)
             visits = clips[channel][start:end]
@@ -906,6 +937,11 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         for dest, _, _ in row.get("routes", []):
             clocks.setdefault(dest, "beats")
     expected = {strips[key][0]: [signature(c) for c in clips[key]] for key in clocks}
+    # Insert parents before collapsing visits. Empty end markers stay last.
+    for (channel, index), anchor in sorted(anchors.items()):
+        group = lanes[strips[channel][0]].find("Clips")
+        require(group is not None and anchor in trees, "unsupported", "LAYOUT_NOTE_POSITION", path)
+        group.insert(-1 - index, anchor)
     # Preserve the entire expanded signature, then collapse only the recorded visits.
     redundant = consumed.difference(destinations)
     for key in clocks:
@@ -913,7 +949,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         group[:] = [c for c in group if c not in redundant]
         if key in tail_indices:
             # Reposition only the padding already generated from the score duration.
-            markers = [c for c in group if not len(c)]
+            markers = [c for c in group if not len(c) and c not in trees]
             index = tail_indices[key]
             require(len(markers) == 1 and 0 <= index < len(group) - 1,
                     "unsupported", "LAYOUT_NOTE_POSITION", path)
@@ -927,9 +963,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         group = lane.find("Clips")
         group.set("timeUnit", "seconds")
         # Empty end markers have no content clock. Keep them on a beat list.
-        markers = [c for c in group if not len(c)]
+        markers = [c for c in group if not len(c) and c not in trees]
         if markers:
-            group[:] = [c for c in group if len(c)]
+            group[:] = [c for c in group if len(c) or c in trees]
             ET.SubElement(lane, "Clips", timeUnit="beats").extend(markers)
         for clip in group:
             if clip in trees or destinations.get(clip, {}).get("parents"):
@@ -1182,7 +1218,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 branch_leaves.extend(leaves)
                 if row.get("splitWindows"):
                     note_windows.update(branch_windows(leaves))
-                slots[track, row["target"][1]] = [
+                slots[clip] = [
                     archive.tree(n) for n in decode(row["branch"]).iter("InlineNotes")
                 ]
                 inline = [n for n in leaves if not n.get("reference")]
@@ -1190,21 +1226,26 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 require(all(_intact_inline_window(n, clock if n is clip else None,
                                                   split=row.get("splitWindows", False)) for n in inline),
                         "unsupported", "LAYOUT_NOTE_REPLAY", path)
-                inline_leaves.append((track, clip, inline, routes))
+                inline_leaves.append((row["target"][1], clip, inline, routes))
         require(not positions, "unsupported", "LAYOUT_NOTE_BRANCH", path)
         from ._score_daw import note_stops
         # Follow the import order: resolve note playStop before generic loop timing.
         note_stops(projected, require)
-    spans = {} if branch_leaves else None
+    # Snapshots predating arrangementOrder used local clips before all routes.
+    modes = {r.get("arrangementOrder", False) for r in snapshot.get("noteReferences", []) if "routes" in r}
+    require(len(modes) <= 1, "invalid", "LAYOUT_NOTE_POSITION", path)
+    spans = {"arrangementOrder": True in modes} if branch_leaves else None
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
                    resolve_notes=bool(verify_notes), note_spans=spans, branch_windows=note_windows)
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
-    for track, clip, leaves, routes in inline_leaves:
+    for position, clip, leaves, routes in inline_leaves:
         require(spans.get((clip, "routes"), []) == routes, "unsupported", "LAYOUT_NOTE_REPLAY", path)
         require(clip in spans, "unsupported", "LAYOUT_NOTE_REPLAY", path)
         start, count = spans[clip]
+        require(start == (position if position >= 0 else -1 - position),
+                "unsupported", "LAYOUT_NOTE_REPLAY", path)
         actual = [_inline_slot(n, spans, start, count) for n in leaves]
-        require(None not in actual and slots.pop((track, start), None) == [archive.tree(n) for n in actual],
+        require(None not in actual and slots.pop(clip, None) == [archive.tree(n) for n in actual],
                 "unsupported", "LAYOUT_NOTE_REPLAY", path)
     require(not slots, "unsupported", "LAYOUT_NOTE_REPLAY", path)
     if verify_notes:

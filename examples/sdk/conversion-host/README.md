@@ -1580,10 +1580,10 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_shared_note_l
 <a id="nested-shared-lanes"></a>
 #### Beat lanes inside clips · クリップ内のレーン · Carriles dentro de clips · 片段内的轨道容器
 
-- 日本語　同じ親の別レーンにある音符群を他のトラックから参照しても、元のレーン順と参照先を復元します。子は親のトラックを継承し、拍単位で配置してください。親と同じトラックの明示指定も復元します。親に音符が残る場合は、別の音符トラックへの振り分けにも対応します。中間スコアでは元からあるクリップが先に並びます。
-- English · Separate beat lanes keep their order and shared note IDs even when referenced from another track. Children may inherit or explicitly name the owner. A group may route to another populated note track if the parent retains local notes. The intermediate score lists local clips first.
-- Español · Los carriles en pulsos conservan su orden y los identificadores de notas aunque otra pista los use. Los hijos pueden heredar o nombrar la misma pista. Si el padre conserva notas, se admite otra pista con notas. En la partitura intermedia aparecen primero los clips locales.
-- 中文　按拍排列的子容器可保留顺序与共享音符标识，其他音轨也可引用。子容器可继承或显式指定同一音轨，若父轨保留音符，另一组可分配到已有音符的其他音轨。中间文件中的本地片段排在前面。
+- 日本語　同じ親の別レーンにある音符群を他のトラックから参照しても、元のレーン順と参照先を復元します。子は親のトラックを継承し、拍単位で配置してください。親と同じトラックの明示指定も復元します。一部またはすべての音符を別の音符トラックに振り分けても、中間スコアと再出力でクリップの読込順を保ちます。
+- English · Separate beat lanes keep their order and shared note IDs even when referenced from another track. Children may inherit or explicitly name the owner. Routing some or all visits to a populated note track preserves encounter order in the intermediate score and on export.
+- Español · Los carriles en pulsos conservan su orden y los identificadores de notas aunque otra pista los use. Los hijos pueden heredar o nombrar la misma pista. Al enviar parte o todas las notas a otra pista con notas, se conserva el orden de lectura en la partitura intermedia y al exportar.
+- 中文　按拍排列的子容器可保留顺序与共享音符标识，其他音轨也可引用。子容器可继承或显式指定同一音轨，将部分或全部音符分配到已有音符的另一音轨时，中间文件和导出文件均保留读取顺序。
 
 Check `nestedSharedNoteLanes` on the DAWproject 1.0 production import route before using
 the [nested source options](#nested-shared-sources). Each `Clip` may contain one nonempty
@@ -1594,18 +1594,20 @@ A group naming `customOwner` can bind to `strip1` in the opaque snapshot and bec
 when the writer regenerates IDs. Leave absent attributes absent. Check `routedNoteWindows` for the following case.
 
 With `routed_note_fixture(cross=True, mode="trim")`, use both split options and keep
-`audioLayoutSnapshot` unchanged. Three visits remain on the parent and three are
-appended after four local clips on the second track. The snapshot stores the second
-strip, zero-based offset and count in `routes`, and relative arrangement positions in
-`routeOrder`. The 16 KiB snapshot cap still applies. `ROUTED_NOTE_ORDER` warns that
-the intermediate clip array can differ from traversal order. If this matters to the host,
-keep the original. Export verifies the ranges and replay before returning bytes.
-Keep the original on `LAYOUT_NOTE_POSITION`, `LAYOUT_NOTE_CONFLICT` or `LAYOUT_NOTE_REPLAY`.
-Routing every visit away from the parent or targeting audio is outside this case.
-The playback window diagram still applies because only the track assignment changes.
+`audioLayoutSnapshot` unchanged. Three visits remain on the parent and three precede
+the four local clips on the destination. With `fully=True`, all six precede those clips.
+Check `routedArrangementOrder` and `fullyRoutedNoteWindows` on the import route.
+Older snapshots without `arrangementOrder` still replay local clips first.
 
-Run `python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_windows Worker.test_routed_note_guards`
-for 96 routed cases and malformed snapshot checks.
+The opaque snapshot records destination ranges and lane order. A parent without a local
+visit uses a gap before clip index `j`, encoded as `-1-j` in the target and source bindings.
+For example, `-1` inserts before the first local clip. The snapshot cannot supply note events.
+The 16 KiB limit still applies. Keep the original if two such parents occupy the same gap,
+if audio is targeted or if the range or replay checks fail. The playback window diagram
+still applies because the gate times do not change.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_windows Worker.test_fully_routed_note_windows Worker.test_routed_note_guards`
+for 192 cases and malformed snapshot checks.
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

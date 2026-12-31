@@ -178,7 +178,7 @@ def convert(req, data, budget, require):
     expand_audio = opts.get("resolveAudioLoops", False)
     require(type(expand_audio) is bool, "invalid", "OPTION", "/options/resolveAudioLoops")
     timing_info = {}
-    note_spans = {} if references else None
+    note_spans = {"arrangementOrder": bool(selected)} if references else None
     if flatten:
         timing_info = clip_timing.inspect(root, archive.step_clock, require, resolve=True,
                                           lane_automation=local_curves, resolve_notes=opts.get("resolveNotes") is True,

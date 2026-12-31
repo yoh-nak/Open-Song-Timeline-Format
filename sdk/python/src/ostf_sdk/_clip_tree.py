@@ -176,6 +176,8 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
     routed_notes = {}
     routed_counts = {}
     local_counts = {}
+    prefixes = {}
+    ordered = note_spans is not None and note_spans.get("arrangementOrder", False)
 
 
     def emit(clip, origin, lower, upper, enabled, name, path, out, track, parents=(), local_seconds=False):
@@ -367,7 +369,7 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             if local_seconds and child.tag == "Warps":
                 resolve_warp(result, offset, length, path)
             if note_spans is not None and child.tag == "Notes" and out is not owner_output:
-                # Routed lists are appended after all local clips, including later lanes.
+                # Record the ordinal within the routed stream before merging local clips.
                 ordinal = routed_counts.get(target, 0)
                 routed_counts[target] = ordinal + 1
                 routed_notes.setdefault(outer_clip, {}).setdefault(target, []).append((ordinal, result))
@@ -398,6 +400,13 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
             outputs.append((group, original))
             out = original if track == inherited else routed.setdefault(track, [])
         note_index = 0
+        if ordered and out is existing.get(track):
+            # Earlier lanes have already emitted their routed visits. Insert these
+            # before the local clips, leaving later routes for the final append.
+            prefix = routed.pop(track, [])
+            out.extend(prefix)
+            note_index = sum(c.find("Notes") is not None for c in prefix)
+            prefixes[track] = note_index
         for i, clip in enumerate(group):
             outer_clip, owner_output = clip, out
             before = len(out)
@@ -414,14 +423,17 @@ def expand(root, clock, require, report, second_notes, timelines, local_changes,
                 note_spans[clip] = (note_index, count)
                 note_index += count
         if note_spans is not None and out is existing.get(track):
-            local_counts[track] = note_index
+            local_counts[track] = note_index - prefixes.get(track, 0)
     # Use one virtual visit range per parent. It starts with local visits, then
     # each destination slice in first-encounter order, independent of lane order.
     for owner, routes in routed_notes.items():
         start, count = note_spans[owner]
         spans = []
         for dest, visits in routes.items():
-            spans.append((dest, local_counts.get(dest, 0) + visits[0][0], len(visits)))
+            ordinal = visits[0][0]
+            if ordinal >= prefixes.get(dest, 0):
+                ordinal += local_counts.get(dest, 0)
+            spans.append((dest, ordinal, len(visits)))
             for _, result in visits:
                 remember(owner, result, start + count)
                 count += 1
