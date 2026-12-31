@@ -509,19 +509,19 @@
     "target": "conversion{lang}.md#musicxml-io",
     "en": [
       "MusicXML interchange",
-      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. 38 transpositions, 30 keys, chords, fingering, string/fret, syncopated drums (10, ×), 1–2 voice TAB + report, 960 PPQ. Ch. 1–16. Part ID lookup."
+      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. 38 transpositions, 30 keys, chords, fingering, string/fret, syncopated drums (10, ×), 1–2 voice TAB + report, 960 PPQ. Ch. 1–16. Part by track ID."
     ],
     "ja": [
       "MusicXML相互変換",
-      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。譜面ID照会・編集版指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。旋律と打楽器の混在・拍途中の8分音符・第10チャンネル・×符頭。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。字下げも照合。960 PPQの音符・休符188個とカポ省略を照合。 パート別ch 1～16。"
+      "Windows x64・C++20。XML／MXLとOSTFP 1.2・2.0を往復。トラックから譜面照会・版指定。移調38例、長短調30通り、実音・記譜音のコード、運指、弦・フレット。旋律と打楽器の混在・拍途中の8分音符・第10チャンネル・×符頭。 1～2声のTAB併記譜と三和音を調弦レポート付きで往復。字下げも照合。960 PPQの音符・休符188個とカポ省略を照合。 パート別ch 1～16。"
     ],
     "es": [
       "Intercambio MusicXML",
-      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. 38 transposiciones, 30 tonos, acordes, digitación, cuerda/traste, percusión sincopada (10, ×), TAB 1–2 voces, informe, 960 PPQ. Canal e ID por parte."
+      "Windows x64 C++20. XML/MXL, OSTFP 1.2/2.0. 38 transposiciones, 30 tonos, acordes, digitación, cuerda/traste, percusión sincopada (10, ×), TAB 1–2 voces, informe, 960 PPQ. Canal, parte por pista."
     ],
     "zh": [
       "MusicXML 双向转换",
-      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。查询分谱 ID，按修订版选择。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。旋律与打击乐混排、错拍八分音符、第 10 通道及叉形符头。 1–2 声部双谱表及三和弦可配合调弦报告往返。可核对缩进和换行变化。验证 960 PPQ、188 个音符和休止符及变调夹省略。 分谱通道 1–16。"
+      "Windows x64 C++20。XML/MXL 经 OSTFP 1.2/2.0 往返。按轨道查询分谱，按修订版选择。38 次移调、30 种调、实音与记谱和弦、指法、弦号和品位。旋律与打击乐混排、错拍八分音符、第 10 通道及叉形符头。 1–2 声部双谱表及三和弦可配合调弦报告往返。可核对缩进和换行变化。验证 960 PPQ、188 个音符和休止符及变调夹省略。 分谱通道 1–16。"
     ]
   },
   "musicxml": {

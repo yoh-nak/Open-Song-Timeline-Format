@@ -767,6 +767,33 @@ For XML/MXL → Core 6 or OSTFP 1.2/2.0, TAB_SETTINGS_IN_REPORT means that the r
 
 Run [check_adopted_tab.py](check_adopted_tab.py) with the installed SDK and PDF extra. The second part starts on string 1, fret 0 at F♯4.
 
+<a id="notation-track"></a>
+
+### trackId → adoptedPart · MusicXML / MXL / PDF
+
+When `capabilities.notationParts.trackId` is true, either voice selects the entire written part. Compare the IDs and revision with the editor again before accepting. Older workers require the complete `trackIds` list.
+日本語 · 上声と下声のどちらを選んでも採用譜面の両声を書き出します。確定前に編集画面のIDと改訂を再確認します。旧版には全トラックのIDを渡します。
+Español · Cualquiera de las voces selecciona la parte entera. Compruebe los identificadores y la revisión antes de aceptar. En versiones anteriores envíe la lista completa.
+简体中文 · 任选一个声部即可导出整份分谱。确认前请再次核对编辑器的标识和修订版。旧版需要完整的轨道列表。
+
+```python
+from check_adopted_part import inspect_parts, worker
+from check_adopted_tab_voices import fixture
+
+data = fixture()
+track = "p2:lower"
+catalog = inspect_parts(worker.CORE, data, track_id=track)
+part, = catalog["parts"]
+assert part == dict(partId="p2:part", trackIds=["p2:melody", "p2:lower"])
+choice = dict(partId=part["partId"], revision="edit-8", trackId=track,
+              scoreSha256=catalog["scoreSha256"])
+meta, xml = worker.prepare(dict(source=worker.CORE, target="musicxml@4.0",
+                                options=dict(adoptedPart=choice)), data)
+assert meta["report"]["partTrackIds"] == part["trackIds"]
+```
+
+Use the written profile `melody` / `voice` and optional `lower` / `lower-voice` with the part prefix for multipart scores. Extra tracks in a single part or a mismatched track return `unsupported/PART_TRACKS`. Keep the host path available. Sending both selectors returns `invalid/ADOPTED_PART`. A change after preview returns `stale/PREVIEW_CHANGED`.
+
 <a id="notation-parts"></a>
 
 ### notationParts · Core / OSTFP → partId + trackIds

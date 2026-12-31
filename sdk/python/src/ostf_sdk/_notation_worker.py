@@ -46,6 +46,18 @@ def _written_sources(data, score, require):
     return _split_scores(base), bindings, steps or any(marks)
 
 
+def _written_tracks(data, prefix, require, path):
+    """Check the one/two-voice authoring profile, not arbitrary track membership."""
+    local = json.loads(data)
+    voices = [v["id"] for v in local["notation"]["voices"]]
+    ids = [t["id"] for t in local["tracks"]]
+    # _notation_melody creates these pairs, including piano and the drum proxy.
+    require((voices, ids) in ((["voice"], ["melody"]),
+                              (["voice", "lower-voice"], ["melody", "lower"])),
+            "unsupported", "PART_TRACKS", path)
+    return [prefix + key for key in ids]
+
+
 def _part_catalog(data, require):
     from ._core_references import _inspect_notation
 
@@ -65,9 +77,7 @@ def _part_catalog(data, require):
                 "invalid", "PART_SELECTION", path + "/id")
         seen.add(key)
         prefix = "" if len(parts) == 1 else f"p{index + 1}:"
-        ids = [t["id"] for t in json.loads(source)["tracks"]]
-        require(ids and all(isinstance(i, str) and i for i in ids), "invalid", "PART_TRACKS", path)
-        ids = [prefix + i for i in ids]
+        ids = _written_tracks(source, prefix, require, path)
         require(len(set(ids)) == len(ids) and bound.isdisjoint(ids), "invalid", "PART_TRACKS", path)
         bound.update(ids)
         result.append(dict(partId=key, trackIds=ids))
@@ -77,7 +87,9 @@ def _part_catalog(data, require):
 def _adopted(data, score, choice, require, original):
     """Select only a host-confirmed written part. Never infer a staff from performance notes."""
     path = "/options/adoptedPart"
-    require(isinstance(choice, dict) and set(choice) - {"tablature"} == {"scoreSha256", "revision", "partId", "trackIds"},
+    require(isinstance(choice, dict) and set(choice) - {"tablature"} in (
+                {"scoreSha256", "revision", "partId", "trackIds"},
+                {"scoreSha256", "revision", "partId", "trackId"}),
             "invalid", "ADOPTED_PART", path)
     digest = choice["scoreSha256"]
     require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
@@ -86,9 +98,13 @@ def _adopted(data, score, choice, require, original):
     for key in ("revision", "partId"):
         value = choice[key]
         require(isinstance(value, str) and value.strip() and len(value) <= 256, "invalid", "ADOPTED_PART", path+"/"+key)
-    ids = choice["trackIds"]
-    require(isinstance(ids, list) and ids and all(isinstance(i, str) and i for i in ids)
-            and len(ids) == len(set(ids)), "invalid", "PART_TRACKS", path+"/trackIds")
+    if "trackId" in choice:
+        require(isinstance(choice["trackId"], str) and choice["trackId"].strip(),
+                "invalid", "PART_TRACKS", path+"/trackId")
+    else:
+        ids = choice["trackIds"]
+        require(isinstance(ids, list) and ids and all(isinstance(i, str) and i for i in ids)
+                and len(ids) == len(set(ids)), "invalid", "PART_TRACKS", path+"/trackIds")
     require(isinstance(score.get("notation"), dict), "unsupported", "WRITTEN_PART_REQUIRED", "/notation")
     parts = score["notation"]["parts"]
     matches = [i for i, part in enumerate(parts) if part["id"] == choice["partId"]]
@@ -111,9 +127,13 @@ def _adopted(data, score, choice, require, original):
             local = json.loads(selected)
             _attach(local, [bindings[index]], require)
             selected = json.dumps(local, separators=(",", ":")).encode()
-    expected = [prefix + t["id"] for t in json.loads(selected)["tracks"]]
-    require(sorted(ids) == sorted(expected), "unsupported", "PART_TRACKS", path+"/trackIds")
-    return selected, len(parts)-1
+    if "trackId" in choice:
+        expected = _written_tracks(selected, prefix, require, path+"/trackId")
+        require(choice["trackId"] in expected, "unsupported", "PART_TRACKS", path+"/trackId")
+    else:
+        expected = _written_tracks(selected, prefix, require, path+"/trackIds")
+        require(sorted(ids) == sorted(expected), "unsupported", "PART_TRACKS", path+"/trackIds")
+    return selected, len(parts)-1, expected
 
 
 def _pitched_binding(key, name, channel, require):
@@ -330,8 +350,8 @@ def convert(src, dst, data, require, options, *, original_score=None):
         source = data
         tab = None
         if "adoptedPart" in options:
-            data, excluded = _adopted(data, score, options["adoptedPart"], require,
-                                      source if original_score is None else original_score)
+            data, excluded, bound_tracks = _adopted(
+                data, score, options["adoptedPart"], require, source if original_score is None else original_score)
             if "tablature" in options["adoptedPart"]:
                 from ._notation_tab import validate
                 tab = options["adoptedPart"]["tablature"]
@@ -427,6 +447,8 @@ def convert(src, dst, data, require, options, *, original_score=None):
                 warnings.append(dict(code="ALTERNATE_STAFF", path="/options/adoptedPart/tablature"))
         report.update(adoptedPart=options["adoptedPart"], sourceSha256=sha256(source).hexdigest(),
                       selectedScoreSha256=selected_digest, excludedParts=excluded)
+        if "trackId" in options["adoptedPart"]:
+            report["partTrackIds"] = bound_tracks
         if excluded:
             warnings.append(dict(code="EXCLUDED_PARTS", path="/notation/parts"))
             losses.append("unselected parts")

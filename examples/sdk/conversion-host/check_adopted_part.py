@@ -28,11 +28,14 @@ def choice(raw):
                 scoreSha256=sha256(raw).hexdigest())
 
 
-def inspect_parts(fmt, data):
+def inspect_parts(fmt, data, *, track_id=None):
     """Ask for written bindings without previewing or adopting a part."""
     from io import BytesIO
     import struct
-    header = json.dumps(dict(v=1, op="notationParts", source=fmt)).encode()
+    query = dict(v=1, op="notationParts", source=fmt)
+    if track_id is not None:
+        query["trackId"] = track_id
+    header = json.dumps(query).encode()
     request = struct.pack(">II", len(header), len(data)) + header + data
     out = BytesIO()
     worker.serve(BytesIO(request), out)

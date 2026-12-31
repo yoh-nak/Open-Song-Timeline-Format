@@ -95,7 +95,8 @@ def capabilities(large=False):
     binding = json.loads(describe_capabilities())["implementation"]
     result = dict(implementation=binding, maxBytes=LIMIT, maxHeader=HEADER, maxTracks=8,
                 identifyJson=dict(sources=list(_JSON_FIELDS), maxInputBytes=LIMIT, envelopeOnly=True),
-                notationParts=dict(sources=list(_PART_SOURCES), maxInputBytes=LIMIT, maxParts=8),
+                notationParts=dict(sources=list(_PART_SOURCES), maxInputBytes=LIMIT, maxParts=8,
+                                   trackId=True),
                 ppq=480, meter=[4, 4], constantTempo=True, codec=vocal.CODEC,
                 routes=score_daw.routes() +
                        [dict(source=CORE, target=t, options=["trackIds"], codecInstalled=available(VOCALS[t]))
@@ -506,7 +507,10 @@ def send(stream, status, meta, data=b"", budget=LIMIT):
 def transaction(reader, writer, large=False):
     req, source = receive(reader, large)
     if req.get("op") == "notationParts":
-        require(set(req) == {"op", "v", "source"}, "invalid", "UNEXPECTED_INPUT", "/")
+        require(set(req) - {"trackId"} == {"op", "v", "source"}, "invalid", "UNEXPECTED_INPUT", "/")
+        if "trackId" in req:
+            require(isinstance(req["trackId"], str) and req["trackId"].strip(),
+                    "invalid", "PART_TRACKS", "/trackId")
         src = req["source"]
         require(src in _PART_SOURCES, "unsupported", "ROUTE", "/source")
         original = source if src == CORE else package.extract(source, src, require, package.LIMITS)[0]
@@ -514,6 +518,9 @@ def transaction(reader, writer, large=False):
         if src == notation_project.OLD:
             current = notation_project.project_fields(json.loads(original), False, require)
         parts = notation._part_catalog(current, require)
+        if "trackId" in req:
+            parts = [part for part in parts if req["trackId"] in part["trackIds"]]
+            require(len(parts) == 1, "unsupported", "PART_TRACKS", "/trackId")
         send(writer, "ok", dict(source=src, sourceSha256=sha256(source).hexdigest(),
                                 scoreSha256=sha256(original).hexdigest(), parts=parts))
         return

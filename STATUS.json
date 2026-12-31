@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNotationTrackV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "4e246150606b72597030d871612b697512f3e98d",
+    "localImportZipSha256": "7077899d377a6a105342ae8a8e993c208915b23274270c0a07c2a038ebbe066d",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/conversion_worker.py and _notation_worker.py support protocol 1 notationParts.trackId and options.adoptedPart.trackId for complete written part selection. No release.",
+    "checks": [
+      "Windows x64, sdk/python/tests/test_conversion_worker.py 15 focused tests including PREVIEW_CHANGED for track or revision changes. tools/test_feature_catalog.py 13 tests. examples/sdk/conversion-host/README.md#notation-track example executed. Existing notation figures apply because output bytes match.",
+      "Studio fbc263ee Python conversion script loaded from a temporary directory with development SDK ZIP and simulated selection and decision. 18/18 outputs matched explicit trackIds byte for byte and inputs stayed unchanged. Separate C++20 client matched 18/18 output hashes. Either voice of part 2, Core 6.0 and OSTFP 1.2/2.0 to MusicXML 4.0, MXL and PDF. ReportLab 4.4.10."
+    ],
+    "limitations": "4 MiB, up to 8 parts, generated melody and optional lower voice bindings only. Extra unrelated tracks in single-part scores now return unsupported PART_TRACKS. No GUI, live editor or macOS verification. Studio unchanged. PDF recognition excluded.",
+    "next": "Check live editor revision and IDs at both boundaries and native menu dispatch in consuming host. Reproduce with python sdk/python/tests/test_conversion_worker.py Worker.test_track_part Worker.test_track_part_guards."
+  },
   "conversionNotationPartsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "cd929468cfd5e6c6572132b4a8578a8de6e6fa6b",

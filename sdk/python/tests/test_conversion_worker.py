@@ -8020,6 +8020,60 @@ class Worker(unittest.TestCase):
         data = json.dumps(raw).encode()
         self.failure(dict(req, options=dict(adoptedPart=demo["choice"](data))), data, "unsupported", "TAB_POSITION")
 
+    def test_track_part_guards(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))
+        source, selected = demo["fixture"]()
+        self.assertTrue(worker.capabilities()["notationParts"]["trackId"])
+        self.assertEqual(demo["inspect_parts"](worker.CORE, selected, track_id="melody")["parts"],
+                         [dict(partId="part", trackIds=["melody"])])
+        query = dict(op="notationParts", source=worker.CORE)
+        extra = json.loads(selected)
+        extra["tracks"].append(dict(id="audio", name="Extra", clips=[], trackType="melodic"))
+        for data, track, status in ((json.dumps(extra).encode(), "audio", "unsupported"),
+                                    (source, "missing", "unsupported"), (source, " ", "invalid"),
+                                    (source, ["p2:melody"], "invalid")):
+            (r, body), = replay(frame(dict(query, trackId=track), data))
+            self.assertEqual((r["status"], r["error"]["code"], body), (status, "PART_TRACKS", b""))
+        choice = dict(demo["choice"](source), trackId="p1:melody")
+        route = dict(source=worker.CORE, target="musicxml@4.0", options=dict(adoptedPart=choice))
+        del choice["trackIds"]
+        self.failure(route, source, "unsupported", "PART_TRACKS")
+        choice["trackId"] = "p2:melody"
+        preview = frame(dict(route, op="preview"), source)
+        for change in (dict(trackId="p1:melody"), dict(revision="edit-9")):
+            changed = dict(route, op="acceptLoss", options=dict(adoptedPart=dict(choice, **change)))
+            (_, candidate), (err, body) = replay(preview + frame(changed, source))
+            self.assertTrue(candidate)
+            self.assertEqual((err["status"], err["error"]["code"], body), ("stale", "PREVIEW_CHANGED", b""))
+        choice["trackIds"] = ["p2:melody"]
+        (err, body), = replay(frame(dict(route, op="preview"), source))
+        self.assertEqual((err["status"], body), ("invalid", b""))
+
+    def test_track_part(self):
+        import runpy
+        demo = runpy.run_path(str(ROOT / "check_adopted_tab_voices.py"))
+        inspect = runpy.run_path(str(ROOT / "check_adopted_part.py"))["inspect_parts"]
+        source = demo["fixture"]()
+        _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="case")), source)
+        _, xml = convert(dict(source=worker.CORE, target="musicxml@4.0"), source)
+        _, old = convert(dict(source="musicxml@4.0", target="ostfp@1.2.0"), xml)
+        targets = ["musicxml@4.0", "mxl@4.0"]
+        if worker.notation.pdf_version() in ("4.4.9", "4.4.10"):
+            targets.append("score-pdf@1")
+        for fmt, data in ((worker.CORE, source), ("ostfp@2.0.0", package), ("ostfp@1.2.0", old)):
+            for track in ("p2:melody", "p2:lower"):
+                catalog = inspect(fmt, data, track_id=track)
+                choice = dict(demo["choice"](source), scoreSha256=catalog["scoreSha256"])
+                ids = choice.pop("trackIds")
+                self.assertEqual(catalog["parts"], [dict(partId=choice["partId"], trackIds=ids)])
+                for target in targets:
+                    route = dict(source=fmt, target=target)
+                    meta, out = convert(dict(route, options=dict(adoptedPart=dict(choice, trackId=track))), data)
+                    self.assertEqual(meta["report"]["partTrackIds"], ids)
+                    _, expected = worker.prepare(dict(route, options=dict(adoptedPart=dict(choice, trackIds=ids))), data)
+                    self.assertEqual(out, expected)
+
     def test_notation_parts(self):
         import runpy
         demo = runpy.run_path(str(ROOT / "check_adopted_part.py"))
