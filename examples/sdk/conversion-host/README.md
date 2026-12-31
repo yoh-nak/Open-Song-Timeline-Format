@@ -1662,6 +1662,27 @@ Keep the original on `LAYOUT_NOTE_GROUP` or `LAYOUT_NOTE_CONFLICT`. The timing d
 still apply because these changes affect placement and grouping only.
 Run `python sdk/python/tests/test_conversion_worker.py Worker.test_note_destination_layouts Worker.test_note_destination_layout_guards`
 for 192 cases and invalid snapshots.
+
+<a id="nested-note-destinations"></a>
+#### Nested destination lanes · 振り分け先の子レーン · Carriles de destino anidados · 目标音轨子容器
+
+- 日本語　振り分け先の子レーンにある音符グループとパン・音量のカーブを元の位置に戻します。他のトラックから届く音符は、元からあるグループの音符数に含めません。
+- English · Restore local note groups with their pan and volume curves in child lanes. Incoming clips from another track do not count towards local group sizes.
+- Español · Se restauran los grupos de notas y las curvas de panorama y volumen en los carriles secundarios. Los clips de otra pista no se cuentan como clips locales.
+- 中文　恢复子容器中的音符组及声像和音量曲线。来自其他音轨的片段不计入本地分组。
+
+Check `nestedNoteDestinationLayouts` on the DAWproject 1.0 production import route.
+Use both split options and the [automation settings](#note-destination-layouts).
+In `nested_destination_fixture(depth=2, separate=True, before=True)`, the destination
+already has two clips in separate child lanes. Export first returns incoming clips
+to their original parent and then checks both local groups against the score.
+Keep the original on `LAYOUT_NOTE_GROUP` or `LAYOUT_ENVELOPE`. Pass the original
+snapshot unchanged. The 16 KiB cap and playback window diagram still apply because
+the grouping does not change the note gates.
+
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_destination_layouts Worker.test_nested_destination_guards`.
+The tests cover one or two levels, shared or separate child lanes, linear pan and
+dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 The outer placement may use seconds with beat content. If preview rejects the layout
 (`LAYOUT_NOTE_BRANCH`) or the restored notes differ (`LAYOUT_NOTE_REPLAY`), keep the input.
 Pass the unchanged snapshot back on export. The existing visit and gate diagrams still apply.

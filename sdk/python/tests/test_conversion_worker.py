@@ -1771,7 +1771,10 @@ class Worker(unittest.TestCase):
     def test_note_destination_layouts(self):
         self.check_note_destinations(True)
 
-    def check_note_destinations(self, curves):
+    def test_nested_note_destination_layouts(self):
+        self.check_note_destinations(True, nested=True)
+
+    def check_note_destinations(self, curves, nested=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1783,13 +1786,20 @@ class Worker(unittest.TestCase):
             fixture = case.curve_route_fixture
             opts["gainAutomation"] = True
             destinations = ("pan", "both", "groups", "mixed")
+        if nested:
+            fixture = case.nested_destination_fixture
+            destinations = ("together", "separate")
         for fmt, destination, mode, seconds, cross, repeat in product(
                 ("ostfp@1.2.0", "ostfp@2.0.0"), destinations,
                 ("plain", "trim", "loop"), (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, destination=destination, mode=mode, seconds=seconds,
                               cross=cross, repeat=repeat):
                 extra = {"before": repeat} if curves else {}
-                data = fixture(**extra, destination=destination, mode=mode, seconds=seconds,
+                if nested:
+                    extra["separate"] = destination == "separate"
+                else:
+                    extra["destination"] = destination
+                data = fixture(**extra, mode=mode, seconds=seconds,
                                group=seconds, depth=2 if seconds else 1, cross=cross,
                                forward=repeat, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
@@ -1801,9 +1811,11 @@ class Worker(unittest.TestCase):
                 row, = [r for r in snap["noteReferences"] if "routes" in r]
                 size = 4 if repeat else 3
                 offset = (8 if mode == "loop" else 4) if cross and repeat else 0
-                grouped = destination in ("groups", "mixed")
+                grouped = nested or destination in ("groups", "mixed")
                 self.assertEqual(row["routes"], [["strip2", offset, size], ["strip3", 2 if grouped and repeat else 0, size]])
-                self.assertEqual("routeGroups" in row, grouped)
+                self.assertEqual("routeGroups" in row, grouped and not nested)
+                if nested:
+                    self.assertIn("strip3", snap["noteEnvelopes"])
                 state = {"absent": "absent", "lane": "empty", "pan": "curves", "both": "curves"}.get(destination)
                 self.assertEqual(row.get("routeLanes"), {"strip3": state} if state else None)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
@@ -1817,7 +1829,7 @@ class Worker(unittest.TestCase):
                             xml = ET.fromstring(z.read("project.xml"))
                             channel = xml.find("Structure/Track[@id='track3']/Channel")
                             roles = {node.get("id"): node.tag for node in channel if node.get("id")}
-                            for curve in dest.findall("Points"):
+                            for curve in dest.iter("Points"):
                                 target = curve.find("Target")
                                 role = roles[target.get("parameter")]
                                 self.assertEqual(role, "Pan" if curve.get("unit") == "normalized" else "Volume")
@@ -1836,6 +1848,28 @@ class Worker(unittest.TestCase):
                 with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
+
+    def test_nested_destination_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1", gainAutomation=True)
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960, resolveClipTiming=True,
+                   resolveNotes=True, resolveLaneAutomation=True, splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, case.nested_destination_fixture(separate=True))
+        snap = h["report"]["audioLayoutSnapshot"]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        children = snap["noteEnvelopes"]["strip3"][2]
+        children.reverse()
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        children.reverse()
+        slot = children[0][2][0]
+        self.assertEqual(slot[0], "NoteGroup")
+        slot[1]["count"] = "3"
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_GROUP")
+        slot[1]["count"] = "1"
+        slot[2].append(["Note", {}, []])
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
 
     def test_note_destination_layout_guards(self):
         import sys

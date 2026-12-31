@@ -146,6 +146,26 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def nested_destination_fixture(*, depth=1, separate=False, **options):
+    """Route into two local note groups and pan/gain curves under child lanes."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(curve_route_fixture(destination="mixed", **options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    lane = root.find("Arrangement/Lanes/Lanes[@track='track3']")
+    children = list(lane)
+    lane[:] = []
+    for part in ([children[:-1], children[-1:]] if separate else [children]):
+        node = lane
+        for _ in range(depth):
+            node = ET.SubElement(node, "Lanes", timeUnit="beats")
+        for child in part:
+            if child.tag == "Clips":
+                child.set("timeUnit", "beats")
+            node.append(child)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def curve_route_fixture(*, destination="pan", before=False, **options):
     """Note visits routed to a strip with pan, gain or two local clip groups."""
     from xml.etree import ElementTree as ET

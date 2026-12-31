@@ -506,7 +506,7 @@ def convert(req, data, budget, require):
         report["gainCurves"] = sum(row["target"]["parameter"] == "gainDb" for row in automation)
         report["panCurves"] -= report["gainCurves"]
     if layouts:
-        timing.describe_layout(layouts, regular, descriptors, report, warn, projected)
+        timing.describe_layout(layouts, regular, descriptors, report, warn, projected, references, note_spans)
     timing.describe_note_references(references, regular, report, warn, note_spans, projected)
     for shared, name in selected.items():
         rows = report.get("audioLayoutSnapshot", {}).get("noteReferences", [])

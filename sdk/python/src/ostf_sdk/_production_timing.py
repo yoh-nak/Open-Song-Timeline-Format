@@ -298,8 +298,15 @@ def _projected_clips(project, regular):
     return {key: children(lane, "Clips")[0] for key, lane in zip(regular, children(lanes, "Lanes"), strict=True)}
 
 
-def describe_layout(layouts, regular, descriptors, report, warn, projected):
+def describe_layout(layouts, regular, descriptors, report, warn, projected, references, note_spans):
     groups, envelopes = {}, {}
+    # Incoming visits belong to their parent clip, not to the recipient's
+    # authored note groups. Match partitions against only the local clips.
+    incoming = {}
+    for _, (_, _, parent), _, _, extra in references:
+        if extra.get("splitWindows"):
+            for dest, start, size in note_spans.get((parent, "routes"), []):
+                incoming.setdefault(dest, set()).update(range(start, start + size))
     projected_groups = None
     for key, group in layouts.items():
         if key not in regular or (not regular[key][1] and not _note_layout(group)):
@@ -308,7 +315,10 @@ def describe_layout(layouts, regular, descriptors, report, warn, projected):
         if len(slots) > 1:
             if projected_groups is None:
                 projected_groups = _projected_clips(projected["project"], regular)
-            if not _partition_matches(slots, projected_groups[key][2], report["ppq"]):
+            clips = projected_groups[key][2]
+            if key in incoming:
+                clips = [c for i, c in enumerate(clips) if i not in incoming[key]]
+            if not _partition_matches(slots, clips, report["ppq"]):
                 warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
                 continue
         for target in group.iter("Target"):
@@ -1157,7 +1167,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 arrangement.append(selected[key])
         archive.resolve_notes({}, probe, require)
         for key, rows in expected.items():
-            require(key in selected and [signature(c) for c in selected[key].findall("Clips/Clip")
+            require(key in selected and [signature(c) for group in selected[key].iter("Clips") for c in group
                                          if c.find("Notes") is not None] == rows,
                     "unsupported", "LAYOUT_NOTE_REPLAY", path)
     positions = {(track, i): destinations[c] for track in expected
@@ -1261,6 +1271,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             target.set("parameter", parameter)
             replaced.add(parameter)
 
+    pending_groups = []
     envelopes = snapshot.get("noteEnvelopes", {})
     automation = bool(envelopes)
     by_track = {lane.get("track"): lane for lane in arrangement.findall("Lanes")}
@@ -1274,22 +1285,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
         bind(original, lane, channel)
         slots = original.findall(".//NoteGroup")
         if slots:
-            groups = lane.findall("Clips")
-            require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
-                    "unsupported", "LAYOUT_NOTE_GROUP", path)
-            generated_group = groups[0]
-            if len(slots) > 1:
-                require(_partition_matches(slots, generated_group, ppq), "unsupported", "LAYOUT_NOTE_GROUP", path)
-            offset = 0
-            for slot in slots:
-                count = int(slot.get("count")) if len(slots) > 1 else len(generated_group)
-                clips = generated_group[offset:offset+count]
-                slot.tag = "Clips"
-                slot.attrib = {"timeUnit": "beats"}
-                slot.extend(clips)
-                offset += count
-            require(offset == len(generated_group), "unsupported", "LAYOUT_NOTE_GROUP", path)
-            lane.remove(generated_group)
+            pending_groups.append((lane, slots))
         lane.extend(list(original))
     playback = windows(root)
     for channel, item in snapshot["groups"].items():
@@ -1323,6 +1319,25 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     if "noteReferences" in snapshot:
         verify_notes, positions = _restore_note_references(
             snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
+    # Restore the local hierarchy only after reference replay has taken
+    # ownership of its visits in the flat, per-strip score.
+    for lane, slots in pending_groups:
+        groups = lane.findall("Clips")
+        require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
+                "unsupported", "LAYOUT_NOTE_GROUP", path)
+        generated_group = groups[0]
+        if len(slots) > 1:
+            require(_partition_matches(slots, generated_group, ppq), "unsupported", "LAYOUT_NOTE_GROUP", path)
+        offset = 0
+        for slot in slots:
+            count = int(slot.get("count")) if len(slots) > 1 else len(generated_group)
+            clips = generated_group[offset:offset+count]
+            slot.tag = "Clips"
+            slot.attrib = {"timeUnit": "beats"}
+            slot.extend(clips)
+            offset += count
+        require(offset == len(generated_group), "unsupported", "LAYOUT_NOTE_GROUP", path)
+        lane.remove(generated_group)
     # Validate the complete grammar, IDs, references and WAV bindings before interpreting options.
     _, projected = archive.pack(dict(model, project=archive.tree(root)), require, large)
     branch_leaves = []

@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionNestedNoteDestinationLayoutsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "e51deffca9e53c4fff264f5ba130b667792f3b95",
+    "localImportZipSha256": "10dfa43a02b35b2720837deeaf6542813a3f9bf2f9d43cfdc72eda4ad969ae9d",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py, _daw_production.py and conversion_worker.py add nestedNoteDestinationLayouts on both DAWproject 1.0 production import routes. Match the recipient's local partitions separately from incoming visits. Restore references before rebuilding the nested groups and compare all expanded clips. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 272 tests passed in three partitions without skips. Worker.test_nested_note_destination_layouts checks 96 cases with both XSDs, nested order and parameter bindings and exact score/session bytes after reimport. Worker.test_nested_destination_guards checks changed counts, swapped lanes and injected content. Both import routes and 13 catalog checks passed. Four snapshots from e51deffc test ZIP c12a8cd946dc7ebe3a2cb39654138752eda06597a4fd8e78f00dfa6ce9b53a17 restored two references each.",
+      "examples/sdk/conversion-host/check_production_daw.py nested_destination_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with nested destination lanes, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations.",
+      "Windows probe readDawProject + writeDawProject. Pan tick, normalized value and interpolation matched original, SDK output and native rewrite of each for all 48 cases. All 48 volume curves retained by the SDK were absent on native rewrite (src/ui/DawProject.cpp:346-350)."
+    ],
+    "limitations": "Tested two beat groups in one or two nested lanes at depths one and two, linear pan and dB volume. Use resolveLaneAutomation on import and gainAutomation both ways. Snapshot at most 16 KiB. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check mixed direct and child note groups with automation on the same destination. Run python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_destination_layouts Worker.test_nested_destination_guards."
+  },
   "conversionNoteDestinationLayoutsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "13d079cc25e64a26e41c4e47b0e9c9972c0434d6",
