@@ -2120,7 +2120,14 @@ class Worker(unittest.TestCase):
         self.assertCountEqual(routes, pairs + [(b, a) for a, b in pairs])
         self.check_routed_markers(True, long_names=True)
 
-    def check_routed_markers(self, named, long_names=False):
+    def test_repeated_marker_attributes(self):
+        routes = [(r["source"], r["target"]) for r in worker.capabilities()["routes"]
+                  if r.get("routedNoteTailAttributeIndices")]
+        pairs = [(worker.DAW, fmt) for fmt in ("ostfp@1.2.0", "ostfp@2.0.0")]
+        self.assertCountEqual(routes, pairs + [(b, a) for a, b in pairs])
+        self.check_routed_markers(True, long_names=True, repeated=True)
+
+    def check_routed_markers(self, named, long_names=False, repeated=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -2141,10 +2148,10 @@ class Worker(unittest.TestCase):
                 ("ostfp@1.2.0", "ostfp@2.0.0"), ("seconds", "single"), ("plain", "trim", "loop"),
                 (False, True), (False, True), (False, True)):
             with self.subTest(fmt=fmt, dest=dest, mode=mode, sec=sec, cross=cross, repeat=repeat):
-                data = case.routed_markers_fixture(named=named, long_names=long_names,
-                                                   destination=dest, mode=mode, seconds=sec, group=sec,
-                                                   depth=1+sec, before=repeat, cross=cross,
-                                                   forward=repeat, parent_loop=repeat)
+                fixture = case.repeated_marker_fixture if repeated else case.routed_markers_fixture
+                labels = {} if repeated else dict(named=named, long_names=long_names)
+                data = fixture(**labels, destination=dest, mode=mode, seconds=sec, group=sec,
+                               depth=1+sec, before=repeat, cross=cross, forward=repeat, parent_loop=repeat)
                 req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
                            resolveNotes=True, resolveLaneAutomation=True, splitInlineNoteWindows=True,
                            splitBranchNoteWindows=True))
@@ -2155,7 +2162,8 @@ class Worker(unittest.TestCase):
                 self.assertEqual("tailAttributes" in row, named and not long_names)
                 self.assertEqual("tailAttributesZlib" in row, long_names)
                 self.assertLessEqual(len(json.dumps(snap, separators=(",", ":")).encode()), 16384)
-                self.assertEqual([m[1:] for m in row["tailMarkers"]], [[1200, 480], [6720, 960], [6240, 240]])
+                self.assertEqual([m[1:] for m in row["tailMarkers"][:3]], [[1200, 480], [6720, 960], [6240, 240]])
+                self.assertEqual(row.get("tailAttributeIndices"), list(range(6)) * 4 if repeated else None)
                 back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
                 result, daw = convert(back, pack)
                 with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
@@ -2231,7 +2239,12 @@ class Worker(unittest.TestCase):
             group = root.find("Arrangement/Lanes/Lanes/Clips")
             marker = group[2]
             marker.attrib.update(name="歌" * 1024, enable="false")
-            for count in (1, 3, 22):
+            for count in (1, 3, 22, 23):
+                if count == 23:
+                    ET.SubElement(group, "Clip", time="4", duration="0.5", enable="true")
+                    for i, child in enumerate(group):
+                        if not len(child) and not child.get("reference"):
+                            child.set("name", chr(0x4e00 + i) * 1024)
                 if count == 22:
                     for _ in range(19):
                         ET.SubElement(group, "Clip", time="2", duration="0.5", name="空" * 1024)
@@ -2242,7 +2255,7 @@ class Worker(unittest.TestCase):
                 h, pack = convert(req, worker.archive_model.pack(model, worker.require)[0])
                 snap = h["report"]["audioLayoutSnapshot"]
                 self.assertLessEqual(len(json.dumps(snap, separators=(",", ":")).encode()), 16384)
-                self.assertEqual("LAYOUT_UNAVAILABLE" in [w["code"] for w in h["warnings"]], count == 22)
+                self.assertEqual("LAYOUT_UNAVAILABLE" in [w["code"] for w in h["warnings"]], count == 23)
                 result, daw = convert(dict(source=req["target"], target=worker.DAW,
                                       options=dict(opts, audioLayoutSnapshot=snap)), pack)
                 self.assertEqual(result["report"]["restoredNoteReferences"], 2)
@@ -2250,11 +2263,33 @@ class Worker(unittest.TestCase):
                     clips = ET.fromstring(z.read("project.xml")).find("Arrangement/Lanes/Lanes/Clips")
                     empty = [c for c in clips if not len(c) and not c.get("reference")]
                     self.assertEqual(len(empty), count)
-                    if count < 22:
+                    if count < 23:
                         self.assertEqual(empty[0].attrib, marker.attrib)
                         self.assertTrue(all(c.get("name") == "空" * 1024 for c in empty[1:]))
                     else:
                         self.assertTrue(all("name" not in c.attrib for c in empty))
+                        self.assertEqual([c.get("enable") for c in empty], ["false"] + [None] * 21 + ["true"])
+
+    def test_repeated_marker_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveLaneAutomation=True, resolveNotes=True,
+                   splitInlineNoteWindows=True, splitBranchNoteWindows=True))
+        h, pack = convert(req, case.repeated_marker_fixture(destination="seconds"))
+        snap = h["report"]["audioLayoutSnapshot"]
+        row, = [r for r in snap["noteReferences"] if "tailAttributeIndices" in r]
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        good = row["tailAttributeIndices"]
+        for bad in (None, [], good[:-1], good + [0], [0] * 24, [True] + good[1:],
+                    [-1] + good[1:], [6] + good[1:], ["0"] + good[1:]):
+            row["tailAttributeIndices"] = bad
+            self.failure(back, pack, "invalid", "LAYOUT_TAIL_ATTRIBUTES")
+        row["tailAttributeIndices"] = good
+        del row["tailAttributesZlib"]
+        self.failure(back, pack, "invalid", "LAYOUT_TAIL_ATTRIBUTES")
 
     def test_compact_routed_note_guards(self):
         import sys

@@ -1684,6 +1684,29 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="repeated-tail"></a>
+
+**Repeated empty clip names · routedNoteTailAttributeIndices**
+
+Check `routedNoteTailAttributeIndices` on both production routes. Use
+`repeated_marker_fixture(destination="seconds", depth=2, mode="loop",
+group=True, seconds=True, parent_loop=True, forward=True, cross=True)`
+with the [marker settings](#routed-markers). Return the unchanged snapshot.
+If ordinary compression cannot fit the row, `tailAttributeIndices` selects
+one entry per marker from a shared list of name and enable combinations.
+Indices start at zero. The snapshot and inflation limits remain 16 KiB
+and 64 KiB. Timing is unchanged. For the 24 labels below, the indexed
+snapshot occupied 2572 bytes versus 150330 bytes for plain escaped JSON.
+
+- EN · Two 1024-character names and three enable states (absent, true, false) give six combinations. Each occurs four times. If names still do not fit, check `LAYOUT_UNAVAILABLE` and keep the original.
+- 日本語 · 1024文字の名前2種類と有効・無効・指定なしの3状態を組み合わせ、6種類を各4回使います。配置情報は150,330バイトから2,572バイトになりました。収まらない場合は警告を確認し、原本を保持してください。
+- Español · Dos nombres de 1024 caracteres y tres estados forman seis combinaciones, cada una repetida cuatro veces. La captura pasó de 150330 a 2572 bytes. Conserve el original si aparece una advertencia.
+- 简体中文 · 两个1024字符的名称与三种状态构成六种组合，各重复四次。布局信息从150330字节降至2572字节。出现警告时请保留原件。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_repeated_marker_attributes Worker.test_repeated_marker_guards Worker.test_routed_note_attribute_budget
+```
+
 <a id="compact-tail"></a>
 
 **Long empty clip names · routedNoteTailAttributesZlib**
@@ -1715,15 +1738,16 @@ Use `routed_markers_fixture(named=True, destination="seconds", group=True, secon
 with [the same timing and split settings](#routed-markers). Require
 `routedNoteTailAttributes` on the production import route. Return the unchanged
 `audioLayoutSnapshot` to the matching export worker. If any marker carries
-metadata, `tailAttributes` has one object per marker in list order. Only
+metadata, the default `tailAttributes` form has one object per marker in list order.
+For repeated entries see [shared attributes](#repeated-tail). Only
 `name` and `enable` are allowed. Incorrect counts, unknown fields or invalid
 values fail with `LAYOUT_TAIL_ATTRIBUTES`. The timing table below still
 applies because these clips contain no notes.
 
-- EN · Preserve Unicode, absent and empty names and explicit enable flags. If the snapshot still exceeds 16 KiB after [compression](#compact-tail) the worker warns with `LAYOUT_UNAVAILABLE` and retries without marker attributes. Keep the original file.
-- 日本語 · 日本語の名前、名前の省略と空文字の違い、明示した有効・無効を保ちます。[圧縮](#compact-tail)後も配置情報が16 KiBを超えると警告を出し、空クリップの名前と有効・無効を省いて再試行します。原本を保持してください。
-- Español · Se distinguen nombres omitidos y vacíos y se conserva el estado activo. Si tras la [compresión](#compact-tail) se superan 16 KiB, se avisa y se reintenta sin los atributos de los clips vacíos. Conserve el original.
-- 简体中文 · 区分未设置的名称与空字符串，保留启用状态。[压缩](#compact-tail)后布局仍超过16 KiB时会发出警告，省略空片段属性后重试。请保留原件。
+- EN · Preserve Unicode, absent and empty names and explicit enable flags. If the snapshot still exceeds 16 KiB after [compression](#compact-tail) the worker warns with `LAYOUT_UNAVAILABLE` and retries with enable flags, then placement alone. Keep the original file.
+- 日本語 · 日本語の名前、名前の省略と空文字の違い、明示した有効・無効を保ちます。[圧縮](#compact-tail)後も配置情報が16 KiBを超えると警告を出し、名前を省いて有効・無効を残し、それでも収まらなければ配置だけで再試行します。原本を保持してください。
+- Español · Se distinguen nombres omitidos y vacíos y se conserva el estado activo. Si tras la [compresión](#compact-tail) se superan 16 KiB, se avisa y se reintenta con los estados y después solo con las posiciones. Conserve el original.
+- 简体中文 · 区分未设置的名称与空字符串，保留启用状态。[压缩](#compact-tail)后布局仍超过16 KiB时会发出警告，先保留启用状态重试，再仅保留位置重试。请保留原件。
 
 ```sh
 python sdk/python/tests/test_conversion_worker.py Worker.test_routed_note_tail_attributes Worker.test_routed_note_attribute_budget Worker.test_routed_note_marker_guards

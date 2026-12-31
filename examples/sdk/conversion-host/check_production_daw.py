@@ -146,6 +146,23 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def repeated_marker_fixture(**options):
+    """Twenty-four long labels with absent, enabled and disabled states."""
+    from xml.etree import ElementTree as ET
+    model = worker.archive_model.unpack(routed_markers_fixture(**options), worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    group = root.find("Arrangement/Lanes/Lanes[@track='track1']").findall("Clips")[-1]
+    markers = [c for c in group if not len(c) and not c.get("reference")]
+    for i in range(21):
+        markers.append(ET.SubElement(group, "Clip", time=str(i / 4), duration="0.25"))
+    for i, clip in enumerate(markers):
+        clip.set("name", ("歌" if i % 2 else "空") * 1024)
+        if i % 3:
+            clip.set("enable", "true" if i % 3 == 1 else "false")
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def routed_markers_fixture(*, named=False, long_names=False, **options):
     """Multiple silent intervals, with the song end on this or another track."""
     from xml.etree import ElementTree as ET

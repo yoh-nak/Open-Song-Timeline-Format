@@ -107,6 +107,7 @@ def capabilities(large=False):
             route["options"] = [*route["options"], "renderRegions", "allowNoteOnly", "zeroGainAtMinus100Db", "gainAutomation"]
             if route["source"].startswith("ostfp@") or route["target"].startswith("ostfp@"):
                 route["routedNoteTailAttributesZlib"] = True
+                route["routedNoteTailAttributeIndices"] = True
             if route["source"] == DAW:
                 route["mixedSecondsPan"] = True
                 route["audioLayoutSnapshot"] = True

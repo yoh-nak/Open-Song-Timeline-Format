@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionIndexedTailAttributesV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "84bc11bca6f0a3efc11d03a08a71831563aa633d",
+    "localImportZipSha256": "ac2d888eab08ee4aa8597b374be03abbca58c99cb0810478e7ce71c4b937158c",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_production_timing.py and conversion_worker.py add routedNoteTailAttributeIndices for DAWproject 1.0 production conversion in both directions with OSTFP 1.2 and 2.0. Reuse equal marker attributes before retrying flags alone. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py 17 focused tests passed. Worker.test_repeated_marker_attributes covers 96 OSTFP 1.2/2.0 cases with both XSDs and exact score/session bytes after reimport. Worker.test_repeated_marker_guards rejects missing and incorrect indices. Worker.test_routed_note_attribute_budget retains 22 repeated names and preserves flags with a warning for 23 distinct long labels. Eight legacy 84bc11bc snapshots restored exact markers. 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py repeated_marker_fixture with destination=seconds via isolated Studio tests/sdk_conversion.py harness and C++20 client. Two cases both directions OSTFP 2.0. All four outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 compared original input, SDK score and restored DAWproject. 48 cases with 1152 repeated labels, 688 clips and 1136 notes at 960 PPQ matched track name, clip name, order, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities in all three representations. Empty clip attributes and positions matched between both DAWproject files in each case. Escaped JSON versus indexed snapshots: 150254 to 2496 bytes and 150330 to 2572 bytes."
+    ],
+    "limitations": "Tested 24 repeated names, six distinct combinations with enable state. Distinct long names can still exceed the 16 KiB snapshot or 64 KiB inflation budget. LAYOUT_UNAVAILABLE warns on fallback. Both routes must advertise the capability. Studio fbc263ee pins 6cd49f4f and retains MainComponent.cpp:4616,5307,5778-5795,11638. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Check empty intervals outside routed sources. Run python sdk/python/tests/test_conversion_worker.py Worker.test_repeated_marker_attributes Worker.test_repeated_marker_guards Worker.test_routed_note_attribute_budget."
+  },
   "conversionCompactTailAttributesV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "f4f20745cee776171dd09e91bda7791dbd644c8b",

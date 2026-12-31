@@ -842,6 +842,51 @@ def _compact_tail_attributes(refs):
             remaining -= len(raw)
 
 
+def _fit_tail_attributes(snapshot, warn):
+    """Prefer the previous wire form, then share identical marker attributes."""
+    refs = snapshot["noteReferences"]
+    original = [(row, row["tailAttributes"]) for row in refs if "tailAttributes" in row]
+    if not original or len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+        return
+    _compact_tail_attributes(refs)
+    if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+        return
+
+    for row, attrs in original:
+        row.pop("tailAttributesZlib", None)
+        unique, lookup, indices = [], {}, []
+        for item in attrs:
+            key = (item.get("name"), item.get("enable"))
+            if key not in lookup:
+                lookup[key] = len(unique)
+                unique.append(item)
+            indices.append(lookup[key])
+        if len(unique) < len(attrs):
+            row["tailAttributeIndices"] = indices
+            row["tailAttributes"] = unique
+        else:
+            row["tailAttributes"] = attrs
+    _compact_tail_attributes(refs)
+    if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
+        return
+
+    # The flags are useful even when a set of distinct names cannot fit.
+    warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+    for row, attrs in original:
+        row.pop("tailAttributeIndices", None)
+        row.pop("tailAttributesZlib", None)
+        flags = [{"enable": item["enable"]} if "enable" in item else {} for item in attrs]
+        if any(flags):
+            row["tailAttributes"] = flags
+        else:
+            row.pop("tailAttributes", None)
+    _compact_tail_attributes(refs)
+    if len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384:
+        for row, _ in original:
+            row.pop("tailAttributes", None)
+            row.pop("tailAttributesZlib", None)
+
+
 def _expand_tail_attributes(value, remaining, require, path):
     """Accept one complete zlib stream containing compact UTF-8 JSON."""
     require(isinstance(value, str), "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
@@ -973,15 +1018,7 @@ def describe_note_references(rows, regular, report, warn, note_spans, projected,
         return
     snapshot = dict(report.get("audioLayoutSnapshot", dict(sourceSha256=report["outputSha256"], groups={})))
     snapshot["noteReferences"] = refs
-    if (any("tailAttributes" in row for row in refs)
-            and len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384):
-        _compact_tail_attributes(refs)
-        if len(json.dumps(snapshot, separators=(",", ":")).encode()) > 16384:
-            # Keep reference replay available if even compact labels exceed the budget.
-            for row in refs:
-                row.pop("tailAttributes", None)
-                row.pop("tailAttributesZlib", None)
-            warn("LAYOUT_UNAVAILABLE", "/project/Arrangement")
+    _fit_tail_attributes(snapshot, warn)
     if len(json.dumps(snapshot, separators=(",", ":")).encode()) <= 16384:
         report["audioLayoutSnapshot"] = snapshot
     else:
@@ -1096,7 +1133,7 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
         require(isinstance(row, dict), "invalid", "LAYOUT_NOTE_REFERENCE", path)
         visits = None
         if "branch" in row:
-            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "tailAttributes", "tailAttributesZlib", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
+            require(set(row) - {"splitWindows", "sourceId", "sourceLeaves", "tailIndex", "tailTicks", "tailMarkers", "tailAttributes", "tailAttributesZlib", "tailAttributeIndices", "routes", "routeOrder", "arrangementOrder", "gapOffset", "routeLanes", "routeGroups"} == {"branch", "bindings", "target", "targetUnit", "visits"}
                     and row.get("splitWindows", True) is True
                     and type(row["visits"]) is int and row["visits"] > 0 and isinstance(row["bindings"], dict),
                     "invalid", "LAYOUT_NOTE_BRANCH", path)
@@ -1184,6 +1221,9 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 require(type(row["tailIndex"]) is int
                         and channel not in tail_indices, "invalid", "LAYOUT_NOTE_POSITION", path)
                 tail_indices[channel] = [[row["tailIndex"], *row.get("tailTicks", [])]]
+            if "tailAttributeIndices" in row:
+                require("tailMarkers" in row and ("tailAttributes" in row or "tailAttributesZlib" in row),
+                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
             if "tailAttributes" in row or "tailAttributesZlib" in row:
                 if "tailAttributesZlib" in row:
                     require("tailAttributes" not in row, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
@@ -1192,15 +1232,25 @@ def _restore_note_references(rows, root, strips, targets, ppq, require, path, de
                 else:
                     attributes = row["tailAttributes"]
                 require(("tailIndex" in row or "tailMarkers" in row) and isinstance(attributes, list)
-                        and len(attributes) == len(tail_indices[channel]) and any(attributes),
-                        "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                        and any(attributes), "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                count = len(tail_indices[channel])
+                if "tailAttributeIndices" in row:
+                    indices = row["tailAttributeIndices"]
+                    require(isinstance(indices, list) and len(indices) == count and len(attributes) < count
+                            and all(type(i) is int and 0 <= i < len(attributes) for i in indices)
+                            and len(set(indices)) == len(attributes),
+                            "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
+                else:
+                    require(len(attributes) == count, "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
                 for attrs in attributes:
                     require(isinstance(attrs, dict) and set(attrs) <= {"name", "enable"}
                             and attrs.get("enable", "true") in ("true", "false")
                             and isinstance(attrs.get("name", ""), str) and len(attrs.get("name", "")) <= 1024
                             and not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", attrs.get("name", "")),
                             "invalid", "LAYOUT_TAIL_ATTRIBUTES", path)
-                tail_attributes[channel] = attributes
+                # Validate each value once, then share it until writing the XML.
+                tail_attributes[channel] = ([attributes[i] for i in indices]
+                                            if "tailAttributeIndices" in row else attributes)
             used = set()
             for leaf in leaves:
                 if leaf.get("reference"):
