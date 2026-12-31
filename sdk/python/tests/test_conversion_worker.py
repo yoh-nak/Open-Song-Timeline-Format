@@ -1783,7 +1783,46 @@ class Worker(unittest.TestCase):
     def test_single_nested_note_group(self):
         self.check_note_destinations(False, nested=True, single=True)
 
-    def check_note_destinations(self, curves, nested=False, mixed=False, single=False):
+    def test_standalone_nested_seconds(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        routes = [r for r in worker.capabilities()["routes"] if r.get("nestedNoteSeconds")]
+        self.assertEqual(sorted((r["source"], r["target"]) for r in routes),
+                         [(worker.DAW, "ostfp@1.2.0"), (worker.DAW, "ostfp@2.0.0")])
+        data = case.plain_destination_fixture(destination="seconds")
+        model = worker.archive_model.unpack(data, worker.require)
+        _, root = worker.archive_model.pack(model, worker.require)
+        # Remove the routing source. No reference replay should be necessary.
+        del root.find("Structure")[0]
+        del root.find("Arrangement/Lanes")[0]
+        model["project"] = worker.archive_model.tree(root)
+        data = worker.archive_model.pack(model, worker.require)[0]
+        opts = dict(profile="production-daw-v1")
+        req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                   resolveClipTiming=True, resolveLaneAutomation=True, resolveNotes=True))
+        h, pack = convert(req, data)
+        self.assertNotIn("LAYOUT_UNAVAILABLE", [w["code"] for w in h["warnings"]])
+        snap = h["report"]["audioLayoutSnapshot"]
+        self.assertNotIn("noteReferences", snap)
+        result, daw = convert(dict(source=req["target"], target=worker.DAW,
+                                   options=dict(opts, audioLayoutSnapshot=snap)), pack)
+        with ZipFile(BytesIO(pack)) as z:
+            clips = json.loads(z.read(result["report"]["scorePath"]))["tracks"][1]["clips"]
+            # First gate crosses 120 -> 87.5 BPM at 1.5 seconds.
+            self.assertEqual([(c["start"], c["duration"], c["notes"][0]["start"],
+                               c["notes"][0]["duration"]) for c in clips],
+                             [(0, 4980, 960, 2620), (6380, 4200, 700, 2100)])
+        with ZipFile(BytesIO(daw)) as z:
+            restored = ET.fromstring(z.read("project.xml"))
+            path = "Arrangement/Lanes/Lanes/Lanes[@timeUnit='seconds']"
+            self.assertEqual(worker.archive_model.tree(root.find(path)),
+                             worker.archive_model.tree(restored.find(path)))
+
+    def test_nested_lane_seconds(self):
+        self.check_note_destinations(False, nested=True, second_lane=True)
+
+    def check_note_destinations(self, curves, nested=False, mixed=False, single=False, second_lane=False):
         import sys
         from itertools import product
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -1801,6 +1840,8 @@ class Worker(unittest.TestCase):
         if nested and not curves:
             fixture = case.plain_destination_fixture
             destinations = ("single", "explicit") if single else ("first", "last", "siblings")
+        if second_lane:
+            destinations = ("seconds",)
         if mixed:
             fixture = case.mixed_depth_fixture
             destinations = ("directFirst", "directLast", "outerFirst", "outerLast")
@@ -1899,7 +1940,7 @@ class Worker(unittest.TestCase):
                       candidate["warnings"])
         self.assertNotIn("noteEnvelopes", candidate["report"]["audioLayoutSnapshot"])
 
-        # The archive writer rejects this clock too. Exercise raw input bytes.
+        # Raw input with a child lane inheriting seconds across the tempo change.
         buf = BytesIO()
         with ZipFile(BytesIO(data)) as source, ZipFile(buf, "w") as out:
             for name in source.namelist():
@@ -1909,7 +1950,16 @@ class Worker(unittest.TestCase):
                     xml.find("Arrangement/Lanes/Lanes[@track='track3']/Lanes").set("timeUnit", "seconds")
                     raw = ET.tostring(xml)
                 out.writestr(name, raw)
-        self.failure(req, buf.getvalue(), "unsupported", "NOTE_SECONDS_CLOCK")
+        header, pack = convert(req, buf.getvalue())
+        snap = header["report"]["audioLayoutSnapshot"]
+        lane = snap["noteEnvelopes"]["strip3"][2][0]
+        self.assertEqual(lane[2][0][1]["inheritedSeconds"], "true")
+        back["options"]["audioLayoutSnapshot"] = snap
+        lane[1]["timeUnit"] = "beats"
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
+        lane[1]["timeUnit"] = "seconds"
+        lane[2][0][1]["inheritedSeconds"] = "false"
+        self.failure(back, pack, "unsupported", "LAYOUT_ENVELOPE")
 
     def test_plain_destination_guards(self):
         import sys

@@ -258,7 +258,14 @@ def inspect(root, clock, require, *, resolve=False, lane_automation=False, resol
     local_seconds = _clip_tree.containers(root, timelines, require, resolve and not lane_automation)
     referenced = {c.get("reference") for c in root.iter("Clip") if c.get("reference")}
     # Reused lists must retain their original clock until all placements are emitted.
-    direct_groups = set(root.findall("Arrangement/Lanes/Lanes/Clips"))
+    # Child lanes share the arrangement origin. Stop at clip boundaries:
+    # reused or windowed lists need the parent placement before expansion.
+    direct_groups = set()
+    pending = root.findall("Arrangement/Lanes/Lanes")
+    while pending:
+        lane = pending.pop()
+        direct_groups.update(lane.findall("Clips"))
+        pending.extend(lane.findall("Lanes"))
     nested_groups = set(root.findall(".//Clip//Clips"))
     for key in referenced:
         source = timelines[key]

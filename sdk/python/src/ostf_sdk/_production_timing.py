@@ -119,6 +119,45 @@ def _envelope_tree(node):
                     and "track" not in child.attrib for child in node.iter()))
 
 
+def _seconds_chain(node):
+    """One inline list inheriting seconds from its immediate lane."""
+    while node.tag == "Lanes" and len(node) == 1:
+        if node.attrib == {"timeUnit": "seconds"}:
+            return node[0].tag == "NoteGroup" and node[0].get("inheritedSeconds") == "true"
+        if node.attrib not in ({}, {"timeUnit": "beats"}):
+            break
+        node = node[0]
+    return False
+
+
+def _map_note_clock(group, convert, ppq, *, to_seconds):
+    """Map both gate endpoints at their absolute positions, including tempo cuts."""
+    def position(value):
+        return Fraction(round(value * ppq), ppq) if to_seconds else value
+
+    def number(value):
+        return beat(value.numerator, value.denominator)
+
+    for clip in group:
+        if (len(clip) != 1 or clip[0].tag != "Notes" or not len(clip[0])
+                or set(clip.attrib) - {"time", "duration", "enable", "name"}
+                or clip[0].attrib or "duration" not in clip.attrib):
+            return False
+        start = position(Fraction(clip.get("time")))
+        span = position(Fraction(clip.get("duration")))
+        origin = convert(start)
+        clip.attrib.update(time=number(origin), duration=number(convert(start + span) - origin))
+        for note in clip[0]:
+            offset = position(Fraction(note.get("time")))
+            length = position(Fraction(note.get("duration")))
+            if offset < 0 or length <= 0 or offset + length > span:
+                return False
+            attack = convert(start + offset)
+            release = convert(start + offset + length)
+            note.attrib.update(time=number(attack - origin), duration=number(release - attack))
+    return True
+
+
 def _note_layout(node):
     """Slots carry placement constraints, never note content."""
     slots = node.findall(".//NoteGroup")
@@ -129,7 +168,8 @@ def _note_layout(node):
     if not nested:
         return False
     plain = node.find(".//Points") is None
-    if plain:
+    seconds = plain and _seconds_chain(node)
+    if plain and not seconds:
         # Without automation, accept only partitioned, beat-based note trees.
         if any(
                 n.tag != "Lanes" or set(n.attrib) - {"timeUnit"} or n.get("timeUnit", "beats") != "beats"
@@ -141,7 +181,7 @@ def _note_layout(node):
         if len(slots) == 1 and not plain:
             if slot.attrib:
                 return False
-        elif (set(slot.attrib) - {"implicitBeats"} != {"count", "sha256"}
+        elif (set(slot.attrib) - ({"inheritedSeconds"} if seconds else {"implicitBeats"}) != {"count", "sha256"}
               or ("implicitBeats" in slot.attrib and ((not direct and not plain) or slot.get("implicitBeats") != "true"))
               or not 1 <= len(slot.get("count")) <= 5
               or not slot.get("count").isascii() or not slot.get("count").isdigit()
@@ -167,7 +207,7 @@ def _note_partition(clips, ppq):
     return dict(count=str(len(clips)), sha256=digest.hexdigest())
 
 
-def _mixed_note_children(lane, clock, referenced, ppq):
+def _mixed_note_children(lane, clock, referenced, ppq, to_beat):
     groups = lane.findall(".//Clips")
     if not groups or lane.find(".//Notes/Note") is None:
         return {}
@@ -194,6 +234,21 @@ def _mixed_note_children(lane, clock, referenced, ppq):
         return {}
     if len(groups) == 1 and not plain:
         return children
+
+    if plain and len(groups) == 1 and not groups[0].attrib:
+        child = next(iter(children))
+        node = child
+        while len(node) == 1 and node[0].tag == "Lanes":
+            node = node[0]
+        if node.get("timeUnit") == "seconds":
+            projected = deepcopy(groups[0])
+            if not _map_note_clock(projected, to_beat(), ppq, to_seconds=False):
+                return {}
+            attrs = _note_partition(projected, ppq)
+            if not attrs:
+                return {}
+            children[child][groups[0]] = dict(attrs, inheritedSeconds="true")
+            return children
 
     # Only inline, beat-based lists with one generated clip per source clip.
     # An empty duration marker is permitted only at the very end.
@@ -241,6 +296,12 @@ def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
     controls = {track.get("id"): {key: role for role, key in _lane_controls(track).items()}
                 for track in root.findall("Structure/Track")}
     owners = {key: (track, role) for track, mapping in controls.items() for key, role in mapping.items()}
+    from functools import lru_cache
+
+    @lru_cache(maxsize=1)
+    def to_beat():
+        return archive.step_clock(root)[0]
+
     for lane_index, lane in enumerate(lanes):
         track = lane.get("track")
         if not track or counts[track] != 1:
@@ -249,7 +310,7 @@ def capture_shared_lanes(root, ppq, *, note_envelopes=False, issues=None):
             if not note_envelopes or lane.get("id") in referenced:
                 continue
             candidate = ET.Element("Lanes")
-            mixed = _mixed_note_children(lane, clock, referenced, ppq)
+            mixed = _mixed_note_children(lane, clock, referenced, ppq, to_beat)
             plain = lane.find(".//Points") is None
             for index, child in enumerate(lane):
                 eligible = (child in mixed or _envelope_tree(child)) and not any(
@@ -313,7 +374,7 @@ def _partition_matches(slots, clips, ppq):
     for slot in slots:
         size = int(slot.get("count"))
         part = clips[offset:offset+size]
-        expected = {k: v for k, v in slot.attrib.items() if k != "implicitBeats"}
+        expected = {k: v for k, v in slot.attrib.items() if k not in ("implicitBeats", "inheritedSeconds")}
         if len(part) != size or _note_partition(part, ppq) != expected:
             return False
         offset += size
@@ -1354,6 +1415,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             snapshot["noteReferences"], root, strips, targets, ppq, require, path, decode)
     # Restore the local hierarchy only after reference replay has taken
     # ownership of its visits in the flat, per-strip score.
+    second_clock = None
     for lane, slots in pending_groups:
         groups = lane.findall("Clips")
         require(len(groups) == 1 and groups[0].find(".//Notes/Note") is not None,
@@ -1366,7 +1428,14 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
             count = int(slot.get("count", len(generated_group)))
             clips = generated_group[offset:offset+count]
             slot.tag = "Clips"
-            slot.attrib = {} if slot.get("implicitBeats") == "true" else {"timeUnit": "beats"}
+            if slot.get("inheritedSeconds") == "true":
+                if second_clock is None:
+                    second_clock = archive.step_clock(root)[1]
+                require(_map_note_clock(clips, second_clock, ppq, to_seconds=True),
+                        "unsupported", "LAYOUT_NOTE_GROUP", path)
+                slot.attrib = {}
+            else:
+                slot.attrib = {} if slot.get("implicitBeats") == "true" else {"timeUnit": "beats"}
             slot.extend(clips)
             offset += count
         require(offset == len(generated_group), "unsupported", "LAYOUT_NOTE_GROUP", path)
@@ -1412,7 +1481,7 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
     require(len(modes) <= 1, "invalid", "LAYOUT_NOTE_POSITION", path)
     spans = {"arrangementOrder": True in modes} if branch_leaves else None
     inspect_timing(projected, archive.step_clock, require, resolve=True, lane_automation=bool(automation),
-                   resolve_notes=bool(verify_notes), note_spans=spans, branch_windows=note_windows)
+                   resolve_notes=bool(verify_notes) or second_clock is not None, note_spans=spans, branch_windows=note_windows)
     require(all(leaf in spans for leaf in branch_leaves), "unsupported", "LAYOUT_NOTE_BRANCH", path)
     for position, clip, leaves, routes in inline_leaves:
         require(spans.get((clip, "routes"), []) == routes, "unsupported", "LAYOUT_NOTE_REPLAY", path)

@@ -155,7 +155,7 @@ def plain_destination_fixture(*, destination="siblings", depth=1, **options):
     first, last = lane
     lane[:] = []
     parts = ((first, "first"), (last, "last"))
-    if destination in ("single", "explicit"):
+    if destination in ("single", "explicit", "seconds"):
         first.extend(last)
         if destination == "explicit":
             first.set("timeUnit", "beats")
@@ -165,6 +165,8 @@ def plain_destination_fixture(*, destination="siblings", depth=1, **options):
         if destination != direct:
             for _ in range(depth):
                 node = ET.SubElement(node, "Lanes", timeUnit="beats")
+        if destination == "seconds":
+            node.set("timeUnit", "seconds")
         node.append(group)
     model["project"] = worker.archive_model.tree(root)
     return worker.archive_model.pack(model, worker.require)[0]

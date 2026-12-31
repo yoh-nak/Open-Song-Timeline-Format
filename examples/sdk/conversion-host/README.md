@@ -1684,6 +1684,35 @@ Run `python sdk/python/tests/test_conversion_worker.py Worker.test_nested_note_d
 The tests cover one or two levels, shared or separate child lanes, linear pan and
 dB volume, 96 round trips across OSTFP 1.2 and 2.0, and malformed snapshots.
 
+<a id="nested-seconds"></a>
+
+**Child lane in seconds · nestedNoteSeconds**
+
+Use `plain_destination_fixture(destination="seconds", depth=2)` in
+`check_production_daw.py`. Require `nestedNoteSeconds` on the production
+DAWproject import route. Use `resolveLaneAutomation`, `resolveClipTiming`,
+`resolveNotes` and 960 PPQ. Enable both split options for the routed fixture
+only. Return the original `audioLayoutSnapshot` on export. Scope is one
+inline group inheriting seconds from its immediate lane, without local
+curves, cut gates or loops. Positions are reconstructed from score ticks.
+Conflicting units can return `NOTE_SECONDS_CLOCK`. A separate empty end
+marker can be lost with `LAYOUT_UNAVAILABLE`. Keep the source for fallback.
+
+| Gate / 音符 / Nota / 音符 | Seconds / 秒 / Segundos / 秒 | Tick at 960 PPQ |
+| --- | ---: | ---: |
+| Start / 開始 / Inicio / 开始 | 0.5 | 960 |
+| 120 → 87.5 BPM | 1.5 | 2880 |
+| End / 終了 / Fin / 结束 | 2.0 | 3580 |
+
+- EN · Map onset and release separately. The first note spans 2620 ticks.
+- 日本語 · 子レーンの音符群1組が秒単位を継承する例です。テンポ変更をまたぐ音符は開始と終了を別々に換算し、長さは2620ティックになります。別トラックの末尾の空クリップが失われる場合は警告を確認し、原本を保持します。
+- Español · Un grupo hereda segundos. Al convertir inicio y fin por separado, la nota dura 2620 ticks. Conserve el original si se pierde un clip vacío final.
+- 简体中文 · 单组音符继承秒单位。起止时间分别换算，得到2620个时钟单位。若末尾空片段丢失，请保留原件。
+
+```sh
+python sdk/python/tests/test_conversion_worker.py Worker.test_nested_lane_seconds Worker.test_standalone_nested_seconds Worker.test_single_nested_note_guards
+```
+
 <a id="single-note-group"></a>
 
 **One child group · singleNestedNoteGroup**
@@ -1696,10 +1725,10 @@ unchanged snapshot to export. The existing timing diagram applies because
 incoming visits do not count toward the local group. A missing partition
 fails with `LAYOUT_ENVELOPE`, a changed digest with `LAYOUT_NOTE_GROUP`.
 
-- EN · Inspect the preview before saving. A child lane ID can cause `LAYOUT_UNAVAILABLE`. Keep the original for fallback. Inherited seconds in the sample fail with `NOTE_SECONDS_CLOCK`.
-- 日本語 · 子レーンに音符群が1つだけでも元の位置に戻せます。子レーンのIDなどで配置を保持できない場合は、プレビューの警告と対象位置を確認し、原本を残して従来の経路を使います。この例では秒単位を継承する音符は変換できません。
-- Español · Se recupera un solo grupo hijo. Revise la advertencia de ubicación si el carril tiene ID y conserve el original. El ejemplo rechaza notas que heredan segundos.
-- 简体中文 · 可还原子轨中的单个音符组。子轨有标识时请检查预览中的布局警告和位置，保留原件。本例拒绝继承秒单位的音符。
+- EN · Inspect the preview before saving. A child lane ID can cause `LAYOUT_UNAVAILABLE`. Keep the original for fallback. For inherited seconds see [nestedNoteSeconds](#nested-seconds).
+- 日本語 · 子レーンに音符群が1つだけでも元の位置に戻せます。子レーンのIDなどで配置を保持できない場合は、プレビューの警告と対象位置を確認し、原本を残して従来の経路を使います。秒単位の継承は[専用の例](#nested-seconds)を参照してください。
+- Español · Se recupera un solo grupo hijo. Revise la advertencia de ubicación si el carril tiene ID y conserve el original. Consulte [segundos heredados](#nested-seconds).
+- 简体中文 · 可还原子轨中的单个音符组。子轨有标识时请检查预览中的布局警告和位置，保留原件。参见[继承秒单位](#nested-seconds)。
 
 ```sh
 python sdk/python/tests/test_conversion_worker.py Worker.test_single_nested_note_group Worker.test_single_nested_note_guards
