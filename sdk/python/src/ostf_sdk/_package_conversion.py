@@ -26,6 +26,8 @@ def routes(base):
                 if route["target"] in ("vsqx@4", "ustx@0.6") and route.get("profile") != "voices-v1":
                     continue
                 entry = dict(route, source=package, projection=core, scoreOnly=True)
+                if route.get("profile") == "voices-v1":
+                    entry["vocalPackageSha256"] = True
                 if package == "ostfp@2.0.0" and route["target"] == "dawproject@1.0":
                     entry.update(scoreOnly=False, defaultScoreOnly=True, productionProfile="production-daw-v1",
                                  nativeAudioRegions=256, staticMixer=True, maxSubmixes=8, maxReturns=8,
@@ -86,6 +88,15 @@ def convert(req, data, require, prepare, budget=LIMIT):
     else:
         core = VERSIONS[src]
         require(dst == core or dst in PROJECT_TARGETS, "unsupported", "ROUTE", "/target")
+        snapshot = opts.get("vocalTrackSnapshot")
+        bound = (dst in ("svp@113", "vsqx@4", "ustx@0.6") and isinstance(snapshot, dict)
+                 and "packageSha256" in snapshot)
+        if bound:
+            key = "/options/vocalTrackSnapshot/packageSha256"
+            digest = snapshot["packageSha256"]
+            require(isinstance(digest, str) and len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
+                    "invalid", "VOCAL_PACKAGE_DIGEST", key)
+            require(digest == report["sourceSha256"], "stale", "VOCAL_PACKAGE_CHANGED", key)
         score, path = extract(data, src, require, OstfpLimits(budget, 256, budget))
         if src == "ostfp@1.2.0" and dst == "dawproject@1.0":
             require(opts.get("profile", "production-daw-v1") == "production-daw-v1",
@@ -106,6 +117,13 @@ def convert(req, data, require, prepare, budget=LIMIT):
             if dst in ("ustx@0.6", "vsqx@4"):
                 opts = {"profile": "voices-v1", **opts}
             nested = opts
+            if bound:
+                # Keep any host-provided Core digest for independent validation by voices-v1.
+                inner = snapshot.copy()
+                del inner["packageSha256"]
+                inner.setdefault("sourceSha256", sha256(score).hexdigest())
+                nested = dict(opts, vocalTrackSnapshot=inner)
+                report["vocalPackageChecked"] = True
             if dst == "chordpro@1" and "displaySnapshot" in opts:
                 from ._chordpro import check_display_source
                 # Bind the host request to the archive before projecting its verified score.

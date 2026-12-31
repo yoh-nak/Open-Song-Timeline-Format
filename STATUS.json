@@ -30557,6 +30557,19 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionVocalPackageV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "2c80ee530fec31be9931ee82a8d5dea8d376db57",
+    "localImportZipSha256": "2beb95669485f9d145ef02d1f739b7fb1cb2d4f1f6e33b15b61b51fb8e6f40d9",
+    "scope": "Development after SDK 1.1.29. sdk/python/src/ostf_sdk/_package_conversion.py adds optional voices-v1 vocalTrackSnapshot.packageSha256. Conversion demo help updated. No release.",
+    "checks": [
+      "Windows x64, 22 focused sdk/python/tests/test_conversion_worker.py tests including test_vocal_package_snapshot and test_vocal_package_example, tools/test_feature_catalog.py 13 tests. Existing notation unchanged. examples/sdk/conversion-host/check_vocal_package.py compares six outputs to Core, four notes each.",
+      "Temporary MSVC harness using Studio fbc263ee src/ui/OstfpPreview.cpp and SynthVExport.cpp. Native readOstfPreview and readOstfpPreview on tests/fixtures/ostf52 cases 30 and 31 and score-only OSTFP 1.2 wrappers, lead/chorus/all to SVP 113, VSQX 4 and USTX 0.6. 36/36 matched. Case 03 with live vocal membership and label Session Vocal, chorus/all, 12/12 matched. Compared lane names, order, note starts, durations, pitches, lyrics and VSQX velocity. Original input bytes unchanged.",
+      "Development ZIP in unmodified Python conversion script with simulated choices, plus C++20 client. OSTFP 1.2 and 2.0 to all three formats, six matching outputs per client."
+    ],
+    "limitations": "Score-only projection, optional archive check. 1.1 and 1.4 capabilities checked only for new option. No native GUI, macOS arm64 or third-party playback. Studio remains read-only with MainComponent.cpp:5778-5795 native dispatch. PDF recognition excluded.",
+    "next": "Run python examples/sdk/conversion-host/check_vocal_package.py on macOS arm64. Compare native session changes before approved save in consuming application."
+  },
   "conversionTriggerLyricsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "24ad7c4e7ec729b378cdbb85aba54f7e3ff38f76",

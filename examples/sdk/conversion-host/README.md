@@ -172,6 +172,30 @@ Up to 4 MiB (8 MiB for SVP 113 in large-media-v1), 8192 monophonic tracks (16 fo
 
 [DAWproject comparison](compare_daw.py) uses trusted flat fixtures only. On Windows x64 an independent native test executable reopened and saved both SDK outputs from `arrangement-zip@1`. The 1-lane and 9-lane cases matched 2 and 2049 notes including duplicates, pitch, channel, attack and release velocity at 7 bits, clip enable, position and duration rounded to 960 PPQ, and the one WAV by SHA-256. XML formatting and mixer floats can differ. This does not verify live project mapping, undo, macOS or application integration.
 
+<a id="vocal-package"></a>
+### OSTFP → SVP 113 / VSQX 4 / USTX 0.6 · vocalTrackSnapshot
+
+A host can export an unsaved track name or vocal assignment without unpacking the project. Check `vocalPackageSha256: true` on the selected `voices-v1` route. For example, with the actual selected track ID and original archive bytes, send the following snapshot inside `options` alongside `parts`.
+
+```python
+from hashlib import sha256
+
+def vocal_options(archive, track_id):
+    snapshot = dict(packageSha256=sha256(archive).hexdigest(),
+                    tracks={track_id: dict(vocal=True, name="Session Vocal")})
+    return dict(profile="voices-v1", parts="all", vocalTrackSnapshot=snapshot)
+```
+
+`packageSha256` covers all OSTFP bytes, including ZIP metadata. A malformed value gives `invalid/VOCAL_PACKAGE_DIGEST`. A change gives `stale/VOCAL_PACKAGE_CHANGED` before extraction. Reconfirm the live selection with a new preview. If supplied too, `sourceSha256` must still match the exact embedded Core bytes. A mismatch gives `stale/VOCAL_SOURCE`. Older clients may keep sending only the Core digest, leaving the archive check to the host. Core-only input requires the Core digest alone. The report returns `vocalPackageChecked: true` only after the archive check. Report fields `sourceSha256` and `scoreSha256` identify the input archive and embedded score. Session audio and mixer settings remain outside this export.
+
+日本語 · 編集中の歌唱トラック名や分類を渡す際、OSTFP全体のハッシュで対象を確認できます。スコアのハッシュも渡すと両方を照合します。再梱包後は選択内容を確認し直してください。
+
+Español · Para exportar nombres o asignaciones vocales sin guardar, compruebe el resumen del archivo OSTFP. Si envía también el del documento Core, se comprueban ambos. Confirme de nuevo la selección tras volver a empaquetar.
+
+简体中文 · 导出未保存的歌唱轨道名称或分类时，可核对整个 OSTFP 的摘要。同时提供 Core 摘要时会核对两者。重新打包后请再次确认选择。
+
+Run [check_vocal_package.py](check_vocal_package.py) with the development SDK. It compares four notes from the same track via Core and OSTFP 1.2 or 2.0 in each format.
+
 <a id="voice-parts"></a>
 ### voices-v1 · all / lead / chorus
 
@@ -3351,7 +3375,7 @@ because no note times change.
 - Español · Mantenga la posición de las sílabas al desactivar notas. Si las cantidades difieren, se une el texto en la primera nota activa y se usa «-» en las siguientes.
 - 简体中文 · 禁用音符时保留原来的音节对应关系。数量不等时将文字合并到首个有效音符，其余有效音符用“-”。
 
-Check the route's `options` for `activeLyrics`. Use a boolean with [explicit parts](#voice-parts) on export to SVP 113, VSQX 4 or USTX 0.6. Default false. A partial alignment still returns `PARTIAL_ALIGNMENT` unless explicitly enabled. By default only disabled notes in enabled clips on the same selected track qualify. See [disabledClipLyrics](#disabled-clip-lyrics) for an explicit exception. Fixed triggers and cross-track omissions remain unsupported. Non-boolean values and true without `parts` return `VALUE`. Review `INACTIVE_LYRIC_NOTES` at the first affected alignment and `report.filteredLyricLinks` (omitted note references in partial alignments). A changed option requires a new preview. Phonemes and tuning remain outside this projection.
+Check the route's `options` for `activeLyrics`. Use a boolean with [explicit parts](#voice-parts) on export to SVP 113, VSQX 4 or USTX 0.6. Default false. A partial alignment still returns `PARTIAL_ALIGNMENT` unless explicitly enabled. By default only disabled notes in enabled clips on the same selected track qualify. See [disabledClipLyrics](#disabled-clip-lyrics) for an explicit exception. For unscoped trigger links see [fixedTriggerLyrics](#fixed-trigger-lyrics). Cross-track omissions remain unsupported. Non-boolean values and true without `parts` return `VALUE`. Review `INACTIVE_LYRIC_NOTES` at the first affected alignment and `report.filteredLyricLinks` (omitted note references in partial alignments). A changed option requires a new preview. Phonemes and tuning remain outside this projection.
 
 [Windows x64 fixture](check_active_lyrics.py) · notes 1 and 3 active, note 2 disabled
 

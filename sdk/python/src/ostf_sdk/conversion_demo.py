@@ -49,7 +49,7 @@ def main():
     parser.add_argument("--voices-v1", action="store_true")
     parser.add_argument("--parts", choices=["all", "lead", "chorus"])
     parser.add_argument("--primary-track")
-    parser.add_argument("--vocal-track-snapshot", type=_snapshot_object, help="JSON live track names and vocal membership bound to source bytes")
+    parser.add_argument("--vocal-track-snapshot", type=_snapshot_object, help="JSON live track names and vocal membership with sourceSha256 (Core) or packageSha256 (OSTFP)")
     parser.add_argument("--performance-plan", help="Flatten an ordered finite plan with --parts.")
     parser.add_argument("--comp", nargs=2, action="append", metavar=("GROUP", "COMP"),
                         help="With --parts, select a materialized output for one take group.")

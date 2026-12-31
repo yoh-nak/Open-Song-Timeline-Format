@@ -523,6 +523,52 @@ class Worker(unittest.TestCase):
         route["options"] = dict(profile="voices-v1", parts="duet")
         self.failure(route, SOURCE, "invalid", "VALUE")
 
+    def test_vocal_package_example(self):
+        import runpy
+        runpy.run_path(str(ROOT / "check_vocal_package.py"))["check"]()
+
+    def test_vocal_package_snapshot(self):
+        routes = [r for r in worker.capabilities()["routes"] if r.get("vocalPackageSha256")]
+        self.assertEqual({(r["source"], r["target"]) for r in routes},
+                         {(s, t) for s in worker.package.VERSIONS for t in worker.arrangement.TARGETS})
+        self.assertTrue(all(r["profile"] == "voices-v1" for r in routes))
+        _, pkg = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="choir")), SOURCE)
+        buf = BytesIO(pkg)
+        with ZipFile(buf, "a") as z:
+            z.comment = b"other archive, same score"
+        changed = buf.getvalue()
+        tracks = dict(lead=dict(vocal=True, name="候補"))
+        raw = dict(sourceSha256=sha256(SOURCE).hexdigest(), tracks=tracks)
+        live = dict(packageSha256=sha256(pkg).hexdigest(), tracks=tracks)
+        path = "/options/vocalTrackSnapshot/packageSha256"
+        for target in worker.arrangement.TARGETS:
+            def route(snapshot):
+                return dict(source="ostfp@2.0.0", target=target, options=dict(
+                    profile="voices-v1", parts="lead", vocalTrackSnapshot=snapshot))
+
+            legacy, expected = convert(route(raw), changed)
+            self.assertNotIn("vocalPackageChecked", legacy["report"])
+            for snapshot in (live, dict(live, **raw)):
+                req = route(snapshot)
+                before = json.dumps(req)
+                info, out = convert(req, pkg)
+                self.assertEqual(json.dumps(req), before)
+                self.assertEqual(out, expected)
+                self.assertEqual(info["options"]["vocalTrackSnapshot"], snapshot)
+                self.assertTrue(info["report"]["vocalPackageChecked"])
+                self.assertEqual(info["report"]["sourceSha256"], live["packageSha256"])
+                self.assertEqual(info["report"]["scoreSha256"], raw["sourceSha256"])
+                self.assertEqual(self.failure(req, changed, "stale", "VOCAL_PACKAGE_CHANGED"), path)
+            self.failure(route(dict(live, sourceSha256="0"*64)), pkg, "stale", "VOCAL_SOURCE")
+            self.failure(route(dict(live, other=True)), pkg, "invalid", "VOCAL_SNAPSHOT")
+            for bad in (None, "g"*64, "a"*63, "A"*64):
+                self.assertEqual(self.failure(route(dict(live, packageSha256=bad)), pkg,
+                                              "invalid", "VOCAL_PACKAGE_DIGEST"), path)
+            self.failure(dict(route(live), source=worker.CORE), SOURCE, "invalid", "VOCAL_SNAPSHOT")
+            _, (err, body) = replay(frame(dict(route(live), op="preview"), pkg) +
+                                    frame(dict(route(raw), op="acceptLoss"), pkg))
+            self.assertEqual((err["status"], body), ("stale", b""))
+
     def test_package_part_selection(self):
         _, package = convert(dict(source=worker.CORE, target="ostfp@2.0.0", options=dict(projectId="test")), SOURCE)
         for target in worker.arrangement.TARGETS:
