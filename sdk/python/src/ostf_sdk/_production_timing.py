@@ -403,7 +403,7 @@ def _branch_leaves(clip, *, slots=False):
     return leaves
 
 
-def _intact_inline_window(leaf, to_beat=None):
+def _intact_inline_window(leaf, to_beat=None, *, split=False):
     """Check the original gates before note_stops mutates or removes them."""
     start = Fraction(leaf.get("playStart", "0"))
     if "duration" in leaf.attrib:
@@ -414,13 +414,27 @@ def _intact_inline_window(leaf, to_beat=None):
         end = start + span
     else:
         end = Fraction(leaf.get("playStop"))
+    windows = []
     if "loopEnd" in leaf.attrib:
-        # The first pass ends at loopEnd. An explicit duration may include repeats.
-        end = min(end, Fraction(leaf.get("loopEnd")))
+        left, right = Fraction(leaf.get("loopStart")), Fraction(leaf.get("loopEnd"))
+        length = end - start
+        if split and start >= right:
+            start = left + (start - left) % (right - left)
+        end = min(start + length, right)
+        remaining = length - (end - start)
+        if split and remaining > 0:
+            # All later passes start at left. Only the longest is needed here.
+            # _inline_slot checks actual visits after parent clipping.
+            windows.append((left, min(left + remaining, right)))
     elif "playStop" in leaf.attrib:
         end = min(end, Fraction(leaf.get("playStop")))
-    return all(start <= Fraction(n.get("time")) and
-               Fraction(n.get("time")) + Fraction(n.get("duration")) <= end for n in leaf[0])
+    windows.append((start, end))
+    for note in leaf[0]:
+        onset = Fraction(note.get("time"))
+        release = onset + Fraction(note.get("duration"))
+        if not any(a <= onset and release <= b for a, b in windows):
+            return False
+    return True
 
 
 def branch_windows(leaves):
@@ -435,7 +449,7 @@ def _standalone(clip, leaves):
             and (clip.find("Clips") is not None or bool(_CURSORS.intersection(clip.attrib))))
 
 
-def capture_note_references(root, *, standalone=False):
+def capture_note_references(root, *, standalone=False, split_shared=False):
     """Index intact beat sources and reference trees before expansion."""
     lanes = root.findall("Arrangement/Lanes/Lanes")
     counts = Counter(l.get("track") for l in lanes)
@@ -459,7 +473,8 @@ def capture_note_references(root, *, standalone=False):
                 if local or (len(leaves) > 1 and any(n.get("reference") for n in leaves)):
                     # Detaching playStop references mutates the source XML on import.
                     refs = [(leaf, leaf.get("reference")) for leaf in leaves]
-                    if any(not _intact_inline_window(leaf, to_beat if seconds and leaf is placement else None)
+                    if any(not _intact_inline_window(leaf, to_beat if seconds and leaf is placement else None,
+                                                     split=local or split_shared)
                            for leaf, key in refs if key is None):
                         branches.append(((track, index, placement), refs, seconds, None))
                         continue
@@ -992,7 +1007,8 @@ def restore_layout(snapshot, data, root, model, targets, ppq, large, require, *,
                 ]
                 inline = [n for n in leaves if not n.get("reference")]
                 clock = to_beat if row["targetUnit"] == "seconds" else None
-                require(all(_intact_inline_window(n, clock if n is clip else None) for n in inline),
+                require(all(_intact_inline_window(n, clock if n is clip else None,
+                                                  split=row.get("splitWindows", False)) for n in inline),
                         "unsupported", "LAYOUT_NOTE_REPLAY", path)
                 inline_leaves.append((track, clip, inline))
         require(not positions, "unsupported", "LAYOUT_NOTE_BRANCH", path)

@@ -123,6 +123,7 @@ def capabilities(large=False):
                 route["mixedReferenceBranches"] = True
                 route["partialInlineVisits"] = True
                 route["inlineNoteWindows"] = True
+                route["laterNoteLoopVisits"] = True
                 route["secondsNoteReferenceLayouts"] = True
                 route["sharedAudioClocks"] = True
                 route["secondsWarpPlacements"] = True

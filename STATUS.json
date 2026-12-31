@@ -30557,6 +30557,18 @@
     "limits": "Stable SDK melody subset only. No published package, MXL, full reverse conversion, TypeScript export or external host test.",
     "next": "Replay the export fixture on the distribution matrix and compare playback in an independent notation reader."
   },
+  "conversionLaterNoteLoopVisitsV1": {
+    "branch": "codex/conversion-worker-01a29678",
+    "base": "76eca356cd87dd1983adfadf946e059f0c3aa245",
+    "localImportZipSha256": "bccdc7658526b50bef85999bf775ee385de5391584fe75a076d5b44f97855640",
+    "scope": "Development after 1.1.29. sdk/python/src/ostf_sdk/_daw_production.py, _production_timing.py and conversion_worker.py support laterNoteLoopVisits on DAWproject 1.0 production import to OSTFP 1.2/2.0. With splitInlineNoteWindows or splitBranchNoteWindows, recover an intact gate from a later pass. Wrap playback starts beyond loopEnd while restoring original attributes. No release.",
+    "checks": [
+      "Windows x64 sdk/python/tests/test_conversion_worker.py with vocals and staged _stretch_v1.dll. 252 tests passed in three partitions without skips. test_later_note_loop_visits checks 96 cases with both XSDs and exact score/session bytes. test_later_note_loop_guards checks one tick short, default warning and changed visit selection. Both import capabilities and 13 catalog checks passed.",
+      "examples/sdk/conversion-host/check_production_daw.py later_visit_fixture via isolated Studio tests/sdk_conversion.py harness and C++20 client. Four cases both directions OSTFP 2.0. All eight outputs per host matched bytes or SHA-256. Existing Windows native readDawProject probe SHA-256 a8bb7ed2c276ac7fbdff20c7e1b822b5ef49429890b881777829913c1d3534e2 vs SDK score and native reread of restored DAWproject. 48 cases, 292 clips and 428 notes at 960 PPQ matched track name, clip order, name, start, duration, enable and sorted note onset, duration, pitch, channel and both velocities."
+    ],
+    "limitations": "Beat content with at least one complete occurrence per gate after parent clipping. No joining of fragments. Requires resolveClipTiming and resolveNotes. Studio pins 6cd49f4f and retains native MainComponent.cpp:4616,5307,5778-5782. GUI, macOS arm64 and external DAWs unverified. PDF recognition excluded.",
+    "next": "Compare self-contained shared note sources with their own loop cursors and placements. Run python sdk/python/tests/test_conversion_worker.py Worker.test_later_note_loop_visits Worker.test_later_note_loop_guards."
+  },
   "conversionSplitInlineNoteWindowsV1": {
     "branch": "codex/conversion-worker-01a29678",
     "base": "11b00d81892f8fd74da60adc836977c352ac3ab2",

@@ -1450,10 +1450,10 @@ before returning bytes. Run `python sdk/python/tests/test_conversion_worker.py W
 <a id="inline-note-windows"></a>
 #### Child clip windows · 子クリップの再生範囲 · Intervalos de clips hijos · 子片段播放范围
 
-- 日本語　同じ親に参照と直書きの音符がある場合、子の再生開始・終了位置とループを保持します。長さを省略した場合は終了位置と開始位置の差で再生し、書き戻しでも長さを省略します。親の範囲を適用する前に、子の初回再生範囲に全音符が収まる必要があります。
-- English · Keep the local start, stop and loop of an inline clip beside a reference. An omitted duration plays for stop minus start and remains omitted on export. Before parent clipping, every gate must fit in the first child pass.
-- Español · Junto a una referencia se conservan el inicio, el fin y el bucle del clip local. Si falta la duración se usa la diferencia entre fin e inicio y se omite al exportar. Antes del recorte del padre, todas las notas deben caber en la primera pasada del hijo.
-- 中文　与引用并列的内嵌片段可保留播放起止位置及循环。省略时长时按终点减起点播放，导出时仍省略时长。在父片段裁剪之前，所有音符须完整落在子片段的第一次播放范围内。
+- 日本語　同じ親に参照と直書きの音符がある場合、子の再生開始・終了位置とループを保持します。長さを省略した場合は終了位置と開始位置の差で再生し、書き戻しでも長さを省略します。既定では親の範囲を適用する前に、子の初回再生範囲に全音符が収まる必要があります。
+- English · Keep the local start, stop and loop of an inline clip beside a reference. An omitted duration plays for stop minus start and remains omitted on export. By default every gate must fit in the first child pass before parent clipping.
+- Español · Junto a una referencia se conservan el inicio, el fin y el bucle del clip local. Si falta la duración se usa la diferencia entre fin e inicio y se omite al exportar. Por defecto, todas las notas deben caber en la primera pasada del hijo antes del recorte del padre.
+- 中文　与引用并列的内嵌片段可保留播放起止位置及循环。省略时长时按终点减起点播放，导出时仍省略时长。默认情况下，在父片段裁剪之前，所有音符须完整落在子片段的第一次播放范围内。
 
 Check `inlineNoteWindows` on the import route. Use the [mixed note options](#mixed-reference-branches)
 and return the original snapshot. The [partial visit rule](#partial-note-visits) also applies.
@@ -1514,8 +1514,7 @@ Use the [separate passes example](#split-branch-windows) with the following opti
 
 For the C++20 demo use `--production-daw --ppq 960 --resolve-clip-timing --resolve-notes --split-inline-note-windows`.
 Add `splitBranchNoteWindows` only to split shared branches too. Each selected category requires an eligible
-tree. Keep the original on `LAYOUT_NOTE_BRANCH`. Use beat notes with complete gates in the initial child
-window. Direct placements in seconds require explicit beat content. The unchanged `audioLayoutSnapshot`
+tree. Keep the original on `LAYOUT_NOTE_BRANCH`. Use beat notes with complete gates in at least one [eligible pass](#later-note-loop-visits). Direct placements in seconds require explicit beat content. The unchanged `audioLayoutSnapshot`
 binds restoration to the imported package and is limited to 16,384 bytes.
 
 | standalone_note_fixture | Local leaves | Expanded local clips | Restored references |
@@ -1525,6 +1524,30 @@ binds restoration to the imported package and is limited to 16,384 bytes.
 | window="split", nested=True | 1 | 2 | 0 |
 
 Read `report.splitInlineNoteWindows.leaves` and `.clips`. Run `python sdk/python/tests/test_conversion_worker.py Worker.test_standalone_note_windows Worker.test_standalone_and_shared_windows`.
+
+<a id="later-note-loop-visits"></a>
+#### Later loop passes · 後の周回から音符を復元 · Vueltas posteriores · 后续循环
+
+- 日本語　ループの途中から再生し、最初の音符が短くなっても、次の周回に音符全体が残っていれば元の位置と長さに戻せます。親の再生範囲を適用した後、各音符が少なくとも一度は最初から最後まで鳴る必要があります。別々の周回の断片は結合しません。
+- English · Enter a loop partway through a note and recover its full gate from a later pass. Each note must play in full at least once after parent clipping. Separate fragments are never joined.
+- Español · Al empezar dentro de una nota, se recupera su duración completa de una vuelta posterior. Cada nota debe sonar completa al menos una vez tras el recorte del padre. No se unen fragmentos.
+- 中文　若从音符中途开始循环，可从后续循环恢复完整音符。父片段裁剪后，每个音符至少须完整播放一次。不会拼接不同轮次的片段。
+
+Check the import capability `laterNoteLoopVisits`. Use [splitInlineNoteWindows](#standalone-note-windows)
+for local notes or [splitBranchNoteWindows](#split-branch-windows) for a clip beside a shared reference.
+Return the unchanged snapshot to the same worker. A start beyond the loop end wraps for playback.
+Export keeps the original start. Retain the original on `LAYOUT_NOTE_BRANCH`.
+
+`later_visit_fixture(start="2.25", length="1.125")` uses the loop [2, 3) at 960 PPQ.
+The first note starts at beat 2.125 and lasts 240 ticks. The second starts at 2.625.
+
+| Note · 音符 · Nota · 音符 | First pass (ticks) | Second pass (ticks) | Restored duration (ticks) |
+|---|---:|---:|---:|
+| 1 | 120 | 240 | 240 |
+| 2 | 240 | 0 | 240 |
+
+At 1079 ticks instead of 1080, the first note has no complete visit.
+Run `python sdk/python/tests/test_conversion_worker.py Worker.test_later_note_loop_visits Worker.test_later_note_loop_guards`.
 
 <a id="parent-note-windows"></a>
 #### Parent playback · 親クリップの再生範囲 · Reproducción del contenedor · 父片段播放范围

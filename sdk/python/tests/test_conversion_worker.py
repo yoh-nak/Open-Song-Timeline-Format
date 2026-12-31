@@ -1676,6 +1676,70 @@ class Worker(unittest.TestCase):
                     for name in ("session.json", result["report"]["scorePath"]):
                         self.assertEqual(before.read(name), after.read(name))
 
+    def test_later_note_loop_visits(self):
+        import sys
+        from itertools import product
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        phases = (("2.25", "2"), ("2.5", "2"), ("3.25", "2"), ("2.25", "1.125"))
+        for fmt, layout, seconds, cross, (start, length) in product(
+                ("ostfp@1.2.0", "ostfp@2.0.0"), ("direct", "nested", "shared"),
+                (False, True), (False, True), phases):
+            with self.subTest(fmt=fmt, layout=layout, seconds=seconds, cross=cross, start=start, length=length):
+                flag = "splitBranchNoteWindows" if layout == "shared" else "splitInlineNoteWindows"
+                data = case.later_visit_fixture(layout=layout, start=start, length=length, seconds=seconds,
+                                                depth=2 if seconds else 1, cross=cross, forward=cross)
+                req = dict(source=worker.DAW, target=fmt, options=dict(opts, ppq=960, resolveClipTiming=True,
+                           resolveNotes=True, **{flag: True}))
+                h, pack = convert(req, data)
+                count = (3 if length == "2" else 2) + int(layout == "shared")
+                self.assertEqual(h["report"][flag]["clips"], count)
+                snap = h["report"]["audioLayoutSnapshot"]
+                if layout == "direct":
+                    picks = snap["noteReferences"][0]["branch"][2][0][2]
+                    self.assertEqual([p[1]["visit"] for p in picks], ["1", "0"])
+                back = dict(source=fmt, target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+                result, daw = convert(back, pack)
+                with ZipFile(BytesIO(data)) as source, ZipFile(BytesIO(daw)) as output:
+                    def child(z):
+                        root = ET.fromstring(z.read("project.xml"))
+                        return worker.archive_model.tree(root.find(".//Clip[@name='Counter']"))
+                    self.assertEqual(child(source), child(output))
+                    if os.getenv("OSTF_DAWPROJECT_XSD"):
+                        from lxml import etree
+                        root = Path(os.environ["OSTF_DAWPROJECT_XSD"])
+                        for z in (source, output):
+                            for name, schema in (("project.xml", "Project.xsd"), ("metadata.xml", "MetaData.xsd")):
+                                etree.XMLSchema(etree.parse(str(root/schema))).assertValid(etree.fromstring(z.read(name)))
+                _, again = convert(req, daw)
+                with ZipFile(BytesIO(pack)) as before, ZipFile(BytesIO(again)) as after:
+                    for name in ("session.json", result["report"]["scorePath"]):
+                        self.assertEqual(before.read(name), after.read(name))
+
+    def test_later_note_loop_guards(self):
+        import sys
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            import check_production_daw as case
+        opts = dict(profile="production-daw-v1")
+        for layout in ("direct", "nested", "shared"):
+            flag = "splitBranchNoteWindows" if layout == "shared" else "splitInlineNoteWindows"
+            req = dict(source=worker.DAW, target="ostfp@2.0.0", options=dict(opts, ppq=960,
+                       resolveClipTiming=True, resolveNotes=True, **{flag: True}))
+            # The second pass misses the release by one tick at 960 PPQ.
+            data = case.later_visit_fixture(layout=layout, length=str(1079 / 960))
+            self.failure(req, data, "unsupported", "LAYOUT_NOTE_BRANCH")
+        req["options"].pop(flag)
+        h, _ = convert(req, case.later_visit_fixture(layout="shared"))
+        self.assertIn("LAYOUT_UNAVAILABLE", {w["code"] for w in h["warnings"]})
+        req["options"]["splitInlineNoteWindows"] = True
+        h, pack = convert(req, case.later_visit_fixture())
+        snap = h["report"]["audioLayoutSnapshot"]
+        picks = snap["noteReferences"][0]["branch"][2][0][2]
+        picks[0][1]["visit"] = "0"
+        back = dict(source=req["target"], target=worker.DAW, options=dict(opts, audioLayoutSnapshot=snap))
+        self.failure(back, pack, "unsupported", "LAYOUT_NOTE_REPLAY")
+
     def test_standalone_note_windows(self):
         import sys
         from itertools import product

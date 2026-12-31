@@ -146,6 +146,27 @@ def stop_fixture(*, loop=False, duration=True, stop="1.25", score_only=False):
     return worker.archive_model.pack(model, worker.require)[0]
 
 
+def later_visit_fixture(*, layout="direct", start="2.25", length="2", **options):
+    """A loop entered partway through the first gate, recovering it on a later visit."""
+    from fractions import Fraction
+    if layout == "shared":
+        data = inline_window_fixture(window="loop", **options)
+    else:
+        data = standalone_note_fixture(window="loop", nested=layout == "nested", **options)
+    model = worker.archive_model.unpack(data, worker.require)
+    _, root = worker.archive_model.pack(model, worker.require)
+    leaf = root.find(".//Clip[@name='Counter']")
+    leaf.attrib.pop("playStop")
+    leaf.set("playStart", start)
+    if layout == "direct" and options.get("seconds"):
+        to_beat, clock = worker.archive_model.step_clock(root)
+        at = Fraction(leaf.get("time"))
+        length = str(float(clock(to_beat(at) + Fraction(length)) - at))
+    leaf.set("duration", length)
+    model["project"] = worker.archive_model.tree(root)
+    return worker.archive_model.pack(model, worker.require)[0]
+
+
 def standalone_note_fixture(*, nested=False, **options):
     """Independent beat notes, optionally nested, with no shared reference."""
     from fractions import Fraction

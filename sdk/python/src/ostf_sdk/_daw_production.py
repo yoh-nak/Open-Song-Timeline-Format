@@ -148,7 +148,8 @@ def convert(req, data, budget, require):
         if enabled:
             require(capture, "unsupported", "OPTION", "/options/" + name)
             selected[shared] = name
-    references = timing.capture_note_references(root, standalone=False in selected) if capture else []
+    references = (timing.capture_note_references(root, standalone=False in selected, split_shared=True in selected)
+                  if capture else [])
     note_windows = {}
     split_counts = {}
     for shared, name in selected.items():
