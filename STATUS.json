@@ -1,4 +1,13 @@
 {
+  "onsetNoiseBlocks": {
+    "branch": "develop",
+    "verifiedSource": "ca8e3d130e12e4c1ba4092a8d2eda6e477e59d86",
+    "scope": "examples/sdk/audio-analysis/onset_causal_noise.py BlockTracker, test_onset_noise_blocks.py, noise-blocks.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 15 focused analysis tests, 13 catalog tests, links and example checked. Exact fixed-window parity for 3 frequencies x 8 block schedules, seek, reset, invalid input retry and unprocessed tails tested.",
+    "limits": "2048-frame windows. Allocates memory. No recordings, DAW, real-time performance guarantee, SDK export or denoising.",
+    "next": "Check independent stereo channel noise tracking under unequal levels, silence and seeks.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_noise_blocks"
+  },
   "onsetCausalNoise": {
     "branch": "develop",
     "verifiedSource": "80bf2c6fd4c0332c74ed24e3af3bf03887aedf44",

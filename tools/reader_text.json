@@ -1,4 +1,16 @@
 {
+  "左右の音量差、片側無音、シークを含むステレオ入力でチャンネル別の雑音推定を検証する。": {
+    "en": "Check independent stereo channel noise tracking under unequal levels, silence and seeks.",
+    "ja": "左右の音量差、片側無音、シークを含むステレオ入力でチャンネル別の雑音推定を検証する。",
+    "es": "Verificar estimaciones de ruido estéreo independientes con niveles distintos, silencio y saltos.",
+    "zh": "验证电平不同、单侧静音及跳转时的立体声分通道噪声估计。"
+  },
+  "The offline BlockTracker example exactly matched fixed windows in 24 synthetic mono cases at 44.1 kHz. Reset reports the unprocessed tail. No DAW tests.": {
+    "en": "The offline BlockTracker example exactly matched fixed windows in 24 synthetic mono cases at 44.1 kHz. Reset reports the unprocessed tail. No DAW tests.",
+    "ja": "オフライン例 BlockTracker は44.1 kHzモノラルの合成24条件で固定窓と一致。リセット時に未解析の末尾を返す。実DAW未検証。",
+    "es": "El ejemplo sin conexión BlockTracker coincidió con ventanas fijas en 24 casos sintéticos mono a 44,1 kHz. Al reiniciar devuelve la cola sin procesar. Sin pruebas en DAW.",
+    "zh": "离线示例 BlockTracker 在44.1 kHz单声道24组合成测试中与固定窗一致。重置时返回未分析尾部。未测试实际宿主。"
+  },
   "可変長の入力ブロックで先読みなしの推定結果が一致するか、リセット時の位置と末尾の未処理範囲を検証する。": {
     "en": "Compare causal estimates across variable input block sizes and verify source positions after reset and unprocessed tails.",
     "ja": "可変長の入力ブロックで先読みなしの推定結果が一致するか、リセット時の位置と末尾の未処理範囲を検証する。",
