@@ -1,6 +1,6 @@
 # Odd harmonic sensitivity / 奇数次倍音の検出限界 / Sensibilidad a armónicos impares / 奇次谐波检测灵敏度
 
-[Audio analysis](README.md) · [Detector and recordings](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Repeated detection / 倍音の再検出 / Detección repetida / 重复检测](odd-repeat.md) · [Detector and recordings](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 samples · 4× power threshold

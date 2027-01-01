@@ -48,6 +48,8 @@
 
 [Detection limits / 検出限界 / Límites de detección / 检测限度](odd-limits.md)
 
+[Repeated detection / 倍音の再検出 / Detección repetida / 重复检测](odd-repeat.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

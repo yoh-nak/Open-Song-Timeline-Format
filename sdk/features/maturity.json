@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "6912 synthetic trials. At 1.25×, the 36-case replay gained one match and lost three. Offline. [Detection limits](../../examples/sdk/audio-analysis/odd-limits.md)"
+      "At 1.25×, bilateral confirmation cut synthetic false hits from 57 to 5 of 256 but missed 582.18 Hz. Offline. [Repeated detection](../../examples/sdk/audio-analysis/odd-repeat.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成信号6912試行。実録音36件で閾値を1.25倍にすると一致1件を回復、3件を失った。オフラインのみ。 [検出限界](../../examples/sdk/audio-analysis/odd-limits.md)"
+      "1.25倍で前後両窓の確認により合成信号の誤検出は256件中57件から5件に減少。582.18 Hzは未検出。オフラインのみ。 [倍音の再検出](../../examples/sdk/audio-analysis/odd-repeat.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "6912 ensayos sintéticos. Con 1,25× se recuperó un acierto y se perdieron tres en 36 casos. Sin conexión. [Límites de detección](../../examples/sdk/audio-analysis/odd-limits.md)"
+      "Con 1,25× y ambos lados, los falsos positivos sintéticos bajaron de 57 a 5 de 256. No se recuperó 582,18 Hz. Sin conexión. [Detección repetida](../../examples/sdk/audio-analysis/odd-repeat.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "6912次合成试验。36例录音在1.25倍阈值下恢复1个命中，丢失3个。仅离线。 [检测限度](../../examples/sdk/audio-analysis/odd-limits.md)"
+      "1.25倍阈值下要求前后窗确认，合成信号误报由256例中57例降至5例。未恢复582.18 Hz。仅离线。 [重复检测](../../examples/sdk/audio-analysis/odd-repeat.md)"
     ]
   },
   "noise-reduction": {
