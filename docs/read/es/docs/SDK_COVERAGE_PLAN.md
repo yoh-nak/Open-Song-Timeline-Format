@@ -2340,6 +2340,8 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-ceiling-groups/1 encontró mínimos graves correctos para cuatro errores de octava alta entre 1730 centros. En 36 casos con solo el límite alto, el umbral 0,2 recuperó un acierto y perdió siete.
+
 El ejemplo sin conexión onset-period-transfer/1 comparó 544 centros de flauta y 99 de violonchelo. Ningún fallo elegible era recuperable. Las cinco comparaciones bilaterales perdieron el mismo acierto de flauta. Dos aciertos del límite bajo quedaron fuera.
 
 El ejemplo sin conexión onset-shared-drift/1 conservó la razón de frecuencias con tres desplazamientos comunes en 12 ventanas. Todos coincidieron con las decisiones independientes, recuperando un acierto y perdiendo tres al comparar ambos lados.

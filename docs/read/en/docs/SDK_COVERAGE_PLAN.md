@@ -2340,6 +2340,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-ceiling-groups/1 comparison found matching lower minima for four octave-high errors among 1730 centers. In 36 wide-only cases a 0.2 cutoff gained one match and lost seven.
+
 The offline onset-period-transfer/1 example replayed 544 flute and 99 cello centers. No eligible miss had a matching lower minimum. Five bilateral residual comparisons lost the same flute match. Two correct lower estimates were outside the agreement gate.
 
 The offline onset-shared-drift/1 example preserved the center frequency ratio under three shared shifts in 12 windows. All matched independent decisions, recovering one match and losing three with the bilateral residual check.
