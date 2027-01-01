@@ -37,7 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
-Comprobar los mínimos graves en ventanas vecinas cuando solo hay estimación a 1400 Hz y contar los descensos erróneos.
+Comparar armónicos impares con bandas vecinas en los 36 casos con solo el límite alto y medir los descensos erróneos.
 
 Para futuras vistas de complementos se reutilizará el análisis DSP. La propuesta en `examples/sdk/audio-analysis/display-data.md` distingue datos disponibles y pendientes y estudia la entrega segura al anfitrión. No añade interfaz gráfica ni API y continúa el trabajo de análisis.
 

@@ -1,4 +1,16 @@
 {
+  "高い上限でのみ推定できた36件について、奇数次倍音と周辺周波数帯の強さを比較し、誤った引き下げを測る。": {
+    "en": "Compare odd harmonic evidence against neighboring spectral bins on the 36 upper-only cases and quantify false drops.",
+    "ja": "高い上限でのみ推定できた36件について、奇数次倍音と周辺周波数帯の強さを比較し、誤った引き下げを測る。",
+    "es": "Comparar armónicos impares con bandas vecinas en los 36 casos con solo el límite alto y medir los descensos erróneos.",
+    "zh": "在仅高上限有估计的36例中比较奇次谐波与邻近频带的强度并统计误降。"
+  },
+  "The offline onset-wide-context/1 example checked 72 adjacent windows for 36 upper-only estimates. Either side switched four and lost one match. Requiring both switched none and missed 582.18 Hz.": {
+    "en": "The offline onset-wide-context/1 example checked 72 adjacent windows for 36 upper-only estimates. Either side switched four and lost one match. Requiring both switched none and missed 582.18 Hz.",
+    "ja": "オフライン例 onset-wide-context/1 は高い上限のみで推定できた36件の前後72窓を比較。片側以上で4件を切り替え、一致1件を失った。両側では切り替えがなく、582.18 Hzを回復できなかった。",
+    "es": "El ejemplo sin conexión onset-wide-context/1 comparó 72 ventanas de 36 casos con solo el límite alto. Con al menos un lado cambió cuatro y perdió un acierto. Con ambos no cambió nada ni recuperó 582,18 Hz.",
+    "zh": "离线示例 onset-wide-context/1 检查仅高上限有估计的36例共72个相邻窗。至少一侧支持时切换4例，丢失1个命中。要求两侧支持时未切换，未恢复582.18 Hz。"
+  },
   "上限1,400 Hzだけで推定できた例について、低い候補を前後窓で照合し、誤った引き下げを別集計する。": {
     "en": "Compare surrounding evidence for the lower minima in wide-only windows and count false drops separately.",
     "ja": "上限1,400 Hzだけで推定できた例について、低い候補を前後窓で照合し、誤った引き下げを別集計する。",

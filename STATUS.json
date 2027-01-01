@@ -1,4 +1,13 @@
 {
+  "onsetWideContext": {
+    "branch": "develop",
+    "verifiedSource": "625e5fde8ceb1eade7188535d8441ee4001d60b7",
+    "scope": "examples/sdk/audio-analysis/onset_wide_context.py, onset_adjacent_period.py, test_onset_wide_context.py, wide-context.md. Offline onset-wide-context/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 28 focused analysis tests and 13 catalog tests. 36 upper-only cases among 1730 centers. Checked 144 residuals on 72 adjacent windows. Either-better changed four and lost one. Both-better made no switches, retaining seven matches but missing 582.18 Hz.",
+    "limits": "Same passages. No DAW, SDK export or automatic correction.",
+    "next": "Compare odd harmonic evidence against neighboring spectral bins on the 36 upper-only cases and quantify false drops.",
+    "command": "cd examples/sdk/audio-analysis && python onset_wide_context.py MUSICNET_DIR fresh-wide.json"
+  },
   "onsetCeilingGroups": {
     "branch": "develop",
     "verifiedSource": "31aa2dd38050b9c4e63d6adfc563738b0fb8d1b4",
