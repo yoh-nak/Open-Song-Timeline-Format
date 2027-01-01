@@ -1,6 +1,6 @@
 # Stereo noise / ステレオ雑音推定 / Ruido estéreo / 立体声噪声估计
 
-[Blocks](noise-blocks.md) · [Estimator](causal-noise.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_stereo_noise.py) · [Index](README.md)
+[Blocks](noise-blocks.md) · [Estimator](causal-noise.md) · [Mid/Side noise / Mid/Side雑音推定 / Ruido Mid/Side / Mid/Side噪声估计](ms-noise.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_stereo_noise.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

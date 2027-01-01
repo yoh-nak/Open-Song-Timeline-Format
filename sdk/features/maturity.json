@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Stereo matched separate mono estimates in 54 synthetic cases. No DAW. [Stereo noise](../../examples/sdk/audio-analysis/stereo-noise.md)"
+      "Mid/Side preserved total local power in 36 synthetic cases. No DAW. [Mid/Side noise](../../examples/sdk/audio-analysis/ms-noise.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "ステレオ合成54条件で左右別のモノラル雑音推定と一致。実DAW未検証。 [ステレオ雑音推定](../../examples/sdk/audio-analysis/stereo-noise.md)"
+      "合成36条件でMid/Side変換前後の合計局所パワーが一致。実DAW未検証。 [Mid/Side雑音推定](../../examples/sdk/audio-analysis/ms-noise.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Estéreo igual a estimaciones mono separadas en 54 casos sintéticos. Sin DAW. [Ruido estéreo](../../examples/sdk/audio-analysis/stereo-noise.md)"
+      "Mid/Side conservó la potencia local total en 36 casos sintéticos. Sin DAW. [Ruido Mid/Side](../../examples/sdk/audio-analysis/ms-noise.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "立体声54组合成测试与左右独立单声道估计一致。未测试实际宿主。 [立体声噪声估计](../../examples/sdk/audio-analysis/stereo-noise.md)"
+      "36组合成测试中Mid/Side保持局部总功率。未测试实际宿主。 [Mid/Side噪声估计](../../examples/sdk/audio-analysis/ms-noise.md)"
     ]
   },
   "noise-reduction": {

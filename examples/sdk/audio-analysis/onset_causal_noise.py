@@ -107,7 +107,10 @@ class BlockTracker:
 class StereoBlockTracker:
     """Planar L/R, one source clock and candidate, independent noise histories."""
 
-    def __init__(self, hz):
+    def __init__(self, hz, *, basis="LR"):
+        if basis not in ("LR", "MS"):
+            raise ValueError("Expected LR or MS")
+        self._basis = basis
         self._left = BlockTracker(hz)
         self._right = BlockTracker(hz)
 
@@ -120,12 +123,17 @@ class StereoBlockTracker:
         left, right = list(left), list(right)
         if len(left) != len(right):
             raise ValueError("Expected equal left and right frame counts")
+        if self._basis == "MS":
+            # Preserve total power. Mixing after power estimation would lose phase.
+            root = math.sqrt(2)
+            left, right = ([(l + r) / root for l, r in zip(left, right)],
+                           [(l - r) / root for l, r in zip(left, right)])
         # Neither side advances if the other fails validation or estimation.
         a = self._left._prepare(left, start)
         b = self._right._prepare(right, start)
         rows = [dict(frames=lrow["frames"], availableAtFrame=lrow["availableAtFrame"],
                      historyWindows=lrow["historyWindows"],
-                     power={"L": lrow["power"], "R": rrow["power"]})
+                     power={self._basis[0]: lrow["power"], self._basis[1]: rrow["power"]})
                 for lrow, rrow in zip(a[0], b[0], strict=True)]
         self._left._commit(a, start)
         self._right._commit(b, start)

@@ -66,6 +66,8 @@
 
 [Stereo noise / ステレオ雑音推定 / Ruido estéreo / 立体声噪声估计](stereo-noise.md)
 
+[Mid/Side noise / Mid/Side雑音推定 / Ruido Mid/Side / Mid/Side噪声估计](ms-noise.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
