@@ -1,6 +1,6 @@
 # Ceiling groups / 探索上限別の候補 / Grupos por límite / 搜索上限分组
 
-[Audio analysis](README.md) · [Instrument comparison](period-transfer.md) · [Center search](double-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Upper-only context / 高い上限だけの推定 / Solo límite alto / 仅高上限](wide-context.md) · [Instrument comparison](period-transfer.md) · [Center search](double-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 42 × 12 s · 2048 frames per center

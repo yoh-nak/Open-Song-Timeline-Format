@@ -17,11 +17,12 @@ CHECKS = ("better", "strong", "harmonic")
 POLICIES = {"either":any, "both":all}
 
 
-def measure(samples, start, original, lower):
+def measure(samples, start, original, lower, *, upper_hz=700):
     """Hold both measured lags fixed. Never use the score to select a period."""
     if (type(start) is not int or start < 0 or len(samples) != LONG
             or not all(map(math.isfinite, samples))
-            or not MIN_HZ <= lower < original <= 700):
+            or upper_hz not in (700, 1400) or lower > 700
+            or not MIN_HZ <= lower < original <= upper_hz):
         raise ValueError("Expected one finite window and ordered center frequencies")
     obs = evidence(samples, lower)
     a = residual(samples, RATE/original)
