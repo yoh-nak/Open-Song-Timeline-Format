@@ -1,4 +1,16 @@
 {
+  "両レートでステレオ相関の集計時間を変え、急な極性反転への追従時間を検証する。": {
+    "en": "Verify stereo correlation response to abrupt polarity changes across history durations at both rates.",
+    "ja": "両レートでステレオ相関の集計時間を変え、急な極性反転への追従時間を検証する。",
+    "es": "Verificar la respuesta de la correlación estéreo a cambios de polaridad con distintas duraciones en ambas tasas.",
+    "zh": "在两种采样率下验证不同统计时长对立体声相关性响应极性突变的影响。"
+  },
+  "The offline stereo meters accept duration_ms and report rounded and measured spans. Eight timing cases verified at 44.1 and 48 kHz. No DAW tests.": {
+    "en": "The offline stereo meters accept duration_ms and report rounded and measured spans. Eight timing cases verified at 44.1 and 48 kHz. No DAW tests.",
+    "ja": "ステレオ相関のオフライン例がミリ秒指定に対応。丸め後と実測の時間幅を返し、44.1/48 kHzで8条件を検証。実DAW未検証。",
+    "es": "Los medidores estéreo admiten duration_ms e indican los intervalos redondeados y medidos. Ocho casos verificados a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "离线立体声相关性示例支持毫秒指定并返回取整与实际测量时长。在44.1/48 kHz下验证8组条件。未测试实际宿主。"
+  },
   "両レートで時間指定によるステレオ相関の集計を比較し、整数窓への丸めによる時間差を明示する。": {
     "en": "Compare stereo correlation over requested time spans at both sample rates and report rounding to whole windows.",
     "ja": "両レートで時間指定によるステレオ相関の集計を比較し、整数窓への丸めによる時間差を明示する。",
