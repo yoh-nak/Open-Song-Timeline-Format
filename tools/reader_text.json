@@ -1,4 +1,16 @@
 {
+  "3窓の帯域パワーを合計する方式と各窓の再検出を比較し、弱い倍音の検出、雑音による誤検出、実録音の誤った引き下げを測る。": {
+    "en": "Compare summed band powers across three windows with repeated detection for weak harmonics, noise controls and recorded false drops.",
+    "ja": "3窓の帯域パワーを合計する方式と各窓の再検出を比較し、弱い倍音の検出、雑音による誤検出、実録音の誤った引き下げを測る。",
+    "es": "Comparar la suma de potencias de tres ventanas con detecciones repetidas para armónicos débiles, ruido y descensos erróneos en grabaciones.",
+    "zh": "比较三窗频带功率求和与各窗重复检测，测量弱谐波检出、噪声误报及录音误降。"
+  },
+  "The offline onset-odd-repeat/1 example tested 1024 synthetic injections. With a 1.25 power ratio, requiring both neighbors cut false detections from 57 to 5 per 256 checks at each SNR but missed the recorded 582.18 Hz candidate.": {
+    "en": "The offline onset-odd-repeat/1 example tested 1024 synthetic injections. With a 1.25 power ratio, requiring both neighbors cut false detections from 57 to 5 per 256 checks at each SNR but missed the recorded 582.18 Hz candidate.",
+    "ja": "オフライン例 onset-odd-repeat/1 は合成信号1024試行を測定。パワー比1.25倍で両側の確認を求めると各S/N比の誤検出は256件中57件から5件に減少したが、実録音の582.18 Hz候補を回復できなかった。",
+    "es": "El ejemplo sin conexión onset-odd-repeat/1 probó 1024 inyecciones. Con 1,25 y ambos lados, los falsos positivos bajaron de 57 a 5 por 256 pruebas en cada SNR, pero se perdió el candidato de 582,18 Hz.",
+    "zh": "离线示例 onset-odd-repeat/1 测试1024次合成注入。在1.25倍阈值下要求两侧确认后，各信噪比每256次判定误报由57降至5，未恢复录音中的582.18 Hz候选。"
+  },
   "閾値を緩めたときに前後窓での再検出が誤検出を抑えるか、窓ごとに独立した雑音と実録音で検証する。": {
     "en": "Check whether repeated detections across adjacent windows suppress false alarms at lower thresholds using independent noise and recorded controls.",
     "ja": "閾値を緩めたときに前後窓での再検出が誤検出を抑えるか、窓ごとに独立した雑音と実録音で検証する。",

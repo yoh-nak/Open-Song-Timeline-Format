@@ -1,4 +1,13 @@
 {
+  "onsetOddRepeat": {
+    "branch": "develop",
+    "verifiedSource": "5371b8f891266b6f31d4e0f952b8f589e4fd9788",
+    "scope": "examples/sdk/audio-analysis/onset_odd_repeat.py, test_onset_odd_repeat.py, odd-repeat.md. Offline onset-odd-repeat/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 21 focused analysis tests, 13 catalog tests, guide tables and links checked. 1024 injected triplets. At 1.25 both sides reduced false orders from 57 to 5 per 256 and weak hits from 228 to 190 at each SNR. Recorded replay lost two matches and missed 582.18 Hz.",
+    "limits": "Shared noise draws across SNRs, same 36 recorded centers. No DAW, SDK export, default change or automatic correction.",
+    "next": "Compare summed band powers across three windows with repeated detection for weak harmonics, noise controls and recorded false drops.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_repeat.py fresh-repeat.json"
+  },
   "onsetOddLimits": {
     "branch": "develop",
     "verifiedSource": "bc6031c5e69bae28029b27401353709aa5abb238",
