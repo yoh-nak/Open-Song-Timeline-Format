@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Causal noise matched fixed windows in 24 synthetic cases. Seek and tails tested. No DAW. [Variable blocks](../../examples/sdk/audio-analysis/noise-blocks.md)"
+      "Stereo matched separate mono estimates in 54 synthetic cases. No DAW. [Stereo noise](../../examples/sdk/audio-analysis/stereo-noise.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "先読みなしの雑音推定で合成24条件が固定窓と一致。シークと末尾を確認。実DAW未検証。 [可変長ブロック](../../examples/sdk/audio-analysis/noise-blocks.md)"
+      "ステレオ合成54条件で左右別のモノラル雑音推定と一致。実DAW未検証。 [ステレオ雑音推定](../../examples/sdk/audio-analysis/stereo-noise.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Ruido causal igual a ventanas fijas en 24 casos sintéticos. Saltos y colas probados. Sin DAW. [Bloques variables](../../examples/sdk/audio-analysis/noise-blocks.md)"
+      "Estéreo igual a estimaciones mono separadas en 54 casos sintéticos. Sin DAW. [Ruido estéreo](../../examples/sdk/audio-analysis/stereo-noise.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "因果噪声估计在24组合成测试中与固定窗一致。已验证跳转和尾部，未测试实际宿主。 [可变长度块](../../examples/sdk/audio-analysis/noise-blocks.md)"
+      "立体声54组合成测试与左右独立单声道估计一致。未测试实际宿主。 [立体声噪声估计](../../examples/sdk/audio-analysis/stereo-noise.md)"
     ]
   },
   "noise-reduction": {

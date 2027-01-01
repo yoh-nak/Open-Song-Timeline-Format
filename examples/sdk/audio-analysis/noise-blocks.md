@@ -1,6 +1,6 @@
 # Variable blocks / 可変長ブロック / Bloques variables / 可变长度块
 
-[Causal noise](causal-noise.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_noise_blocks.py) · [Index](README.md)
+[Causal noise](causal-noise.md) · [Stereo noise / ステレオ雑音推定 / Ruido estéreo / 立体声噪声估计](stereo-noise.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_noise_blocks.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

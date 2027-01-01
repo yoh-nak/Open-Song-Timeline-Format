@@ -69,18 +69,19 @@ class BlockTracker:
         return pending
 
     def process(self, samples, start):
+        prepared = self._prepare(list(samples), start)
+        self._commit(prepared, start)
+        return prepared[0]
+
+    def _prepare(self, block, start):
         if type(start) is not int or start < 0:
             raise ValueError("Expected a nonnegative source frame")
         if self._next is not None and self._next != start:
             raise ValueError("Reset before a discontinuity")
-        block = list(samples)
         if not all(math.isfinite(x) for x in block):
             raise ValueError("Expected finite samples")
         if len(self._tail) + len(block) < LONG:
-            if block:
-                self._tail.extend(block)
-                self._next = start + len(block)
-            return []
+            return [], None, block, len(block)
 
         # Commit only after every window succeeds, including late power overflows.
         tracker = deepcopy(self._tracker)
@@ -89,9 +90,45 @@ class BlockTracker:
         end = len(data) // LONG * LONG
         rows = [tracker.process(data[i:i + LONG], base + i)
                 for i in range(0, end, LONG)]
-        self._tracker = tracker
-        self._tail = data[end:]
-        self._next = start + len(block)
+        return rows, tracker, data[end:], len(block)
+
+    def _commit(self, prepared, start):
+        _, tracker, tail, count = prepared
+        if not count:
+            return
+        if tracker is None:
+            self._tail.extend(tail)
+        else:
+            self._tracker = tracker
+            self._tail = tail
+        self._next = start + count
+
+
+class StereoBlockTracker:
+    """Planar L/R, one source clock and candidate, independent noise histories."""
+
+    def __init__(self, hz):
+        self._left = BlockTracker(hz)
+        self._right = BlockTracker(hz)
+
+    def reset(self):
+        pending = self._left.reset()
+        self._right.reset()
+        return pending
+
+    def process(self, left, right, start):
+        left, right = list(left), list(right)
+        if len(left) != len(right):
+            raise ValueError("Expected equal left and right frame counts")
+        # Neither side advances if the other fails validation or estimation.
+        a = self._left._prepare(left, start)
+        b = self._right._prepare(right, start)
+        rows = [dict(frames=lrow["frames"], availableAtFrame=lrow["availableAtFrame"],
+                     historyWindows=lrow["historyWindows"],
+                     power={"L": lrow["power"], "R": rrow["power"]})
+                for lrow, rrow in zip(a[0], b[0], strict=True)]
+        self._left._commit(a, start)
+        self._right._commit(b, start)
         return rows
 
 
