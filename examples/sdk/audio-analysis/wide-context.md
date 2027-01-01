@@ -1,6 +1,6 @@
 # Upper-only estimates / 上限1,400 Hzのみの推定 / Solo límite alto / 仅高上限的估计
 
-[Audio analysis](README.md) · [Ceiling groups](ceiling-groups.md) · [Adjacent periods](adjacent-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Odd harmonics / 奇数次倍音 / Armónicos impares / 奇次谐波](odd-bands.md) · [Ceiling groups](ceiling-groups.md) · [Adjacent periods](adjacent-period.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 36 / 1730 centers · 72 adjacent windows · 2048 frames each

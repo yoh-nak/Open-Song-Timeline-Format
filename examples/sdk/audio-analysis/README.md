@@ -44,6 +44,8 @@
 
 [Upper-only context / 高い上限だけの推定 / Solo límite alto / 仅高上限](wide-context.md)
 
+[Odd harmonics / 奇数次倍音 / Armónicos impares / 奇次谐波](odd-bands.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
