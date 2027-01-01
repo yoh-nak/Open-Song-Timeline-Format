@@ -1,4 +1,16 @@
 {
+  "局所雑音の推定を単窓と3窓の時間平滑化で比較し、雑音量が変化した区間での偏りを測る。": {
+    "en": "Compare single-window local noise estimates with temporal smoothing across three windows, measuring bias when noise levels change.",
+    "ja": "局所雑音の推定を単窓と3窓の時間平滑化で比較し、雑音量が変化した区間での偏りを測る。",
+    "es": "Comparar la estimación local de una ventana con el suavizado de tres ventanas y medir el sesgo al cambiar el ruido.",
+    "zh": "比较单窗与三窗时间平滑后的局部噪声估计，测量噪声电平变化时的偏差。"
+  },
+  "The offline onset-local-noise/1 example measured 20 synthetic conditions. Median absolute local noise error was 2.52–2.60 dB. Pooling across orders reached 4.96–4.99 dB on differenced noise. No denoising or recording tests.": {
+    "en": "The offline onset-local-noise/1 example measured 20 synthetic conditions. Median absolute local noise error was 2.52–2.60 dB. Pooling across orders reached 4.96–4.99 dB on differenced noise. No denoising or recording tests.",
+    "ja": "オフライン例 onset-local-noise/1 は合成20条件で局所雑音の絶対誤差中央値が2.52～2.60 dB。差分雑音で複数次数を平均すると4.96～4.99 dB。雑音除去と実録音の試験は未実施。",
+    "es": "El ejemplo sin conexión onset-local-noise/1 midió 20 condiciones sintéticas. La mediana del error absoluto local fue de 2,52 a 2,60 dB. Al combinar órdenes con ruido diferenciado alcanzó de 4,96 a 4,99 dB. Sin reducción de ruido ni pruebas de grabaciones.",
+    "zh": "离线示例 onset-local-noise/1 测试20组合成条件。局部噪声绝对误差中位数为2.52–2.60 dB。差分噪声跨阶次平均后为4.96–4.99 dB。未降噪，未测录音。"
+  },
   "周辺帯域から局所的な雑音量を推定し、窓の重みに使う前に既知の雑音量に対する推定の安定性を測る。": {
     "en": "Estimate local noise from neighboring bands and check its stability against known noise levels before using it for window weights.",
     "ja": "周辺帯域から局所的な雑音量を推定し、窓の重みに使う前に既知の雑音量に対する推定の安定性を測る。",

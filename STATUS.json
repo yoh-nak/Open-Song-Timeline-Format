@@ -1,4 +1,13 @@
 {
+  "onsetLocalNoise": {
+    "branch": "develop",
+    "verifiedSource": "3067922ce36ea70ce58a3533f6d0cb770ec84da7",
+    "scope": "examples/sdk/audio-analysis/onset_local_noise.py, test_onset_local_noise.py, local-noise.md. Offline onset-local-noise/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 37 focused analysis tests and 13 catalog tests. 20 synthetic conditions, 3840 windows, 15360 band comparisons. Repeated run matched. Local median absolute error 2.52 to 2.60 dB. Pooled signed median at fundamental +13.66 dB on flat gain differenced noise at 40 dB SNR.",
+    "limits": "Shared draws, two synthetic noise shapes only. No recording, DAW, SDK export, weighting change or denoising.",
+    "next": "Compare single-window local noise estimates with temporal smoothing across three windows, measuring bias when noise levels change.",
+    "command": "cd examples/sdk/audio-analysis && python onset_local_noise.py fresh-noise.json"
+  },
   "onsetOddCapped": {
     "branch": "develop",
     "verifiedSource": "193b371b5157e503b72ad1cadfef10fb15f88f00",
