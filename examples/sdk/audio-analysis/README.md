@@ -46,6 +46,8 @@
 
 [Odd harmonics / 奇数次倍音 / Armónicos impares / 奇次谐波](odd-bands.md)
 
+[Detection limits / 検出限界 / Límites de detección / 检测限度](odd-limits.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

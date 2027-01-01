@@ -1,6 +1,6 @@
 # Odd harmonics / 奇数次倍音と周辺帯域 / Armónicos impares / 奇次谐波与邻近频带
 
-[Audio analysis](README.md) · [Upper-only estimates](wide-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Detection limits / 検出限界 / Límites de detección / 检测限度](odd-limits.md) · [Upper-only estimates](wide-context.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 frames · 21.53 Hz/bin

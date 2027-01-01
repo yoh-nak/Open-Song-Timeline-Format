@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "36 cases. One repeated odd harmonic switched 12 and lost two matches. Two switched none. Offline. [Odd harmonics](../../examples/sdk/audio-analysis/odd-bands.md)"
+      "6912 synthetic trials. At 1.25×, the 36-case replay gained one match and lost three. Offline. [Detection limits](../../examples/sdk/audio-analysis/odd-limits.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "36件で同じ奇数次倍音の再検出を条件に12件を切り替え、一致2件を失った。2種類では切替なし。オフラインのみ。 [奇数次倍音](../../examples/sdk/audio-analysis/odd-bands.md)"
+      "合成信号6912試行。実録音36件で閾値を1.25倍にすると一致1件を回復、3件を失った。オフラインのみ。 [検出限界](../../examples/sdk/audio-analysis/odd-limits.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "36 casos. Un armónico impar repetido cambió 12 y perdió dos aciertos. Con dos no hubo cambios. Sin conexión. [Armónicos impares](../../examples/sdk/audio-analysis/odd-bands.md)"
+      "6912 ensayos sintéticos. Con 1,25× se recuperó un acierto y se perdieron tres en 36 casos. Sin conexión. [Límites de detección](../../examples/sdk/audio-analysis/odd-limits.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "36例中要求一个奇次谐波重复出现时切换12例，丢失2个命中。要求两个时未切换。仅离线。 [奇次谐波](../../examples/sdk/audio-analysis/odd-bands.md)"
+      "6912次合成试验。36例录音在1.25倍阈值下恢复1个命中，丢失3个。仅离线。 [检测限度](../../examples/sdk/audio-analysis/odd-limits.md)"
     ]
   },
   "noise-reduction": {
