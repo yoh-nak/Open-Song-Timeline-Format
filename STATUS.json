@@ -1,4 +1,13 @@
 {
+  "onsetOddSum": {
+    "branch": "develop",
+    "verifiedSource": "a7aa60dd5689f70f9fe9748abe246cb20d7c6e82",
+    "scope": "examples/sdk/audio-analysis/onset_odd_sum.py, onset_odd_repeat.py, test_onset_odd_sum.py, odd-sum.md. Offline onset-odd-sum/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 25 focused analysis tests, 13 catalog tests, tables and links checked. 1024 injected triplets. At 4x per 256 checks at each SNR, power sums detected 105 weak orders versus 9 for all-window confirmation, both with zero false hits. Summing lost two of seven matches on 36 recorded centers.",
+    "limits": "Shared noise draws across SNRs, same recording set. No DAW, SDK export, default change or automatic correction.",
+    "next": "Compare raw and per-window normalized power sums under level changes and check false drops on recordings.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_sum.py fresh-sum.json"
+  },
   "onsetOddRepeat": {
     "branch": "develop",
     "verifiedSource": "5371b8f891266b6f31d4e0f952b8f589e4fd9788",

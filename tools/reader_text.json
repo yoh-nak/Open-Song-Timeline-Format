@@ -1,4 +1,16 @@
 {
+  "窓ごとの音量差を変え、帯域パワーの単純合計と窓ごとに正規化した合計を比較し、録音での誤った引き下げを測る。": {
+    "en": "Compare raw and per-window normalized power sums under level changes and check false drops on recordings.",
+    "ja": "窓ごとの音量差を変え、帯域パワーの単純合計と窓ごとに正規化した合計を比較し、録音での誤った引き下げを測る。",
+    "es": "Comparar sumas de potencia con y sin normalización por ventana ante cambios de nivel y medir descensos erróneos en grabaciones.",
+    "zh": "改变各窗音量，比较直接功率求和与分窗归一化后求和，测量录音误降。"
+  },
+  "The offline onset-odd-sum/1 example compared 1024 synthetic trials. At 4×, summing powers detected 105 weak orders versus 9 with three confirmations per 256 checks at each SNR. Both had zero synthetic false hits. The sum lost two recorded matches.": {
+    "en": "The offline onset-odd-sum/1 example compared 1024 synthetic trials. At 4×, summing powers detected 105 weak orders versus 9 with three confirmations per 256 checks at each SNR. Both had zero synthetic false hits. The sum lost two recorded matches.",
+    "ja": "オフライン例 onset-odd-sum/1 は合成信号1024試行を比較。4倍条件で各S/N比の弱い倍音256件中、3窓合計で105件、全窓での確認で9件を検出。合成試験の誤検出はともに0件。合計では録音の一致2件を失った。",
+    "es": "El ejemplo sin conexión onset-odd-sum/1 comparó 1024 ensayos. A 4× la suma detectó 105 tonos débiles frente a 9 con tres confirmaciones por 256 pruebas en cada SNR. Ningún falso positivo sintético en ambos casos. La suma perdió dos aciertos en grabaciones.",
+    "zh": "离线示例 onset-odd-sum/1 比较1024次合成试验。4倍阈值下每个信噪比的256次判定中，求和检出105个弱谐波，三窗确认检出9个。两者合成误报均为零。求和丢失2个录音命中。"
+  },
   "3窓の帯域パワーを合計する方式と各窓の再検出を比較し、弱い倍音の検出、雑音による誤検出、実録音の誤った引き下げを測る。": {
     "en": "Compare summed band powers across three windows with repeated detection for weak harmonics, noise controls and recorded false drops.",
     "ja": "3窓の帯域パワーを合計する方式と各窓の再検出を比較し、弱い倍音の検出、雑音による誤検出、実録音の誤った引き下げを測る。",

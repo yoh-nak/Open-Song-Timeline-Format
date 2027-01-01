@@ -2340,6 +2340,8 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-odd-sum/1 comparó 1024 ensayos. A 4× la suma detectó 105 tonos débiles frente a 9 con tres confirmaciones por 256 pruebas en cada SNR. Ningún falso positivo sintético en ambos casos. La suma perdió dos aciertos en grabaciones.
+
 El ejemplo sin conexión onset-odd-repeat/1 probó 1024 inyecciones. Con 1,25 y ambos lados, los falsos positivos bajaron de 57 a 5 por 256 pruebas en cada SNR, pero se perdió el candidato de 582,18 Hz.
 
 El ejemplo sin conexión onset-odd-limits/1 midió 6912 ensayos sintéticos. Con cada SNR con ruido, bajar de 4 a 1,25 elevó las falsas detecciones de 7 a 57 en 256 pruebas. En 36 centros se recuperó un acierto y se perdieron tres con 1,25.
