@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Compare Mid/Side local noise with L/R under correlated and opposite-polarity inputs and verify power normalization.
 Check independent stereo channel noise tracking under unequal levels, silence and seeks.
 Compare causal estimates across variable input block sizes and verify source positions after reset and unprocessed tails.
 Measure causal noise smoothing without lookahead on rising and falling noise, including settling time and steady variability.

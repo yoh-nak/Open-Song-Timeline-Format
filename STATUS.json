@@ -1,4 +1,13 @@
 {
+  "onsetStereoNoise": {
+    "branch": "develop",
+    "verifiedSource": "ba42a2bb25e48bbc4fb36bbcd13c061ff362b6f4",
+    "scope": "examples/sdk/audio-analysis/onset_causal_noise.py StereoBlockTracker, test_onset_stereo_noise.py, stereo-noise.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 18 focused analysis tests, 13 catalog tests, links and example checked. Exact mono parity for 54 synthetic cases. 20 dB power difference, seek, reset, failed block retry and shared tails tested.",
+    "limits": "2048-frame windows, common 330–700 Hz candidate. Allocates memory. No recordings, DAW, real-time performance guarantee, SDK export or denoising.",
+    "next": "Compare Mid/Side local noise with L/R under correlated and opposite-polarity inputs and verify power normalization.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_stereo_noise"
+  },
   "onsetNoiseBlocks": {
     "branch": "develop",
     "verifiedSource": "ca8e3d130e12e4c1ba4092a8d2eda6e477e59d86",

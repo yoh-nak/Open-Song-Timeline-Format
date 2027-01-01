@@ -1,4 +1,16 @@
 {
+  "同相・逆相を含む入力でMid/Sideと左右の局所雑音推定を比較し、パワーの正規化を検証する。": {
+    "en": "Compare Mid/Side local noise with L/R under correlated and opposite-polarity inputs and verify power normalization.",
+    "ja": "同相・逆相を含む入力でMid/Sideと左右の局所雑音推定を比較し、パワーの正規化を検証する。",
+    "es": "Comparar el ruido local Mid/Side y L/R con señales correlacionadas e invertidas y verificar la normalización de potencia.",
+    "zh": "比较相关和反相输入的Mid/Side与左右局部噪声估计，验证功率归一化。"
+  },
+  "The offline StereoBlockTracker example matched separate mono runs in 54 synthetic stereo cases at 44.1 kHz. Both channels can retry after a failed block. No DAW tests.": {
+    "en": "The offline StereoBlockTracker example matched separate mono runs in 54 synthetic stereo cases at 44.1 kHz. Both channels can retry after a failed block. No DAW tests.",
+    "ja": "オフライン例 StereoBlockTracker は44.1 kHzのステレオ合成54条件で左右別のモノラル解析と一致。失敗時は両側を再試行可能。実DAW未検証。",
+    "es": "El ejemplo sin conexión StereoBlockTracker coincidió con análisis mono separados en 54 casos estéreo sintéticos a 44,1 kHz. Se pueden reintentar ambos canales tras un fallo. Sin pruebas en DAW.",
+    "zh": "离线示例 StereoBlockTracker 在44.1 kHz立体声54组合成测试中与左右独立单声道分析一致。失败后可重试两个声道。未测试实际宿主。"
+  },
   "左右の音量差、片側無音、シークを含むステレオ入力でチャンネル別の雑音推定を検証する。": {
     "en": "Check independent stereo channel noise tracking under unequal levels, silence and seeks.",
     "ja": "左右の音量差、片側無音、シークを含むステレオ入力でチャンネル別の雑音推定を検証する。",

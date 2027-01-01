@@ -2340,6 +2340,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline StereoBlockTracker example matched separate mono runs in 54 synthetic stereo cases at 44.1 kHz. Both channels can retry after a failed block. No DAW tests.
 The offline BlockTracker example exactly matched fixed windows in 24 synthetic mono cases at 44.1 kHz. Reset reports the unprocessed tail. No DAW tests.
 The offline onset-causal-noise/1 example tested 7680 synthetic windows without lookahead. The trailing three-window mean confirmed 20 dB rises in four windows and falls in five at the median. No real-time host tests.
 The offline onset-noise-smoothing/1 example tested 20 synthetic conditions with 2048 frames of lookahead. Three-window averaging reduced steady variability but overestimated rising noise by 7.84–8.00 dB in median signed error.
