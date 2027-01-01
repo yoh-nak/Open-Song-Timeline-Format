@@ -1,6 +1,6 @@
 # Stereo measurement geometry / ステレオ相関の測定点と時間 / Frecuencias y tiempos / 立体声测量频点与时长
 
-[Rates](ms-rates.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_measurement.py) · [Index](README.md)
+[Rates](ms-rates.md) · [Meter duration / 集計時間の指定 / Duración del medidor / 统计时长](ms-duration.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_measurement.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

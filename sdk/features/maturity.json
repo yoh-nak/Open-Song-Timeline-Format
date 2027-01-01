@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "44.1/48 kHz stereo bins and time spans checked on 24 bands. No DAW. [Measurement bins](../../examples/sdk/audio-analysis/ms-measurement.md)"
+      "Stereo history in ms at 44.1/48 kHz. Rounding and warm-up tested. No DAW. [Meter duration](../../examples/sdk/audio-analysis/ms-duration.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzの相関測定点を24帯域で照合。集計時間も確認。実DAW未検証。 [測定点と時間](../../examples/sdk/audio-analysis/ms-measurement.md)"
+      "44.1/48 kHzの相関集計をミリ秒指定。丸めと開始時の測定時間を確認。実DAW未検証。 [集計時間の指定](../../examples/sdk/audio-analysis/ms-duration.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Frecuencias y tiempos a 44,1/48 kHz verificados en 24 bandas. Sin DAW. [Frecuencias y tiempos](../../examples/sdk/audio-analysis/ms-measurement.md)"
+      "Historial en ms a 44,1/48 kHz. Redondeo y arranque verificados. Sin DAW. [Duración del medidor](../../examples/sdk/audio-analysis/ms-duration.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "核对44.1/48 kHz的24个频带测量点与汇总时长。未测试实际宿主。 [频点与时长](../../examples/sdk/audio-analysis/ms-measurement.md)"
+      "44.1/48 kHz下按毫秒指定统计时长，验证取整与启动。未测试实际宿主。 [统计时长](../../examples/sdk/audio-analysis/ms-duration.md)"
     ]
   },
   "noise-reduction": {

@@ -1,6 +1,6 @@
 # Stereo correlation blocks / ステレオ相関の可変長入力 / Bloques de correlación estéreo / 立体声相关性可变块输入
 
-[Rolling statistics](ms-rolling.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_blocks.py) · [Index](README.md)
+[Rolling statistics](ms-rolling.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Meter duration / 集計時間の指定 / Duración del medidor / 统计时长](ms-duration.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_blocks.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
@@ -41,7 +41,7 @@ assert meter.reset() == [19240, 19377]
 assert meter.pending_frames() is None
 ```
 
-`RollingStereoBlocks(hz, windows, *, min_power=0.0, sample_rate=44100)` · [rolling parameters and output fields](ms-rolling.md).
+`RollingStereoBlocks(hz, windows=None, *, duration_ms=None, min_power=0.0, sample_rate=44100)` · [rolling parameters and output fields](ms-rolling.md).
 `process(left, right, start) -> list[dict]` · equal-length finite float blocks · contiguous nonnegative integer source frames · first nonempty block sets origin · empty block preserves state · 0…n complete results · availableAtFrame is a source position, not host delivery time.
 Invalid frame, discontinuity, unequal length or nonfinite samples → ValueError. Power overflow → OverflowError or ValueError. Retry entire rejected block at the same position.
 `pending_frames() -> list[int] | None` · unprocessed range without mutation.

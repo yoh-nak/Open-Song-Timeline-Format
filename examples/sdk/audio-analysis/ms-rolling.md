@@ -1,6 +1,6 @@
 # Rolling stereo correlation / ステレオ相関の時間集計 / Correlación móvil / 滑动立体声相关性
 
-[Single window](ms-correlation.md) · [Stereo blocks / 相関の可変長入力 / Bloques estéreo / 立体声分块](ms-blocks.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rolling.py) · [Index](README.md)
+[Single window](ms-correlation.md) · [Stereo blocks / 相関の可変長入力 / Bloques estéreo / 立体声分块](ms-blocks.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Meter duration / 集計時間の指定 / Duración del medidor / 统计时长](ms-duration.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rolling.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
@@ -37,7 +37,7 @@ for i, (l, r) in enumerate(((.5, -.5), (1, 1), (1, 0), (0, 1))):
 meter.reset()
 ```
 
-`RollingStereo(hz, windows, *, min_power=0.0, sample_rate=44100)` · positive integer depth · [single-window input and units](ms-correlation.md).
+`RollingStereo(hz, windows=None, *, duration_ms=None, min_power=0.0, sample_rate=44100)` · positive integer depth or duration in ms · [single-window input and units](ms-correlation.md).
 `process(left, right, start) -> dict` · one contiguous non-overlapping window per call · method pooled · requestedWindows = depth · historyWindows = actual count during warm-up · frames [start,end) covers included windows · availableAtFrame = end.
 ρ = Σcross / √(ΣleftPower × ΣrightPower). Powers are means over included windows. Floors apply after aggregation, individually for correlation and on mean channel power for mono retention. If either channel stays silent throughout, correlation is None.
 Invalid depth, floor, samples or discontinuity → ValueError without advancing. `reset() -> None` clears position and history. Statistics only, O(windows) memory and work per update plus FFT.

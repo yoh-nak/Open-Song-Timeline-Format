@@ -96,15 +96,39 @@ def _report(stats, start, count, hz, min_power, sample_rate):
     return result
 
 
+def _duration_plan(duration_ms, rate):
+    """Nearest whole windows, exact ties upward, at least one window."""
+    if (type(duration_ms) not in (int, float) or duration_ms <= 0
+            or (type(duration_ms) is float and not math.isfinite(duration_ms))):
+        raise ValueError("Expected a finite positive duration in milliseconds")
+    numerator, denominator = duration_ms.as_integer_ratio()
+    unit = LONG * 1000 * denominator
+    count, remainder = divmod(numerator * rate, unit)
+    count = max(1, count + (2 * remainder >= unit))
+    frames = count * LONG
+    try:
+        span = frames * 1000 / rate
+    except OverflowError as exc:
+        raise ValueError("Duration outside numeric range") from exc
+    error = (frames * 1000 * denominator - numerator * rate) / (rate * denominator)
+    return count, dict(requestedMs=duration_ms, plannedMs=span, plannedFrames=frames,
+                       roundingErrorMs=error)
+
+
 class RollingStereo:
     """Trailing, equally long windows. Keep band statistics only, never PCM."""
 
-    def __init__(self, hz, windows, *, min_power=0.0, sample_rate=RATE):
+    def __init__(self, hz, windows=None, *, duration_ms=None, min_power=0.0, sample_rate=RATE):
+        _check_rate(sample_rate)
+        self._plan = None
+        if duration_ms is not None:
+            if windows is not None:
+                raise ValueError("Choose either windows or duration_ms")
+            windows, self._plan = _duration_plan(duration_ms, sample_rate)
         if type(windows) is not int or windows < 1 or not 330 <= hz <= 700:
             raise ValueError("Expected a positive window count and 330–700 Hz")
         if type(min_power) not in (int, float) or not math.isfinite(min_power) or min_power < 0:
             raise ValueError("Expected a finite nonnegative power floor")
-        _check_rate(sample_rate)
         self._rate = sample_rate
         self._hz = hz
         self._windows = windows
@@ -127,6 +151,9 @@ class RollingStereo:
         end = start + LONG
         result = _report(pooled, end - n * LONG, n, self._hz, self._floor, self._rate)
         result.update(method="pooled", requestedWindows=self._windows)
+        if self._plan is not None:
+            result.update(self._plan, measuredMs=n * LONG * 1000 / self._rate,
+                          historyComplete=n == self._windows)
         self._history = history
         self._next = end
         return result
@@ -135,8 +162,9 @@ class RollingStereo:
 class RollingStereoBlocks:
     """Collect contiguous planar stereo blocks without padding incomplete windows."""
 
-    def __init__(self, hz, windows, *, min_power=0.0, sample_rate=RATE):
-        self._meter = RollingStereo(hz, windows, min_power=min_power, sample_rate=sample_rate)
+    def __init__(self, hz, windows=None, *, duration_ms=None, min_power=0.0, sample_rate=RATE):
+        self._meter = RollingStereo(hz, windows, duration_ms=duration_ms,
+                                    min_power=min_power, sample_rate=sample_rate)
         self._left = []
         self._right = []
         self._next = None

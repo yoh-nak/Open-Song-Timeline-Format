@@ -82,6 +82,8 @@
 
 [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md)
 
+[Meter duration / 集計時間の指定 / Duración del medidor / 统计时长](ms-duration.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
