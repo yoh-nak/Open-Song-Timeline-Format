@@ -37,11 +37,14 @@ def confirm(spectra, ratio):
     return dict(center=b,either=b & (a|c),both=a & b & c)
 
 
-def cell(hz,snr, *, evaluate=confirm, rules=RULES):
+def cell(hz,snr, *, evaluate=confirm, rules=RULES, envelope=None):
     stats = {str(ratio):{key:dict(falseOrders=0,falseTriplets=0,
              hits=[0,0],newHits=[0,0]) for key in rules} for ratio in RATIOS}
     for trial in range(REPEATS):
         base = windows(hz,snr,trial)
+        gains = (1.0,1.0,1.0)
+        if envelope is not None:
+            base,gains = envelope(hz,trial,base)
         controls = [spectrum(x,i*LONG,hz) for i,x in enumerate(base)]
         nulls = {k:evaluate(controls,k) for k in RATIOS}
         for ratio in RATIOS:
@@ -54,7 +57,7 @@ def cell(hz,snr, *, evaluate=confirm, rules=RULES):
             wave = [PEAK*math.cos(phase+math.tau*order*hz*j/RATE) for j in range(-LONG,2*LONG)]
             for index,db in enumerate(LEVELS[snr]):
                 gain = 10**(db/20)
-                spectra = [spectrum([v+gain*y for v,y in zip(x,wave[i*LONG:(i+1)*LONG])],
+                spectra = [spectrum([v+gains[i]*gain*y for v,y in zip(x,wave[i*LONG:(i+1)*LONG])],
                                     i*LONG,hz) for i,x in enumerate(base)]
                 for ratio in RATIOS:
                     for key,orders in evaluate(spectra,ratio).items():

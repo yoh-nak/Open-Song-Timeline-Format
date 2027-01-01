@@ -52,6 +52,8 @@
 
 [Power sums / 帯域パワー合計 / Suma de potencias / 频带功率求和](odd-sum.md)
 
+[Window levels / 窓ごとの音量差 / Niveles por ventana / 分窗电平](odd-normalized.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

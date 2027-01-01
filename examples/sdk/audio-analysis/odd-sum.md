@@ -1,6 +1,6 @@
 # Three-window power sums / 3窓の帯域パワー合計 / Suma de potencias en tres ventanas / 三窗频带功率求和
 
-[Audio analysis](README.md) · [Repeated detection](odd-repeat.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Window levels / 窓ごとの音量差 / Niveles por ventana / 分窗电平](odd-normalized.md) · [Repeated detection](odd-repeat.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 frames per window

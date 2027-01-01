@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "At 4×, summed power detected 105/256 weak tones per SNR with zero false hits. Two recorded false drops. Offline. [Power sums](../../examples/sdk/audio-analysis/odd-sum.md)"
+      "5120 trials. Normalization preserved counts at constant SNR but missed weak additions with fixed noise at 4×. Offline. [Window levels](../../examples/sdk/audio-analysis/odd-normalized.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "4倍条件で3窓合計は各S/N比の弱い倍音を256件中105件検出。合成試験の誤検出0件、録音の誤降下2件。オフラインのみ。 [帯域パワー合計](../../examples/sdk/audio-analysis/odd-sum.md)"
+      "5120試行。S/N比一定では正規化で検出数を維持。雑音一定の強弱試験では4倍条件で弱い倍音の新規検出なし。オフラインのみ。 [窓ごとの音量差](../../examples/sdk/audio-analysis/odd-normalized.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "A 4× la suma detectó 105/256 tonos débiles por SNR sin falsos positivos sintéticos. Dos descensos erróneos en grabaciones. [Suma de potencias](../../examples/sdk/audio-analysis/odd-sum.md)"
+      "5120 ensayos. Normalizar conservó los recuentos con SNR fija. A 4× y ruido fijo no hubo nuevos aciertos débiles. [Niveles por ventana](../../examples/sdk/audio-analysis/odd-normalized.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "4倍阈值下各信噪比检出105/256个弱谐波，合成试验零误报，录音误降2例。仅离线。 [频带功率求和](../../examples/sdk/audio-analysis/odd-sum.md)"
+      "5120次试验。固定信噪比下归一化保持检出数。固定噪声变电平时4倍阈值无新增弱谐波检出。仅离线。 [分窗电平](../../examples/sdk/audio-analysis/odd-normalized.md)"
     ]
   },
   "noise-reduction": {
