@@ -1,4 +1,13 @@
 {
+  "onsetMonoGainNoise": {
+    "branch": "develop",
+    "verifiedSource": "c8c98832c7527e84b3803f4060d0b5bc429a2546",
+    "scope": "examples/sdk/audio-analysis/onset_ms_delay.py fold_down min_power, onset_ms_gain.py, test_onset_ms_gain.py, ms-gain.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 26 focused analysis tests, 13 catalog tests, links, table and example checked. Direct DFT matched pooled retention for 9 synthetic cases x 16 trials. Silence, weak bands and floor equality checked.",
+    "limits": "Manual linear power threshold. Independent uniform noise. No recordings, DAW, denoising, real-time guarantee or SDK export.",
+    "next": "Compare mono retention under shared, independent and inverted background noise at matched power.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_gain"
+  },
   "onsetMonoFoldDown": {
     "branch": "develop",
     "verifiedSource": "fc0238db15d79ed25920f4674e40b2066dd2886a",

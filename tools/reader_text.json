@@ -1,4 +1,16 @@
 {
+  "同じパワーの背景雑音を左右共通、独立、逆相に分けてモノラル化後の残存率を比較する。": {
+    "en": "Compare mono retention under shared, independent and inverted background noise at matched power.",
+    "ja": "同じパワーの背景雑音を左右共通、独立、逆相に分けてモノラル化後の残存率を比較する。",
+    "es": "Comparar la potencia retenida en mono con ruido compartido, independiente e invertido a igual potencia.",
+    "zh": "比较等功率下共同、独立和反相背景噪声的单声道功率保留比例。"
+  },
+  "The offline fold_down power floor distinguishes silence from weak bands. Pooled mono retention matched direct DFT in 9 synthetic gain and noise cases at 44.1 kHz. No DAW tests.": {
+    "en": "The offline fold_down power floor distinguishes silence from weak bands. Pooled mono retention matched direct DFT in 9 synthetic gain and noise cases at 44.1 kHz. No DAW tests.",
+    "ja": "オフライン例 fold_down に無音と微小帯域を区別する任意の下限を追加。44.1 kHzの合成9条件で集計残存率が直接DFTと一致。実DAW未検証。",
+    "es": "El umbral opcional de fold_down distingue silencio y bandas débiles. La proporción agregada coincidió con la DFT directa en 9 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 fold_down 可设置功率下限以区分静音和微弱频带。44.1 kHz的9组合成测试中汇总保留比例符合直接DFT。未测试实际宿主。"
+  },
   "左右の音量差と背景雑音によるモノラル化後の残存率の変化を、微小な帯域パワーも含めて検証する。": {
     "en": "Check mono retention under unequal gains and background noise, including near-silent bands.",
     "ja": "左右の音量差と背景雑音によるモノラル化後の残存率の変化を、微小な帯域パワーも含めて検証する。",

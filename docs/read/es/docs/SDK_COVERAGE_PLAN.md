@@ -2340,6 +2340,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El umbral opcional de fold_down distingue silencio y bandas débiles. La proporción agregada coincidió con la DFT directa en 9 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.
 El ejemplo sin conexión fold_down coincidió con la potencia mono teórica en 14 casos sintéticos a 44,1 kHz. No identifica la dirección del retardo. Sin pruebas en DAW.
 La opción MS de StereoBlockTracker conservó la potencia local total con tolerancia relativa de 1e-12 en 36 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.
 El ejemplo sin conexión StereoBlockTracker coincidió con análisis mono separados en 54 casos estéreo sintéticos a 44,1 kHz. Se pueden reintentar ambos canales tras un fallo. Sin pruebas en DAW.

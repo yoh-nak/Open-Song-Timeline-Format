@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Compare mono retention under shared, independent and inverted background noise at matched power.
 Check mono retention under unequal gains and background noise, including near-silent bands.
 Measure Mid/Side local noise under interchannel sample delays and check band-dependent cancellation.
 Compare Mid/Side local noise with L/R under correlated and opposite-polarity inputs and verify power normalization.
