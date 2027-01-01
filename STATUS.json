@@ -1,4 +1,13 @@
 {
+  "onsetStereoMeasurement": {
+    "branch": "develop",
+    "verifiedSource": "841fca8e5326e69e997764f8f4bf0f4538ac8903",
+    "scope": "examples/sdk/audio-analysis/onset_ms_correlation.py stereo_measurement, test_onset_ms_measurement.py, ms-measurement.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 43 focused analysis tests, 13 catalog tests, links and example checked. 24 band mappings, 144 bin positions, half-bin ties, source timing, pending frames. 30 selected outputs matched 1d071d1c2.",
+    "limits": "2048-frame windows. Describes existing results only. No recordings, GUI, DAW, real-time guarantee or SDK export.",
+    "next": "Compare stereo correlation over requested time spans at both sample rates and report rounding to whole windows.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_measurement"
+  },
   "onsetStereoRates": {
     "branch": "develop",
     "verifiedSource": "a812559d012ccb62d76854ae41566a8423b5ffa6",

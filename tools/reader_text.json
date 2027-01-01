@@ -1,4 +1,16 @@
 {
+  "両レートで時間指定によるステレオ相関の集計を比較し、整数窓への丸めによる時間差を明示する。": {
+    "en": "Compare stereo correlation over requested time spans at both sample rates and report rounding to whole windows.",
+    "ja": "両レートで時間指定によるステレオ相関の集計を比較し、整数窓への丸めによる時間差を明示する。",
+    "es": "Comparar la correlación estéreo en intervalos temporales a ambas tasas e indicar el redondeo a ventanas completas.",
+    "zh": "比较两种采样率下按时长指定的立体声相关性汇总，并显示取整到完整窗口的时间差。"
+  },
+  "The offline stereo_measurement helper reports six FFT bins per band and actual pooled duration. Verified 24 band mappings at 44.1 and 48 kHz. No DAW tests.": {
+    "en": "The offline stereo_measurement helper reports six FFT bins per band and actual pooled duration. Verified 24 band mappings at 44.1 and 48 kHz. No DAW tests.",
+    "ja": "オフライン例 stereo_measurement で各帯域のFFT測定点6個と実際の集計時間を取得。44.1/48 kHzで24帯域を照合。実DAW未検証。",
+    "es": "El ejemplo stereo_measurement indica seis bins por banda y duración acumulada real. Se comprobaron 24 bandas a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 stereo_measurement 返回每个频带的六个FFT频点和实际汇总时长。在44.1/48 kHz下核对24个频带。未测试实际宿主。"
+  },
   "両レートのステレオ相関で実際に解析するビンの周波数と窓の時間幅を取得できるようにし、対応関係を検証する。": {
     "en": "Expose exact analyzed bin frequencies and window durations for stereo correlation at both rates and verify their mapping.",
     "ja": "両レートのステレオ相関で実際に解析するビンの周波数と窓の時間幅を取得できるようにし、対応関係を検証する。",
