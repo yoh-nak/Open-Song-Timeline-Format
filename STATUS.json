@@ -1,4 +1,13 @@
 {
+  "onsetStereoRates": {
+    "branch": "develop",
+    "verifiedSource": "a812559d012ccb62d76854ae41566a8423b5ffa6",
+    "scope": "examples/sdk/audio-analysis/onset_ms_correlation.py local_stereo, RollingStereo, RollingStereoBlocks sample_rate, test_onset_ms_rates.py, ms-rates.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 39 focused analysis tests, 13 catalog tests, links and example checked. 24 synthetic band comparisons by direct DFT, maximum absolute correlation error below 1.63e-14. Selected 44100 Hz outputs matched 1082f1798. Variable blocks and reset at both rates.",
+    "limits": "2048-frame windows. No resampling, recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Expose exact analyzed bin frequencies and window durations for stereo correlation at both rates and verify their mapping.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_rates"
+  },
   "onsetRollingStereoBlocks": {
     "branch": "develop",
     "verifiedSource": "f93d5258d2fd39ebb4f930093a3a88f983b3fb5a",

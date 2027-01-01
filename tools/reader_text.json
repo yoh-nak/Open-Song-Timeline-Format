@@ -1,4 +1,16 @@
 {
+  "両レートのステレオ相関で実際に解析するビンの周波数と窓の時間幅を取得できるようにし、対応関係を検証する。": {
+    "en": "Expose exact analyzed bin frequencies and window durations for stereo correlation at both rates and verify their mapping.",
+    "ja": "両レートのステレオ相関で実際に解析するビンの周波数と窓の時間幅を取得できるようにし、対応関係を検証する。",
+    "es": "Exponer las frecuencias analizadas y la duración de ventana de la correlación estéreo en ambas tasas y verificar la correspondencia.",
+    "zh": "提供两种采样率下立体声相关性分析的实际频点和窗口时长，并验证映射。"
+  },
+  "The offline stereo correlation examples accept 44100 and 48000 Hz. Direct DFT checked 24 synthetic bands. Existing 44100 Hz comparison outputs matched. No DAW tests.": {
+    "en": "The offline stereo correlation examples accept 44100 and 48000 Hz. Direct DFT checked 24 synthetic bands. Existing 44100 Hz comparison outputs matched. No DAW tests.",
+    "ja": "ステレオ相関のオフライン例が44100・48000 Hzに対応。合成24帯域で直接DFTと照合。44100 Hzの比較対象は変更前と一致。実DAW未検証。",
+    "es": "Los ejemplos de correlación estéreo admiten 44100 y 48000 Hz. Se verificaron 24 bandas sintéticas por DFT directa y se conservaron los resultados comparados a 44100 Hz. Sin pruebas en DAW.",
+    "zh": "离线立体声相关性示例支持44100和48000 Hz。使用直接DFT核对24个合成频带。44100 Hz对比输出与原版一致。未测试实际宿主。"
+  },
   "帯域別ステレオ相関の48 kHz対応を直接DFTで検証し、44.1 kHzの結果を維持する。": {
     "en": "Check 48 kHz support for local stereo correlation against direct DFT while preserving 44.1 kHz results.",
     "ja": "帯域別ステレオ相関の48 kHz対応を直接DFTで検証し、44.1 kHzの結果を維持する。",
