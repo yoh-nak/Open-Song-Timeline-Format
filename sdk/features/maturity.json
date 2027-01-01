@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "20 synthetic conditions. Local median absolute noise error 2.52–2.60 dB. No recorded tests or noise removal. [Local noise](../../examples/sdk/audio-analysis/local-noise.md)"
+      "20 synthetic conditions. Three-window averaging overestimated rising noise by 7.84–8.00 dB (median). Offline only. [Noise smoothing](../../examples/sdk/audio-analysis/noise-smoothing.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成20条件で局所雑音の絶対誤差中央値2.52～2.60 dB。実録音は未検証。雑音除去なし。 [局所雑音の推定](../../examples/sdk/audio-analysis/local-noise.md)"
+      "合成20条件。3窓平均は上昇する雑音を中央値で7.84～8.00 dB過大推定。オフラインのみ。雑音除去なし。 [雑音推定の平滑化](../../examples/sdk/audio-analysis/noise-smoothing.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "20 condiciones sintéticas. Mediana del error absoluto local 2,52–2,60 dB. Sin grabaciones ni reducción de ruido. [Ruido local](../../examples/sdk/audio-analysis/local-noise.md)"
+      "20 condiciones sintéticas. La media de tres ventanas sobreestimó el ruido creciente en 7,84–8,00 dB de mediana. Sin conexión. [Suavizado de ruido](../../examples/sdk/audio-analysis/noise-smoothing.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "20组合成条件下局部噪声绝对误差中位数为2.52–2.60 dB。未测录音，未降噪。 [局部噪声](../../examples/sdk/audio-analysis/local-noise.md)"
+      "20组合成条件。三窗均值对上升噪声的高估中位数为7.84–8.00 dB。仅离线，未降噪。 [噪声估计平滑](../../examples/sdk/audio-analysis/noise-smoothing.md)"
     ]
   },
   "noise-reduction": {

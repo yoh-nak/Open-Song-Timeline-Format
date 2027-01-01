@@ -1,6 +1,6 @@
 # Local noise power / 局所雑音のパワー推定 / Potencia de ruido local / 局部噪声功率估计
 
-[Audio analysis](README.md) · [Band definition](odd-bands.md) · [Window weights](odd-capped.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Noise smoothing / 雑音推定の平滑化 / Suavizado de ruido / 噪声估计平滑](noise-smoothing.md) · [Band definition](odd-bands.md) · [Window weights](odd-capped.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 frames · odd orders 1, 3, 5, 7
