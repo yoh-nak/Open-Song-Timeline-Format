@@ -60,6 +60,8 @@
 
 [Noise smoothing / 雑音推定の平滑化 / Suavizado de ruido / 噪声估计平滑](noise-smoothing.md)
 
+[Causal estimates / 先読みなしの雑音推定 / Estimación causal / 因果噪声估计](causal-noise.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

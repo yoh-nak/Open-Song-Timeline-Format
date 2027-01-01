@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "20 synthetic conditions. Three-window averaging overestimated rising noise by 7.84–8.00 dB (median). Offline only. [Noise smoothing](../../examples/sdk/audio-analysis/noise-smoothing.md)"
+      "No lookahead. Trailing mean confirmed synthetic 20 dB rises in 4 windows and falls in 5 (medians). No host timing. [Causal estimates](../../examples/sdk/audio-analysis/causal-noise.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成20条件。3窓平均は上昇する雑音を中央値で7.84～8.00 dB過大推定。オフラインのみ。雑音除去なし。 [雑音推定の平滑化](../../examples/sdk/audio-analysis/noise-smoothing.md)"
+      "先読みなし。合成雑音の20 dB変化で直近3窓平均の確認は上昇4窓、下降5窓（中央値）。ホスト時間未測定。 [先読みなしの雑音推定](../../examples/sdk/audio-analysis/causal-noise.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "20 condiciones sintéticas. La media de tres ventanas sobreestimó el ruido creciente en 7,84–8,00 dB de mediana. Sin conexión. [Suavizado de ruido](../../examples/sdk/audio-analysis/noise-smoothing.md)"
+      "Sin anticipación. Media móvil ante 20 dB de ruido sintético, mediana de 4 ventanas al subir y 5 al bajar. Sin host. [Estimación causal](../../examples/sdk/audio-analysis/causal-noise.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "20组合成条件。三窗均值对上升噪声的高估中位数为7.84–8.00 dB。仅离线，未降噪。 [噪声估计平滑](../../examples/sdk/audio-analysis/noise-smoothing.md)"
+      "无前瞻。合成噪声变化20 dB时，三窗均值确认时间中位数为上升4窗、下降5窗。未测宿主耗时。 [因果噪声估计](../../examples/sdk/audio-analysis/causal-noise.md)"
     ]
   },
   "noise-reduction": {

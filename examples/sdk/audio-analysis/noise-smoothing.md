@@ -1,6 +1,6 @@
 # Temporal smoothing / 雑音推定の時間平滑化 / Suavizado temporal / 噪声估计时间平滑
 
-[Audio analysis](README.md) · [Local noise](local-noise.md) · [Gain profiles](odd-normalized.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Causal estimates / 先読みなしの雑音推定 / Estimación causal / 因果噪声估计](causal-noise.md) · [Local noise](local-noise.md) · [Gain profiles](odd-normalized.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · same frequency band · linear power
