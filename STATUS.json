@@ -1,4 +1,13 @@
 {
+  "onsetRollingStereo": {
+    "branch": "develop",
+    "verifiedSource": "2a4a304be849c6bafd78b1a7e167dee994fc66b9",
+    "scope": "examples/sdk/audio-analysis/onset_ms_correlation.py RollingStereo, test_onset_ms_rolling.py, ms-rolling.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 33 focused analysis tests, 13 catalog tests, links and example checked. 84 synthetic updates over 3 frequencies and 4 history lengths. Gain, polarity, silence, floor, retry and reset checked.",
+    "limits": "Contiguous 2048-frame windows. O(depth) statistics. No recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Test variable stereo input blocks for rolling correlation, including seeks and incomplete tails.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_rolling"
+  },
   "onsetStereoCorrelation": {
     "branch": "develop",
     "verifiedSource": "fbbf7bbfa23d4fcfe0efc6bfb053c279ae68b888",

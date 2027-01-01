@@ -1,4 +1,16 @@
 {
+  "ステレオ相関の時間集計を可変長入力で検証し、シークと未解析末尾の扱いを確認する。": {
+    "en": "Test variable stereo input blocks for rolling correlation, including seeks and incomplete tails.",
+    "ja": "ステレオ相関の時間集計を可変長入力で検証し、シークと未解析末尾の扱いを確認する。",
+    "es": "Verificar la correlación móvil con bloques estéreo variables, saltos y colas incompletas.",
+    "zh": "在可变长度立体声输入下验证滑动相关性、跳转与未分析的尾部。"
+  },
+  "The offline RollingStereo example pooled powers and cross-products over 1, 2, 3 or 8 windows. Verified 84 synthetic updates at 44.1 kHz. No DAW tests.": {
+    "en": "The offline RollingStereo example pooled powers and cross-products over 1, 2, 3 or 8 windows. Verified 84 synthetic updates at 44.1 kHz. No DAW tests.",
+    "ja": "オフライン例 RollingStereo で1・2・3・8窓のパワーと相互成分を集計。44.1 kHzの合成信号で84回の更新を検証。実DAW未検証。",
+    "es": "El ejemplo RollingStereo agregó potencias y productos cruzados en 1, 2, 3 u 8 ventanas. Se verificaron 84 actualizaciones sintéticas a 44,1 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 RollingStereo 汇总1、2、3或8个窗口的功率和交叉乘积。44.1 kHz合成信号验证84次更新。未测试实际宿主。"
+  },
   "音量差と極性の変化や片側無音を含む複数窓で、帯域別ステレオ相関の集計方法を検証する。": {
     "en": "Check pooled stereo correlation across windows with changing gain, polarity and silent channels.",
     "ja": "音量差と極性の変化や片側無音を含む複数窓で、帯域別ステレオ相関の集計方法を検証する。",
