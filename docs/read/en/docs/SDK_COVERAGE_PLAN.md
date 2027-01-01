@@ -2340,6 +2340,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-noise-smoothing/1 example tested 20 synthetic conditions with 2048 frames of lookahead. Three-window averaging reduced steady variability but overestimated rising noise by 7.84–8.00 dB in median signed error.
+
 The offline onset-local-noise/1 example measured 20 synthetic conditions. Median absolute local noise error was 2.52–2.60 dB. Pooling across orders reached 4.96–4.99 dB on differenced noise. No denoising or recording tests.
 
 The offline onset-odd-capped/1 example compared 5120 trials. At 4× an 18 dB cap removed seven false detections for accents with scaled noise but lost all 13 new weak hits with fixed noise. All caps lost two recorded matches.

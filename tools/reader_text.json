@@ -1,4 +1,16 @@
 {
+  "先読みを使わない雑音推定の平滑化を検証し、雑音の上昇・下降への追従時間と一定時のばらつきを測る。": {
+    "en": "Measure causal noise smoothing without lookahead on rising and falling noise, including settling time and steady variability.",
+    "ja": "先読みを使わない雑音推定の平滑化を検証し、雑音の上昇・下降への追従時間と一定時のばらつきを測る。",
+    "es": "Medir el tiempo de respuesta del suavizado causal ante subidas y bajadas de ruido y su variación en régimen estable.",
+    "zh": "验证无前瞻的因果噪声平滑，测量噪声上升和下降的跟踪时间及稳定时的波动。"
+  },
+  "The offline onset-noise-smoothing/1 example tested 20 synthetic conditions with 2048 frames of lookahead. Three-window averaging reduced steady variability but overestimated rising noise by 7.84–8.00 dB in median signed error.": {
+    "en": "The offline onset-noise-smoothing/1 example tested 20 synthetic conditions with 2048 frames of lookahead. Three-window averaging reduced steady variability but overestimated rising noise by 7.84–8.00 dB in median signed error.",
+    "ja": "オフライン例 onset-noise-smoothing/1 は2048フレーム先読みで合成20条件を検証。3窓平均は雑音一定時のばらつきを抑えたが、上昇時は中央値で7.84～8.00 dB過大推定した。",
+    "es": "El ejemplo sin conexión onset-noise-smoothing/1 probó 20 condiciones sintéticas con 2048 fotogramas de anticipación. La media redujo la variación estable pero sobreestimó subidas en 7,84–8,00 dB de mediana.",
+    "zh": "离线示例 onset-noise-smoothing/1 以前瞻2048帧测试20组合成条件。三窗平均降低稳定噪声的波动，但上升时高估中位数为7.84–8.00 dB。"
+  },
   "局所雑音の推定を単窓と3窓の時間平滑化で比較し、雑音量が変化した区間での偏りを測る。": {
     "en": "Compare single-window local noise estimates with temporal smoothing across three windows, measuring bias when noise levels change.",
     "ja": "局所雑音の推定を単窓と3窓の時間平滑化で比較し、雑音量が変化した区間での偏りを測る。",
