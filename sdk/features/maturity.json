@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "5120 trials. Normalization preserved counts at constant SNR but missed weak additions with fixed noise at 4×. Offline. [Window levels](../../examples/sdk/audio-analysis/odd-normalized.md)"
+      "5120 trials. Caps of 6, 12 and 18 dB missed weak tones with fixed noise. All lost two recorded matches at 4×. Offline. [Weight limits](../../examples/sdk/audio-analysis/odd-capped.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "5120試行。S/N比一定では正規化で検出数を維持。雑音一定の強弱試験では4倍条件で弱い倍音の新規検出なし。オフラインのみ。 [窓ごとの音量差](../../examples/sdk/audio-analysis/odd-normalized.md)"
+      "5120試行。雑音一定で6、12、18 dBの各上限は弱い倍音を見逃した。録音では4倍条件で各2件の一致を失った。オフラインのみ。 [重みの上限](../../examples/sdk/audio-analysis/odd-capped.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "5120 ensayos. Normalizar conservó los recuentos con SNR fija. A 4× y ruido fijo no hubo nuevos aciertos débiles. [Niveles por ventana](../../examples/sdk/audio-analysis/odd-normalized.md)"
+      "5120 ensayos. Los límites de 6, 12 y 18 dB perdieron tonos débiles con ruido fijo y dos aciertos grabados a 4×. [Límites de peso](../../examples/sdk/audio-analysis/odd-capped.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "5120次试验。固定信噪比下归一化保持检出数。固定噪声变电平时4倍阈值无新增弱谐波检出。仅离线。 [分窗电平](../../examples/sdk/audio-analysis/odd-normalized.md)"
+      "5120次试验。固定噪声下6、12和18 dB上限均漏检弱谐波，4倍阈值下均丢失2个录音命中。仅离线。 [权重上限](../../examples/sdk/audio-analysis/odd-capped.md)"
     ]
   },
   "noise-reduction": {

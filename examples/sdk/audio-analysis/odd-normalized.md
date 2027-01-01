@@ -1,6 +1,6 @@
 # Window power normalization / 窓ごとのパワー正規化 / Normalización por ventana / 分窗功率归一化
 
-[Audio analysis](README.md) · [Linear sums](odd-sum.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Weight limits / 重みの上限 / Límites de peso / 权重上限](odd-capped.md) · [Linear sums](odd-sum.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 frames/window

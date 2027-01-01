@@ -30,11 +30,14 @@ def shape(hz,trial,base, *, levels, fixed_noise):
     return out,gains
 
 
-def normalize(window):
+def normalize(window, *, minimum_power=0.0):
     """Silent windows contribute zero. Never divide a nonzero band by zero."""
     total = window["totalPower"]
     if not math.isfinite(total) or total < 0:
         raise ValueError("Invalid window power")
+    if not math.isfinite(minimum_power) or minimum_power < 0:
+        raise ValueError("Invalid normalization floor")
+    denominator = max(total,minimum_power)
     bands = []
     for b in window["bands"]:
         values = {}
@@ -42,9 +45,9 @@ def normalize(window):
             power = b[key]
             if not 0 <= power <= total:
                 raise ValueError("Invalid band power")
-            values[key] = power/total if total else 0.0
+            values[key] = power/denominator if total else 0.0
         bands.append(dict(order=b["order"],bin=b["bin"],**values))
-    return dict(frames=window["frames"],bands=bands,totalPower=1.0 if total else 0.0)
+    return dict(frames=window["frames"],bands=bands,totalPower=total/denominator if total else 0.0)
 
 
 def compare(spectra,ratio):
@@ -54,19 +57,23 @@ def compare(spectra,ratio):
                 normalized=detected(normalized,ratio))
 
 
-def study():
+def run_grid(evaluate, rules):
     groups = []
     for name,levels in PROFILES.items():
         for fixed in ((False,True) if name!="flat" else (False,)):
             envelope = partial(shape,levels=levels,fixed_noise=fixed)
-            cells = [cell(hz,snr,evaluate=compare,rules=METHODS,envelope=envelope)
+            cells = [cell(hz,snr,evaluate=evaluate,rules=rules,envelope=envelope)
                      for snr in LEVELS for hz in FREQUENCIES]
             groups.append(dict(profile=name,gainDb=list(levels),fixedNoise=fixed,cells=cells))
             print(name,fixed,flush=True)
-    return dict(contract="onset-odd-normalized/1",sampleRateHz=RATE,channels=1,
+    return dict(sampleRateHz=RATE,channels=1,
                 frames=[0,3*LONG],windowFrames=LONG,unprocessed=[],seed=SEED,repeats=REPEATS,
                 orders=list(ORDERS),ratios=list(RATIOS),confidence=None,relativeFloor=FLOOR,
                 window="periodic Hann",sideOffsetBins=OFFSET,bandBins=3,groups=groups)
+
+
+def study():
+    return dict(contract="onset-odd-normalized/1",**run_grid(compare,METHODS))
 
 
 if __name__ == "__main__":
