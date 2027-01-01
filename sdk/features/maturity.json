@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Mid/Side preserved total local power in 36 synthetic cases. No DAW. [Mid/Side noise](../../examples/sdk/audio-analysis/ms-noise.md)"
+      "Mono power matched theory for 14 synthetic delay cases. No DAW. [Mono fold-down](../../examples/sdk/audio-analysis/ms-delay.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成36条件でMid/Side変換前後の合計局所パワーが一致。実DAW未検証。 [Mid/Side雑音推定](../../examples/sdk/audio-analysis/ms-noise.md)"
+      "合成14条件でモノラル化後の帯域別パワーが理論値と一致。実DAW未検証。 [モノラル化による減衰](../../examples/sdk/audio-analysis/ms-delay.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Mid/Side conservó la potencia local total en 36 casos sintéticos. Sin DAW. [Ruido Mid/Side](../../examples/sdk/audio-analysis/ms-noise.md)"
+      "Potencia mono acorde con la teoría en 14 casos sintéticos de retardo. Sin DAW. [Suma mono](../../examples/sdk/audio-analysis/ms-delay.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "36组合成测试中Mid/Side保持局部总功率。未测试实际宿主。 [Mid/Side噪声估计](../../examples/sdk/audio-analysis/ms-noise.md)"
+      "14组合成延迟测试中单声道功率符合理论值。未测试实际宿主。 [单声道混合](../../examples/sdk/audio-analysis/ms-delay.md)"
     ]
   },
   "noise-reduction": {

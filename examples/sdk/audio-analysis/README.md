@@ -68,6 +68,8 @@
 
 [Mid/Side noise / Mid/Side雑音推定 / Ruido Mid/Side / Mid/Side噪声估计](ms-noise.md)
 
+[Mono fold-down / モノラル化による減衰 / Suma mono / 单声道混合](ms-delay.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

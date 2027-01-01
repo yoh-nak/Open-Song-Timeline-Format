@@ -1,6 +1,6 @@
 # Mid/Side noise / Mid/Side雑音推定 / Ruido Mid/Side / Mid/Side噪声估计
 
-[Stereo](stereo-noise.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_ms_noise.py) · [Index](README.md)
+[Stereo](stereo-noise.md) · [Mono fold-down / モノラル化による減衰 / Suma mono / 单声道混合](ms-delay.md) · [Source](onset_causal_noise.py) · [Tests](test_onset_ms_noise.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
