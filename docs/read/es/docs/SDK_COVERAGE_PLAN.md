@@ -2340,6 +2340,8 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-odd-capped/1 comparó 5120 ensayos. A 4× y 18 dB, el acento con ruido escalado evitó siete falsos positivos pero con ruido fijo perdió los 13 aciertos nuevos débiles. Cada límite perdió dos aciertos grabados.
+
 El ejemplo sin conexión onset-odd-normalized/1 comparó 5120 ensayos. Normalizar mantuvo los recuentos con ruido escalado. A 4× con ruido fijo y nivel variable los nuevos aciertos débiles bajaron de 13 a cero por 256 pruebas. Ambos métodos perdieron dos aciertos en grabaciones.
 
 El ejemplo sin conexión onset-odd-sum/1 comparó 1024 ensayos. A 4× la suma detectó 105 tonos débiles frente a 9 con tres confirmaciones por 256 pruebas en cada SNR. Ningún falso positivo sintético en ambos casos. La suma perdió dos aciertos en grabaciones.

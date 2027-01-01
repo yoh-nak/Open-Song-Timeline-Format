@@ -2340,6 +2340,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-odd-capped/1 example compared 5120 trials. At 4× an 18 dB cap removed seven false detections for accents with scaled noise but lost all 13 new weak hits with fixed noise. All caps lost two recorded matches.
+
 The offline onset-odd-normalized/1 example compared 5120 trials. Normalization preserved detection counts with scaled noise. At 4× with fixed noise and changing levels, new weak hits fell from 13 to zero per 256 checks. Both methods lost two recorded matches.
 
 The offline onset-odd-sum/1 example compared 1024 synthetic trials. At 4×, summing powers detected 105 weak orders versus 9 with three confirmations per 256 checks at each SNR. Both had zero synthetic false hits. The sum lost two recorded matches.

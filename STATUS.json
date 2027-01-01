@@ -1,4 +1,13 @@
 {
+  "onsetOddCapped": {
+    "branch": "develop",
+    "verifiedSource": "193b371b5157e503b72ad1cadfef10fb15f88f00",
+    "scope": "examples/sdk/audio-analysis/onset_odd_capped.py, onset_odd_normalized.py, test_onset_odd_capped.py, odd-capped.md. Offline onset-odd-capped/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 33 focused analysis tests, 13 catalog tests, tables and links checked. 1024 matched trials under five profiles. At 4x and 18 dB cap the accent with scaled noise had zero false orders versus seven raw, but with fixed noise new weak hits fell from 13 to zero per 256. All caps lost two recorded matches at 4x.",
+    "limits": "Step gains, shared synthetic trials and same 36 recorded centers. No DAW, SDK export, default change or automatic correction.",
+    "next": "Estimate local noise from neighboring bands and check its stability against known noise levels before using it for window weights.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_capped.py fresh-capped.json"
+  },
   "onsetOddNormalized": {
     "branch": "develop",
     "verifiedSource": "571b533b8be1023ccb88027e7b48d8e1cd1eb52b",
