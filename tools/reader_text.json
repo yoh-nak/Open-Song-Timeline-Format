@@ -1,4 +1,16 @@
 {
+  "左右の音量差と背景雑音によるモノラル化後の残存率の変化を、微小な帯域パワーも含めて検証する。": {
+    "en": "Check mono retention under unequal gains and background noise, including near-silent bands.",
+    "ja": "左右の音量差と背景雑音によるモノラル化後の残存率の変化を、微小な帯域パワーも含めて検証する。",
+    "es": "Verificar la potencia retenida en mono con ganancias desiguales, ruido de fondo y bandas casi silenciosas.",
+    "zh": "验证左右增益差和背景噪声下的单声道功率保留比例，包括近静音频带。"
+  },
+  "The offline fold_down example matched theoretical mono power in 14 synthetic delay cases at 44.1 kHz. It cannot determine delay direction. No DAW tests.": {
+    "en": "The offline fold_down example matched theoretical mono power in 14 synthetic delay cases at 44.1 kHz. It cannot determine delay direction. No DAW tests.",
+    "ja": "オフライン例 fold_down は44.1 kHzの合成14条件でモノラル化後の帯域別パワーが理論値と一致。遅延方向は判定不可。実DAW未検証。",
+    "es": "El ejemplo sin conexión fold_down coincidió con la potencia mono teórica en 14 casos sintéticos a 44,1 kHz. No identifica la dirección del retardo. Sin pruebas en DAW.",
+    "zh": "离线示例 fold_down 在44.1 kHz的14组合成测试中符合单声道理论功率。无法判定延迟方向。未测试实际宿主。"
+  },
   "左右のサンプル遅延がMid/Sideの局所雑音推定に与える影響と帯域別の打ち消しを検証する。": {
     "en": "Measure Mid/Side local noise under interchannel sample delays and check band-dependent cancellation.",
     "ja": "左右のサンプル遅延がMid/Sideの局所雑音推定に与える影響と帯域別の打ち消しを検証する。",

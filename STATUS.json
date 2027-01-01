@@ -1,4 +1,13 @@
 {
+  "onsetMonoFoldDown": {
+    "branch": "develop",
+    "verifiedSource": "fc0238db15d79ed25920f4674e40b2066dd2886a",
+    "scope": "examples/sdk/audio-analysis/onset_ms_delay.py fold_down, test_onset_ms_delay.py, ms-delay.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 23 focused analysis tests, 13 catalog tests, links, table and example checked. 14 synthetic delay cases, 4 bands, 3 windows and 3 smoothing methods. Direct mono comparison.",
+    "limits": "2048-frame local bands only. No delay inference, correction, recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Check mono retention under unequal gains and background noise, including near-silent bands.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_delay"
+  },
   "onsetMidSideNoise": {
     "branch": "develop",
     "verifiedSource": "14c91b050ca9ca4d9688bc4549bb765faed33f14",
