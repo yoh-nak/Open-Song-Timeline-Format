@@ -1,6 +1,6 @@
 # Rolling stereo correlation / ステレオ相関の時間集計 / Correlación móvil / 滑动立体声相关性
 
-[Single window](ms-correlation.md) · [Stereo blocks / 相関の可変長入力 / Bloques estéreo / 立体声分块](ms-blocks.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rolling.py) · [Index](README.md)
+[Single window](ms-correlation.md) · [Stereo blocks / 相関の可変長入力 / Bloques estéreo / 立体声分块](ms-blocks.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rolling.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

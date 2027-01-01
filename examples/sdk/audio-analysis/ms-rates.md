@@ -1,6 +1,6 @@
 # Stereo sample rates / ステレオ相関のサンプルレート / Frecuencias de muestreo / 立体声采样率
 
-[Single window](ms-correlation.md) · [Rolling](ms-rolling.md) · [Blocks](ms-blocks.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rates.py) · [Index](README.md)
+[Single window](ms-correlation.md) · [Rolling](ms-rolling.md) · [Blocks](ms-blocks.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_rates.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

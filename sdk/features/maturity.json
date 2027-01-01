@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "44.1/48 kHz stereo correlation checked against direct DFT in 24 synthetic bands. No DAW. [Stereo rates](../../examples/sdk/audio-analysis/ms-rates.md)"
+      "44.1/48 kHz stereo bins and time spans checked on 24 bands. No DAW. [Measurement bins](../../examples/sdk/audio-analysis/ms-measurement.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzのステレオ相関を合成24帯域で直接DFTと照合。実DAW未検証。 [相関のレート指定](../../examples/sdk/audio-analysis/ms-rates.md)"
+      "44.1/48 kHzの相関測定点を24帯域で照合。集計時間も確認。実DAW未検証。 [測定点と時間](../../examples/sdk/audio-analysis/ms-measurement.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Correlación a 44,1/48 kHz comparada con DFT directa en 24 bandas sintéticas. Sin DAW. [Muestreo estéreo](../../examples/sdk/audio-analysis/ms-rates.md)"
+      "Frecuencias y tiempos a 44,1/48 kHz verificados en 24 bandas. Sin DAW. [Frecuencias y tiempos](../../examples/sdk/audio-analysis/ms-measurement.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz立体声相关性在24个合成频带与直接DFT核对。未测试实际宿主。 [立体声采样率](../../examples/sdk/audio-analysis/ms-rates.md)"
+      "核对44.1/48 kHz的24个频带测量点与汇总时长。未测试实际宿主。 [频点与时长](../../examples/sdk/audio-analysis/ms-measurement.md)"
     ]
   },
   "noise-reduction": {

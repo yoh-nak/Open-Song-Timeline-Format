@@ -1,6 +1,6 @@
 # Local stereo correlation / 帯域別ステレオ相関 / Correlación local / 局部立体声相关性
 
-[Power floor](ms-gain.md) · [Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_correlation.py) · [Index](README.md)
+[Power floor](ms-gain.md) · [Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Measurement bins / 測定点と時間 / Frecuencias y tiempos / 频点与时长](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_correlation.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

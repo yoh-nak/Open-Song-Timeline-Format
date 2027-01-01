@@ -15,6 +15,38 @@ def _check_rate(sample_rate):
         raise ValueError("Expected 44100 or 48000 Hz")
 
 
+def _band_bins(order, hz, sample_rate):
+    center = round(order * hz * LONG / sample_rate)
+    return center, [center + d + j for d in (-OFFSET, OFFSET) for j in (-1, 0, 1)]
+
+
+def stereo_measurement(row):
+    """Describe the source clock and actual FFT bins of a local or pooled result."""
+    try:
+        rate, hz = row["sampleRate"], row["candidateHz"]
+        start, end = row["frames"]
+        count, available = row["historyWindows"], row["availableAtFrame"]
+        orders = tuple(b["order"] for b in row["bands"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("Expected a stereo correlation result") from exc
+    _check_rate(rate)
+    if (type(hz) not in (int, float) or not 330 <= hz <= 700 or orders != ORDERS
+            or any(type(v) is not int for v in (start, end, count, available))
+            or start < 0 or count < 1 or end - start != count * LONG or available != end):
+        raise ValueError("Inconsistent stereo measurement geometry")
+
+    bands = []
+    for order in ORDERS:
+        center, bins = _band_bins(order, hz, rate)
+        bands.append(dict(order=order, targetHz=order * hz, centerBin=center,
+                          centerHz=center * rate / LONG, bins=bins,
+                          frequenciesHz=[i * rate / LONG for i in bins]))
+    return dict(sampleRate=rate, candidateHz=hz, window="periodicHann", windowFrames=LONG,
+                hopFrames=LONG, windowSeconds=LONG / rate, binSpacingHz=rate / LONG,
+                frames=[start, end], historyWindows=count, durationSeconds=(end - start) / rate,
+                availableAtFrame=available, bands=bands)
+
+
 def local_stereo(left, right, start, hz, *, min_power=0.0, sample_rate=RATE):
     """Measure one window. Apply the correlation floor to each channel separately."""
     _check_rate(sample_rate)
@@ -31,9 +63,8 @@ def _measure(left, right, start, hz, sample_rate):
     scale = 1 / (LONG * LONG * .375)
     mid, side, details = [], [], []
     for order in ORDERS:
-        k = round(order * hz * LONG / sample_rate)
-        indexes = [k + d + j - 1 for d in (-OFFSET, OFFSET) for j in (-1, 0, 1)]
-        a, b = [[bins[i] for i in indexes] for bins in spectra]
+        _, bins = _band_bins(order, hz, sample_rate)
+        a, b = [[spectrum[i - 1] for i in bins] for spectrum in spectra]
         pl, pr = [scale * math.fsum(abs(z)**2 for z in channel) for channel in (a, b)]
         if not math.isfinite(pl + pr):
             raise ValueError("Nonfinite band power")
