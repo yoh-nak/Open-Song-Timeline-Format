@@ -2,6 +2,7 @@
 """Check causal local noise estimates at known upward and downward steps."""
 import argparse
 from collections import deque
+from copy import deepcopy
 import json
 import math
 from pathlib import Path
@@ -49,6 +50,49 @@ class Tracker:
         self._next = start+LONG
         return dict(frames=obs["frames"],availableAtFrame=self._next,historyWindows=n,
                     power=dict(single=current,trailing=trailing,ema=ema))
+
+
+class BlockTracker:
+    """Buffer arbitrary contiguous blocks for Tracker, anchored at the first frame."""
+
+    def __init__(self, hz):
+        self._tracker = Tracker(hz)
+        self._tail = []
+        self._next = None
+
+    def reset(self):
+        """Return the unprocessed half-open range, then forget position and history."""
+        pending = [self._next - len(self._tail), self._next] if self._tail else None
+        self._tail = []
+        self._next = None
+        self._tracker.reset()
+        return pending
+
+    def process(self, samples, start):
+        if type(start) is not int or start < 0:
+            raise ValueError("Expected a nonnegative source frame")
+        if self._next is not None and self._next != start:
+            raise ValueError("Reset before a discontinuity")
+        block = list(samples)
+        if not all(math.isfinite(x) for x in block):
+            raise ValueError("Expected finite samples")
+        if len(self._tail) + len(block) < LONG:
+            if block:
+                self._tail.extend(block)
+                self._next = start + len(block)
+            return []
+
+        # Commit only after every window succeeds, including late power overflows.
+        tracker = deepcopy(self._tracker)
+        data = self._tail + block
+        base = start - len(self._tail)
+        end = len(data) // LONG * LONG
+        rows = [tracker.process(data[i:i + LONG], base + i)
+                for i in range(0, end, LONG)]
+        self._tracker = tracker
+        self._tail = data[end:]
+        self._next = start + len(block)
+        return rows
 
 
 def expected_power(k,variance,color):

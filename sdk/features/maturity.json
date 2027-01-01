@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "No lookahead. Trailing mean confirmed synthetic 20 dB rises in 4 windows and falls in 5 (medians). No host timing. [Causal estimates](../../examples/sdk/audio-analysis/causal-noise.md)"
+      "Causal noise matched fixed windows in 24 synthetic cases. Seek and tails tested. No DAW. [Variable blocks](../../examples/sdk/audio-analysis/noise-blocks.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "先読みなし。合成雑音の20 dB変化で直近3窓平均の確認は上昇4窓、下降5窓（中央値）。ホスト時間未測定。 [先読みなしの雑音推定](../../examples/sdk/audio-analysis/causal-noise.md)"
+      "先読みなしの雑音推定で合成24条件が固定窓と一致。シークと末尾を確認。実DAW未検証。 [可変長ブロック](../../examples/sdk/audio-analysis/noise-blocks.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Sin anticipación. Media móvil ante 20 dB de ruido sintético, mediana de 4 ventanas al subir y 5 al bajar. Sin host. [Estimación causal](../../examples/sdk/audio-analysis/causal-noise.md)"
+      "Ruido causal igual a ventanas fijas en 24 casos sintéticos. Saltos y colas probados. Sin DAW. [Bloques variables](../../examples/sdk/audio-analysis/noise-blocks.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "无前瞻。合成噪声变化20 dB时，三窗均值确认时间中位数为上升4窗、下降5窗。未测宿主耗时。 [因果噪声估计](../../examples/sdk/audio-analysis/causal-noise.md)"
+      "因果噪声估计在24组合成测试中与固定窗一致。已验证跳转和尾部，未测试实际宿主。 [可变长度块](../../examples/sdk/audio-analysis/noise-blocks.md)"
     ]
   },
   "noise-reduction": {

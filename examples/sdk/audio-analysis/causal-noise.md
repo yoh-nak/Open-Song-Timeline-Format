@@ -1,6 +1,6 @@
 # Causal noise tracking / 先読みなしの雑音推定 / Seguimiento causal del ruido / 因果噪声跟踪
 
-[Audio analysis](README.md) · [Centered smoothing](noise-smoothing.md) · [Local noise](local-noise.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Centered smoothing](noise-smoothing.md) · [Variable blocks / 可変長ブロック / Bloques variables / 可变长度块](noise-blocks.md) · [Local noise](local-noise.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 2048 frames/window = 46.44 ms · 0 frames lookahead
