@@ -1,4 +1,13 @@
 {
+  "onsetOddNormalized": {
+    "branch": "develop",
+    "verifiedSource": "571b533b8be1023ccb88027e7b48d8e1cd1eb52b",
+    "scope": "examples/sdk/audio-analysis/onset_odd_normalized.py, onset_odd_repeat.py, test_onset_odd_normalized.py, odd-normalized.md. Offline onset-odd-normalized/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 29 focused analysis tests, 13 catalog tests, tables and links checked. 1024 paired trials under five conditions. At 4x, fixed noise and varying gain, normalization reduced new weak hits from 13 to 0 per 256 checks. At 2x recorded false drops fell from three to two, no recovery.",
+    "limits": "Step gains, shared trials and same 36 recorded centers. No singing, real fade, DAW, SDK export, default change or automatic correction.",
+    "next": "Limit the weight of quiet windows relative to the loudest one and compare weak detections, false alarms and recorded octave drops.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_normalized.py fresh-levels.json"
+  },
   "onsetOddSum": {
     "branch": "develop",
     "verifiedSource": "a7aa60dd5689f70f9fe9748abe246cb20d7c6e82",
