@@ -70,6 +70,8 @@
 
 [Mono fold-down / モノラル化による減衰 / Suma mono / 单声道混合](ms-delay.md)
 
+[Mono retention / モノラル残存率 / Potencia retenida / 单声道保留比例](ms-gain.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

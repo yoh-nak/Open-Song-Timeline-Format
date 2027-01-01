@@ -1,6 +1,6 @@
 # Mono fold-down / モノラル化による減衰 / Suma mono / 单声道混合
 
-[Mid/Side](ms-noise.md) · [Source](onset_ms_delay.py) · [Tests](test_onset_ms_delay.py) · [Index](README.md)
+[Mid/Side](ms-noise.md) · [Mono retention / モノラル残存率 / Potencia retenida / 单声道保留比例](ms-gain.md) · [Source](onset_ms_delay.py) · [Tests](test_onset_ms_delay.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
