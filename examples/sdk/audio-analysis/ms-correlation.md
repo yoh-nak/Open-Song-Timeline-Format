@@ -1,6 +1,6 @@
 # Local stereo correlation / 帯域別ステレオ相関 / Correlación local / 局部立体声相关性
 
-[Power floor](ms-gain.md) · [Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_correlation.py) · [Index](README.md)
+[Power floor](ms-gain.md) · [Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md) · [Stereo rates / 相関のレート指定 / Muestreo estéreo / 立体声采样率](ms-rates.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_correlation.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
@@ -35,9 +35,9 @@ assert band["correlation"] is None and band["correlationStatus"] == "silentChann
 assert band["retained"] == .5 and row["frames"] == [9000, 11048]
 ```
 
-`local_stereo(left, right, start, hz, *, min_power=0.0) -> dict` · 2048 finite samples per channel · 44100 Hz · nonnegative integer source frame · 330–700 Hz · finite nonnegative linear power floor · invalid values → ValueError.
+`local_stereo(left, right, start, hz, *, min_power=0.0, sample_rate=44100) -> dict` · 2048 finite samples per channel · 44100/48000 Hz · nonnegative integer source frame · 330–700 Hz · finite nonnegative linear power floor · invalid values → ValueError.
 [Single-window fold-down fields](ms-delay.md) plus sampleRate, candidateHz and per-band leftPower, rightPower, correlation and correlationStatus.
-Periodic Hann · orders 1,3,5,7 · six bins at round(order × hz × 2048 / 44100) ± {3,4,5}. Zero-lag ρ = Re Σ(L × conj(R)) / √(Σ|L|² × Σ|R|²). Either channel zero → silentChannel, weaker channel below floor → belowFloor, both yield None. Otherwise measured. Retention uses the mean channel floor separately.
+Periodic Hann · orders 1,3,5,7 · six bins at round(order × hz × 2048 / sample_rate) ± {3,4,5}. Zero-lag ρ = Re Σ(L × conj(R)) / √(Σ|L|² × Σ|R|²). Either channel zero → silentChannel, weaker channel below floor → belowFloor, both yield None. Otherwise measured. Retention uses the mean channel floor separately.
 
 Windows x64 Python 3.12.16 · offline example only · no DAW tests or SDK export.
 Seeds 8130–8145 · uniform draws scaled to RMS 0.25 · paired channel swaps · order 3 at candidate 430.6640625 Hz · tone 1378.125 Hz, amplitude 1/32 · both tone polarities to balance cross terms. Matched pooled input power within each column. 288 windows including paired repeats.

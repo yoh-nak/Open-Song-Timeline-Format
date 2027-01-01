@@ -10,12 +10,19 @@ from onset_ms_delay import fold_down
 from onset_ms_gain import AMPLITUDE
 
 
-def local_stereo(left, right, start, hz, *, min_power=0.0):
+def _check_rate(sample_rate):
+    if type(sample_rate) is not int or sample_rate not in (44100, 48000):
+        raise ValueError("Expected 44100 or 48000 Hz")
+
+
+def local_stereo(left, right, start, hz, *, min_power=0.0, sample_rate=RATE):
     """Measure one window. Apply the correlation floor to each channel separately."""
-    return _report(_measure(left, right, start, hz), start, 1, hz, min_power)
+    _check_rate(sample_rate)
+    stats = _measure(left, right, start, hz, sample_rate)
+    return _report(stats, start, 1, hz, min_power, sample_rate)
 
 
-def _measure(left, right, start, hz):
+def _measure(left, right, start, hz, sample_rate):
     if (type(start) is not int or start < 0 or not 330 <= hz <= 700
             or any(len(x) != LONG or not all(map(math.isfinite, x)) for x in (left, right))):
         raise ValueError("Expected a source frame, 330–700 Hz and two finite 2048-frame windows")
@@ -24,7 +31,7 @@ def _measure(left, right, start, hz):
     scale = 1 / (LONG * LONG * .375)
     mid, side, details = [], [], []
     for order in ORDERS:
-        k = round(order * hz * LONG / RATE)
+        k = round(order * hz * LONG / sample_rate)
         indexes = [k + d + j - 1 for d in (-OFFSET, OFFSET) for j in (-1, 0, 1)]
         a, b = [[bins[i] for i in indexes] for bins in spectra]
         pl, pr = [scale * math.fsum(abs(z)**2 for z in channel) for channel in (a, b)]
@@ -39,7 +46,7 @@ def _measure(left, right, start, hz):
     return [(*item, m, s) for item, m, s in zip(details, mid, side, strict=True)]
 
 
-def _report(stats, start, count, hz, min_power):
+def _report(stats, start, count, hz, min_power, sample_rate):
     end = start + count * LONG
     mid, side = [v[3] for v in stats], [v[4] for v in stats]
     row = dict(frames=[start, end], availableAtFrame=end,
@@ -47,7 +54,7 @@ def _report(stats, start, count, hz, min_power):
     if min_power is None:
         raise ValueError("Expected a nonnegative power floor")
     result = fold_down(row, min_power=min_power)
-    result.update(sampleRate=RATE, candidateHz=hz)
+    result.update(sampleRate=sample_rate, candidateHz=hz)
     for band, (pl, pr, cross, _, _) in zip(result["bands"], stats, strict=True):
         weak = min(pl, pr)
         state = "silentChannel" if not weak else "belowFloor" if weak < min_power else "measured"
@@ -61,11 +68,13 @@ def _report(stats, start, count, hz, min_power):
 class RollingStereo:
     """Trailing, equally long windows. Keep band statistics only, never PCM."""
 
-    def __init__(self, hz, windows, *, min_power=0.0):
+    def __init__(self, hz, windows, *, min_power=0.0, sample_rate=RATE):
         if type(windows) is not int or windows < 1 or not 330 <= hz <= 700:
             raise ValueError("Expected a positive window count and 330–700 Hz")
         if type(min_power) not in (int, float) or not math.isfinite(min_power) or min_power < 0:
             raise ValueError("Expected a finite nonnegative power floor")
+        _check_rate(sample_rate)
+        self._rate = sample_rate
         self._hz = hz
         self._windows = windows
         self._floor = min_power
@@ -78,14 +87,14 @@ class RollingStereo:
     def process(self, left, right, start):
         if self._next is not None and start != self._next:
             raise ValueError("Reset before a discontinuity")
-        stats = _measure(left, right, start, self._hz)
+        stats = _measure(left, right, start, self._hz, self._rate)
         history = (self._history + [stats])[-self._windows:]
         n = len(history)
         # Re-sum the retained windows to avoid subtractive drift after eviction.
         pooled = [tuple(math.fsum(values) / n for values in zip(*band, strict=True))
                   for band in zip(*history, strict=True)]
         end = start + LONG
-        result = _report(pooled, end - n * LONG, n, self._hz, self._floor)
+        result = _report(pooled, end - n * LONG, n, self._hz, self._floor, self._rate)
         result.update(method="pooled", requestedWindows=self._windows)
         self._history = history
         self._next = end
@@ -95,8 +104,8 @@ class RollingStereo:
 class RollingStereoBlocks:
     """Collect contiguous planar stereo blocks without padding incomplete windows."""
 
-    def __init__(self, hz, windows, *, min_power=0.0):
-        self._meter = RollingStereo(hz, windows, min_power=min_power)
+    def __init__(self, hz, windows, *, min_power=0.0, sample_rate=RATE):
+        self._meter = RollingStereo(hz, windows, min_power=min_power, sample_rate=sample_rate)
         self._left = []
         self._right = []
         self._next = None
