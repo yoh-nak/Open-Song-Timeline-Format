@@ -27,6 +27,11 @@ def alternative(samples, hits):
     base = hits["1400"]
     if base is None or hits["700"] != base:
         return None
+    return lower_minimum(samples, base)
+
+
+def lower_minimum(samples, base):
+    """Measure the nearest lower octave independently of ceiling agreement."""
     limit = 2 ** (TOLERANCE/1200)
     if base["hz"]*limit < 2*MIN_HZ:
         return None
@@ -73,9 +78,9 @@ def inspect(folder, take, block):
                 unprocessed=gaps(start,start+END,[r["processed"] for r in rows]))
 
 
-def summarize(rows):
+def summarize(rows, *, modes=MODES):
     stats = {}
-    for key in MODES:
+    for key in modes:
         pairs = Counter((r["results"]["1400"]["outcome"], r["results"][key]["outcome"])
                         for r in rows if r["alternative"] and r["alternative"]["choose"][key])
         stats[key] = dict(changed=sum(pairs.values()),

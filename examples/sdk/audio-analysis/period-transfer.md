@@ -1,6 +1,6 @@
 # Period choices by instrument / 楽器別の周期比較 / Periodos por instrumento / 分乐器周期比较
 
-[Audio analysis](README.md) · [Shared shifts](shared-drift.md) · [Original passages](octave-bands.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Ceiling groups / 上限別の候補 / Grupos por límite / 上限分组](ceiling-groups.md) · [Shared shifts](shared-drift.md) · [Original passages](octave-bands.md) · [Recordings](instruments.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 18 × 12 s · ±25 cents
