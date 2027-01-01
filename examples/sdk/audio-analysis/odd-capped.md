@@ -1,6 +1,6 @@
 # Window weight limits / 窓の重みの上限 / Límites de peso por ventana / 分窗权重上限
 
-[Audio analysis](README.md) · [Gain profiles](odd-normalized.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Local noise / 局所雑音の推定 / Ruido local / 局部噪声](local-noise.md) · [Gain profiles](odd-normalized.md) · [Band definition](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · periodic Hann · 2048 frames/window
