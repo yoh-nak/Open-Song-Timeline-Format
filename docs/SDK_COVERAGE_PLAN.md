@@ -2335,6 +2335,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-odd-bands/1 example checked 432 harmonic bands across 108 windows. One repeated odd order switched 12 estimates and lost two violin matches. Two orders switched none. Neither recovered 582.18 Hz.
+
 The offline onset-wide-context/1 example checked 72 adjacent windows for 36 upper-only estimates. Either side switched four and lost one match. Requiring both switched none and missed 582.18 Hz.
 
 The offline onset-ceiling-groups/1 comparison found matching lower minima for four octave-high errors among 1730 centers. In 36 wide-only cases a 0.2 cutoff gained one match and lost seven.

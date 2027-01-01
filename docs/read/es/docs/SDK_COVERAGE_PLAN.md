@@ -2340,6 +2340,8 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-odd-bands/1 comprobó 432 bandas en 108 ventanas. Un orden impar repetido cambió 12 estimaciones y perdió dos aciertos de violín. Con dos no hubo cambios. Ninguno recuperó 582,18 Hz.
+
 El ejemplo sin conexión onset-wide-context/1 comparó 72 ventanas de 36 casos con solo el límite alto. Con al menos un lado cambió cuatro y perdió un acierto. Con ambos no cambió nada ni recuperó 582,18 Hz.
 
 El ejemplo sin conexión onset-ceiling-groups/1 encontró mínimos graves correctos para cuatro errores de octava alta entre 1730 centros. En 36 casos con solo el límite alto, el umbral 0,2 recuperó un acierto y perdió siete.

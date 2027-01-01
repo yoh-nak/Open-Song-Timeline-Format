@@ -1,4 +1,16 @@
 {
+  "倍音の強さ、FFTビン中心からのずれ、雑音量を制御した信号で奇数次倍音の検出限界を測り、録音の判定を再検討する。": {
+    "en": "Measure odd harmonic detection limits with controlled partial levels, bin offsets and noise before revisiting the recording decisions.",
+    "ja": "倍音の強さ、FFTビン中心からのずれ、雑音量を制御した信号で奇数次倍音の検出限界を測り、録音の判定を再検討する。",
+    "es": "Medir los límites de detección con niveles de armónicos, desplazamientos de frecuencia y ruido controlados antes de revisar las grabaciones.",
+    "zh": "控制谐波强度、频点偏移和噪声，测量奇次谐波检测限度后再检查录音判定。"
+  },
+  "The offline onset-odd-bands/1 example checked 432 harmonic bands across 108 windows. One repeated odd order switched 12 estimates and lost two violin matches. Two orders switched none. Neither recovered 582.18 Hz.": {
+    "en": "The offline onset-odd-bands/1 example checked 432 harmonic bands across 108 windows. One repeated odd order switched 12 estimates and lost two violin matches. Two orders switched none. Neither recovered 582.18 Hz.",
+    "ja": "オフライン例 onset-odd-bands/1 は108窓で432帯域を照合。奇数次倍音1種類の再検出で12件を切り替え、バイオリンの一致2件を失った。2種類では切り替えなし。どちらも582.18 Hzを回復できなかった。",
+    "es": "El ejemplo sin conexión onset-odd-bands/1 comprobó 432 bandas en 108 ventanas. Un orden impar repetido cambió 12 estimaciones y perdió dos aciertos de violín. Con dos no hubo cambios. Ninguno recuperó 582,18 Hz.",
+    "zh": "离线示例 onset-odd-bands/1 在108窗检查432个频带。一个奇次谐波重复出现时切换12例，丢失2个小提琴命中。要求两个时未切换。均未恢复582.18 Hz。"
+  },
   "高い上限でのみ推定できた36件について、奇数次倍音と周辺周波数帯の強さを比較し、誤った引き下げを測る。": {
     "en": "Compare odd harmonic evidence against neighboring spectral bins on the 36 upper-only cases and quantify false drops.",
     "ja": "高い上限でのみ推定できた36件について、奇数次倍音と周辺周波数帯の強さを比較し、誤った引き下げを測る。",

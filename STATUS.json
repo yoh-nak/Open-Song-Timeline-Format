@@ -1,4 +1,13 @@
 {
+  "onsetOddBands": {
+    "branch": "develop",
+    "verifiedSource": "4cf8feb59d88c6d50a8df39413fce59424148306",
+    "scope": "examples/sdk/audio-analysis/onset_odd_bands.py, test_onset_odd_bands.py, odd-bands.md. Offline onset-odd-bands/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 13 focused analysis tests and 13 catalog tests. 36 upper-only cases among 1730 centers. Direct DFT checked 432 odd harmonics and their adjacent bands on 108 windows. One repeated order changed 12, gained none and lost two violin matches. Two orders made no switches.",
+    "limits": "Same recordings. Missed 582.18 Hz. No DAW, SDK export or automatic correction.",
+    "next": "Measure odd harmonic detection limits with controlled partial levels, bin offsets and noise before revisiting the recording decisions.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_bands.py MUSICNET_DIR fresh-odd.json"
+  },
   "onsetWideContext": {
     "branch": "develop",
     "verifiedSource": "625e5fde8ceb1eade7188535d8441ee4001d60b7",
