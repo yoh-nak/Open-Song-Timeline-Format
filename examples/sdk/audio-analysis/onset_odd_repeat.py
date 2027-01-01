@@ -37,13 +37,13 @@ def confirm(spectra, ratio):
     return dict(center=b,either=b & (a|c),both=a & b & c)
 
 
-def cell(hz,snr):
+def cell(hz,snr, *, evaluate=confirm, rules=RULES):
     stats = {str(ratio):{key:dict(falseOrders=0,falseTriplets=0,
-             hits=[0,0],newHits=[0,0]) for key in RULES} for ratio in RATIOS}
+             hits=[0,0],newHits=[0,0]) for key in rules} for ratio in RATIOS}
     for trial in range(REPEATS):
         base = windows(hz,snr,trial)
         controls = [spectrum(x,i*LONG,hz) for i,x in enumerate(base)]
-        nulls = {k:confirm(controls,k) for k in RATIOS}
+        nulls = {k:evaluate(controls,k) for k in RATIOS}
         for ratio in RATIOS:
             for key,orders in nulls[ratio].items():
                 m = stats[str(ratio)][key]
@@ -57,7 +57,7 @@ def cell(hz,snr):
                 spectra = [spectrum([v+gain*y for v,y in zip(x,wave[i*LONG:(i+1)*LONG])],
                                     i*LONG,hz) for i,x in enumerate(base)]
                 for ratio in RATIOS:
-                    for key,orders in confirm(spectra,ratio).items():
+                    for key,orders in evaluate(spectra,ratio).items():
                         m = stats[str(ratio)][key]
                         if order in orders:
                             m["hits"][index] += 1
@@ -65,7 +65,7 @@ def cell(hz,snr):
     return dict(hz=hz,snrDb=snr,levelsDb=list(LEVELS[snr]),stats=stats)
 
 
-def replay(report):
+def replay(report, *, evaluate=confirm, rules=RULES):
     baseline = recordings(report)
     rows = []
     for group in report["groups"].values():
@@ -77,7 +77,7 @@ def replay(report):
                 spectra = r["oddWindows"]
                 if b-a!=LONG or [s["frames"] for s in spectra]!=[[a-LONG,a],[a,b],[b,b+LONG]]:
                     raise ValueError("Missing or shifted neighbors")
-                orders = {str(k):{key:sorted(v) for key,v in confirm(spectra,k).items()}
+                orders = {str(k):{key:sorted(v) for key,v in evaluate(spectra,k).items()}
                           for k in RATIOS}
                 rows.append(dict(id=clip["id"],wavSha256=clip["wavSha256"],center=r["center"],
                                  original=r["original"]["outcome"],lower=r["lower"]["outcome"],
@@ -85,7 +85,7 @@ def replay(report):
     stats = {}
     for k in map(str,RATIOS):
         stats[k] = {}
-        for key in RULES:
+        for key in rules:
             chosen = [r for r in rows if r["orders"][k][key]]
             stats[k][key] = dict(changed=len(chosen),
                 gained=sum(r["original"]!="within25" and r["lower"]=="within25" for r in chosen),

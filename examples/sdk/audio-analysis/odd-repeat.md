@@ -1,6 +1,6 @@
 # Repeated odd harmonics / 奇数次倍音の再検出 / Detección repetida de armónicos impares / 奇次谐波重复检测
 
-[Audio analysis](README.md) · [Single window](odd-limits.md) · [Detector and recordings](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
+[Audio analysis](README.md) · [Power sums / 帯域パワー合計 / Suma de potencias / 频带功率求和](odd-sum.md) · [Single window](odd-limits.md) · [Detector and recordings](odd-bands.md) · Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
 ```text
 44.1 kHz mono · 3 × 2048 frames · same harmonic order

@@ -50,6 +50,8 @@
 
 [Repeated detection / 倍音の再検出 / Detección repetida / 重复检测](odd-repeat.md)
 
+[Power sums / 帯域パワー合計 / Suma de potencias / 频带功率求和](odd-sum.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
