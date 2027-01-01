@@ -74,6 +74,8 @@
 
 [Band correlation / 帯域別相関 / Correlación local / 局部相关性](ms-correlation.md)
 
+[Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
