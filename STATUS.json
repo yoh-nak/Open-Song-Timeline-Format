@@ -1,4 +1,13 @@
 {
+  "onsetCausalNoise": {
+    "branch": "develop",
+    "verifiedSource": "80bf2c6fd4c0332c74ed24e3af3bf03887aedf44",
+    "scope": "examples/sdk/audio-analysis/onset_causal_noise.py, test_onset_causal_noise.py, causal-noise.md. Offline onset-causal-noise/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 11 focused analysis tests, 13 catalog tests, table, links and example checked. 7680 synthetic windows. Trailing mean steady median SD 1.00–1.08 dB. Median confirmation of 20 dB steps in four windows up and five down.",
+    "limits": "2048-frame window required. No recordings, DAW, real-time performance guarantee, SDK export or denoising.",
+    "next": "Compare causal estimates across variable input block sizes and verify source positions after reset and unprocessed tails.",
+    "command": "cd examples/sdk/audio-analysis && python onset_causal_noise.py fresh-causal.json"
+  },
   "onsetNoiseSmoothing": {
     "branch": "develop",
     "verifiedSource": "5b7cf1023c0fa7700520ce40c3d7cf102bed829c",

@@ -2340,6 +2340,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-causal-noise/1 midió 7680 ventanas sintéticas sin anticipación. La media de tres ventanas confirmó cambios de 20 dB en una mediana de cuatro ventanas al subir y cinco al bajar. Sin pruebas en tiempo real.
 El ejemplo sin conexión onset-noise-smoothing/1 probó 20 condiciones sintéticas con 2048 fotogramas de anticipación. La media redujo la variación estable pero sobreestimó subidas en 7,84–8,00 dB de mediana.
 
 El ejemplo sin conexión onset-local-noise/1 midió 20 condiciones sintéticas. La mediana del error absoluto local fue de 2,52 a 2,60 dB. Al combinar órdenes con ruido diferenciado alcanzó de 4,96 a 4,99 dB. Sin reducción de ruido ni pruebas de grabaciones.

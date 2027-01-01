@@ -1,4 +1,16 @@
 {
+  "可変長の入力ブロックで先読みなしの推定結果が一致するか、リセット時の位置と末尾の未処理範囲を検証する。": {
+    "en": "Compare causal estimates across variable input block sizes and verify source positions after reset and unprocessed tails.",
+    "ja": "可変長の入力ブロックで先読みなしの推定結果が一致するか、リセット時の位置と末尾の未処理範囲を検証する。",
+    "es": "Comparar estimaciones causales con bloques variables y verificar posiciones tras reinicios y colas sin procesar.",
+    "zh": "比较可变输入块下的因果估计，验证重置后的位置及未处理的尾部范围。"
+  },
+  "The offline onset-causal-noise/1 example tested 7680 synthetic windows without lookahead. The trailing three-window mean confirmed 20 dB rises in four windows and falls in five at the median. No real-time host tests.": {
+    "en": "The offline onset-causal-noise/1 example tested 7680 synthetic windows without lookahead. The trailing three-window mean confirmed 20 dB rises in four windows and falls in five at the median. No real-time host tests.",
+    "ja": "オフライン例 onset-causal-noise/1 で合成信号7680窓を先読みなしで検証。直近3窓平均で20 dBの上昇を中央値4窓、下降を5窓で確認。実時間ホストは未検証。",
+    "es": "El ejemplo sin conexión onset-causal-noise/1 midió 7680 ventanas sintéticas sin anticipación. La media de tres ventanas confirmó cambios de 20 dB en una mediana de cuatro ventanas al subir y cinco al bajar. Sin pruebas en tiempo real.",
+    "zh": "离线示例 onset-causal-noise/1 无前瞻测试了7680个合成信号窗口。最近三窗平均确认20 dB上升和下降的中位时间分别为四窗和五窗。未测试实时宿主。"
+  },
   "先読みを使わない雑音推定の平滑化を検証し、雑音の上昇・下降への追従時間と一定時のばらつきを測る。": {
     "en": "Measure causal noise smoothing without lookahead on rising and falling noise, including settling time and steady variability.",
     "ja": "先読みを使わない雑音推定の平滑化を検証し、雑音の上昇・下降への追従時間と一定時のばらつきを測る。",
