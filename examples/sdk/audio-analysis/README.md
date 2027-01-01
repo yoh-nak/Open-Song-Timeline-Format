@@ -76,6 +76,8 @@
 
 [Rolling correlation / 相関の時間集計 / Correlación móvil / 滑动相关性](ms-rolling.md)
 
+[Stereo blocks / 相関の可変長入力 / Bloques estéreo / 立体声分块](ms-blocks.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

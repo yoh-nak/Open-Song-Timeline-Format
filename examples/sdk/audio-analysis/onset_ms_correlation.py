@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Zero-lag stereo correlation in the local bands used by fold_down."""
+from copy import copy
 import json
 import math
 import random
@@ -89,6 +90,59 @@ class RollingStereo:
         self._history = history
         self._next = end
         return result
+
+
+class RollingStereoBlocks:
+    """Collect contiguous planar stereo blocks without padding incomplete windows."""
+
+    def __init__(self, hz, windows, *, min_power=0.0):
+        self._meter = RollingStereo(hz, windows, min_power=min_power)
+        self._left = []
+        self._right = []
+        self._next = None
+
+    def pending_frames(self):
+        """Return the unanalysed source range without discarding it."""
+        return [self._next - len(self._left), self._next] if self._left else None
+
+    def reset(self):
+        pending = self.pending_frames()
+        self._meter.reset()
+        self._left.clear()
+        self._right.clear()
+        self._next = None
+        return pending
+
+    def process(self, left, right, start):
+        if type(start) is not int or start < 0:
+            raise ValueError("Expected a nonnegative source frame")
+        if self._next is not None and start != self._next:
+            raise ValueError("Reset before a discontinuity")
+        left, right = list(left), list(right)
+        if len(left) != len(right) or not all(map(math.isfinite, left)) or not all(map(math.isfinite, right)):
+            raise ValueError("Expected equal-length finite stereo blocks")
+        if not left:
+            return []
+
+        count = len(self._left) + len(left)
+        if count < LONG:
+            self._left.extend(left)
+            self._right.extend(right)
+            self._next = start + len(left)
+            return []
+
+        # RollingStereo replaces its history on every update. Stage all windows
+        # on a shallow copy so a later overflow cannot commit a partial block.
+        meter = copy(self._meter)
+        base = start - len(self._left)
+        a, b = self._left + left, self._right + right
+        end = count - count % LONG
+        rows = [meter.process(a[i:i+LONG], b[i:i+LONG], base+i)
+                for i in range(0, end, LONG)]
+        self._left, self._right = a[end:], b[end:]
+        self._meter = meter
+        self._next = base + count
+        return rows
 
 
 def matched(seed):

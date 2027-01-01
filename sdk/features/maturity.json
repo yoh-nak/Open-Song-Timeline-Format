@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Rolling correlation, 4 depths and 3 frequencies on synthetic stereo. No DAW. [Rolling correlation](../../examples/sdk/audio-analysis/ms-rolling.md)"
+      "Rolling correlation matched fixed windows in 63 synthetic cases. No DAW. [Stereo blocks](../../examples/sdk/audio-analysis/ms-blocks.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成ステレオで相関集計の窓数4通りと候補周波数3種類を検証。実DAW未検証。 [相関の時間集計](../../examples/sdk/audio-analysis/ms-rolling.md)"
+      "合成63条件で固定窓の相関集計と一致。未解析末尾とシークを確認。実DAW未検証。 [相関の可変長入力](../../examples/sdk/audio-analysis/ms-blocks.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Correlación móvil en estéreo sintético, 4 intervalos y 3 frecuencias. Sin DAW. [Correlación móvil](../../examples/sdk/audio-analysis/ms-rolling.md)"
+      "Correlación móvil igual a ventanas fijas en 63 casos sintéticos. Sin DAW. [Bloques estéreo](../../examples/sdk/audio-analysis/ms-blocks.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "合成立体声测试4种滑动窗口长度和3个候选频率。未测试实际宿主。 [滑动相关性](../../examples/sdk/audio-analysis/ms-rolling.md)"
+      "滑动相关性在63组合成测试中与固定窗口一致。未测试实际宿主。 [立体声分块](../../examples/sdk/audio-analysis/ms-blocks.md)"
     ]
   },
   "noise-reduction": {
