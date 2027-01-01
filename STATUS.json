@@ -1,4 +1,13 @@
 {
+  "onsetStereoCorrelation": {
+    "branch": "develop",
+    "verifiedSource": "fbbf7bbfa23d4fcfe0efc6bfb053c279ae68b888",
+    "scope": "examples/sdk/audio-analysis/onset_ms_correlation.py local_stereo, test_onset_ms_correlation.py, ms-correlation.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 30 focused analysis tests, 13 catalog tests, links, table and example checked. Direct DFT comparison at three frequencies. Matched pooled power in 288 synthetic windows including paired repeats.",
+    "limits": "Single-window zero-lag local correlation. No noise isolation, delay inference, DAW, real-time guarantee or SDK export.",
+    "next": "Check pooled stereo correlation across windows with changing gain, polarity and silent channels.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_correlation"
+  },
   "onsetMonoGainNoise": {
     "branch": "develop",
     "verifiedSource": "c8c98832c7527e84b3803f4060d0b5bc429a2546",

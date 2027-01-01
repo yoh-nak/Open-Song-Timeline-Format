@@ -2335,6 +2335,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline local_stereo example compared band correlation and mono retention over 288 synthetic windows at 44.1 kHz. A silent channel yields undefined correlation. No DAW tests.
 The offline fold_down power floor distinguishes silence from weak bands. Pooled mono retention matched direct DFT in 9 synthetic gain and noise cases at 44.1 kHz. No DAW tests.
 The offline fold_down example matched theoretical mono power in 14 synthetic delay cases at 44.1 kHz. It cannot determine delay direction. No DAW tests.
 The offline StereoBlockTracker MS option preserved total local power within 1e-12 relative tolerance in 36 synthetic stereo cases at 44.1 kHz. No DAW tests.
