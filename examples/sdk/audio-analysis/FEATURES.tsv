@@ -75,3 +75,4 @@ Stereo noise estimates	Reference example	StereoBlockTracker.process/reset, no SD
 Mid/Side local noise	Reference example	StereoBlockTracker basis MS, no SDK export	Windows x64	Python 3.12.16, 36 synthetic cases, 44.1 kHz stereo, no DAW	2048-frame windows, no source isolation or real-time guarantee	ms-noise.md
 Mono fold-down power	Reference example	fold_down on MS rows, no SDK export	Windows x64	Python 3.12.16, 14 synthetic cases, 44.1 kHz stereo, no DAW	Local bands only, no delay inference or correction	ms-delay.md
 Mono retention floor	Reference example	fold_down min_power, no SDK export	Windows x64	Python 3.12.16, 9 synthetic cases x 16 trials, 44.1 kHz stereo, no DAW	Manual linear threshold only, no denoising	ms-gain.md
+Local stereo correlation	Reference example	local_stereo, no SDK export	Windows x64	Python 3.12.16, 288 synthetic windows, 44.1 kHz stereo, no DAW	Zero-lag local bands only, no source isolation	ms-correlation.md

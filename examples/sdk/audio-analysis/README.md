@@ -72,6 +72,8 @@
 
 [Mono retention / モノラル残存率 / Potencia retenida / 单声道保留比例](ms-gain.md)
 
+[Band correlation / 帯域別相関 / Correlación local / 局部相关性](ms-correlation.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Mono retention matched direct DFT in 9 synthetic cases. Optional power floor. No DAW. [Mono retention](../../examples/sdk/audio-analysis/ms-gain.md)"
+      "Local stereo correlation and mono retention, 288 synthetic windows. No DAW. [Band correlation](../../examples/sdk/audio-analysis/ms-correlation.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "合成9条件で残存率が直接DFTと一致。微小帯域の判定を保留可能。実DAW未検証。 [モノラル残存率](../../examples/sdk/audio-analysis/ms-gain.md)"
+      "合成288窓で帯域別相関とモノラル残存率を比較。実DAW未検証。 [帯域別相関](../../examples/sdk/audio-analysis/ms-correlation.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Potencia retenida verificada con DFT directa en 9 casos sintéticos. Umbral opcional. Sin DAW. [Potencia retenida](../../examples/sdk/audio-analysis/ms-gain.md)"
+      "Correlación local y potencia mono en 288 ventanas sintéticas. Sin DAW. [Correlación local](../../examples/sdk/audio-analysis/ms-correlation.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "9组合成测试的保留比例符合直接DFT。可选功率下限。未测试实际宿主。 [单声道保留比例](../../examples/sdk/audio-analysis/ms-gain.md)"
+      "288个合成窗口比较局部相关性与单声道保留比例。未测试实际宿主。 [局部相关性](../../examples/sdk/audio-analysis/ms-correlation.md)"
     ]
   },
   "noise-reduction": {

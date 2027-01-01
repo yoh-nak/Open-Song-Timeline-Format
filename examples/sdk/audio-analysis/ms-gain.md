@@ -1,6 +1,6 @@
 # Mono retention / モノラル化の残存率 / Potencia retenida / 单声道功率保留比例
 
-[Fold-down](ms-delay.md) · [Source](onset_ms_delay.py) · [Probe](onset_ms_gain.py) · [Tests](test_onset_ms_gain.py) · [Index](README.md)
+[Fold-down](ms-delay.md) · [Band correlation / 帯域別相関 / Correlación local / 局部相关性](ms-correlation.md) · [Source](onset_ms_delay.py) · [Probe](onset_ms_gain.py) · [Tests](test_onset_ms_gain.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
