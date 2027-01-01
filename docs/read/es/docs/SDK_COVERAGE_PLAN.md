@@ -2340,6 +2340,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo RollingStereoBlocks coincidió con ventanas fijas en 63 casos sintéticos a 44,1 kHz. Permite consultar muestras pendientes antes de reiniciar. Sin pruebas en DAW.
 El ejemplo RollingStereo agregó potencias y productos cruzados en 1, 2, 3 u 8 ventanas. Se verificaron 84 actualizaciones sintéticas a 44,1 kHz. Sin pruebas en DAW.
 El ejemplo local_stereo comparó correlación y potencia mono en 288 ventanas sintéticas a 44,1 kHz. Con un canal en silencio la correlación queda indefinida. Sin pruebas en DAW.
 El umbral opcional de fold_down distingue silencio y bandas débiles. La proporción agregada coincidió con la DFT directa en 9 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.

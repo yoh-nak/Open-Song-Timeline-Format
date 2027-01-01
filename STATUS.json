@@ -1,4 +1,13 @@
 {
+  "onsetRollingStereoBlocks": {
+    "branch": "develop",
+    "verifiedSource": "f93d5258d2fd39ebb4f930093a3a88f983b3fb5a",
+    "scope": "examples/sdk/audio-analysis/onset_ms_correlation.py RollingStereoBlocks, test_onset_ms_blocks.py, ms-blocks.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 36 focused analysis tests, 13 catalog tests, links and example checked. 63 synthetic cases, 315 rows exactly matched fixed-window results. Pending range, seek, reset and late failure retry checked.",
+    "limits": "2048-frame windows. Allocates memory. No recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Check 48 kHz support for local stereo correlation against direct DFT while preserving 44.1 kHz results.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_blocks"
+  },
   "onsetRollingStereo": {
     "branch": "develop",
     "verifiedSource": "2a4a304be849c6bafd78b1a7e167dee994fc66b9",

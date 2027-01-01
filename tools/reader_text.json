@@ -1,4 +1,16 @@
 {
+  "帯域別ステレオ相関の48 kHz対応を直接DFTで検証し、44.1 kHzの結果を維持する。": {
+    "en": "Check 48 kHz support for local stereo correlation against direct DFT while preserving 44.1 kHz results.",
+    "ja": "帯域別ステレオ相関の48 kHz対応を直接DFTで検証し、44.1 kHzの結果を維持する。",
+    "es": "Verificar la correlación estéreo local a 48 kHz con DFT directa y conservar los resultados a 44,1 kHz.",
+    "zh": "用直接DFT验证48 kHz局部立体声相关性并保持44.1 kHz结果。"
+  },
+  "The offline RollingStereoBlocks example matched fixed windows in 63 synthetic cases at 44.1 kHz. It reports pending frames before reset. No DAW tests.": {
+    "en": "The offline RollingStereoBlocks example matched fixed windows in 63 synthetic cases at 44.1 kHz. It reports pending frames before reset. No DAW tests.",
+    "ja": "オフライン例 RollingStereoBlocks は44.1 kHzの合成63条件で固定窓と一致。リセット前も未解析範囲を参照可能。実DAW未検証。",
+    "es": "El ejemplo RollingStereoBlocks coincidió con ventanas fijas en 63 casos sintéticos a 44,1 kHz. Permite consultar muestras pendientes antes de reiniciar. Sin pruebas en DAW.",
+    "zh": "离线示例 RollingStereoBlocks 在44.1 kHz的63组合成测试中与固定窗口一致。重置前可查询待分析范围。未测试实际宿主。"
+  },
   "ステレオ相関の時間集計を可変長入力で検証し、シークと未解析末尾の扱いを確認する。": {
     "en": "Test variable stereo input blocks for rolling correlation, including seeks and incomplete tails.",
     "ja": "ステレオ相関の時間集計を可変長入力で検証し、シークと未解析末尾の扱いを確認する。",
