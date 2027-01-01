@@ -1,4 +1,16 @@
 {
+  "左右のサンプル遅延がMid/Sideの局所雑音推定に与える影響と帯域別の打ち消しを検証する。": {
+    "en": "Measure Mid/Side local noise under interchannel sample delays and check band-dependent cancellation.",
+    "ja": "左右のサンプル遅延がMid/Sideの局所雑音推定に与える影響と帯域別の打ち消しを検証する。",
+    "es": "Medir el ruido local Mid/Side con retardos entre canales y comprobar la cancelación por banda.",
+    "zh": "测量声道间采样延迟对Mid/Side局部噪声估计的影响并验证各频带抵消情况。"
+  },
+  "The offline StereoBlockTracker MS option preserved total local power within 1e-12 relative tolerance in 36 synthetic stereo cases at 44.1 kHz. No DAW tests.": {
+    "en": "The offline StereoBlockTracker MS option preserved total local power within 1e-12 relative tolerance in 36 synthetic stereo cases at 44.1 kHz. No DAW tests.",
+    "ja": "オフライン例 StereoBlockTracker のMS指定で44.1 kHzの合成36条件を検証。合計局所パワーは相対誤差1e-12以内で一致。実DAW未検証。",
+    "es": "La opción MS de StereoBlockTracker conservó la potencia local total con tolerancia relativa de 1e-12 en 36 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 StereoBlockTracker 的MS选项在44.1 kHz的36组合成测试中保持局部总功率，相对误差不超过1e-12。未测试实际宿主。"
+  },
   "同相・逆相を含む入力でMid/Sideと左右の局所雑音推定を比較し、パワーの正規化を検証する。": {
     "en": "Compare Mid/Side local noise with L/R under correlated and opposite-polarity inputs and verify power normalization.",
     "ja": "同相・逆相を含む入力でMid/Sideと左右の局所雑音推定を比較し、パワーの正規化を検証する。",

@@ -2340,6 +2340,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+La opción MS de StereoBlockTracker conservó la potencia local total con tolerancia relativa de 1e-12 en 36 casos sintéticos a 44,1 kHz. Sin pruebas en DAW.
 El ejemplo sin conexión StereoBlockTracker coincidió con análisis mono separados en 54 casos estéreo sintéticos a 44,1 kHz. Se pueden reintentar ambos canales tras un fallo. Sin pruebas en DAW.
 El ejemplo sin conexión BlockTracker coincidió con ventanas fijas en 24 casos sintéticos mono a 44,1 kHz. Al reiniciar devuelve la cola sin procesar. Sin pruebas en DAW.
 El ejemplo sin conexión onset-causal-noise/1 midió 7680 ventanas sintéticas sin anticipación. La media de tres ventanas confirmó cambios de 20 dB en una mediana de cuatro ventanas al subir y cinco al bajar. Sin pruebas en tiempo real.

@@ -1,4 +1,13 @@
 {
+  "onsetMidSideNoise": {
+    "branch": "develop",
+    "verifiedSource": "14c91b050ca9ca4d9688bc4549bb765faed33f14",
+    "scope": "examples/sdk/audio-analysis/onset_causal_noise.py StereoBlockTracker basis MS, test_onset_ms_noise.py, ms-noise.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 Hz. 20 focused analysis tests, 13 catalog tests, links and example checked. 36 synthetic cases, total local power within 1e-12 relative tolerance for all four bands and three methods.",
+    "limits": "2048-frame windows. Allocates memory. No recordings, DAW, real-time guarantee, SDK export, isolation or denoising.",
+    "next": "Measure Mid/Side local noise under interchannel sample delays and check band-dependent cancellation.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_noise"
+  },
   "onsetStereoNoise": {
     "branch": "develop",
     "verifiedSource": "ba42a2bb25e48bbc4fb36bbcd13c061ff362b6f4",
