@@ -1,4 +1,13 @@
 {
+  "onsetOddLimits": {
+    "branch": "develop",
+    "verifiedSource": "bc6031c5e69bae28029b27401353709aa5abb238",
+    "scope": "examples/sdk/audio-analysis/onset_odd_limits.py, test_onset_odd_limits.py, odd-limits.md. Offline onset-odd-limits/1.",
+    "verified": "Windows x64 Python 3.12.16 mono 44100 Hz. 17 focused analysis tests and 13 catalog tests. Paired synthetic grid reproduced across two runs, 6912 injections, 768 control checks. At 1.25 the recorded center rule recovered 582.18 Hz and lost three matches. Guide table and links checked.",
+    "limits": "Correlated synthetic checks, same 36 recorded centers. No DAW, SDK export, default change or automatic correction.",
+    "next": "Check whether repeated detections across adjacent windows suppress false alarms at lower thresholds using independent noise and recorded controls.",
+    "command": "cd examples/sdk/audio-analysis && python onset_odd_limits.py fresh-limits.json"
+  },
   "onsetOddBands": {
     "branch": "develop",
     "verifiedSource": "4cf8feb59d88c6d50a8df39413fce59424148306",

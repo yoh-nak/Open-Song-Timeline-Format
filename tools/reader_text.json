@@ -1,4 +1,16 @@
 {
+  "閾値を緩めたときに前後窓での再検出が誤検出を抑えるか、窓ごとに独立した雑音と実録音で検証する。": {
+    "en": "Check whether repeated detections across adjacent windows suppress false alarms at lower thresholds using independent noise and recorded controls.",
+    "ja": "閾値を緩めたときに前後窓での再検出が誤検出を抑えるか、窓ごとに独立した雑音と実録音で検証する。",
+    "es": "Comprobar si exigir detecciones repetidas en ventanas vecinas reduce falsas alarmas con umbrales bajos, ruido independiente y grabaciones.",
+    "zh": "使用各窗独立噪声和录音，检验降低阈值后要求相邻窗重复检出能否减少误报。"
+  },
+  "The offline onset-odd-limits/1 example measured 6912 synthetic trials. At each noisy SNR, lowering the power ratio from 4 to 1.25 raised false detections from 7 to 57 per 256 checks. The 36-center replay gained one match and lost three at 1.25.": {
+    "en": "The offline onset-odd-limits/1 example measured 6912 synthetic trials. At each noisy SNR, lowering the power ratio from 4 to 1.25 raised false detections from 7 to 57 per 256 checks. The 36-center replay gained one match and lost three at 1.25.",
+    "ja": "オフライン例 onset-odd-limits/1 は合成信号6912試行を測定。雑音ありの各S/N比でパワー比を4倍から1.25倍に下げると誤検出が256判定中7件から57件に増えた。録音36件では1.25倍で一致1件を回復し3件を失った。",
+    "es": "El ejemplo sin conexión onset-odd-limits/1 midió 6912 ensayos sintéticos. Con cada SNR con ruido, bajar de 4 a 1,25 elevó las falsas detecciones de 7 a 57 en 256 pruebas. En 36 centros se recuperó un acierto y se perdieron tres con 1,25.",
+    "zh": "离线示例 onset-odd-limits/1 测量6912次合成试验。在两种含噪条件下，功率比从4降至1.25时，每256次判定的误报均从7增至57。36个录音中心在1.25倍时恢复1个命中，丢失3个。"
+  },
   "倍音の強さ、FFTビン中心からのずれ、雑音量を制御した信号で奇数次倍音の検出限界を測り、録音の判定を再検討する。": {
     "en": "Measure odd harmonic detection limits with controlled partial levels, bin offsets and noise before revisiting the recording decisions.",
     "ja": "倍音の強さ、FFTビン中心からのずれ、雑音量を制御した信号で奇数次倍音の検出限界を測り、録音の判定を再検討する。",

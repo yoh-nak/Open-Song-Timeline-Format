@@ -2340,6 +2340,8 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+El ejemplo sin conexión onset-odd-limits/1 midió 6912 ensayos sintéticos. Con cada SNR con ruido, bajar de 4 a 1,25 elevó las falsas detecciones de 7 a 57 en 256 pruebas. En 36 centros se recuperó un acierto y se perdieron tres con 1,25.
+
 El ejemplo sin conexión onset-odd-bands/1 comprobó 432 bandas en 108 ventanas. Un orden impar repetido cambió 12 estimaciones y perdió dos aciertos de violín. Con dos no hubo cambios. Ninguno recuperó 582,18 Hz.
 
 El ejemplo sin conexión onset-wide-context/1 comparó 72 ventanas de 36 casos con solo el límite alto. Con al menos un lado cambió cuatro y perdió un acierto. Con ambos no cambió nada ni recuperó 582,18 Hz.

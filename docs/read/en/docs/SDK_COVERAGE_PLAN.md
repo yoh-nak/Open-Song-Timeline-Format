@@ -2340,6 +2340,8 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline onset-odd-limits/1 example measured 6912 synthetic trials. At each noisy SNR, lowering the power ratio from 4 to 1.25 raised false detections from 7 to 57 per 256 checks. The 36-center replay gained one match and lost three at 1.25.
+
 The offline onset-odd-bands/1 example checked 432 harmonic bands across 108 windows. One repeated odd order switched 12 estimates and lost two violin matches. Two orders switched none. Neither recovered 582.18 Hz.
 
 The offline onset-wide-context/1 example checked 72 adjacent windows for 36 upper-only estimates. Either side switched four and lost one match. Requiring both switched none and missed 582.18 Hz.
