@@ -1,4 +1,13 @@
 {
+  "wholeStereoBands": {
+    "branch": "develop",
+    "verifiedSource": "5615ab49bd5a62f3393cbad22b3a1f905e43f785",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 157 analysis tests, 13 catalog tests, links and nine examples. Synthetic 44100/48000 Hz stereo PCM16/24 empty, silent and centered signals, summary vs windowed and time-domain totals. PCM24 endpoint ticks across tempo change. 48000 Hz PCM24 interval parity and stale data rejection.",
+    "limits": "Pinned WAV and saved selection. Exact-zero states, 1024-frame rectangular FFT with leakage. No DAW, realtime tests or SDK export.",
+    "next": "Verify time-resolved band retention with source frame ranges and agreement with selection totals.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "directStereoRetention": {
     "branch": "develop",
     "verifiedSource": "50353acf1815b3d45bbdebeb205e2080433cc252",

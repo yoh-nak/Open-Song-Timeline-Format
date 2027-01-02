@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Verify time-resolved band retention with source frame ranges and agreement with selection totals.
 Verify band retention for a whole selection without requiring a detected loss interval, including silence and in-phase material.
 Compare input and retained mono energy within each frequency band, including silent bands.
 Verify frequency-band evidence for high-energy mono losses against independent synthetic tones.

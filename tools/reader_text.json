@@ -1,4 +1,16 @@
 {
+  "帯域別残存率の時間変化を元音声のフレーム範囲とともに取得し、選択範囲の合計と照合する。": {
+    "en": "Verify time-resolved band retention with source frame ranges and agreement with selection totals.",
+    "ja": "帯域別残存率の時間変化を元音声のフレーム範囲とともに取得し、選択範囲の合計と照合する。",
+    "es": "Verificar la evolución de la retención por banda con rangos de cuadros y totales de la selección.",
+    "zh": "验证各频带保留率随时间的变化、原音频帧区间及选区汇总的一致性。"
+  },
+  "Offline stereo_selection_bands measures pinned selections without a threshold. Synthetic 44.1/48 kHz PCM16/24 checks include empty, silent and in-phase selections.": {
+    "en": "Offline stereo_selection_bands measures pinned selections without a threshold. Synthetic 44.1/48 kHz PCM16/24 checks include empty, silent and in-phase selections.",
+    "ja": "オフライン例 stereo_selection_bands は閾値なしで選択範囲全体を測定。44.1/48 kHzの合成PCM16/24で空範囲、無音、同相を確認。",
+    "es": "stereo_selection_bands mide sin umbral la selección guardada. PCM16/24 sintético a 44,1/48 kHz con selección vacía, silencio y señales en fase.",
+    "zh": "离线示例 stereo_selection_bands 无需阈值即可测量选区。44.1/48 kHz合成PCM16/24验证空选区、静音和同相。"
+  },
   "低下区間の検出を前提とせず、無音や同相の素材を含む選択範囲全体で帯域別残存率を検証する。": {
     "en": "Verify band retention for a whole selection without requiring a detected loss interval, including silence and in-phase material.",
     "ja": "低下区間の検出を前提とせず、無音や同相の素材を含む選択範囲全体で帯域別残存率を検証する。",
