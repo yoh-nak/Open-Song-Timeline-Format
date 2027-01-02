@@ -1,4 +1,16 @@
 {
+  "帯域マーカー候補IDを使い、PCMを渡さずに波形の要約を取得できるか検証する。": {
+    "en": "Verify waveform summaries by band marker ID without exporting PCM.",
+    "ja": "帯域マーカー候補IDを使い、PCMを渡さずに波形の要約を取得できるか検証する。",
+    "es": "Verificar resúmenes de onda por ID de marcador de banda sin exportar PCM.",
+    "zh": "验证按频带标记候选ID获取波形摘要，无需导出PCM。"
+  },
+  "Offline audition_band_markers verifies both pins before extracting stereo and mono PCM by candidate ID. Synthetic 44.1/48 kHz PCM16/24 verified. No playback.": {
+    "en": "Offline audition_band_markers verifies both pins before extracting stereo and mono PCM by candidate ID. Synthetic 44.1/48 kHz PCM16/24 verified. No playback.",
+    "ja": "オフライン例 audition_band_markers で履歴と提案を照合し、候補IDから原音とモノラルPCMを抽出。44.1/48 kHzの合成PCM16/24で検証。再生なし。",
+    "es": "audition_band_markers verifica historial y propuesta para extraer PCM estéreo y mono por ID. PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.",
+    "zh": "离线示例 audition_band_markers 核对历史与提案，按候选ID提取立体声与单声道PCM。44.1/48 kHz合成PCM16/24验证。不播放。"
+  },
   "保存済みの帯域マーカー候補を試聴前に再照合し、候補IDで選べるか検証する。": {
     "en": "Verify saved band marker proposals before selecting candidates for audition by ID.",
     "ja": "保存済みの帯域マーカー候補を試聴前に再照合し、候補IDで選べるか検証する。",

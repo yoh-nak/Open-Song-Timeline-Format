@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Verify waveform summaries by band marker ID without exporting PCM.
 Verify saved band marker proposals before selecting candidates for audition by ID.
 Verify read-only marker proposals for simultaneous ranges with exact Source Tick endpoints and band evidence.
 Verify synchronized stereo and mono PCM extraction for simultaneous ranges from pinned band history.

@@ -1,4 +1,13 @@
 {
+  "bandMarkerAudition": {
+    "branch": "develop",
+    "verifiedSource": "d15384d25e89f0d0636adef89f67ae01b58d5649",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py audition_band_markers, stereo_selection.py, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference stereo-band-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 190 analysis tests, 13 catalog tests, links and 22 examples. Synthetic stereo PCM16/24 44100/48000 Hz across 120 to 60 BPM, one WAV read without FFT, ordered and repeated IDs, clipped context, PCM parity, stale proposal and invalid batches rejected before extraction.",
+    "limits": "Full-band offline only, 4096 requests, 128 MiB combined PCM. No playback, edits, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify waveform summaries by band marker ID without exporting PCM.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "bandMarkerProposals": {
     "branch": "develop",
     "verifiedSource": "d8f2180c9b0a2f04ce96bcbf42bbf8ababd1afd2",

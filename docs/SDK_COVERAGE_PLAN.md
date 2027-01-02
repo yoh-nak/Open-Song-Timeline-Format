@@ -2337,6 +2337,7 @@ The offline onset-adjacent-period/1 example checked six centers. Requiring lower
 
 StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.
 Offline marker_mono_loss_intervals filters by mean channel power and minimum elapsed source frames. Verified short tails at 44.1/48 kHz PCM16/24 and power boundaries at 48 kHz PCM16. No DAW.
+Offline audition_band_markers verifies both pins before extracting stereo and mono PCM by candidate ID. Synthetic 44.1/48 kHz PCM16/24 verified. No playback.
 Offline propose_band_markers maps simultaneous ranges to exact Source Tick positions. Synthetic 44.1/48 kHz PCM16/24 at 120 to 60 BPM verified. No edits.
 Offline audition_band_ranges extracts full-band stereo and mono PCM from one verified WAV read. Synthetic 44.1/48 kHz PCM16/24 checked after refiltering. No playback.
 Offline refilter_band_history reuses pinned JSON without file reads or FFTs. Synthetic 44.1/48 kHz PCM16/24 results matched replay including history IDs. Host invalidation required.

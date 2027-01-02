@@ -2342,6 +2342,7 @@ El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir 
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.
+audition_band_markers verifica historial y propuesta para extraer PCM estéreo y mono por ID. PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.
 propose_band_markers crea propuestas sin editar. PCM16/24 sintético a 44,1/48 kHz de 120 a 60 BPM.
 audition_band_ranges extrae PCM estéreo y mono de banda completa con una lectura del WAV. PCM16/24 sintético a 44,1/48 kHz tras reevaluación. Sin reproducción.
 refilter_band_history reutiliza JSON sin leer archivos ni repetir FFT. Resultados e ID iguales a la nueva medición con PCM16/24 sintético a 44,1/48 kHz. El anfitrión invalida el historial.
