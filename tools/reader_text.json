@@ -1,4 +1,16 @@
 {
+  "帯域別の検出根拠と正確なSource Tickを保持し、同時検出区間をマーカー候補として渡す処理を検証する。": {
+    "en": "Verify read-only marker proposals for simultaneous ranges with exact Source Tick endpoints and band evidence.",
+    "ja": "帯域別の検出根拠と正確なSource Tickを保持し、同時検出区間をマーカー候補として渡す処理を検証する。",
+    "es": "Verificar propuestas de marcadores para rangos simultáneos con Source Tick exacto y evidencia por banda, sin editar.",
+    "zh": "验证将同时检出区间作为只读标记候选，保留准确的Source Tick和频带依据。"
+  },
+  "Offline audition_band_ranges extracts full-band stereo and mono PCM from one verified WAV read. Synthetic 44.1/48 kHz PCM16/24 checked after refiltering. No playback.": {
+    "en": "Offline audition_band_ranges extracts full-band stereo and mono PCM from one verified WAV read. Synthetic 44.1/48 kHz PCM16/24 checked after refiltering. No playback.",
+    "ja": "オフライン例 audition_band_ranges でWAVを1回読み込み、全帯域の原音とモノラルPCMを同期抽出。44.1/48 kHzの合成PCM16/24で再判定後の履歴を照合。再生は対象外。",
+    "es": "audition_band_ranges extrae PCM estéreo y mono de banda completa con una lectura del WAV. PCM16/24 sintético a 44,1/48 kHz tras reevaluación. Sin reproducción.",
+    "zh": "离线示例 audition_band_ranges 一次读取WAV提取同步全频带立体声及单声道PCM。44.1/48 kHz合成PCM16/24验证复判后历史。不播放。"
+  },
   "保存した帯域別履歴の同時検出区間から原音とモノラルの同期PCMを抽出し、範囲を検証する。": {
     "en": "Verify synchronized stereo and mono PCM extraction for simultaneous ranges from pinned band history.",
     "ja": "保存した帯域別履歴の同時検出区間から原音とモノラルの同期PCMを抽出し、範囲を検証する。",

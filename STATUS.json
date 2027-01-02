@@ -1,4 +1,13 @@
 {
+  "bandRangeAudition": {
+    "branch": "develop",
+    "verifiedSource": "e415480979e0076f0943a54404c27f75ad3531a9",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py audition_band_ranges, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 188 analysis tests, 13 catalog tests, links and 21 examples. Synthetic stereo PCM16/24 at 44100/48000 Hz refiltered JSON, one WAV read without FFT or score access, repeated ranges with clipped margins, source ticks, one-frame tail, exact stereo and float32 mono. 48000 Hz PCM16 stale pins, altered WAV and ranges, invalid requests, reduced byte limit test.",
+    "limits": "Full-band offline only. 4096 requests, 128 MiB combined output PCM. No playback, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify read-only marker proposals for simultaneous ranges with exact Source Tick endpoints and band evidence.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "savedBandHistory": {
     "branch": "develop",
     "verifiedSource": "698059cec70f720e48eda67029c7be9c532c8fa1",
