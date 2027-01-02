@@ -115,6 +115,93 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
 
+    def test_aggregate_overlap_and_order(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                args = self.wav, record, self.score, proposal
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                    total = markers.aggregate_marker_stereo(
+                        *args, ids, origin=360, expected_proposal_id=proposal["proposalId"])
+                    replay.assert_called_once()
+                self.assertEqual(total["candidateIds"], ids)
+                forward = markers.aggregate_marker_stereo(*args, ids[::-1], origin=360)
+                self.assertEqual(total, dict(forward, candidateIds=ids))
+                self.assertEqual(total["frames"], 10240)
+                self.assertEqual(total["ranges"][0]["frames"], [0, 10240])
+                self.assertAlmostEqual(total["correlation"], -3/5)
+                self.assertAlmostEqual(total["sidePowerFraction"], 4/5)
+                self.check_aggregate(total, raw, width, [(0, 10240)], proposal)
+
+    def check_aggregate(self, total, raw, width, spans, proposal):
+        self.assertEqual(total["frames"], sum(b-a for a, b in spans))
+        self.assertEqual([r["frames"] for r in total["ranges"]], [list(s) for s in spans])
+        for r in total["ranges"]:
+            self.assertEqual(r["sourceTicks"], [proposal["sourceTicks"][str(f)] for f in r["frames"]])
+        self.assertEqual(json.loads(json.dumps(total, allow_nan=False)), total)
+        data = b"".join(raw[a*2*width:b*2*width] for a, b in spans)
+        values = [int.from_bytes(data[i:i+width], "little", signed=True)/(1 << (8*width-1))
+                  for i in range(0, len(data), width)]
+        left, right = values[::2], values[1::2]
+        mid = [(l+r)/2 for l, r in zip(left, right)]
+        side = [(l-r)/2 for l, r in zip(left, right)]
+        for key, samples in zip(("leftRms", "rightRms", "midRms", "sideRms"),
+                                (left, right, mid, side)):
+            self.assertAlmostEqual(total[key], math.sqrt(math.fsum(x*x for x in samples)/len(samples)))
+        cross = math.fsum(l*r for l, r in zip(left, right))
+        self.assertAlmostEqual(total["correlation"], cross/(len(left)*total["leftRms"]*total["rightRms"]))
+        self.assertAlmostEqual(total["sidePowerFraction"],
+                               total["sideRms"]**2/(total["midRms"]**2+total["sideRms"]**2))
+
+    def test_aggregate_gap_touch_and_containment(self):
+        raw, _, _ = self.pair()
+        # The in-phase impulse at 5120 is excluded only in the first case.
+        for pre, post, spans in [(200, 101, [(0, 4197), (5944, 10240)]),
+                                 (1024, 1024, [(0, 10240)]),
+                                 (10240, 10240, [(0, 10240)])]:
+            record = review_record(self.wav, 500, 2, windows=1, pre_frames=pre, post_frames=post)
+            proposal = markers.propose_markers(self.wav, record, self.score, origin=360)
+            ids = [c["id"] for c in proposal["candidates"]]
+            self.assertEqual(len(ids), 2)
+            total = markers.aggregate_marker_stereo(self.wav, record, self.score, proposal, ids,
+                                                     origin=360)
+            self.check_aggregate(total, raw, 2, spans, proposal)
+
+    def test_aggregate_weights_disjoint_audio_by_energy(self):
+        raw, _, _ = self.pair()
+        data = bytearray(raw)
+        # A quiet second alert and a strong in-phase pulse inside the first context.
+        for frame, left, right in [(4200, 26000, 26000), (7168, 1600, -1600),
+                                   (9216, 1600, -1600)]:
+            data[4*frame:4*frame+4] = b"".join(v.to_bytes(2, "little", signed=True)
+                                               for v in (left, right))
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(data)
+        record = review_record(self.wav, 500, 2, windows=1, pre_frames=200, post_frames=201)
+        proposal = markers.propose_markers(self.wav, record, self.score, origin=360)
+        ids = [c["id"] for c in proposal["candidates"]]
+        total = markers.aggregate_marker_stereo(self.wav, record, self.score, proposal, ids, origin=360)
+        self.check_aggregate(total, data, 2, [(0, 4297), (5944, 10240)], proposal)
+        self.assertGreater(total["correlation"], 0)
+
+    def test_aggregate_subset_and_invalid_selection(self):
+        raw, record, proposal = self.pair()
+        args = self.wav, record, self.score, proposal
+        a, b = [c["id"] for c in proposal["candidates"]]
+        single = markers.aggregate_marker_stereo(*args, [b], origin=360)
+        self.check_aggregate(single, raw, 2, [(4096, 10240)], proposal)
+        with patch.object(markers, "_stereo_sums") as read:
+            for ids in ([], [a, a], [a, "stale"]):
+                with self.assertRaises(ValueError):
+                    markers.aggregate_marker_stereo(*args, ids, origin=360)
+            with self.assertRaises(ValueError):
+                markers.aggregate_marker_stereo(*args, [a, b], origin=361)
+            with self.assertRaises(ValueError):
+                markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
+            read.assert_not_called()
+
     def test_stereo_metrics_against_raw_pcm(self):
         for rate in (44100, 48000):
             for width in (2, 3):

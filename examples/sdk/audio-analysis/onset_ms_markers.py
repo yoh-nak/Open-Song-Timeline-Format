@@ -19,17 +19,18 @@ def propose_markers(wav, record, score, *, origin, expected_id=None, expected_ma
     return _proposal(saved, mapped)
 
 
+def _mapped_span(frames, ticks):
+    return dict(frames=list(frames), sourceTicks=[ticks[str(f)].copy() for f in frames])
+
+
 def _proposal(saved, mapped):
     report = mapped["report"]
     ticks = mapped["sourceTicks"]
 
-    def span(frames):
-        return dict(frames=list(frames), sourceTicks=[ticks[str(f)].copy() for f in frames])
-
     candidates = []
     for index, group in enumerate(report["groups"]):
-        marker = span(group["auditionFrames"])
-        audition = span(group.get("contextFrames", group["auditionFrames"]))
+        marker = _mapped_span(group["auditionFrames"], ticks)
+        audition = _mapped_span(group.get("contextFrames", group["auditionFrames"]), ticks)
         evidence = []
         for item in group["evidence"]:
             end = item["endDecisionFrame"]
@@ -135,7 +136,42 @@ def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin
     return results
 
 
+def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin,
+                            expected_proposal_id=None):
+    """Measure the union of verified auditions, counting each source frame once."""
+    with _selected(wav, record, score, proposal, candidate_ids, origin,
+                   expected_proposal_id) as (snapshot, _, current, selected):
+        stream, digest, rate, width = snapshot
+        ranges = []
+        for start, end in sorted(c["audition"]["frames"] for c in selected):
+            if ranges and start <= ranges[-1][1]:
+                ranges[-1][1] = max(ranges[-1][1], end)
+            else:
+                ranges.append([start, end])
+
+        count = ll = rr = lr = 0
+        for start, end in ranges:
+            stream.setpos(start)
+            left, right, cross = _stereo_sums(stream, width, end-start)
+            ll += left
+            rr += right
+            lr += cross
+            count += end-start
+        ticks = current["sourceTicks"]
+        return dict(measurement="stereo-rms-zero-lag-dc/1", aggregation="audition-union",
+                    candidateIds=[c["id"] for c in selected], proposalId=current["proposalId"],
+                    mappingId=current["mappingId"], reviewId=current["reviewId"],
+                    sourceId=digest, sampleRate=rate, sampleBits=8*width, layout=["L", "R"],
+                    ranges=[_mapped_span(span, ticks) for span in ranges], frames=count,
+                    **_stereo_result(width, count, ll, rr, lr))
+
+
 def _stereo_metrics(stream, width, start, count):
+    sums = _stereo_sums(stream, width, count)
+    return dict(startFrame=start, frames=count, **_stereo_result(width, count, *sums))
+
+
+def _stereo_sums(stream, width, count):
     # PCM16/24 are exactly representable by the shared decoder. Accumulate in
     # integer units to retain a one-bit side signal even under full-scale mid.
     scale = 1 << (8*width-1)
@@ -149,12 +185,16 @@ def _stereo_metrics(stream, width, start, count):
         frames += len(block)//2
     if frames != count:
         raise ValueError("Incomplete stereo measurement window")
+    return ll, rr, lr
+
+
+def _stereo_result(width, count, ll, rr, lr):
+    scale = 1 << (8*width-1)
     mid = ll + rr + 2*lr
     side = ll + rr - 2*lr
     total = mid + side
     correlation = max(-1., min(1., lr / sqrt(ll*rr))) if ll and rr else None
-    return dict(startFrame=start, frames=count,
-                leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
+    return dict(leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
                 midRms=sqrt(mid/count)/(2*scale), sideRms=sqrt(side/count)/(2*scale),
                 correlation=correlation, sidePowerFraction=side/total if total else None)
 

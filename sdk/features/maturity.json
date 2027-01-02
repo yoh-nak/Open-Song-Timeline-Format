@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "L/R and M/S RMS, correlation verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Stereo totals exclude overlap duplicates at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHz PCM16/24でL/R・M/SのRMSと相関、Sideパワー比を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24で重複を除く相関とM/S集計を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "RMS L/R y M/S y correlación a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Totales sin duplicar solapes a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz PCM16/24验证L/R及M/S均方根、相关性及Side功率比。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24验证重叠去重后的相关性与M/S汇总。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ]
   },
   "noise-reduction": {

@@ -350,6 +350,56 @@ with TemporaryDirectory() as folder:
         assert abs(window["sidePowerFraction"] - 2/3) < 1e-12
 ```
 
+## Combined auditions / 複数区間の集計 / Medición conjunta / 多段合并测量
+
+`aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None) -> dict`
+
+- EN · Measure selected auditions together, including context. Count overlapping frames once and skip gaps. Combine sample energies and cross products before computing RMS and correlation.
+- JA · 選択した試聴区間を前後の余白込みでまとめて測定します。重複は1回だけ数え、区間の隙間は除外します。各サンプルの二乗和と左右の積和を集計してからRMSと相関を求めます。
+- ES · Mida las selecciones con su contexto. Cuente una sola vez los fotogramas compartidos y excluya los huecos. Acumule energías y productos cruzados antes de calcular RMS y correlación.
+- ZH · 合并测量所选回听区间及其前后余量。重叠帧只计一次，跳过间隙。先累加平方和及左右乘积之和，再计算均方根和相关性。
+
+```text
+48 kHz       0          4096    6144         10240
+A            [-------------------)              r = −1/3
+B                        [---------------------) r = −1/3
+A ∪ B        [---------------------------------) r = −3/5
+             6144 + 6144 − 2048 = 10240 frames
+```
+
+aggregation = audition-union. candidateIds retain request order. ranges lists the sorted, disjoint half-open source frames and exact sourceTicks of each merged span. Adjacent spans join. frames counts unique samples per channel, excluding gaps. The result retains sourceId, sampleRate, sampleBits, layout, reviewId, mappingId and proposalId. The six measurement fields and null rules follow stereo-rms-zero-lag-dc/1 above. No averaging of individual correlations. The same offline replay and placement checks apply. Empty, duplicate, unknown or stale selections raise ValueError. No timeline edits.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, aggregate_marker_stereo
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    result = aggregate_marker_stereo(wav, record, score, proposal, [b["id"], a["id"]],
+                                     origin=360, expected_proposal_id=proposal["proposalId"])
+    assert result["frames"] == 10240
+    assert [span["frames"] for span in result["ranges"]] == [[0, 10240]]
+    assert abs(result["correlation"] + 3/5) < 1e-12
+    assert abs(result["sidePowerFraction"] - 4/5) < 1e-12
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
