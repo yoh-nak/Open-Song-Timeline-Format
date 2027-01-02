@@ -1,4 +1,16 @@
 {
+  "帯域別RMSを実際のフレーム数で正規化し、短い最終区間を含めて検証する。": {
+    "en": "Verify band RMS levels normalized to actual source frames, including partial final points.",
+    "ja": "帯域別RMSを実際のフレーム数で正規化し、短い最終区間を含めて検証する。",
+    "es": "Verificar el RMS por banda normalizado por cuadros reales, incluido el último tramo parcial.",
+    "zh": "按实际帧数归一化并验证分频带RMS，包括末尾不完整区间。"
+  },
+  "Offline stereo_selection_bands with score maps both endpoints of each point. Synthetic stereo 44.1/48 kHz PCM16/24 matched exact fractions across 120 to 60 BPM. Original score bytes required.": {
+    "en": "Offline stereo_selection_bands with score maps both endpoints of each point. Synthetic stereo 44.1/48 kHz PCM16/24 matched exact fractions across 120 to 60 BPM. Original score bytes required.",
+    "ja": "オフライン例 stereo_selection_bands に元のスコアを指定し各点の両端を変換。44.1/48 kHzの合成ステレオPCM16/24で120から60 BPMをまたぐ分数時刻と一致。スコアのバイト一致が必要。",
+    "es": "stereo_selection_bands con score convierte ambos extremos. PCM16/24 estéreo sintético a 44,1/48 kHz coincide con fracciones exactas de 120 a 60 BPM. Requiere los bytes originales.",
+    "zh": "离线示例 stereo_selection_bands 指定score后转换每点两端。44.1/48 kHz合成立体声PCM16/24在120至60 BPM变速时与精确分数相符。乐曲字节须一致。"
+  },
   "保存時と同じスコアで帯域別時系列の全境界をSource Tickに変換し、テンポ変更をまたぐ場合を検証する。": {
     "en": "Verify optional Source Tick conversion for all band history boundaries across tempo changes using the pinned score.",
     "ja": "保存時と同じスコアで帯域別時系列の全境界をSource Tickに変換し、テンポ変更をまたぐ場合を検証する。",

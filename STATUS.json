@@ -1,4 +1,13 @@
 {
+  "stereoBandHistoryTicks": {
+    "branch": "develop",
+    "verifiedSource": "85dad645b2491386193905de5b9d8343878fc318",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands score and blocks_per_point, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 162 analysis tests, 13 catalog tests, links and eleven examples. 44100/48000 Hz synthetic stereo PCM16/24 exact rational time at 120 to 60 BPM, one score read, unchanged measurements, partial tail. 44100 Hz PCM16 empty and stale score checks.",
+    "limits": "Offline, pinned score bytes and frame-zero placement, written unwarped map only. No GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify band RMS levels normalized to actual source frames, including partial final points.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoBandHistory": {
     "branch": "develop",
     "verifiedSource": "6e499f669ddf8b9c4e22eb920ddf8804882aa579",
