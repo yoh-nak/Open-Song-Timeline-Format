@@ -9,12 +9,19 @@ from pcm16_wav import _read_pcm_blocks
 
 
 def measure_stereo_selection(wav, *, start=0, end=None, frames_per_window=None,
-                             score=None, origin=None, expected_source_id=None):
+                             score=None, origin=None, expected_source_id=None,
+                             below_retained=None, min_input_power=0.0, min_duration_ms=0):
     """Measure [start, end) once, optionally reporting individual windows and score ticks."""
     if (score is None) != (origin is None):
         raise ValueError("Supply both score and frame-zero Source Tick, or neither")
     if frames_per_window is not None:
         integer(frames_per_window, 1, 2**31-1)
+    _check_loss_settings(0 if below_retained is None else below_retained,
+                         min_input_power, min_duration_ms)
+    if below_retained is None and (min_input_power or min_duration_ms):
+        raise ValueError("Loss filters require below_retained")
+    if below_retained is not None and frames_per_window is None:
+        raise ValueError("Loss intervals require frames_per_window")
     with _snapshot(wav) as (stream, digest, rate, width):
         if expected_source_id is not None and expected_source_id != digest:
             raise ValueError("Unexpected WAV source ID")
@@ -52,6 +59,11 @@ def measure_stereo_selection(wav, *, start=0, end=None, frames_per_window=None,
                       layout=["L", "R"], requestedFrames=[start, end], processedFrames=[start, end],
                       pendingFrames=None, framesPerWindow=frames_per_window, windows=windows,
                       summary=summary, mapping=mapping, sourceTicks=ticks)
+        if below_retained is not None:
+            _loss_runs([result], below_retained, min_input_power, min_duration_ms)
+            for run in result["intervals"]:
+                run["sourceTicks"] = (None if ticks is None else
+                                      [ticks[str(frame)].copy() for frame in run["frames"]])
         return dict(result, resultId=identity(result))
 
 
@@ -92,3 +104,47 @@ def _stereo_result(width, count, ll, rr, lr, *, include_mono):
             monoPower=mid/divisor, retained=retained,
             changeDb=10*log10(retained) if mid else None)
     return result
+
+
+def _check_loss_settings(below_retained, min_input_power, min_duration_ms):
+    if type(below_retained) not in (int, float) or not 0 <= below_retained <= 1:
+        raise ValueError("Expected a retained power threshold in [0, 1]")
+    if type(min_input_power) not in (int, float) or not 0 <= min_input_power <= 1:
+        raise ValueError("Expected a mean input power floor in [0, 1]")
+    if type(min_duration_ms) not in (int, float) or not 0 <= min_duration_ms <= 2**31-1:
+        raise ValueError("Expected a minimum duration in [0, 2147483647] ms")
+
+
+def _loss_runs(views, below_retained, min_input_power, min_duration_ms):
+    # Round up once on the source clock, never to a whole analysis window.
+    numerator, denominator = min_duration_ms.as_integer_ratio()
+    min_frames = -(-numerator * views[0]["sampleRate"] // (1000 * denominator))
+    boundaries = set()
+    for view in views:
+        view["belowRetained"] = below_retained
+        if min_input_power or min_duration_ms:
+            view.update(minInputPower=min_input_power, minDurationMs=min_duration_ms,
+                        minDurationFrames=min_frames)
+        intervals = []
+        active = None
+        for index, window in enumerate(view["windows"]):
+            mono = window["monoFoldDown"]
+            retained = mono["retained"]
+            if (retained is None or retained >= below_retained
+                    or mono["channelMeanPower"] < min_input_power):
+                active = None
+                continue
+            start = window["startFrame"]
+            if active is None:
+                active = dict(frames=[start, start], windowRange=[index, index],
+                              minRetained=retained, minWindow=index)
+                intervals.append(active)
+            active["frames"][1] = start + window["frames"]
+            active["windowRange"][1] = index + 1
+            if retained < active["minRetained"]:
+                active.update(minRetained=retained, minWindow=index)
+        view["intervals"] = [run for run in intervals
+                             if run["frames"][1] - run["frames"][0] >= min_frames]
+        for interval in view["intervals"]:
+            boundaries.update(interval["frames"])
+    return boundaries

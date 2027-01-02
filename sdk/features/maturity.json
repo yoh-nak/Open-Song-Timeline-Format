@@ -2672,19 +2672,19 @@
     "target": "../portable-dsp/README.md",
     "en": [
       "Stereo balance and mono compatibility",
-      "Check M/S and L/R correlation. Mid can include many instruments. Offline Python, no DAW. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S and L/R correlation. Mono loss verified at 44.1/48 kHz PCM16/24. No DAW. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "ja": [
       "左右の相関とモノ互換性",
-      "M/Sと左右相関でモノ合成時の変化を確認。中央には複数の楽器が含まれます。Python例はオフライン。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/Sと左右相関を測定。44.1/48 kHz PCM16/24でモノラル低下区間を検証。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "es": [
       "Correlación estéreo y compatibilidad mono",
-      "Compruebe M/S y correlación L/R. El centro puede incluir varios instrumentos. Python sin DAW. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S y correlación L/R. Pérdidas mono a 44,1/48 kHz PCM16/24. Sin DAW. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "zh": [
       "立体声相关性与单声道兼容性",
-      "通过M/S及左右相关性检查单声道混合。中间可有多种乐器。Python离线示例，未测试实际宿主。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "测量M/S及左右相关性。44.1/48 kHz PCM16/24验证单声道损失区间。未测试实际宿主。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ]
   },
   "white-noise-pitch": {

@@ -9,7 +9,7 @@ from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _mono_preview, _pcm_range, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
-from stereo_selection import _stereo_result, _stereo_sums
+from stereo_selection import _check_loss_settings, _loss_runs, _stereo_result, _stereo_sums
 
 
 def propose_markers(wav, record, score, *, origin, expected_id=None, expected_mapping_id=None):
@@ -255,50 +255,6 @@ def audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, cur
     if include_mono:
         detail["monoClip"] = _mono_preview(detail["clip"])
     return detail
-
-
-def _check_loss_settings(below_retained, min_input_power, min_duration_ms):
-    if type(below_retained) not in (int, float) or not 0 <= below_retained <= 1:
-        raise ValueError("Expected a retained power threshold in [0, 1]")
-    if type(min_input_power) not in (int, float) or not 0 <= min_input_power <= 1:
-        raise ValueError("Expected a mean input power floor in [0, 1]")
-    if type(min_duration_ms) not in (int, float) or not 0 <= min_duration_ms <= 2**31-1:
-        raise ValueError("Expected a minimum duration in [0, 2147483647] ms")
-
-
-def _loss_runs(views, below_retained, min_input_power, min_duration_ms):
-    # Round up once on the source clock, never to a whole analysis window.
-    numerator, denominator = min_duration_ms.as_integer_ratio()
-    min_frames = -(-numerator * views[0]["sampleRate"] // (1000 * denominator))
-    boundaries = set()
-    for view in views:
-        view["belowRetained"] = below_retained
-        if min_input_power or min_duration_ms:
-            view.update(minInputPower=min_input_power, minDurationMs=min_duration_ms,
-                        minDurationFrames=min_frames)
-        intervals = []
-        active = None
-        for index, window in enumerate(view["windows"]):
-            mono = window["monoFoldDown"]
-            retained = mono["retained"]
-            if (retained is None or retained >= below_retained
-                    or mono["channelMeanPower"] < min_input_power):
-                active = None
-                continue
-            start = window["startFrame"]
-            if active is None:
-                active = dict(frames=[start, start], windowRange=[index, index],
-                              minRetained=retained, minWindow=index)
-                intervals.append(active)
-            active["frames"][1] = start + window["frames"]
-            active["windowRange"][1] = index + 1
-            if retained < active["minRetained"]:
-                active.update(minRetained=retained, minWindow=index)
-        view["intervals"] = [run for run in intervals
-                             if run["frames"][1] - run["frames"][0] >= min_frames]
-        for interval in view["intervals"]:
-            boundaries.update(interval["frames"])
-    return boundaries
 
 
 def _loss_ticks(score, proposal, origin, rate, boundaries):

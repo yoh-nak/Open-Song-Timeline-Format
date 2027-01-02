@@ -94,6 +94,95 @@ class StereoSelection(unittest.TestCase):
             empty = measure_stereo_selection(self.wav, start=4701, end=4701, score=score, origin=360)
             self.assertEqual(empty["sourceTicks"], {"4701": ticks["4701"]})
 
+    def loss_fixture(self, rate, width):
+        # Outside the selection both ends cancel. Inside, each group is four frames.
+        pairs = [(1, -1)]*3
+        for pair in [(4, -2), (4, -4), (0, 0), (4, -4), (4, 0), (1, -1)]:
+            pairs.extend([pair]*4)
+        pairs.extend([(4, -4)]*3)
+        unit = 1 << (8*width-4)
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, width, rate, 0, "NONE", ""))
+            w.writeframes(b"".join((v*unit).to_bytes(width, "little", signed=True)
+                                   for pair in pairs for v in pair))
+
+    def test_direct_loss_boundaries_and_evidence(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                options = dict(start=3, end=29, frames_per_window=4)
+                original = measure_stereo_selection(self.wav, **options)
+                self.assertNotIn("intervals", original)
+                with patch("onset_ms_pcm._review", side_effect=AssertionError):
+                    result = measure_stereo_selection(self.wav, **options, below_retained=.5)
+                self.assertEqual(result["summary"], original["summary"])
+                self.assertEqual(result["windows"], original["windows"])
+                self.assertNotEqual(result["resultId"], original["resultId"])
+                self.assertEqual(result["processedFrames"], [3, 29])
+                self.assertEqual([r["frames"] for r in result["intervals"]],
+                                 [[3, 11], [15, 19], [23, 29]])
+                self.assertEqual([r["windowRange"] for r in result["intervals"]],
+                                 [[0, 2], [3, 4], [5, 7]])
+                self.assertEqual([r["minWindow"] for r in result["intervals"]], [1, 3, 5])
+                for r in result["intervals"]:
+                    self.assertIsNone(r["sourceTicks"])
+                    self.assertEqual(r["minRetained"], 0)
+                self.assertEqual(result["windows"][2]["monoFoldDown"]["status"], "silent")
+                self.assertEqual(result["windows"][4]["monoFoldDown"]["retained"], .5)
+                self.assertEqual(json.loads(json.dumps(result, allow_nan=False)), result)
+
+    def test_direct_loss_filters_and_empty(self):
+        self.loss_fixture(48000, 2)
+        options = dict(start=3, end=29, frames_per_window=4, below_retained=.5)
+        result = measure_stereo_selection(self.wav, **options, min_duration_ms=.125)
+        self.assertEqual(result["minDurationFrames"], 6)
+        self.assertEqual([r["frames"] for r in result["intervals"]], [[3, 11], [23, 29]])
+        gated = measure_stereo_selection(self.wav, **options, min_duration_ms=.125,
+                                        min_input_power=.02)
+        self.assertEqual([r["frames"] for r in gated["intervals"]], [[3, 11]])
+        empty = measure_stereo_selection(self.wav, start=3, end=3, frames_per_window=4,
+                                         below_retained=.5)
+        self.assertEqual(empty["intervals"], [])
+        self.assertIsNone(empty["summary"])
+        none = measure_stereo_selection(self.wav, frames_per_window=1, below_retained=0)
+        self.assertEqual(none["intervals"], [])
+
+    def test_direct_loss_tempo_and_marker_parity(self):
+        from onset_ms_pcm import review_record
+        from onset_ms_markers import marker_mono_loss_intervals, propose_markers
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        core = json.loads(score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            fixture(self.wav, rate, 3)
+            record = review_record(self.wav, 500, 2, start=31, windows=1,
+                                   pre_frames=127, post_frames=511)
+            proposal = propose_markers(self.wav, record, score, origin=360)
+            ids = [proposal["candidates"][0]["id"]]
+            options = dict(origin=360, frames_per_window=128, below_retained=.5)
+            marker, = marker_mono_loss_intervals(self.wav, record, score, proposal, ids, **options)
+            result = measure_stereo_selection(self.wav, start=1952, end=6686, score=score, **options)
+            self.assertEqual(result["intervals"], marker["intervals"])
+            self.assertEqual(result["windows"], marker["windows"])
+            run, = result["intervals"]
+            self.assertLess(run["frames"][0], rate/8)
+            self.assertGreater(run["frames"][1], rate/8)
+            for frame, tick in zip(run["frames"], run["sourceTicks"]):
+                sec = Fraction(frame, rate)
+                self.assertEqual(Fraction(*map(int, tick)), 360+480*(sec+min(sec, Fraction(1, 8))))
+
+    def test_direct_loss_rejects_invalid_settings_before_io(self):
+        with patch("stereo_selection._snapshot") as snapshot:
+            for options in (dict(below_retained=.5), dict(min_duration_ms=1),
+                            dict(min_input_power=.01), dict(min_input_power=False),
+                            dict(frames_per_window=4, below_retained=float("nan")),
+                            dict(frames_per_window=4, below_retained=.5, min_duration_ms=-1)):
+                with self.assertRaises(ValueError):
+                    measure_stereo_selection(self.wav, **options)
+            snapshot.assert_not_called()
+
     def test_invalid_bounds_and_limits(self):
         fixture(self.wav, 48000, 2)
         with patch("stereo_selection._stereo_sums") as read:
