@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -755,6 +755,57 @@ with tempfile.TemporaryDirectory() as tmp:
                                      below_correlation=-.5, min_duration_ms=40)
     runs = report["correlationIntervals"]
     assert [(r["bandIndex"], r["frames"]) for r in runs] == [(0, [0, 2048]), (0, [3072, 5120])]
+```
+
+## Overlapping bands / 帯域間の重なり / Bandas superpuestas / 频带重叠
+
+- EN · Use `group_intervals=True` to review connected intervals after the per-band duration filter. Touching endpoints stay separate. Singletons are retained. Only `overlaps` identifies simultaneous detections. A new span starts when the active set changes.
+- JA · `group_intervals=True` を指定すると、帯域ごとの最短時間判定後に、重なりでつながる区間をまとめます。端が接するだけの区間は分け、単独の区間も残します。複数帯域の同時検出範囲は `overlaps` で確認できます。検出帯域の組み合わせが変わるたびに範囲を分けます。
+- ES · Use `group_intervals=True` para agrupar intervalos conectados tras filtrar la duración por banda. Se separan los que solo se tocan y se conservan los aislados. `overlaps` indica la coincidencia simultánea y se divide al cambiar las bandas activas.
+- ZH · 指定 `group_intervals=True` 后，先按频带过滤持续时间，再合并重叠相连的区间。仅端点相接时保持分开，保留单独区间。`overlaps` 标明同时检出的范围，活动频带组合变化时分段。
+
+```text
+point              0    1    2    3    4
+low                ×    ×
+mid                     ×    ×    ×
+high                              ×    ×
+active bands       1    2    1    2    1
+group [0, 5)       overlaps [1, 2), [3, 4)    maxSimultaneousBands = 2
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| group_intervals | bool · False → omitted · True requires below_correlation · invalid → ValueError |
+| correlationGroups | source order · [] if no surviving intervals |
+| bandIndices | sorted unique indices into bands |
+| maxSimultaneousBands | peak count within group · 1 for a singleton |
+| overlaps | spans with ≥ 2 active bands and unchanged interval membership |
+| group / overlap | frames, pointRange, sourceTicks as for correlationIntervals |
+| intervalIndices | zero-based references into the same report's correlationIntervals, including minCorrelation and minPoint |
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"overlap.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        for active in ({0}, {0, 1}, {1}, {1, 2}, {2}):
+            a, b, c = [-1 if i in active else 1 for i in range(3)]
+            cycle = [(1, 1), (0, -1), (-1, 1), (0, -1)]
+            w.writeframes(b"".join(struct.pack("<hh", 4096*(1+x+y), 4096*(a+b*x+c*y))
+                                   for x, y in cycle)*256)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     splits_hz=(4000, 16000), blocks_per_point=1,
+                                     correlation_floor_dbfs=-60, below_correlation=-.5,
+                                     group_intervals=True)
+    group, = report["correlationGroups"]
+    assert group["maxSimultaneousBands"] == 2
+    assert [s["pointRange"] for s in group["overlaps"]] == [[1, 2], [3, 4]]
+    assert [report["correlationIntervals"][i]["bandIndex"] for i in group["intervalIndices"]] == [0, 1, 2]
 ```
 
 ```sh

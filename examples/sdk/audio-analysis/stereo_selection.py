@@ -294,10 +294,13 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
                            blocks_per_point=None, score=None, include_levels=False,
                            include_channels=False, include_balance=False, include_correlation=False,
-                           correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0):
+                           correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0,
+                           group_intervals=False):
     """Measure a selection and optionally detect sustained negative correlation per band."""
     floors = _correlation_floors(correlation_floor_dbfs)
     _check_duration(min_duration_ms)
+    if type(group_intervals) is not bool or (group_intervals and below_correlation is None):
+        raise ValueError("Expected boolean group_intervals and a threshold when grouping")
     if below_correlation is not None:
         if type(below_correlation) not in (int, float) or not -1 <= below_correlation <= 0:
             raise ValueError("Expected a correlation threshold in [-1, 0]")
@@ -353,6 +356,8 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
             _flag_correlation(report, floors)
         if below_correlation is not None:
             _correlation_runs(report, below_correlation, min_duration_ms, result["sampleRate"], ticks)
+            if group_intervals:
+                report["correlationGroups"] = _correlation_groups(report["correlationIntervals"], ticks)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
@@ -388,6 +393,40 @@ def _correlation_runs(report, threshold, duration, rate, ticks):
         run["sourceTicks"] = _endpoint_ticks(ticks, run["frames"])
     report.update(belowCorrelation=threshold, minDurationMs=duration, minDurationFrames=minimum,
                   correlationIntervals=kept)
+
+
+def _correlation_groups(runs, ticks):
+    """Group connected runs and retain exact spans with simultaneous band evidence."""
+    events = {}
+    for index, run in enumerate(runs):
+        for side, key in enumerate(zip(run["frames"], run["pointRange"], strict=True)):
+            events.setdefault(key, ([], []))[side].append(index)
+
+    def span(first, stop, indices):
+        frames = [first[0], stop[0]]
+        return dict(frames=frames, pointRange=[first[1], stop[1]],
+                    sourceTicks=_endpoint_ticks(ticks, frames), intervalIndices=indices)
+
+    groups = []
+    active = set()
+    for boundary, (starts, stops) in sorted(events.items()):
+        if len(active) >= 2:
+            overlaps.append(span(previous, boundary, sorted(active)))
+        # Remove ends before adding starts. Touching half-open spans do not overlap.
+        active.difference_update(stops)
+        if stops and not active:
+            group = span(origin, boundary, members)
+            group.update(bandIndices=sorted({runs[i]["bandIndex"] for i in members}),
+                         maxSimultaneousBands=peak, overlaps=overlaps)
+            groups.append(group)
+        if starts:
+            if not active:
+                origin, members, overlaps, peak = boundary, [], [], 0
+            active.update(starts)
+            members.extend(starts)
+            peak = max(peak, len(active))
+        previous = boundary
+    return groups
 
 
 def _endpoint_ticks(ticks, frames):

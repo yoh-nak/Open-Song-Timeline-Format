@@ -407,6 +407,68 @@ class StereoSelection(unittest.TestCase):
                 equal = stereo_selection_bands(self.wav, saved, below_correlation=-1, **args)
                 self.assertEqual(equal["correlationIntervals"], [])
 
+    def test_group_chain_and_touching_intervals(self):
+        generate(self.root/"guide", 48000)
+        score = self.root/"guide"/"guide.ostf"
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                # DC, rate/4, Nyquist. Low and high never overlap in the first group.
+                unit = 1 << (8*width-4)
+                pairs = [(0, 0)]*13
+                for active in ({0}, {0, 1}, {1}, {1, 2}, {2}, {0}, set(), {0, 1, 2}):
+                    a, b, c = [-1 if i in active else 1 for i in range(3)]
+                    pairs.extend((unit*(1+x+y), unit*(a+b*x+c*y))
+                                 for x, y in [(1, 1), (0, -1), (-1, 1), (0, -1)]*256)
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, start=13, score=score, origin=0)
+                args = dict(expected_result_id=saved["resultId"], blocks_per_point=1, score=score,
+                            splits_hz=(4000, 16000), correlation_floor_dbfs=-60, below_correlation=-.5)
+                prior = stereo_selection_bands(self.wav, saved, **args)
+                report = stereo_selection_bands(self.wav, saved, group_intervals=True, **args)
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                groups = report.pop("correlationGroups")
+                self.assertEqual(report, prior)
+                self.assertEqual([g["intervalIndices"] for g in groups], [[0, 1, 2], [3], [4, 5, 6]])
+                self.assertEqual([g["pointRange"] for g in groups], [[0, 5], [5, 6], [7, 8]])
+                self.assertEqual([g["maxSimultaneousBands"] for g in groups], [2, 1, 3])
+                self.assertEqual(groups[0]["bandIndices"], [0, 1, 2])
+                self.assertEqual(groups[1]["overlaps"], [])
+                spans = [s for g in groups for s in g["overlaps"]]
+                self.assertEqual([s["intervalIndices"] for s in spans], [[0, 1], [1, 2], [4, 5, 6]])
+                self.assertEqual([s["pointRange"] for s in spans], [[1, 2], [3, 4], [7, 8]])
+                for row in groups + spans:
+                    self.assertEqual(row["frames"], [13+1024*i for i in row["pointRange"]])
+                    self.assertEqual(set(row["sourceTicks"]), set(map(str, row["frames"])))
+                    for f, tick in row["sourceTicks"].items():
+                        self.assertEqual(Fraction(*map(int, tick)), Fraction(960*int(f), rate))
+                filtered = stereo_selection_bands(self.wav, saved, group_intervals=True,
+                                                  min_duration_ms=25, **args)
+                self.assertEqual(filtered["correlationGroups"], groups[:1])
+
+    def test_group_tail_empty_and_invalid(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(bytes(4096)+struct.pack("<hh", 16384, -16384))
+        args = dict(blocks_per_point=1, correlation_floor_dbfs=-80, below_correlation=0,
+                    group_intervals=True)
+        for end in (0, 1024, 1025):
+            saved = measure_stereo_selection(self.wav, end=end)
+            report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"], **args)
+            if end < 1025:
+                self.assertEqual(report["correlationGroups"], [])
+            else:
+                group, = report["correlationGroups"]
+                self.assertEqual(group["frames"], [1024, 1025])
+                self.assertEqual(group["overlaps"][0]["frames"], group["frames"])
+                self.assertIsNone(group["sourceTicks"])
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (dict(group_intervals=1), dict(group_intervals=None), dict(below_correlation=None)):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, {}, expected_result_id="", **dict(args, **invalid))
+
     def test_negative_run_score_and_short_tail(self):
         generate(self.root/"guide", 48000)
         score = self.root/"guide"/"guide.ostf"
