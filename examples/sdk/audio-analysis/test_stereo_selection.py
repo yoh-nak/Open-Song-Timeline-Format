@@ -343,12 +343,17 @@ class StereoSelection(unittest.TestCase):
                 # Split exactly at bin 37 and just above it to isolate one interior bin.
                 splits = [k*rate/1024 for k in (.5, 37, 37.25, 256, 511.5)]
                 report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
-                                                 splits_hz=splits, blocks_per_point=1, include_channels=True)
+                                                 splits_hz=splits, blocks_per_point=1, include_balance=True)
                 full, tail = report["points"]
                 for row, length, indices in ((full, 1024, [0]), (tail, 73, [1]), (report, 1097, [0, 1])):
                     self.assertEqual(len(row["bands"]), len(cuts)-1)
                     for i, band in enumerate(row["bands"]):
                         self.assertEqual(band["binRange"], list(cuts[i:i+2]))
+                        left = sum(expected[j][i]["left"] for j in indices)
+                        right = sum(expected[j][i]["right"] for j in indices)
+                        balance = band["channelBalance"]
+                        self.assertAlmostEqual(balance["balance"], (right-left)/(right+left), places=11)
+                        self.assertAlmostEqual(balance["rightMinusLeftDb"], 10*math.log10(right/left), places=9)
                         for key in ("left", "right"):
                             energy = sum(expected[j][i][key] for j in indices)
                             power = energy*rate/length
@@ -356,6 +361,68 @@ class StereoSelection(unittest.TestCase):
                             self.assertTrue(math.isclose(band["levels"][key]["rms"], math.sqrt(power),
                                                          rel_tol=1e-11))
                             self.assertAlmostEqual(band["levels"][key]["dbfs"], 10*math.log10(power), places=9)
+
+    def test_band_balance_swapped_and_history(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                for sign in (1, -1):
+                    # First block: 2:1 DC amplitude. Last frame reverses direction.
+                    pairs = [(scale//4, scale//2)]*1024 + [(-scale, 0)]
+                    if sign < 0:
+                        pairs = [(r, l) for l, r in pairs]
+                    with wave.open(str(self.wav), "wb") as w:
+                        w.setparams((2, width, rate, 0, "NONE", ""))
+                        w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                               for pair in pairs for x in pair))
+                    saved = measure_stereo_selection(self.wav, frames_per_window=1024, below_retained=1)
+                    args = dict(expected_result_id=saved["resultId"], include_balance=True)
+                    report = stereo_selection_bands(self.wav, saved, blocks_per_point=1, **args)
+                    self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                    first, tail = report["points"]
+                    low, gap, high = first["bands"]
+                    self.assertEqual(first["channelBalance"], low["channelBalance"])
+                    self.assertAlmostEqual(low["channelBalance"]["balance"], sign*.6)
+                    self.assertAlmostEqual(low["channelBalance"]["rightMinusLeftDb"], sign*6.02059991328)
+                    self.assertEqual(gap["channelBalance"], dict(status="silent", balance=None,
+                                                                 rightMinusLeftDb=None))
+                    self.assertEqual(tail["channelBalance"], dict(status="left-only" if sign > 0 else "right-only",
+                                                                  balance=-sign, rightMinusLeftDb=None))
+                    self.assertAlmostEqual(report["channelBalance"]["balance"], sign*(256-65)/(256+65))
+                    self.assertAlmostEqual(report["channelBalance"]["rightMinusLeftDb"],
+                                           sign*10*math.log10(256/65))
+                    interval = stereo_loss_bands(self.wav, saved, interval_index=0, **args)
+                    self.assertEqual(interval["channelBalance"], report["channelBalance"])
+                    self.assertEqual(interval["bands"], report["bands"])
+                    prior = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                                    blocks_per_point=1, include_channels=True)
+                    for row in (report, first, tail):
+                        for entry in [row, *row["bands"]]:
+                            entry.pop("channelBalance")
+                    self.assertEqual(report, prior)
+
+    def test_balance_center_extreme_empty_and_options(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 3, 48000, 0, "NONE", ""))
+            w.writeframes(b"".join(x.to_bytes(3, "little", signed=True) for x in (1, -1, 1, -8388608)))
+        def read(start, end):
+            saved = measure_stereo_selection(self.wav, start=start, end=end)
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                          include_balance=True)
+        self.assertIsNone(read(0, 0)["channelBalance"])
+        center = read(0, 1)
+        self.assertEqual(center["monoFoldDown"]["status"], "cancelled")
+        self.assertEqual(center["channelBalance"], dict(status="measured", balance=0, rightMinusLeftDb=0))
+        extreme = read(1, 2)["channelBalance"]
+        self.assertEqual(extreme["status"], "measured")
+        self.assertAlmostEqual(extreme["rightMinusLeftDb"], 20*math.log10(8388608))
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (1, None, "true"):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, {}, expected_result_id="", include_balance=invalid)
+                with self.assertRaises(ValueError):
+                    stereo_loss_bands(self.wav, {}, expected_result_id="", interval_index=0,
+                                      include_balance=invalid)
 
     def test_channel_bands_match_pcm_and_history(self):
         for rate in (44100, 48000):

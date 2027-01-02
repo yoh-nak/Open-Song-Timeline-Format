@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False, include_balance=False) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -585,6 +585,48 @@ with tempfile.TemporaryDirectory() as tmp:
     assert math.isclose(high["right"]["dbfs"], -12.04119982656)
     assert low["right"]["dbfs"] is high["left"]["dbfs"] is None
     assert gap["left"]["rms"] == gap["right"]["rms"] == 0
+```
+
+## Energy balance / 左右バランス / Balance de energía / 左右能量平衡
+
+- EN · Set `include_balance=True` on either band function to compare channels across the selection, interval, points and bands. This enables channel levels. Positive values indicate more energy on the right. Equal energy can occur even with complete mono cancellation.
+- JA · どちらの帯域解析でも `include_balance=True` を指定すると左右のレベル測定が有効になり、選択範囲・検出区間・測定点・各帯域の左右差を比較できます。正は右側のエネルギーが大きい場合です。逆相でモノラル化すると完全に消える音も、左右のエネルギーが等しければ中央を示します。
+- ES · Use `include_balance=True` para activar niveles por canal y comparar la selección, los intervalos, los puntos y las bandas. Los valores positivos indican mayor energía a la derecha. Puede haber equilibrio incluso con cancelación mono total.
+- ZH · 两个函数均可用 `include_balance=True` 启用左右电平并比较选区、检出区间、测量点和各频带。正值表示右侧能量较大。即使混为单声道时完全抵消，左右能量也可能相等。
+
+```text
+L = channelEnergy.left         R = channelEnergy.right
+channelBalance.balance = (R − L) / (R + L)
+channelBalance.rightMinusLeftDb = 10 × log10(R / L)
+left −1  ──────────  0  ──────────  +1 right
+```
+
+| channelBalance.status | balance | rightMinusLeftDb |
+|---|---|---|
+| measured | −1 … +1 | dB |
+| left-only | −1 | null |
+| right-only | +1 | null |
+| silent | null | null |
+
+`include_balance` · bool (default False) · invalid → ValueError · empty selection → `channelBalance = null`
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"balance.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<hh", 8192, 16384)*1024)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     include_balance=True)
+    low = report["bands"][0]["channelBalance"]
+    assert math.isclose(low["balance"], .6)
+    assert math.isclose(low["rightMinusLeftDb"], 6.02059991328)
+    assert report["bands"][1]["channelBalance"]["status"] == "silent"
 ```
 
 ```sh

@@ -164,16 +164,33 @@ def _band_fold_down(mid, side):
                 changeDb=10*log10(retained) if mid else None)
 
 
-def _level_options(include_levels, include_channels):
-    if type(include_levels) is not bool or type(include_channels) is not bool:
-        raise ValueError("Expected boolean include_levels and include_channels")
-    return include_levels or include_channels
+def _level_options(include_levels, include_channels, include_balance):
+    if any(type(flag) is not bool for flag in (include_levels, include_channels, include_balance)):
+        raise ValueError("Expected boolean include_levels, include_channels and include_balance")
+    channels = include_channels or include_balance
+    return include_levels or channels, channels
 
 
-def _add_band_levels(report, rate, count):
+def _channel_balance(left, right):
+    """Compare integrated L/R energies. Positive values indicate a stronger right channel."""
+    total = left + right
+    if not total:
+        return dict(status="silent", balance=None, rightMinusLeftDb=None)
+    if not left or not right:
+        return dict(status="right-only" if right else "left-only",
+                    balance=1 if right else -1, rightMinusLeftDb=None)
+    # Use the larger/smaller ratio so exchanging channels only flips the sign.
+    delta = 10*log10(max(left, right)/min(left, right))
+    return dict(status="measured", balance=(right-left)/total,
+                rightMinusLeftDb=delta if right >= left else -delta)
+
+
+def _add_band_levels(report, rate, count, include_balance):
     """Convert integrated energy using the real duration, excluding FFT padding."""
     if not count:
         report["levels"] = None
+        if include_balance:
+            report["channelBalance"] = None
         return
 
     def level(energy):
@@ -186,12 +203,15 @@ def _add_band_levels(report, rate, count):
                              mid=level(fold["monoEnergy"]), side=level(row["lostEnergy"]))
         for channel, energy in row.get("channelEnergy", {}).items():
             row["levels"][channel] = level(energy)
+        if include_balance:
+            row["channelBalance"] = _channel_balance(**row["channelEnergy"])
 
 
 def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
-                      include_mono=False, include_levels=False, include_channels=False):
+                      include_mono=False, include_levels=False, include_channels=False,
+                      include_balance=False):
     """Measure side energy. Optional input, mid and side levels also enable mono analysis."""
-    include_levels = _level_options(include_levels, include_channels)
+    include_levels, include_channels = _level_options(include_levels, include_channels, include_balance)
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
     _check_splits(splits_hz)
@@ -206,15 +226,16 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
         report = _measure_bands(snapshot, start, end, splits_hz, include_mono or include_levels,
                                 include_channels=include_channels)
         if include_levels:
-            _add_band_levels(report, rate, end-start)
+            _add_band_levels(report, rate, end-start, include_balance)
         return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
                     intervalIndex=interval_index, interval=run)
 
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
-                           blocks_per_point=None, score=None, include_levels=False, include_channels=False):
+                           blocks_per_point=None, score=None, include_levels=False,
+                           include_channels=False, include_balance=False):
     """Measure selection and optional history with score positions and RMS levels."""
-    include_levels = _level_options(include_levels, include_channels)
+    include_levels, include_channels = _level_options(include_levels, include_channels, include_balance)
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
@@ -255,10 +276,10 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                                         {str(f): ticks[str(f)].copy() for f in point["frames"]
                                          if str(f) in ticks})
         if include_levels:
-            _add_band_levels(report, result["sampleRate"], end-start)
+            _add_band_levels(report, result["sampleRate"], end-start, include_balance)
             for point in report.get("points", ()):
                 first, stop = point["frames"]
-                _add_band_levels(point, result["sampleRate"], stop-first)
+                _add_band_levels(point, result["sampleRate"], stop-first, include_balance)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
