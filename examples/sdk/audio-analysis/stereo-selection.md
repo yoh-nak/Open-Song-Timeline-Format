@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False, min_simultaneous_bands=None) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -806,6 +806,50 @@ with tempfile.TemporaryDirectory() as tmp:
     assert group["maxSimultaneousBands"] == 2
     assert [s["pointRange"] for s in group["overlaps"]] == [[1, 2], [3, 4]]
     assert [report["correlationIntervals"][i]["bandIndex"] for i in group["intervalIndices"]] == [0, 1, 2]
+```
+
+## Simultaneous duration / 同時検出時間 / Duración simultánea / 同时检出时长
+
+- EN · Set `min_simultaneous_bands` to count each source frame once when at least that many bands qualify after per-band filtering. Adjacent qualifying spans stay continuous even if membership changes. A count of zero active bands includes silent or excluded points.
+- JA · `min_simultaneous_bands` に同時検出の最小帯域数を指定します。帯域別の絞り込み後、条件を満たすフレームを1回ずつ数えます。帯域の組み合わせが変わっても、条件を満たす範囲が連続する限り継続時間を合算します。検出帯域数ゼロには無音や判定対象外の点も含みます。
+- ES · Indique `min_simultaneous_bands` para contar cada cuadro una sola vez si alcanza el mínimo tras filtrar por banda. Se unen tramos contiguos aunque cambien las bandas. Cero bandas incluye puntos silenciosos o excluidos.
+- ZH · 用 `min_simultaneous_bands` 指定最少同时检出频带数。逐频带筛选后，每个达标帧只计一次。只要连续达标，即使频带组合改变也保持连续。零频带包含静音和排除的测量点。
+
+```text
+active bands          0      2      3      2      1      3      3
+source frames      1024   1024   1024   1024   1024   1024      1
+minimum 2                 [     3072        )        [   1025    )   4097
+minimum 3                        [1024)              [   1025    )   2049
+```
+
+| simultaneousDuration | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| min_simultaneous_bands → minBands | None → omitted · integer 2…number of configured bands · requires group_intervals=True · invalid → ValueError |
+| framesByBandCount[k] | source frames with exactly k active bands · sum = end − start |
+| framesByGroup[i] | qualifying frames in correlationGroups[i] |
+| totalFrames, totalMs | Σ framesByGroup · 1000 × totalFrames / sampleRate |
+| ranges | continuous qualifying frames · frames, pointRange, frameCount, sourceTicks |
+| longestIndex | first longest range index · null if ranges = [] |
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"duration.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(bytes(4096) + struct.pack("<hh", 16384, -16384))
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     blocks_per_point=1, correlation_floor_dbfs=-80,
+                                     below_correlation=0, group_intervals=True,
+                                     min_simultaneous_bands=2)
+    duration = report["simultaneousDuration"]
+    assert duration["framesByBandCount"] == [1024, 0, 0, 1]
+    assert duration["totalFrames"] == 1
+    assert duration["ranges"][duration["longestIndex"]]["frames"] == [1024, 1025]
 ```
 
 ```sh

@@ -295,7 +295,7 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                            blocks_per_point=None, score=None, include_levels=False,
                            include_channels=False, include_balance=False, include_correlation=False,
                            correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0,
-                           group_intervals=False):
+                           group_intervals=False, min_simultaneous_bands=None):
     """Measure a selection and optionally detect sustained negative correlation per band."""
     floors = _correlation_floors(correlation_floor_dbfs)
     _check_duration(min_duration_ms)
@@ -315,6 +315,10 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
     if blocks_per_point is not None:
         integer(blocks_per_point, 1, 2**31-1)
     _check_splits(splits_hz)
+    if min_simultaneous_bands is not None:
+        if not group_intervals:
+            raise ValueError("Simultaneous duration requires group_intervals=True")
+        integer(min_simultaneous_bands, 2, len(splits_hz)+1)
     with _snapshot(wav) as snapshot:
         result = _verified_selection(snapshot, saved, expected_result_id, require_windows=False)
         start, end = result["processedFrames"]
@@ -357,7 +361,12 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
         if below_correlation is not None:
             _correlation_runs(report, below_correlation, min_duration_ms, result["sampleRate"], ticks)
             if group_intervals:
-                report["correlationGroups"] = _correlation_groups(report["correlationIntervals"], ticks)
+                groups = _correlation_groups(report["correlationIntervals"], ticks)
+                report["correlationGroups"] = groups
+                if min_simultaneous_bands is not None:
+                    report["simultaneousDuration"] = _simultaneous_duration(
+                        groups, min_simultaneous_bands, len(splits_hz)+1, end-start,
+                        result["sampleRate"], ticks)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
@@ -427,6 +436,41 @@ def _correlation_groups(runs, ticks):
             peak = max(peak, len(active))
         previous = boundary
     return groups
+
+
+def _simultaneous_duration(groups, minimum, band_count, count, rate, ticks):
+    """Count disjoint source spans once, even as the set of active bands changes."""
+    histogram = [0]*(band_count+1)
+    histogram[0] = count
+    ranges = []
+    group_counts = []
+    for group in groups:
+        start, end = group["frames"]
+        histogram[0] -= end-start
+        histogram[1] += end-start
+        qualified = 0
+        # Overlaps partition the multi-band part of a group by constant membership.
+        for span in group["overlaps"]:
+            active = len(span["intervalIndices"])
+            a, b = span["frames"]
+            histogram[1] -= b-a
+            histogram[active] += b-a
+            if active < minimum:
+                continue
+            qualified += b-a
+            if ranges and ranges[-1]["frames"][1] == a:
+                ranges[-1]["frames"][1] = b
+                ranges[-1]["pointRange"][1] = span["pointRange"][1]
+            else:
+                ranges.append(dict(frames=[a, b], pointRange=span["pointRange"].copy()))
+        group_counts.append(qualified)
+    for row in ranges:
+        a, b = row["frames"]
+        row.update(frameCount=b-a, sourceTicks=_endpoint_ticks(ticks, row["frames"]))
+    total = sum(group_counts)
+    longest = max(range(len(ranges)), key=lambda i: ranges[i]["frameCount"], default=None)
+    return dict(minBands=minimum, framesByBandCount=histogram, framesByGroup=group_counts,
+                totalFrames=total, totalMs=1000*total/rate, ranges=ranges, longestIndex=longest)
 
 
 def _endpoint_ticks(ticks, frames):

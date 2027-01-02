@@ -448,6 +448,67 @@ class StereoSelection(unittest.TestCase):
                                                   min_duration_ms=25, **args)
                 self.assertEqual(filtered["correlationGroups"], groups[:1])
 
+    def test_simultaneous_duration_changes_and_short_tail(self):
+        generate(self.root/"guide", 48000)
+        score = self.root/"guide"/"guide.ostf"
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                # Independent DC, rate/4 and Nyquist signs. The final one-frame
+                # impulse contributes to all three bands without 1023 padded frames.
+                unit = 1 << (8*width-4)
+                pairs = [(1, -1)]*13
+                for active in (set(), {0, 1}, {0, 1, 2}, {1, 2}, {0}, {0, 1, 2}):
+                    a, b, c = [-1 if i in active else 1 for i in range(3)]
+                    pairs.extend((unit*(1+x+y), unit*(a+b*x+c*y))
+                                 for x, y in [(1, 1), (0, -1), (-1, 1), (0, -1)]*256)
+                pairs.append((unit, -unit))
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, start=13, score=score, origin=0)
+                args = dict(expected_result_id=saved["resultId"], blocks_per_point=1, score=score,
+                            splits_hz=(4000, 16000), correlation_floor_dbfs=-80, below_correlation=-.5,
+                            group_intervals=True)
+                baseline = stereo_selection_bands(self.wav, saved, **args)
+                self.assertNotIn("simultaneousDuration", baseline)
+                for minimum, total, first, longest in ((2, 4097, [1, 4], 0), (3, 2049, [2, 3], 1)):
+                    report = stereo_selection_bands(self.wav, saved, min_simultaneous_bands=minimum, **args)
+                    summary = report.pop("simultaneousDuration")
+                    self.assertEqual(report, baseline)
+                    self.assertEqual(json.loads(json.dumps(summary, allow_nan=False)), summary)
+                    self.assertEqual(summary["framesByBandCount"], [1024, 1024, 2048, 2049])
+                    self.assertEqual(summary["framesByGroup"], [total-1025, 1025])
+                    self.assertEqual(summary["totalFrames"], total)
+                    self.assertAlmostEqual(summary["totalMs"], 1000*total/rate)
+                    self.assertEqual(summary["longestIndex"], longest)
+                    self.assertEqual([r["pointRange"] for r in summary["ranges"]], [first, [5, 7]])
+                    self.assertEqual(summary["ranges"][-1]["frames"], [5133, 6158])
+                    for row in summary["ranges"]:
+                        self.assertEqual(row["frameCount"], row["frames"][1]-row["frames"][0])
+                        self.assertEqual(set(row["sourceTicks"]), set(map(str, row["frames"])))
+                        for f, tick in row["sourceTicks"].items():
+                            self.assertEqual(Fraction(*map(int, tick)), Fraction(960*int(f), rate))
+                filtered = stereo_selection_bands(self.wav, saved, min_simultaneous_bands=3,
+                                                  min_duration_ms=50, **args)
+                self.assertEqual(filtered["simultaneousDuration"]["totalFrames"], 0)
+                self.assertEqual(filtered["simultaneousDuration"]["framesByGroup"], [0])
+
+    def test_simultaneous_duration_empty_and_invalid(self):
+        self.loss_fixture(48000, 2)
+        saved = measure_stereo_selection(self.wav, end=0)
+        args = dict(expected_result_id=saved["resultId"], blocks_per_point=1, correlation_floor_dbfs=-80,
+                    below_correlation=0, group_intervals=True, min_simultaneous_bands=2)
+        summary = stereo_selection_bands(self.wav, saved, **args)["simultaneousDuration"]
+        self.assertEqual(summary, dict(minBands=2, framesByBandCount=[0]*4, framesByGroup=[],
+                                       totalFrames=0, totalMs=0, ranges=[], longestIndex=None))
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (True, 1, 4, 2.0, "2"):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, saved, **dict(args, min_simultaneous_bands=invalid))
+            with self.assertRaises(ValueError):
+                stereo_selection_bands(self.wav, saved, **dict(args, group_intervals=False))
+
     def test_group_tail_empty_and_invalid(self):
         with wave.open(str(self.wav), "wb") as w:
             w.setparams((2, 2, 48000, 0, "NONE", ""))
