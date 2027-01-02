@@ -254,6 +254,76 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def test_mono_loss_evidence_order_and_isolation(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                _, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in proposal["candidates"]]
+                saved = markers.prepare_mono_loss_review(
+                    self.wav, record, self.score, proposal, ids, origin=360, frames_per_window=256)
+                options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                               below_retained=.5, min_input_power=1e-12, min_duration_ms=1)
+                rows = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+                before = json.dumps([saved, rows], sort_keys=True)
+                for row in reversed(rows):
+                    source = saved["views"][ids.index(row["candidateId"])]
+                    run = json.loads(json.dumps(row["intervals"][-1], sort_keys=True))
+                    with patch.object(markers, "_snapshot", side_effect=AssertionError), \
+                            patch.object(markers, "_read_pcm_blocks", side_effect=AssertionError):
+                        detail = markers.mono_loss_evidence(saved, row, run, **options)
+                    first, stop = run["windowRange"]
+                    self.assertGreater(first, 0)
+                    self.assertEqual(detail["windows"], source["windows"][first:stop])
+                    self.assertEqual(detail["interval"], run)
+                    self.assertEqual(detail["candidateId"], source["candidateId"])
+                    self.assertEqual(detail["cacheId"], saved["cacheId"])
+                    self.assertNotIn("intervals", detail)
+                    self.assertEqual(detail["windowCount"], 24)
+                    self.assertEqual(detail["minWindowOffset"], 0)
+                    self.assertEqual(json.loads(json.dumps(detail, allow_nan=False)), detail)
+                    detail["windows"][0]["monoFoldDown"]["status"] = "changed"
+                    detail["interval"]["frames"][0] = -1
+                    self.assertEqual(json.dumps([saved, rows], sort_keys=True), before)
+
+    def test_mono_loss_evidence_multiple_windows_and_tail(self):
+        _, record, proposal = self.pair()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][1]["id"]]
+        saved = markers.prepare_mono_loss_review(*args, origin=360, frames_per_window=4000)
+        options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                       below_retained=.6)
+        row, = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+        run, = row["intervals"]
+        result = markers.mono_loss_evidence(saved, row, run, **options)
+        self.assertEqual([w["frames"] for w in result["windows"]], [4000, 2144])
+        self.assertEqual(result["minWindowOffset"], 1)
+        self.assertEqual(result["windows"][1]["monoFoldDown"]["retained"], run["minRetained"])
+
+    def test_mono_loss_evidence_rejects_changed_references(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in proposal["candidates"]]
+        saved = markers.prepare_mono_loss_review(
+            self.wav, record, self.score, proposal, ids, origin=360, frames_per_window=256)
+        options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                       below_retained=.5)
+        a, b = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+        run = a["intervals"][0]
+        for bad in (dict(run, windowRange=[-1, 24]), dict(run, frames=[0, 1]),
+                    dict(run, minWindow=False), dict(run, minRetained=.1),
+                    dict(run, sourceTicks=[]), b["intervals"][0], None):
+            with self.assertRaises(ValueError):
+                markers.mono_loss_evidence(saved, a, bad, **options)
+        for row in (dict(a, candidateId=b["candidateId"]), dict(a, cacheId="stale"),
+                    dict(a, intervals=[run]), dict(a, windowCount=1), {}):
+            with self.assertRaises(ValueError):
+                markers.mono_loss_evidence(saved, row, run, **options)
+        for change in (dict(current_proposal_id="old"), dict(expected_cache_id="old"),
+                       dict(below_retained=.4), dict(min_duration_ms=1), dict(min_input_power=.5)):
+            with self.assertRaises(ValueError):
+                markers.mono_loss_evidence(saved, a, run, **dict(options, **change))
+        saved["views"][0]["windows"][0]["frames"] += 1
+        with self.assertRaises(ValueError):
+            markers.mono_loss_evidence(saved, a, run, **options)
+
     def test_refilter_intervals_only_preserves_evidence(self):
         for rate in (44100, 48000):
             for width in (2, 3):

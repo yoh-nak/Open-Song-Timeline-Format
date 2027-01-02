@@ -187,13 +187,46 @@ def refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_
         _loss_runs(views, below_retained, min_input_power, min_duration_ms)
         _map_loss_runs(views, body["sourceTicks"])
         if intervals_only:
-            # windowRange and minWindow remain indices into the pinned candidate.
-            for view in views:
-                view["cacheId"] = expected_cache_id
-                view["windowCount"] = len(view.pop("windows"))
+            return [_interval_summary(v, expected_cache_id) for v in views]
         return views
     except (KeyError, IndexError, TypeError, RecursionError) as exc:
         raise ValueError("Invalid mono loss review") from exc
+
+
+def _interval_summary(view, cache_id):
+    # windowRange and minWindow remain indices into the pinned candidate.
+    summary = {k: v for k, v in view.items() if k != "windows"}
+    return dict(summary, cacheId=cache_id, windowCount=len(view["windows"]))
+
+
+def mono_loss_evidence(review, summary, interval, *, expected_cache_id, current_proposal_id,
+                       below_retained, min_input_power=0.0, min_duration_ms=0):
+    """Resolve one interval from an unchanged compact row under the current settings."""
+    if type(summary) is not dict or type(interval) is not dict:
+        raise ValueError("Expected a compact candidate and an interval")
+    views = refilter_mono_loss(review, expected_cache_id=expected_cache_id,
+                               current_proposal_id=current_proposal_id,
+                               below_retained=below_retained, min_input_power=min_input_power,
+                               min_duration_ms=min_duration_ms)
+    matches = [v for v in views if v["candidateId"] == summary.get("candidateId")]
+    if len(matches) != 1:
+        raise ValueError("Unknown or ambiguous mono loss candidate")
+    view, = matches
+    current = _interval_summary(view, expected_cache_id)
+    try:
+        if identity(summary) != identity(current):
+            raise ValueError("Mono loss summary changed or settings are stale")
+        wanted = identity(interval)
+    except (TypeError, RecursionError) as exc:
+        raise ValueError("Invalid mono loss selection JSON") from exc
+
+    # Only index with the regenerated interval, never a range supplied by the caller.
+    for run in current.pop("intervals"):
+        if identity(run) == wanted:
+            first, stop = run["windowRange"]
+            return dict(current, interval=run, windows=view["windows"][first:stop],
+                        minWindowOffset=run["minWindow"]-first)
+    raise ValueError("Interval does not belong to this mono loss candidate")
 
 
 def _check_loss_settings(below_retained, min_input_power, min_duration_ms):

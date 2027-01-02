@@ -736,6 +736,64 @@ with TemporaryDirectory() as folder:
                 assert min(w["monoFoldDown"]["retained"] for w in evidence) == run["minRetained"]
 ```
 
+## Inspect one interval / 区間の測定根拠 / Inspeccionar un intervalo / 查看区间测量依据
+
+`mono_loss_evidence(review, summary, interval, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0) -> dict`
+
+- EN · Select a compact candidate row and one of its intervals. Pass the original row unchanged even if the display is sorted. Supply the host's current settings and independently retained IDs.
+- JA · 軽量出力の候補1件と、その中の区間1件を指定します。並べ替えは表示側で行い、元の候補データはそのまま渡します。ホストが保持する現在の判定条件と、別途管理したIDで照合します。
+- ES · Elija una fila compacta y uno de sus intervalos. Conserve la fila original al ordenar la vista. Use los ajustes actuales y los identificadores guardados por separado.
+- ZH · 选择精简结果中的一个候选及其一个区间。显示排序时保持原始候选记录不变。传入宿主当前的判定条件和单独保存的标识符。
+
+```text
+B  [4096,10240)    24 windows × 256 frames
+   windowRange     [20,21)  →  frames [9216,9472)
+   minWindow       20       →  minWindowOffset 0 in windows
+```
+
+The result preserves the compact row metadata including candidate-wide windowCount and cacheId. It replaces intervals with one interval, a windows slice and its zero-based minWindowOffset. The original windowRange and minWindow remain candidate-relative. The sample returns one window in 1345 bytes of compact UTF-8 JSON on Windows x64 Python 3.12.16 (synthetic 48 kHz stereo PCM16).
+
+The lookup verifies and refilters the entire pinned snapshot without reading WAV or score files. Only the response is narrowed. Use the same numeric representation of settings as the compact request. Invalid pins, changed settings, modified summaries and intervals absent from the regenerated row raise ValueError. The host remains responsible for source freshness. Keep the operation outside the audio callback.
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, prepare_mono_loss_review, refilter_mono_loss, mono_loss_evidence
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    ids = [b["id"], a["id"]]
+    saved = prepare_mono_loss_review(wav, record, score, proposal, ids,
+                                     origin=360, frames_per_window=256)
+    options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                   below_retained=0.5, min_input_power=1e-12, min_duration_ms=1)
+    rows = refilter_mono_loss(saved, **options, intervals_only=True)
+    row = next(r for r in rows if r["candidateId"] == b["id"])
+    selected = row["intervals"][-1]
+    detail = mono_loss_evidence(saved, row, selected, **options)
+    assert detail["interval"]["frames"] == [9216, 9472]
+    assert detail["windowCount"] == 24 and len(detail["windows"]) == 1
+    worst = detail["windows"][detail["minWindowOffset"]]
+    assert worst["monoFoldDown"]["status"] == "cancelled"
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
