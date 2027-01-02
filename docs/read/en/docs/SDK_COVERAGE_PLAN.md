@@ -2342,6 +2342,7 @@ The offline onset-adjacent-period/1 example checked six centers. Requiring lower
 
 StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.
 Offline marker_mono_loss_intervals filters by mean channel power and minimum elapsed source frames. Verified short tails at 44.1/48 kHz PCM16/24 and power boundaries at 48 kHz PCM16. No DAW.
+Offline mono_loss_evidence verifies a compact selection and returns its measurement windows. Synthetic PCM16/24 at 44.1/48 kHz matched the saved windows. Full snapshot validation, no DAW.
 Offline refilter_mono_loss supports intervals_only with pinned evidence references. Synthetic 44.1/48 kHz PCM16/24 matched full intervals. Two 48 kHz PCM16 JSON examples shrank by 85.3% and 38.6%. No DAW.
 Offline prepare_mono_loss_review and refilter_mono_loss reuse pinned measurements and Source Ticks. Synthetic PCM16/24 at 44.1/48 kHz matched direct replay. Host invalidation required. No DAW.
 Offline marker_mono_loss_intervals groups audition windows strictly below a retained power threshold. Verified source frames and Source Tick positions on synthetic PCM16/24 at 44.1/48 kHz. No DAW.

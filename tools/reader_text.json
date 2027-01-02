@@ -1,4 +1,16 @@
 {
+  "選択したモノラル低下区間だけの試聴用PCMを元音声のフレームと照合し、音源の変更を検出する。": {
+    "en": "Verify exact PCM audition of one mono loss interval against original frames, rejecting changed source bytes.",
+    "ja": "選択したモノラル低下区間だけの試聴用PCMを元音声のフレームと照合し、音源の変更を検出する。",
+    "es": "Verificar el PCM de escucha de un intervalo de pérdida mono con los fotogramas originales y detectar cambios en el audio.",
+    "zh": "核对单个单声道损失区间的回听PCM与原始帧，并检测音源更改。"
+  },
+  "Offline mono_loss_evidence verifies a compact selection and returns its measurement windows. Synthetic PCM16/24 at 44.1/48 kHz matched the saved windows. Full snapshot validation, no DAW.": {
+    "en": "Offline mono_loss_evidence verifies a compact selection and returns its measurement windows. Synthetic PCM16/24 at 44.1/48 kHz matched the saved windows. Full snapshot validation, no DAW.",
+    "ja": "オフライン例 mono_loss_evidence で軽量出力から選択区間を照合し、測定窓を取得。44.1/48 kHzの合成PCM16/24で保存値と一致。保存データ全体の検証が必要。実DAW未検証。",
+    "es": "mono_loss_evidence verifica una selección compacta y devuelve sus ventanas. Coincidencia en PCM16/24 sintético a 44,1/48 kHz. Validación completa, sin DAW.",
+    "zh": "离线示例 mono_loss_evidence 复核精简结果中的所选区间并返回测量窗口。44.1/48 kHz合成PCM16/24与保存值一致。需验证完整快照，未测试实际宿主。"
+  },
   "選択したモノラル低下区間から根拠となった測定窓を取得し、変更された範囲や古い参照を拒否できるか検証する。": {
     "en": "Resolve a selected mono loss interval to its original evidence windows and reject modified ranges or stale references.",
     "ja": "選択したモノラル低下区間から根拠となった測定窓を取得し、変更された範囲や古い参照を拒否できるか検証する。",

@@ -1,4 +1,13 @@
 {
+  "onsetMonoEvidenceLookup": {
+    "branch": "develop",
+    "verifiedSource": "a04a44d2339ad64a29c00b39c73511d02938b0de",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py mono_loss_evidence, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference mono-loss-review/1.",
+    "verified": "Windows x64 Python 3.12.16. 134 focused analysis tests, 13 catalog tests, links and fifteen examples checked. Synthetic PCM16/24 at 44100/48000 Hz for selected evidence equivalence. Multiple windows, short tail, altered ranges and stale settings tested at 48000 Hz PCM16. Example selected 1 of 24 windows, 1345 bytes compact UTF-8 JSON.",
+    "limits": "Full saved batch validated and refiltered. Host must invalidate stale references. No DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify exact PCM audition of one mono loss interval against original frames, rejecting changed source bytes.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm -k mono_loss_evidence"
+  },
   "onsetMonoLossIntervalOutput": {
     "branch": "develop",
     "verifiedSource": "5daab2def778482169eff1508aaa3512d4227697",

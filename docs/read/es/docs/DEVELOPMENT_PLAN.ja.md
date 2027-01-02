@@ -37,6 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+Verificar el PCM de escucha de un intervalo de pérdida mono con los fotogramas originales y detectar cambios en el audio.
 Recuperar las ventanas de medición de un intervalo de pérdida mono y rechazar rangos modificados o referencias obsoletas.
 Comparar intervalos y resultados completos de pérdida mono, conservando fotogramas, Source Tick y referencias a mediciones. Medir ambos tamaños JSON.
 Reevaluar los umbrales de pérdida mono con ventanas verificadas sin repetir el análisis PCM y comparar con un análisis nuevo.

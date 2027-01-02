@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Verify exact PCM audition of one mono loss interval against original frames, rejecting changed source bytes.
 Resolve a selected mono loss interval to its original evidence windows and reject modified ranges or stale references.
 Compare interval-only output with full mono loss review, retaining frame ranges, Source Ticks and evidence links. Measure JSON size for both.
 Re-evaluate mono loss thresholds on verified saved window measurements without repeating PCM analysis. Check parity with a fresh replay.
