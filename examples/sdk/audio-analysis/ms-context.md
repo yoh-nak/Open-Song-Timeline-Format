@@ -1,6 +1,6 @@
 # Audition context / 試聴の前後の余白 / Márgenes de escucha / 回听前后余量
 
-[Groups](ms-auditions.md) · [Source](onset_ms_auditions.py) · [Tests](test_onset_ms_context.py) · [Index](README.md)
+[Groups](ms-auditions.md) · [Audition PCM / 試聴用PCM / PCM para escucha / 回听PCM](ms-pcm.md) · [Source](onset_ms_auditions.py) · [Tests](test_onset_ms_context.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

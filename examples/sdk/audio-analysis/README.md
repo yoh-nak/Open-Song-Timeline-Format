@@ -100,6 +100,8 @@
 
 [Audition context / 試聴の前後の余白 / Márgenes de escucha / 回听前后余量](ms-context.md)
 
+[Audition PCM / 試聴用PCM / PCM para escucha / 回听PCM](ms-pcm.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

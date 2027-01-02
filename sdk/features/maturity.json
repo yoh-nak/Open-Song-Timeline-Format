@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Audition context bounded by measured frames at 44.1/48 kHz. Seek and pending tails tested. No DAW. [Audition context](../../examples/sdk/audio-analysis/ms-context.md)"
+      "12 stereo WAV selections matched PCM16/24 bytes at 44.1/48 kHz. No DAW. [Audition PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "試聴余白を解析済み範囲に限定。44.1/48 kHzでシークと未解析末尾を検証。実DAW未検証。 [試聴の前後の余白](../../examples/sdk/audio-analysis/ms-context.md)"
+      "44.1/48 kHzのステレオWAVから試聴用PCM16/24を取得し、12条件で元バイトと一致。実DAW未検証。 [試聴用PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Márgenes limitados al audio medido a 44,1/48 kHz. Saltos y colas verificados. Sin DAW. [Márgenes de escucha](../../examples/sdk/audio-analysis/ms-context.md)"
+      "12 recortes WAV estéreo idénticos al PCM16/24 a 44,1/48 kHz. Sin DAW. [PCM para escucha](../../examples/sdk/audio-analysis/ms-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "回听余量限于已分析区间。44.1/48 kHz验证跳转与待分析尾部。未测试实际宿主。 [回听前后余量](../../examples/sdk/audio-analysis/ms-context.md)"
+      "44.1/48 kHz立体声WAV的12组PCM16/24片段与源字节一致。未测试实际宿主。 [回听PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
     ]
   },
   "noise-reduction": {
