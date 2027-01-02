@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Unwarped stereo review ticks across tempo changes, 44.1/48 kHz PCM16/24. No DAW. [Review ticks](../../examples/sdk/audio-analysis/ms-ticks.md)"
+      "Stereo marker proposals verified on 44.1/48 kHz PCM16/24. No edits or DAW. [Review markers](../../examples/sdk/audio-analysis/ms-markers.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzのPCM16/24でテンポ変更をまたぐ試聴区間のSource Tickを検証。ワープなし。実DAW未検証。 [試聴区間のSource Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
+      "44.1/48 kHzのPCM16/24で確認用マーカー候補と再照合を検証。編集適用なし。実DAW未検証。 [確認用マーカー候補](../../examples/sdk/audio-analysis/ms-markers.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Source Tick sin deformación con cambios de tempo a 44,1/48 kHz en PCM16/24. Sin DAW. [Posiciones Source Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
+      "Marcadores propuestos verificados en PCM16/24 a 44,1/48 kHz. Sin edición ni DAW. [Marcadores de revisión](../../examples/sdk/audio-analysis/ms-markers.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz的PCM16/24验证跨速度变化的回听区间Source Tick。无变速，未测试实际宿主。 [回听区间的Source Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
+      "44.1/48 kHz的PCM16/24验证标记候选和复核。未应用编辑，未测试实际宿主。 [检查标记候选](../../examples/sdk/audio-analysis/ms-markers.md)"
     ]
   },
   "noise-reduction": {

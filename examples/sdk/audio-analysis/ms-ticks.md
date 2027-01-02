@@ -1,6 +1,6 @@
 # Source Tick lookup / 試聴区間のSource Tick / Posiciones Source Tick / 回听区间的Source Tick
 
-[Review](ms-recheck.md) · [Source](onset_ms_ticks.py) · [Tests](test_onset_ms_ticks.py) · [Index](README.md)
+[Review](ms-recheck.md) · [Review markers / 確認用マーカー候補 / Marcadores de revisión / 检查标记候选](ms-markers.md) · [Source](onset_ms_ticks.py) · [Tests](test_onset_ms_ticks.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

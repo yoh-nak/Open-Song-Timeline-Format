@@ -106,6 +106,8 @@
 
 [Review ticks / 試聴区間のSource Tick / Posiciones Source Tick / 回听区间的Source Tick](ms-ticks.md)
 
+[Review markers / 確認用マーカー候補 / Marcadores de revisión / 检查标记候选](ms-markers.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
