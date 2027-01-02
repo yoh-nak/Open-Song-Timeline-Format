@@ -32,8 +32,23 @@ def _groups(settings, index, evidence):
         yield current
 
 
-def group_auditions(rows):
-    """Consume ordered StereoAlertReview process/reset results, including empty resets."""
+def group_auditions(rows, *, pre_frames=0, post_frames=0):
+    """Add optional audition context within each contiguous pass of measured audio."""
+    if any(type(n) is not int or n < 0 for n in (pre_frames, post_frames)):
+        raise ValueError("Expected nonnegative integer context lengths in source frames")
+
+    def finish_pass():
+        # Wait for the pass boundary: later blocks may provide post-roll.
+        for group in _groups(settings, index, evidence):
+            if pre_frames or post_frames:
+                lo, hi = group["auditionFrames"]
+                left = max(first, lo - pre_frames)
+                right = min(end, hi + post_frames)
+                group.update(contextFrames=[left, right], measuredFrames=[first, end],
+                             requestedPreFrames=pre_frames, requestedPostFrames=post_frames,
+                             appliedPreFrames=lo - left, appliedPostFrames=right - hi)
+            groups.append(group)
+
     groups, evidence = [], []
     settings = first = end = None
     index = 0
@@ -47,7 +62,7 @@ def group_auditions(rows):
                 raise ValueError("Expected complete measurement windows")
         if settings is not None and (settings != config or
                 (processed is not None and end is not None and start != end)):
-            groups.extend(_groups(settings, index, evidence))
+            finish_pass()
             index += 1
             first = end = None
             evidence = []
@@ -65,9 +80,9 @@ def group_auditions(rows):
                 raise ValueError("Review interval outside its measured source or pass")
             evidence.append(deepcopy(item))
         if reset:
-            groups.extend(_groups(settings, index, evidence))
+            finish_pass()
             index += 1
             settings = first = end = None
             evidence = []
-    groups.extend(_groups(settings, index, evidence))
+    finish_pass()
     return groups

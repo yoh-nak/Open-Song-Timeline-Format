@@ -1,6 +1,6 @@
 # Audition groups / 試聴区間の統合 / Grupos de escucha / 回听区间合并
 
-[Review intervals](ms-alert-review.md) · [Source](onset_ms_auditions.py) · [Tests](test_onset_ms_auditions.py) · [Index](README.md)
+[Review intervals](ms-alert-review.md) · [Audition context / 試聴の前後の余白 / Márgenes de escucha / 回听前后余量](ms-context.md) · [Source](onset_ms_auditions.py) · [Tests](test_onset_ms_auditions.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
@@ -38,7 +38,7 @@ assert group["auditionFrames"] == [9000, 13096]
 assert [v["order"] for v in group["evidence"]] == [1, 3, 5, 7]
 ```
 
-`group_auditions(rows) -> list[dict]` · ordered [StereoAlertReview](ms-alert-review.md) results · closed intervals only. Include reset to close interrupted alerts. Each group carries source and settings, zero-based passIndex within this call, auditionFrames [start,end) and independent copies of the original evidence sorted by start, end and order. Reset, source/settings changes and discontinuous processed ranges start separate passes. Invalid interval alignment, coverage or source mismatch → ValueError. Pending frames never extend a group.
+`group_auditions(rows, *, pre_frames=0, post_frames=0) -> list[dict]` · ordered [StereoAlertReview](ms-alert-review.md) results · closed intervals only. Include reset to close interrupted alerts. Each group carries source and settings, zero-based passIndex within this call, auditionFrames [start,end) and independent copies of the original evidence sorted by start, end and order. Reset, source/settings changes and discontinuous processed ranges start separate passes. Invalid interval alignment, coverage or source mismatch → ValueError. Pending frames never extend a group.
 Windows x64 Python 3.12.16 · synthetic 44100/48000 Hz stereo · offline reference only · no playback, DAW or SDK export.
 
 ```sh

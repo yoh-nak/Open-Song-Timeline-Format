@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Overlapping stereo alerts grouped at 44.1/48 kHz. Seek and band evidence checked. No DAW. [Audition groups](../../examples/sdk/audio-analysis/ms-auditions.md)"
+      "Audition context bounded by measured frames at 44.1/48 kHz. Seek and pending tails tested. No DAW. [Audition context](../../examples/sdk/audio-analysis/ms-context.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzで相関警告の試聴区間を統合。シーク境界と帯域別の根拠を確認。実DAW未検証。 [試聴区間の統合](../../examples/sdk/audio-analysis/ms-auditions.md)"
+      "試聴余白を解析済み範囲に限定。44.1/48 kHzでシークと未解析末尾を検証。実DAW未検証。 [試聴の前後の余白](../../examples/sdk/audio-analysis/ms-context.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Avisos agrupados a 44,1/48 kHz. Saltos y evidencia por banda verificados. Sin DAW. [Grupos de escucha](../../examples/sdk/audio-analysis/ms-auditions.md)"
+      "Márgenes limitados al audio medido a 44,1/48 kHz. Saltos y colas verificados. Sin DAW. [Márgenes de escucha](../../examples/sdk/audio-analysis/ms-context.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz下合并警告回听区间，验证跳转边界与频带依据。未测试实际宿主。 [回听区间合并](../../examples/sdk/audio-analysis/ms-auditions.md)"
+      "回听余量限于已分析区间。44.1/48 kHz验证跳转与待分析尾部。未测试实际宿主。 [回听前后余量](../../examples/sdk/audio-analysis/ms-context.md)"
     ]
   },
   "noise-reduction": {
