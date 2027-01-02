@@ -1,4 +1,13 @@
 {
+  "onsetMarkerScope": {
+    "branch": "develop",
+    "verifiedSource": "96387f4ab172e1f64a1065ccf06324cc7541d1e8",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py marker_scope_points, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 106 focused analysis tests, 13 catalog tests, links and six examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz. Independent channel impulses, decoder boundary, short final window, ties, silence, reversed overlapping candidates, stale placement and 4096 point cap.",
+    "limits": "Offline absolute sample peak selection only. Smaller peaks may be omitted. No full-signal correlation from selected points, DAW, GUI, realtime tests or SDK export.",
+    "next": "Check existing stereo correlation and Mid/Side measurements for full audition windows against original PCM, including silence and one silent channel.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetWaveformRecheck": {
     "branch": "develop",
     "verifiedSource": "5d513255fc68aa051421c92a58180b96b0984b04",

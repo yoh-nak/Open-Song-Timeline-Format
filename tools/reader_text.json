@@ -1,4 +1,16 @@
 {
+  "試聴区間の窓内全サンプルを使う相関・Mid/Side測定について既存処理を確認し、無音や片側無音を含めて元PCMと照合する。": {
+    "en": "Check existing stereo correlation and Mid/Side measurements for full audition windows against original PCM, including silence and one silent channel.",
+    "ja": "試聴区間の窓内全サンプルを使う相関・Mid/Side測定について既存処理を確認し、無音や片側無音を含めて元PCMと照合する。",
+    "es": "Revisar la correlación y Mid/Side sobre ventanas completas de escucha y verificar con PCM original, incluido el silencio en uno o ambos canales.",
+    "zh": "检查完整回听窗口的相关性及Mid/Side测量，与原PCM核对，覆盖单侧及双侧静音。"
+  },
+  "Offline marker_scope_points returns up to 4096 synchronous stereo pairs at window peaks. Verified synthetic 44.1/48 kHz PCM16/24. No GUI or DAW.": {
+    "en": "Offline marker_scope_points returns up to 4096 synchronous stereo pairs at window peaks. Verified synthetic 44.1/48 kHz PCM16/24. No GUI or DAW.",
+    "ja": "オフライン例 marker_scope_points で各窓のピーク時の左右同期点を最大4096点取得。44.1/48 kHzの合成PCM16/24で検証。GUI・実DAW未検証。",
+    "es": "marker_scope_points devuelve hasta 4096 pares estéreo simultáneos en los picos por ventana. Verificado en PCM16/24 sintético a 44,1/48 kHz. Sin GUI ni DAW.",
+    "zh": "离线示例 marker_scope_points 返回最多4096个窗口峰值帧的左右同步采样对。44.1/48 kHz合成PCM16/24验证。未测试GUI或实际宿主。"
+  },
   "ステレオスコープ表示に使う同一フレームの左右サンプルを点数に上限を設けて取得し、元音声と照合する。": {
     "en": "Verify bounded synchronous L/R sample pairs for stereo scope displays against original audio frames.",
     "ja": "ステレオスコープ表示に使う同一フレームの左右サンプルを点数に上限を設けて取得し、元音声と照合する。",
