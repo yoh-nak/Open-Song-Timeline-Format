@@ -1,4 +1,16 @@
 {
+  "弱い相関の雑音で符号反転の連続確認回数を変え、誤検出イベント数と検出時間を比較する。": {
+    "en": "Compare false reversal events and detection delay for consecutive sign thresholds on weakly correlated noise.",
+    "ja": "弱い相関の雑音で符号反転の連続確認回数を変え、誤検出イベント数と検出時間を比較する。",
+    "es": "Comparar falsas inversiones y demora de detección según las confirmaciones sucesivas con ruido débilmente correlacionado.",
+    "zh": "在弱相关噪声下比较连续确认次数对误报事件数和检测时间的影响。"
+  },
+  "The offline stereo stability probe measured pre-step variation and three-update sign confirmation in 384 synthetic traces at 44.1 and 48 kHz. No DAW tests.": {
+    "en": "The offline stereo stability probe measured pre-step variation and three-update sign confirmation in 384 synthetic traces at 44.1 and 48 kHz. No DAW tests.",
+    "ja": "ステレオ相関の安定性試験で44.1/48 kHzの合成384系列の反転前のばらつきと3回連続の符号確認時間を測定。実DAW未検証。",
+    "es": "Se midieron la variación previa y la confirmación de tres signos consecutivos en 384 series sintéticas a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "44.1/48 kHz下384组合成序列测量反转前波动和连续三次符号确认时间。未测试实际宿主。"
+  },
   "繰り返しのない雑音を使い、集計時間ごとに相関の平常時のばらつきと極性反転への追従を比較する。": {
     "en": "Measure steady correlation variability and polarity response on nonrepeating noise across history durations.",
     "ja": "繰り返しのない雑音を使い、集計時間ごとに相関の平常時のばらつきと極性反転への追従を比較する。",

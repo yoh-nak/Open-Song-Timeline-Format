@@ -1,4 +1,13 @@
 {
+  "onsetStereoStability": {
+    "branch": "develop",
+    "verifiedSource": "8c811225dc5c3841e423cef76ae093da3eb2f733",
+    "scope": "examples/sdk/audio-analysis/onset_ms_stability.py summary, test_onset_ms_stability.py, ms-stability.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 53 focused analysis tests, 13 catalog tests, links, 6 table rows and example checked. 384 paired synthetic traces, 768 steady readings per setting. All confirmed within 16 post-step updates.",
+    "limits": "Synthetic nominal correlation +0.6 to -0.6. Overlapping history, source timing only. No recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Compare false reversal events and detection delay for consecutive sign thresholds on weakly correlated noise.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_stability"
+  },
   "onsetStereoResponse": {
     "branch": "develop",
     "verifiedSource": "e0f8678a010c144102ce8857d1acf7180103e92b",
