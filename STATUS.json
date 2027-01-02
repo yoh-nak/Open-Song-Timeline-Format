@@ -1,4 +1,13 @@
 {
+  "directStereoBatch": {
+    "branch": "develop",
+    "verifiedSource": "f3d618be333a14634b2caf421c0b906985387c60",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py audition_stereo_intervals, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference stereo-selection/1.",
+    "verified": "Windows x64 Python 3.12.16. 141 analysis tests, 13 catalog tests, links and five examples. Synthetic PCM16/24 stereo 44100/48000 Hz single WAV read, ordered repeats, overlapping margins, equality to individual calls. Reduced byte limit for boundary checks.",
+    "limits": "Offline only. 1-4096 requests, 64 MiB WAV, 128 MiB returned PCM, no overall memory or speed guarantee, playback, DAW, realtime tests or SDK export.",
+    "next": "Check ranking of mono loss intervals by lost energy for prioritized comparison.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "directStereoMargins": {
     "branch": "develop",
     "verifiedSource": "511ba4f41be72bd52918146b09fbb4fddfbd247d",

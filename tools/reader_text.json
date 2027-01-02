@@ -1,4 +1,16 @@
 {
+  "モノラル化で失われたエネルギーの大きい区間から比較できるよう、順位付けを検証する。": {
+    "en": "Check ranking of mono loss intervals by lost energy for prioritized comparison.",
+    "ja": "モノラル化で失われたエネルギーの大きい区間から比較できるよう、順位付けを検証する。",
+    "es": "Verificar la clasificación de intervalos por energía perdida en mono.",
+    "zh": "验证按单声道混合损失的能量对区间排序。"
+  },
+  "Offline audition_stereo_intervals reads one WAV snapshot. Synthetic 44.1/48 kHz PCM16/24 batches matched single calls. Output PCM limited to 128 MiB.": {
+    "en": "Offline audition_stereo_intervals reads one WAV snapshot. Synthetic 44.1/48 kHz PCM16/24 batches matched single calls. Output PCM limited to 128 MiB.",
+    "ja": "オフライン例 audition_stereo_intervals はWAVを1回読み込み、44.1/48 kHzの合成PCM16/24で一括抽出と個別抽出が一致。出力PCM合計は128 MiBまで。",
+    "es": "audition_stereo_intervals lee el WAV una vez. Lotes iguales a llamadas individuales en PCM16/24 sintético a 44,1/48 kHz. Máximo 128 MiB de PCM de salida.",
+    "zh": "离线示例 audition_stereo_intervals 仅读取一次WAV。44.1/48 kHz合成PCM16/24批量结果与单次一致。输出PCM上限128 MiB。"
+  },
   "複数の低下区間を個別の余白付きで比較する際に、WAVを一度だけ読み込む処理を検証する。": {
     "en": "Verify a single WAV snapshot for comparing multiple selected loss intervals with independent margins.",
     "ja": "複数の低下区間を個別の余白付きで比較する際に、WAVを一度だけ読み込む処理を検証する。",
