@@ -92,6 +92,8 @@
 
 [Alert hysteresis / 警告の開始と解除 / Histéresis de avisos / 警告迟滞](ms-release.md)
 
+[Alert timing / 警告のフレーム位置 / Posición de avisos / 警告帧位置](ms-alert-frames.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Stereo release thresholds tested at 44.1/48 kHz in 18 synthetic cases. No DAW. [Alert hysteresis](../../examples/sdk/audio-analysis/ms-release.md)"
+      "Stereo alert frames matched whole inputs at 44.1/48 kHz across four block sizes. No DAW. [Alert timing](../../examples/sdk/audio-analysis/ms-alert-frames.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "相関警告の解除しきい値を44.1/48 kHzの合成18条件で比較。実DAW未検証。 [警告の開始と解除](../../examples/sdk/audio-analysis/ms-release.md)"
+      "相関警告の位置が44.1/48 kHzの4分割条件で一括処理と一致。実DAW未検証。 [警告のフレーム位置](../../examples/sdk/audio-analysis/ms-alert-frames.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Umbrales de desactivación a 44,1/48 kHz en 18 casos sintéticos. Sin DAW. [Histéresis de avisos](../../examples/sdk/audio-analysis/ms-release.md)"
+      "Avisos estéreo a 44,1/48 kHz iguales al bloque completo en cuatro tamaños. Sin DAW. [Posición de avisos](../../examples/sdk/audio-analysis/ms-alert-frames.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz下18组合成测试比较警告解除阈值。未测试实际宿主。 [警告迟滞](../../examples/sdk/audio-analysis/ms-release.md)"
+      "44.1/48 kHz四种分块的警告位置与整段输入一致。未测试实际宿主。 [警告帧位置](../../examples/sdk/audio-analysis/ms-alert-frames.md)"
     ]
   },
   "noise-reduction": {

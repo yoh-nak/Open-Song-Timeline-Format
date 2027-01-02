@@ -1,6 +1,6 @@
 # Alert hysteresis / 警告の開始と解除 / Histéresis de avisos / 警告迟滞
 
-[Alerts](ms-alerts.md) · [Gate](onset_ms_alerts.py) · [Probe](onset_ms_release.py) · [Tests](test_onset_ms_release.py) · [Index](README.md)
+[Alerts](ms-alerts.md) · [Alert timing / 警告のフレーム位置 / Posición de avisos / 警告帧位置](ms-alert-frames.md) · [Gate](onset_ms_alerts.py) · [Probe](onset_ms_release.py) · [Tests](test_onset_ms_release.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
