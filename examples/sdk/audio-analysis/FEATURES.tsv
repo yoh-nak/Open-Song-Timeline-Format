@@ -81,3 +81,4 @@ Variable block stereo correlation	Reference example	RollingStereoBlocks.process/
 Stereo measurement bins and timing	Reference example	stereo_measurement, no SDK export	Windows x64	Python 3.12.16, 24 synthetic band mappings, 44.1/48 kHz, no DAW	2048-frame windows, no rendering	ms-measurement.md
 Stereo history in milliseconds	Reference example	RollingStereo and RollingStereoBlocks duration_ms, no SDK export	Windows x64	Python 3.12.16, 44.1/48 kHz synthetic stereo, no DAW	Nearest 2048-frame windows, no real-time guarantee	ms-duration.md
 Stereo polarity response	Reference example	response and sweep, no SDK export	Windows x64	Python 3.12.16, 48 synthetic cases, 44.1/48 kHz, no DAW	Source time only, repeated noise, retrospective settling	ms-response.md
+Stereo correlation stability	Reference example	summary, no SDK export	Windows x64	Python 3.12.16, 6 settings x 64 synthetic traces, 44.1/48 kHz, no DAW	Source timing only, overlapping windows	ms-stability.md

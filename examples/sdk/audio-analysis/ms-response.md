@@ -1,6 +1,6 @@
 # Polarity response / 極性反転への応答 / Respuesta a la inversión / 极性反转响应
 
-[Duration](ms-duration.md) · [Source](onset_ms_response.py) · [Tests](test_onset_ms_response.py) · [Index](README.md)
+[Duration](ms-duration.md) · [Stereo stability / 相関の安定性 / Estabilidad estéreo / 相关稳定性](ms-stability.md) · [Source](onset_ms_response.py) · [Tests](test_onset_ms_response.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

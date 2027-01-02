@@ -86,6 +86,8 @@
 
 [Polarity response / 極性反転への応答 / Inversión de polaridad / 极性反转响应](ms-response.md)
 
+[Stereo stability / 相関の安定性 / Estabilidad estéreo / 相关稳定性](ms-stability.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
