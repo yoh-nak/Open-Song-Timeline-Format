@@ -1,6 +1,6 @@
 # Stereo stability / ステレオ相関の安定性 / Estabilidad estéreo / 立体声相关稳定性
 
-[Polarity response](ms-response.md) · [Source](onset_ms_stability.py) · [Tests](test_onset_ms_stability.py) · [Index](README.md)
+[Polarity response](ms-response.md) · [Weak correlation / 弱い相関の警告 / Correlación débil / 弱相关警告](ms-alerts.md) · [Source](onset_ms_stability.py) · [Tests](test_onset_ms_stability.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

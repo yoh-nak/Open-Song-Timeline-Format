@@ -14,13 +14,16 @@ STEADY = 12
 TRIALS = 16
 
 
-def source(seed):
-    """Independent uniform draws, nominal correlation +0.6 then -0.6."""
+def source(seed, *, rho=.6):
+    """Independent uniform draws, nominal correlation +rho then -rho."""
+    if type(rho) not in (int, float) or not 0 < rho <= 1:
+        raise ValueError("Expected positive correlation up to one")
+    residual = math.sqrt(1 - rho*rho)
     rng = random.Random(seed)
     for i in range(BEFORE + AFTER):
         sign = 1 if i < BEFORE else -1
         left = [rng.uniform(-.5, .5) for _ in range(LONG)]
-        right = [sign * (.6 * x + .8 * rng.uniform(-.5, .5)) for x in left]
+        right = [sign * (rho * x + residual * rng.uniform(-.5, .5)) for x in left]
         yield left, right
 
 
@@ -34,10 +37,10 @@ def confirmation(values):
     return None
 
 
-def trial(rate, duration_ms, seed):
+def trial(rate, duration_ms, seed, *, rho=.6):
     meter = RollingStereo(500, duration_ms=duration_ms, sample_rate=rate)
     values = [[] for _ in ORDERS]
-    for i, (left, right) in enumerate(source(seed)):
+    for i, (left, right) in enumerate(source(seed, rho=rho)):
         row = meter.process(left, right, START + i * LONG)
         if i >= BEFORE - STEADY:
             if not row["historyComplete"]:

@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Stereo stability and sign confirmation with fresh noise at 44.1/48 kHz. No DAW. [Stereo stability](../../examples/sdk/audio-analysis/ms-stability.md)"
+      "Weak stereo correlation alerts at 44.1/48 kHz. 24 synthetic cases. No DAW. [Weak correlation](../../examples/sdk/audio-analysis/ms-alerts.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzで非反復雑音の相関のばらつきと符号反転の確認時間を測定。実DAW未検証。 [相関の安定性](../../examples/sdk/audio-analysis/ms-stability.md)"
+      "弱い相関の誤警告と反転検出時間を44.1/48 kHzで合成24条件比較。実DAW未検証。 [弱い相関の警告](../../examples/sdk/audio-analysis/ms-alerts.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Variación y confirmación de signo con ruido a 44,1/48 kHz. Sin DAW. [Estabilidad estéreo](../../examples/sdk/audio-analysis/ms-stability.md)"
+      "Avisos de correlación débil a 44,1/48 kHz en 24 casos sintéticos. Sin DAW. [Correlación débil](../../examples/sdk/audio-analysis/ms-alerts.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz非重复噪声测试相关性波动和反转确认时间。未测试实际宿主。 [相关稳定性](../../examples/sdk/audio-analysis/ms-stability.md)"
+      "44.1/48 kHz下24组合成测试比较弱相关误报与延迟。未测试实际宿主。 [弱相关警告](../../examples/sdk/audio-analysis/ms-alerts.md)"
     ]
   },
   "noise-reduction": {
