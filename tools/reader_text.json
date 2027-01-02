@@ -1,4 +1,16 @@
 {
+  "元音声の警告イベントを確認用の区間にまとめ、シーク中断と測定不能による終了を区別して検証する。": {
+    "en": "Build read-only alert intervals from source transitions, keeping interrupted and unavailable endings distinct.",
+    "ja": "元音声の警告イベントを確認用の区間にまとめ、シーク中断と測定不能による終了を区別して検証する。",
+    "es": "Crear intervalos de revisión a partir de avisos y distinguir interrupciones y lecturas no disponibles.",
+    "zh": "将源音频警告事件汇总为只读检查区间，区分跳转中断与测量不可用。"
+  },
+  "StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.": {
+    "en": "StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.",
+    "ja": "StereoAlertBlocks で帯域別の警告判定を元音声フレームに対応付け。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。",
+    "es": "StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.",
+    "zh": "StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。"
+  },
   "可変長ステレオ入力で帯域別の警告開始・解除を元音声フレームに対応付け、シークと測定不能区間を検証する。": {
     "en": "Map per-band alert transitions to source frames across variable stereo blocks, seeks and unavailable readings.",
     "ja": "可変長ステレオ入力で帯域別の警告開始・解除を元音声フレームに対応付け、シークと測定不能区間を検証する。",

@@ -1,4 +1,13 @@
 {
+  "onsetStereoAlertFrames": {
+    "branch": "develop",
+    "verifiedSource": "0431ea67d0a313e287ea749ae53c2afb8876d2b6",
+    "scope": "examples/sdk/audio-analysis/onset_ms_alert_frames.py StereoAlertBlocks, test_onset_ms_alert_frames.py, ms-alert-frames.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 64 focused analysis tests, 13 catalog tests, links and example checked. Four block sizes matched whole input transitions. Band isolation, silent and below-floor endings, seek, retry and pending frames tested.",
+    "limits": "Caller source ID. Synthetic source-frame timing, no acoustic onset inference, recordings, DAW, GUI or SDK export.",
+    "next": "Build read-only alert intervals from source transitions, keeping interrupted and unavailable endings distinct.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_alert_frames"
+  },
   "onsetStereoRelease": {
     "branch": "develop",
     "verifiedSource": "6c0a7eb80e62368695a34778442b428a870f2bac",
