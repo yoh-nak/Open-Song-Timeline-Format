@@ -1,4 +1,16 @@
 {
+  "帯域別の根拠を保持し、音源とシークの境界をまたがずに重なる確認区間を試聴用にまとめる。": {
+    "en": "Group overlapping review intervals for audition while retaining band evidence and separating source and seek boundaries.",
+    "ja": "帯域別の根拠を保持し、音源とシークの境界をまたがずに重なる確認区間を試聴用にまとめる。",
+    "es": "Agrupar intervalos superpuestos para escucha conservando la evidencia por banda y separando fuentes y saltos.",
+    "zh": "合并重叠的回听区间并保留各频带依据，不跨越音源和跳转边界。"
+  },
+  "StereoAlertReview returns read-only evidence intervals, excluding pending tails. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.": {
+    "en": "StereoAlertReview returns read-only evidence intervals, excluding pending tails. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.",
+    "ja": "StereoAlertReview で未解析末尾を除く確認区間を取得。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。",
+    "es": "StereoAlertReview devuelve intervalos de revisión sin colas pendientes. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.",
+    "zh": "StereoAlertReview 返回排除待分析尾部的检查区间。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。"
+  },
   "元音声の警告イベントを確認用の区間にまとめ、シーク中断と測定不能による終了を区別して検証する。": {
     "en": "Build read-only alert intervals from source transitions, keeping interrupted and unavailable endings distinct.",
     "ja": "元音声の警告イベントを確認用の区間にまとめ、シーク中断と測定不能による終了を区別して検証する。",
