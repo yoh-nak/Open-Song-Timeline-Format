@@ -1,4 +1,13 @@
 {
+  "onsetMonoLossPreview": {
+    "branch": "develop",
+    "verifiedSource": "819732356abf4deacb07ae01ba1a1a2a85f84f50",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py audition_mono_loss include_mono, onset_ms_pcm.py, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference half-sum/1.",
+    "verified": "Windows x64 Python 3.12.16. 141 focused analysis tests, 13 catalog tests, links and seventeen examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz for aligned stereo and float32le half-sum, saved window power, short tail and combined limits. PCM16/24 at 48000 Hz for signed half-LSB residuals. Default shape preserved.",
+    "limits": "Offline reference, 64 MiB combined PCM cap. No playback, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify full-band stereo and mono retention measurements for arbitrary source frame selections without a prior alert candidate.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm -k mono_preview"
+  },
   "onsetMonoLossPcm": {
     "branch": "develop",
     "verifiedSource": "e5a0de759c17774dc94c9952294ebde886385d33",

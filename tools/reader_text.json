@@ -1,4 +1,16 @@
 {
+  "警告候補を作らずに任意の元音声フレーム範囲を指定し、全帯域のステレオ測定とモノラル合成時の残存率を検証する。": {
+    "en": "Verify full-band stereo and mono retention measurements for arbitrary source frame selections without a prior alert candidate.",
+    "ja": "警告候補を作らずに任意の元音声フレーム範囲を指定し、全帯域のステレオ測定とモノラル合成時の残存率を検証する。",
+    "es": "Verificar la medición estéreo de banda completa y la potencia mono conservada en rangos arbitrarios de fotogramas sin avisos previos.",
+    "zh": "无需预先生成警告候选，验证任意源帧范围的全频段立体声测量与单声道功率保留率。"
+  },
+  "Offline audition_mono_loss optionally returns aligned float32 mono samples. Window power matched saved measurements on synthetic PCM16/24 at 44.1/48 kHz. No playback or DAW tests.": {
+    "en": "Offline audition_mono_loss optionally returns aligned float32 mono samples. Window power matched saved measurements on synthetic PCM16/24 at 44.1/48 kHz. No playback or DAW tests.",
+    "ja": "オフライン例 audition_mono_loss で原音と同期したfloat32モノラル試聴用PCMを任意取得。44.1/48 kHzの合成PCM16/24で窓別パワーが保存値と一致。再生・実DAW未検証。",
+    "es": "audition_mono_loss permite obtener datos mono float32 sincronizados. Potencia por ventana verificada en PCM16/24 sintético a 44,1/48 kHz. Sin reproducción ni DAW.",
+    "zh": "离线示例 audition_mono_loss 可选返回同步float32单声道回听数据。44.1/48 kHz合成PCM16/24各窗功率与保存值一致。未测试播放或实际宿主。"
+  },
   "検出区間のステレオ原音と同じフレーム範囲のモノラル試聴用データを比較し、左右の和を半分にした信号のパワーを保存済みの測定値と照合する。": {
     "en": "Compare the original stereo interval with a synchronized half-sum mono preview and verify its power against the saved measurements.",
     "ja": "検出区間のステレオ原音と同じフレーム範囲のモノラル試聴用データを比較し、左右の和を半分にした信号のパワーを保存済みの測定値と照合する。",
