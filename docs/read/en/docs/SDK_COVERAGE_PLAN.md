@@ -2341,6 +2341,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
 StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.
+Offline marker_waveforms returns signed stereo extrema and absolute frame positions for up to 4096 windows. Verified synthetic 44.1/48 kHz PCM16/24. No GUI or DAW tests.
 The offline audition_markers example verifies ordered PCM retrieval in one replay. Tested two overlapping clips at 44.1 kHz PCM24 and 48 kHz PCM16. Duplicate and stale IDs and budget overruns rejected. No DAW.
 The offline audition_marker example selects PCM by candidate ID from one verified WAV snapshot. Synthetic stereo PCM16/24 at 44.1 and 48 kHz matched byte for byte. No playback or DAW tests.
 The offline stereo-review-markers/1 example proposes and rechecks marker and audition spans separately. Verified synthetic PCM16/24 at 44.1 and 48 kHz. No edits or DAW tests.

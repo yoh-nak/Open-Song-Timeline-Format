@@ -1,4 +1,13 @@
 {
+  "onsetMarkerWaveforms": {
+    "branch": "develop",
+    "verifiedSource": "a6d6fd68ac8bc632d825cd29a9865b78484d8ee1",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py marker_waveforms, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 98 focused analysis tests, 13 catalog tests, links and three examples checked. Stereo synthetic PCM16/24 at 44100/48000 Hz against original bytes, signed extrema and positions, short tail, ties, overlapping selections and 4096 window limit.",
+    "limits": "Offline written unwarped placement. Sample extrema only. No DAW, GUI, realtime, SDK export or native parity run.",
+    "next": "Compare merged waveform windows with direct PCM at coarser resolutions, including ties and short tails.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetMarkerBatch": {
     "branch": "develop",
     "verifiedSource": "501e898b46af7eb8c0ac7fda3cdfd774e941963d",

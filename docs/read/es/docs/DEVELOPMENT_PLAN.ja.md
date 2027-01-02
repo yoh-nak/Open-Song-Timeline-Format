@@ -37,6 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+Comparar ventanas combinadas con el cálculo directo sobre PCM a menor resolución, incluidos empates y finales cortos.
 Revisar los resúmenes de onda existentes y verificar los extremos por canal con los intervalos originales seleccionados.
 Verificar la recuperación de varios ID en orden con un solo análisis y rechazar duplicados.
 Verificar la extracción de PCM por ID de candidato y rechazar selecciones obsoletas al cambiar la posición o el análisis.

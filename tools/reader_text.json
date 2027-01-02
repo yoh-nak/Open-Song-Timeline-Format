@@ -1,4 +1,16 @@
 {
+  "波形の表示倍率を下げる際に窓を統合し、同値の極値や短い末尾を含めてPCMからの直接計算と照合する。": {
+    "en": "Compare merged waveform windows with direct PCM at coarser resolutions, including ties and short tails.",
+    "ja": "波形の表示倍率を下げる際に窓を統合し、同値の極値や短い末尾を含めてPCMからの直接計算と照合する。",
+    "es": "Comparar ventanas combinadas con el cálculo directo sobre PCM a menor resolución, incluidos empates y finales cortos.",
+    "zh": "降低波形分辨率时合并窗口，与直接计算PCM的结果核对，包括相同极值与短尾窗。"
+  },
+  "Offline marker_waveforms returns signed stereo extrema and absolute frame positions for up to 4096 windows. Verified synthetic 44.1/48 kHz PCM16/24. No GUI or DAW tests.": {
+    "en": "Offline marker_waveforms returns signed stereo extrema and absolute frame positions for up to 4096 windows. Verified synthetic 44.1/48 kHz PCM16/24. No GUI or DAW tests.",
+    "ja": "オフライン例 marker_waveforms で左右の符号付き極値と元音声フレーム位置を最大4096窓まで取得。44.1/48 kHzの合成PCM16/24で検証。GUI・実DAW未検証。",
+    "es": "El ejemplo marker_waveforms devuelve extremos estéreo con signo y posiciones absolutas en hasta 4096 ventanas. Verificado en PCM16/24 sintético a 44,1/48 kHz. Sin GUI ni DAW.",
+    "zh": "离线示例 marker_waveforms 返回最多4096个窗口的左右声道带符号极值及原始帧位置。已验证44.1/48 kHz合成PCM16/24。未测试GUI或实际宿主。"
+  },
   "選択区間に使える既存の波形要約処理を確認し、チャンネル別の最小値・最大値を元音声のフレーム範囲と照合する。": {
     "en": "Check existing waveform summaries for selected clips and verify per-channel extrema against original frame ranges.",
     "ja": "選択区間に使える既存の波形要約処理を確認し、チャンネル別の最小値・最大値を元音声のフレーム範囲と照合する。",
