@@ -1,4 +1,16 @@
 {
+  "試聴区間に前後の余白を元音声フレーム単位で付け、解析済み範囲・未解析末尾・シーク境界を越えないことを検証する。": {
+    "en": "Check audition context padding in source frames while respecting measured ranges, pending tails and seek boundaries.",
+    "ja": "試聴区間に前後の余白を元音声フレーム単位で付け、解析済み範囲・未解析末尾・シーク境界を越えないことを検証する。",
+    "es": "Verificar márgenes de escucha sin sobrepasar intervalos analizados, colas pendientes ni saltos.",
+    "zh": "验证回听区间前后补充的源帧不跨越已分析范围、待分析尾部和跳转边界。"
+  },
+  "The offline group_auditions example combines overlapping stereo alerts while retaining per-band evidence. Verified staggered and touching ranges at 44.1 and 48 kHz. No DAW tests.": {
+    "en": "The offline group_auditions example combines overlapping stereo alerts while retaining per-band evidence. Verified staggered and touching ranges at 44.1 and 48 kHz. No DAW tests.",
+    "ja": "オフライン例 group_auditions で帯域別の根拠を保持して警告区間を統合。44.1/48 kHzで重なりと端点のみの接触を検証。実DAW未検証。",
+    "es": "El ejemplo group_auditions combina avisos superpuestos conservando la evidencia por banda. Se verificaron intervalos solapados y contiguos a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 group_auditions 合并重叠警告并保留频带依据。44.1/48 kHz验证重叠与端点接触区间。未测试实际宿主。"
+  },
   "帯域別の根拠を保持し、音源とシークの境界をまたがずに重なる確認区間を試聴用にまとめる。": {
     "en": "Group overlapping review intervals for audition while retaining band evidence and separating source and seek boundaries.",
     "ja": "帯域別の根拠を保持し、音源とシークの境界をまたがずに重なる確認区間を試聴用にまとめる。",

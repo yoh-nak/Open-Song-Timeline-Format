@@ -1,4 +1,13 @@
 {
+  "onsetStereoAuditions": {
+    "branch": "develop",
+    "verifiedSource": "c20ef5f08cc699e912c1dc45cd67f3f3c561f7aa",
+    "scope": "examples/sdk/audio-analysis/onset_ms_auditions.py group_auditions, test_onset_ms_auditions.py, ms-auditions.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 72 focused analysis tests, 13 catalog tests, links and example checked. Four block sizes matched whole inputs. Staggered bands, containment, touching, source, seek, stop, pending ranges and evidence copies checked.",
+    "limits": "Ordered review rows with caller source IDs. No playback, edits, recordings, DAW, GUI or SDK export.",
+    "next": "Check audition context padding in source frames while respecting measured ranges, pending tails and seek boundaries.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_auditions"
+  },
   "onsetStereoAlertReview": {
     "branch": "develop",
     "verifiedSource": "9c8cbac8f4659653158d909de85a87f5f7791554",

@@ -2341,6 +2341,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
+El ejemplo group_auditions combina avisos superpuestos conservando la evidencia por banda. Se verificaron intervalos solapados y contiguos a 44,1 y 48 kHz. Sin pruebas en DAW.
 StereoAlertReview devuelve intervalos de revisión sin colas pendientes. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 CorrelationAlert permite umbrales de activación y desactivación distintos. Se compararon 18 ajustes a 44,1 y 48 kHz y se probaron lecturas ausentes. Sin pruebas en DAW.
 Se compararon falsas alertas y detecciones nuevas en 24 ajustes sintéticos a 44,1 y 48 kHz. Sin pruebas en DAW.
