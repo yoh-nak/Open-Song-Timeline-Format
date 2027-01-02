@@ -2342,6 +2342,7 @@ El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir 
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.
+refilter_mono_loss admite intervals_only con referencias a las mediciones. Coincidencia en PCM16/24 sintético a 44,1/48 kHz. Dos ejemplos JSON a 48 kHz PCM16 se redujeron un 85,3 % y un 38,6 %. Sin DAW.
 prepare_mono_loss_review y refilter_mono_loss reutilizan mediciones y Source Tick. Coincidencia con PCM16/24 sintético a 44,1/48 kHz. El anfitrión debe invalidar datos obsoletos. Sin DAW.
 marker_mono_loss_intervals agrupa ventanas con potencia conservada inferior al umbral. Fotogramas originales y Source Tick verificados en PCM16/24 sintético a 44,1/48 kHz. Sin DAW.
 La opción include_mono de marker_stereo_metrics y aggregate_marker_stereo compara la potencia de la semisuma con la media de las potencias. Verificada en PCM16/24 estéreo sintético a 44,1/48 kHz. Sin DAW.

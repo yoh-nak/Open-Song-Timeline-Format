@@ -2342,6 +2342,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
 离线示例 marker_mono_loss_intervals 按平均功率和最短持续时间筛选。44.1/48 kHz PCM16/24验证短尾窗，48 kHz PCM16验证功率下限。未测试实际宿主。
+离线示例 refilter_mono_loss 通过 intervals_only 输出区间及测量依据引用。44.1/48 kHz合成PCM16/24区间与完整结果一致。48 kHz PCM16两个示例的JSON分别缩小85.3%和38.6%。未测试实际宿主。
 离线示例 prepare_mono_loss_review 与 refilter_mono_loss 复用测量值和Source Tick。44.1/48 kHz合成PCM16/24结果与重新分析一致。宿主须使过期数据失效。未测试实际宿主。
 离线示例 marker_mono_loss_intervals 合并功率保留率低于阈值的回听窗口。44.1/48 kHz合成PCM16/24验证源帧和Source Tick。未测试实际宿主。
 离线示例 marker_stereo_metrics 和 aggregate_marker_stereo 的 include_mono 比较左右半和功率与双声道平均功率。44.1/48 kHz合成立体声PCM16/24验证。未测试实际宿主。

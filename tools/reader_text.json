@@ -1,4 +1,16 @@
 {
+  "選択したモノラル低下区間から根拠となった測定窓を取得し、変更された範囲や古い参照を拒否できるか検証する。": {
+    "en": "Resolve a selected mono loss interval to its original evidence windows and reject modified ranges or stale references.",
+    "ja": "選択したモノラル低下区間から根拠となった測定窓を取得し、変更された範囲や古い参照を拒否できるか検証する。",
+    "es": "Recuperar las ventanas de medición de un intervalo de pérdida mono y rechazar rangos modificados o referencias obsoletas.",
+    "zh": "从所选单声道损失区间获取对应测量窗口，验证能否拒绝已修改范围或过期引用。"
+  },
+  "Offline refilter_mono_loss supports intervals_only with pinned evidence references. Synthetic 44.1/48 kHz PCM16/24 matched full intervals. Two 48 kHz PCM16 JSON examples shrank by 85.3% and 38.6%. No DAW.": {
+    "en": "Offline refilter_mono_loss supports intervals_only with pinned evidence references. Synthetic 44.1/48 kHz PCM16/24 matched full intervals. Two 48 kHz PCM16 JSON examples shrank by 85.3% and 38.6%. No DAW.",
+    "ja": "オフライン例 refilter_mono_loss で intervals_only により測定根拠への参照を残して区間を出力。44.1/48 kHzの合成PCM16/24で全出力と一致。48 kHz PCM16の2例でJSONを85.3%と38.6%削減。実DAW未検証。",
+    "es": "refilter_mono_loss admite intervals_only con referencias a las mediciones. Coincidencia en PCM16/24 sintético a 44,1/48 kHz. Dos ejemplos JSON a 48 kHz PCM16 se redujeron un 85,3 % y un 38,6 %. Sin DAW.",
+    "zh": "离线示例 refilter_mono_loss 通过 intervals_only 输出区间及测量依据引用。44.1/48 kHz合成PCM16/24区间与完整结果一致。48 kHz PCM16两个示例的JSON分别缩小85.3%和38.6%。未测试实际宿主。"
+  },
   "モノラル低下区間だけを返す場合と全測定値を返す場合で、フレーム範囲・Source Tick・判定根拠への参照を照合し、JSONサイズを比較する。": {
     "en": "Compare interval-only output with full mono loss review, retaining frame ranges, Source Ticks and evidence links. Measure JSON size for both.",
     "ja": "モノラル低下区間だけを返す場合と全測定値を返す場合で、フレーム範囲・Source Tick・判定根拠への参照を照合し、JSONサイズを比較する。",
