@@ -114,6 +114,78 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
 
+    def test_recheck_saved_waveforms(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                _, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                args = self.wav, record, self.score, proposal, ids
+                fine = markers.marker_waveforms(*args, origin=360, frames_per_window=41)
+                coarse = [markers.coarsen_marker_waveform(v, frames_per_window=410) for v in fine]
+                saved = json.loads(json.dumps(coarse, sort_keys=True))
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                    fresh = markers.recheck_marker_waveforms(
+                        *args, saved, origin=360, frames_per_window=410,
+                        expected_proposal_id=proposal["proposalId"])
+                    replay.assert_called_once()
+                self.assertEqual(fresh, coarse)
+                fresh[0]["windows"][0]["minFrame"][0] = -1
+                self.assertEqual(saved, coarse)
+
+    def test_recheck_rejects_changed_values_and_bindings(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in proposal["candidates"]]
+        args = self.wav, record, self.score, proposal, ids
+        views = markers.marker_waveforms(*args, origin=360, frames_per_window=2048)
+
+        def check(saved, **kwargs):
+            return markers.recheck_marker_waveforms(*args, saved, origin=360,
+                                                    frames_per_window=2048, **kwargs)
+
+        with patch.object(markers, "_snapshot") as snapshot:
+            for invalid in (None, views[:1], views[::-1], views*2, [views[0], {}],
+                            [views[0], dict(views[1], framesPerWindow=512)],
+                            [views[0], dict(views[1], windows=views[1]["windows"]*1366)]):
+                with self.assertRaises(ValueError):
+                    check(invalid)
+            snapshot.assert_not_called()
+        for key in ("sourceId", "mappingId", "reviewId", "proposalId"):
+            with self.assertRaises(ValueError):
+                check([views[0], dict(views[1], **{key: "changed"})])
+        for change in ({"maxFrame": [5121, 5121]}, {"frames": 2048.0},
+                       {"minLinear": [float("nan"), 0]}, {"extra": True}):
+            modified = json.loads(json.dumps(views))
+            modified[1]["windows"][0].update(change)
+            with self.assertRaises(ValueError):
+                check(modified)
+        with self.assertRaises(ValueError):
+            check(views, expected_proposal_id="different")
+        self.assertEqual(check(views), views)
+
+    def test_recheck_changed_inputs(self):
+        fixture(self.wav, 44100, 3)
+        record, proposal = self.prepare()
+        ids = [proposal["candidates"][0]["id"]]
+        args = self.wav, record, self.score, proposal, ids
+        views = markers.marker_waveforms(*args, origin=360, frames_per_window=512)
+        with self.assertRaises(ValueError):
+            markers.recheck_marker_waveforms(*args, views, origin=361, frames_per_window=512)
+        changed, _ = self.prepare(pre=128)
+        with self.assertRaises(ValueError):
+            markers.recheck_marker_waveforms(self.wav, changed, self.score, proposal, ids,
+                                             views, origin=360, frames_per_window=512)
+        score = self.score.read_bytes()
+        self.score.write_bytes(score + b" ")
+        with self.assertRaises(ValueError):
+            markers.recheck_marker_waveforms(*args, views, origin=360, frames_per_window=512)
+        self.score.write_bytes(score)
+        # Even a byte outside the displayed interval changes the source identity.
+        data = bytearray(self.wav.read_bytes())
+        data[-1] ^= 1
+        self.wav.write_bytes(data)
+        with self.assertRaises(ValueError):
+            markers.recheck_marker_waveforms(*args, views, origin=360, frames_per_window=512)
+
     def test_coarsen_matches_direct_after_json(self):
         for rate in (44100, 48000):
             for width in (2, 3):

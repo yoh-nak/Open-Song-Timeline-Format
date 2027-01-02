@@ -162,6 +162,37 @@ def _window(stream, width, start, count):
                 peakLinear=[max(abs(a), abs(b)) for a, b in zip(low, high)])
 
 
+def recheck_marker_waveforms(wav, record, score, proposal, candidate_ids, saved_views, *,
+                             origin, frames_per_window, expected_proposal_id=None):
+    """Replay the requested selection once and return fresh results only on a full match."""
+    integer(frames_per_window, 1, 2**31-1)
+    if (type(candidate_ids) not in (list, tuple) or not candidate_ids
+            or type(saved_views) is not list or len(saved_views) != len(candidate_ids)
+            or len(saved_views) > 4096):
+        raise ValueError("Expected one saved waveform per requested marker")
+    ids = tuple(candidate_ids)
+    count = 0
+    for cid, view in zip(ids, saved_views, strict=True):
+        if (type(view) is not dict or view.get("candidateId") != cid
+                or view.get("framesPerWindow") != frames_per_window
+                or type(view.get("windows")) is not list or not view["windows"]):
+            raise ValueError("Saved waveform selection or resolution changed")
+        count += len(view["windows"])
+        if count > 4096:
+            raise ValueError("More than 4096 saved waveform windows")
+
+    try:
+        saved_id = identity(saved_views)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise ValueError("Invalid saved waveform JSON") from exc
+    current = marker_waveforms(wav, record, score, proposal, ids, origin=origin,
+                               frames_per_window=frames_per_window,
+                               expected_proposal_id=expected_proposal_id)
+    if identity(current) != saved_id:
+        raise ValueError("Saved waveforms do not match the current audio and placement")
+    return current
+
+
 def coarsen_marker_waveform(view, *, frames_per_window):
     """Merge aligned windows from one trusted marker view without reopening the WAV."""
     try:

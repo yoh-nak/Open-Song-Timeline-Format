@@ -182,6 +182,63 @@ with TemporaryDirectory() as folder:
     assert [w["frames"] for w in coarse["windows"]] == [4100, 634]
 ```
 
+## Recheck saved views / 保存波形の再照合 / Verificar vistas guardadas / 复核已保存波形
+
+`recheck_marker_waveforms(wav, record, score, proposal, candidate_ids, saved_views, *, origin, frames_per_window, expected_proposal_id=None) -> list[dict]`
+
+- EN · Before reusing saved views, supply the current selection and width separately. One offline replay checks the full batch. Only fresh, matching results are returned.
+- JA · 保存した波形を再利用するときは、現在の候補IDと窓幅を保存データとは別に指定します。オフラインで一括再解析し、全件一致した場合だけ再計算した波形を返します。
+- ES · Indique la selección y el ancho actuales por separado. Un análisis sin conexión verifica todo el lote. Solo se devuelven resultados nuevos si todos coinciden.
+- ZH · 复用已保存的波形前，单独指定当前候选ID和窗口宽度。离线批量重算一次，仅在全部匹配时返回新结果。
+
+```text
+ saved JSON (2 views)       current IDs + width
+           |                        |
+           +---- order and size ----+
+                       |
+ WAV + score + review + proposal → one replay → compare all fields
+                                               | match → fresh views
+                                               | error → no partial batch
+```
+
+saved_views is a nonempty JSON array from marker_waveforms or its per-view zoom results, with one common resolution and at most 4096 windows total. Supply the ordered IDs, origin and width used for the current display. Optionally pin a separately retained proposalId. A changed source (even outside the displayed interval), score bytes, placement, review conditions, selection or saved field raises ValueError. The comparison uses the reference host's sorted JSON identity, including number representation after parsing. Preserve floats without rounding. It does not authenticate a sender. Recheck once when loading, then use coarsen_marker_waveform for local zooms while inputs remain unchanged. No automatic edits or playback.
+
+```python
+import json
+from onset_ms_markers import recheck_marker_waveforms
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from fixture import generate
+from test_onset_ms_pcm import fixture
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_waveforms, coarsen_marker_waveform
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"take.wav"
+    raw = fixture(wav, 48000, 2)
+    record = review_record(wav, 500, 2, start=31, windows=1, pre_frames=127, post_frames=511)
+    proposal = propose_markers(wav, record, score, origin=360)
+    candidate, = proposal["candidates"]
+    args = wav, record, score, proposal, [candidate["id"]]
+    fine, = marker_waveforms(*args, origin=360, frames_per_window=41)
+    medium = coarsen_marker_waveform(fine, frames_per_window=410)
+    coarse = coarsen_marker_waveform(medium, frames_per_window=4100)
+    saved = json.loads(json.dumps([coarse]))
+    checked = recheck_marker_waveforms(*args, saved, origin=360, frames_per_window=4100,
+                                       expected_proposal_id=proposal["proposalId"])
+    assert checked == [coarse]
+    saved[0]["windows"][0]["maxFrame"][0] += 1
+    try:
+        recheck_marker_waveforms(*args, saved, origin=360, frames_per_window=4100)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Modified position accepted")
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
