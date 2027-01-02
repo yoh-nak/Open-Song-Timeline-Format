@@ -1,6 +1,6 @@
 # Stereo alert frames / 相関警告のフレーム位置 / Posición de avisos / 警告帧位置
 
-[Thresholds](ms-release.md) · [Blocks](ms-blocks.md) · [Source](onset_ms_alert_frames.py) · [Tests](test_onset_ms_alert_frames.py) · [Index](README.md)
+[Thresholds](ms-release.md) · [Blocks](ms-blocks.md) · [Review intervals / 警告の確認区間 / Intervalos de revisión / 警告检查区间](ms-alert-review.md) · [Source](onset_ms_alert_frames.py) · [Tests](test_onset_ms_alert_frames.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
