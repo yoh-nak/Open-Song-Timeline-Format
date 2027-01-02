@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -501,6 +501,49 @@ with tempfile.TemporaryDirectory() as tmp:
     assert a["sourceTicks"]["6144"] == b["sourceTicks"]["6144"]
     assert Fraction(*map(int, b["sourceTicks"]["6144"])) == Fraction("481.44")
     assert Fraction(*map(int, b["sourceTicks"]["6145"])) == Fraction("481.45")
+```
+
+## RMS and dBFS / 帯域別レベル / Niveles por banda / 分频带电平
+
+- EN · Set `include_levels=True` on either band function to compare absolute levels across selections, points and detected intervals. This also enables mono analysis on stereo_loss_bands. The default preserves existing results. Use actual frames without padding. Short signals may spread across bands.
+- JA · どちらの帯域解析でも `include_levels=True` を指定すると、選択範囲・各測定点・検出区間の絶対レベルを比較できます。stereo_loss_bands ではモノラル解析も有効になります。既定の戻り値は従来どおりです。ゼロ埋めを除いた実フレーム数を使います。短い音は複数帯域に広がることがあります。
+- ES · Active `include_levels=True` en ambas funciones para comparar niveles absolutos por selección, punto o intervalo. En stereo_loss_bands activa también el análisis mono. La salida predeterminada se conserva. Se excluye el relleno. Las señales breves pueden repartirse entre bandas.
+- ZH · 两个函数均可设置 `include_levels=True` 来比较选区、各测量点及检出区间的绝对电平。stereo_loss_bands 同时启用单声道分析。默认输出不变。按实际帧数计算，不含补零。短音可能分散到多个频带。
+
+```text
+levels.input    E = (E(L) + E(R)) / 2
+levels.mid      E = E((L + R) / 2)
+levels.side     E = E((L − R) / 2)
+rms = √(E × sampleRate / actualFrames)       E in FS² s
+dbfs = 20 × log10(rms)                       1 FS RMS → 0 dBFS
+```
+
+| Scope / 対象 / Ámbito / 范围 | Result / 結果 / Resultado / 结果 |
+|---|---|
+| report, bands[i], points[j], points[j].bands[i] | levels.{input, mid, side}.{rms, dbfs} |
+| Empty / 空範囲 / Vacío / 空选区 | levels = null |
+| Zero / 無音 / Silencio / 静音 | rms = 0, dbfs = null |
+| include_levels | bool · otherwise ValueError |
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"levels.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<hh", 16384, 16384)*1025)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     blocks_per_point=1, include_levels=True)
+    full, tail = report["points"]
+    assert tail["frames"] == [1024, 1025]
+    for point in (full, tail):
+        assert math.isclose(point["levels"]["mid"]["dbfs"], -6.02059991328)
+        assert point["levels"]["side"]["dbfs"] is None
+    assert full["bands"][0]["levels"]["input"]["rms"] == .5
 ```
 
 ```sh

@@ -164,9 +164,27 @@ def _band_fold_down(mid, side):
                 changeDb=10*log10(retained) if mid else None)
 
 
+def _add_band_levels(report, rate, count):
+    """Convert integrated energy using the real duration, excluding FFT padding."""
+    if not count:
+        report["levels"] = None
+        return
+
+    def level(energy):
+        rms = sqrt(energy*rate/count)
+        return dict(rms=rms, dbfs=20*log10(rms) if rms else None)
+
+    for row in (report, *report["bands"]):
+        fold = row["monoFoldDown"]
+        row["levels"] = dict(input=level(fold["channelMeanEnergy"]),
+                             mid=level(fold["monoEnergy"]), side=level(row["lostEnergy"]))
+
+
 def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
-                      include_mono=False):
-    """Partition side energy by FFT bin center and optionally measure retained mono energy."""
+                      include_mono=False, include_levels=False):
+    """Measure side energy. Optional input, mid and side levels also enable mono analysis."""
+    if type(include_levels) is not bool:
+        raise ValueError("Expected boolean include_levels")
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
     _check_splits(splits_hz)
@@ -178,14 +196,18 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
         start, end = run["frames"]
         if not lo <= start < end <= hi:
             raise ValueError("Interval outside measured audio")
-        report = _measure_bands(snapshot, start, end, splits_hz, include_mono)
+        report = _measure_bands(snapshot, start, end, splits_hz, include_mono or include_levels)
+        if include_levels:
+            _add_band_levels(report, rate, end-start)
         return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
                     intervalIndex=interval_index, interval=run)
 
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
-                           blocks_per_point=None, score=None):
-    """Optionally map every band history boundary through the original pinned score."""
+                           blocks_per_point=None, score=None, include_levels=False):
+    """Measure selection and optional history with score positions and RMS levels."""
+    if type(include_levels) is not bool:
+        raise ValueError("Expected boolean include_levels")
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
@@ -223,6 +245,11 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                 point["sourceTicks"] = (None if ticks is None else
                                         {str(f): ticks[str(f)].copy() for f in point["frames"]
                                          if str(f) in ticks})
+        if include_levels:
+            _add_band_levels(report, result["sampleRate"], end-start)
+            for point in report.get("points", ()):
+                first, stop = point["frames"]
+                _add_band_levels(point, result["sampleRate"], stop-first)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
