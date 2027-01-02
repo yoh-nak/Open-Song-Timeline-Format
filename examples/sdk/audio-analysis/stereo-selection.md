@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -544,6 +544,47 @@ with tempfile.TemporaryDirectory() as tmp:
         assert math.isclose(point["levels"]["mid"]["dbfs"], -6.02059991328)
         assert point["levels"]["side"]["dbfs"] is None
     assert full["bands"][0]["levels"]["input"]["rms"] == .5
+```
+
+## Left and right / 左右チャンネル / Izquierda y derecha / 左右声道
+
+- EN · Set `include_channels=True` on either band function to locate a one-sided signal. It enables levels and mono analysis and adds two direct FFTs per block. The default leaves the output unchanged.
+- JA · 左右どちらの帯域に音があるかを調べるには、どちらの帯域解析でも `include_channels=True` を指定します。レベル測定とモノラル解析も有効になり、1ブロックごとに左右のFFTを2回追加します。既定の出力は変わりません。
+- ES · Use `include_channels=True` en cualquiera de las dos funciones para localizar señales de un solo canal. Activa los niveles y el análisis mono y añade dos FFT por bloque. La salida predeterminada se conserva.
+- ZH · 在任一频带函数中设置 `include_channels=True` 可定位单侧信号，同时启用电平和单声道分析。每块增加两次独立FFT。默认输出保持不变。
+
+| Scope / 対象 / Ámbito / 范围 | Result / 結果 / Resultado / 结果 |
+|---|---|
+| report, bands[i], points[j], points[j].bands[i] | channelEnergy.{left, right} (FS² s), levels.{left, right}.{rms, dbfs} |
+| Empty / 空範囲 / Vacío / 空选区 | levels = null · no channelEnergy |
+| Silent channel / 無音チャンネル / Canal silencioso / 静音声道 | rms = 0 · dbfs = null |
+| include_channels | bool · otherwise ValueError |
+
+```text
+48000 Hz · 1024 frames · RMS dBFS
+             0–250 Hz      250–4000 Hz     4000–24000 Hz
+L (DC)        −6.02            —                 —
+R (Nyquist)     —              —              −12.04
+```
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"channels.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<4h", 16384, 8192, 16384, -8192)*512)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     include_channels=True)
+    low, gap, high = [b["levels"] for b in report["bands"]]
+    assert math.isclose(low["left"]["dbfs"], -6.02059991328)
+    assert math.isclose(high["right"]["dbfs"], -12.04119982656)
+    assert low["right"]["dbfs"] is high["left"]["dbfs"] is None
+    assert gap["left"]["rms"] == gap["right"]["rms"] == 0
 ```
 
 ```sh

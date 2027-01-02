@@ -164,6 +164,12 @@ def _band_fold_down(mid, side):
                 changeDb=10*log10(retained) if mid else None)
 
 
+def _level_options(include_levels, include_channels):
+    if type(include_levels) is not bool or type(include_channels) is not bool:
+        raise ValueError("Expected boolean include_levels and include_channels")
+    return include_levels or include_channels
+
+
 def _add_band_levels(report, rate, count):
     """Convert integrated energy using the real duration, excluding FFT padding."""
     if not count:
@@ -178,13 +184,14 @@ def _add_band_levels(report, rate, count):
         fold = row["monoFoldDown"]
         row["levels"] = dict(input=level(fold["channelMeanEnergy"]),
                              mid=level(fold["monoEnergy"]), side=level(row["lostEnergy"]))
+        for channel, energy in row.get("channelEnergy", {}).items():
+            row["levels"][channel] = level(energy)
 
 
 def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
-                      include_mono=False, include_levels=False):
+                      include_mono=False, include_levels=False, include_channels=False):
     """Measure side energy. Optional input, mid and side levels also enable mono analysis."""
-    if type(include_levels) is not bool:
-        raise ValueError("Expected boolean include_levels")
+    include_levels = _level_options(include_levels, include_channels)
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
     _check_splits(splits_hz)
@@ -196,7 +203,8 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
         start, end = run["frames"]
         if not lo <= start < end <= hi:
             raise ValueError("Interval outside measured audio")
-        report = _measure_bands(snapshot, start, end, splits_hz, include_mono or include_levels)
+        report = _measure_bands(snapshot, start, end, splits_hz, include_mono or include_levels,
+                                include_channels=include_channels)
         if include_levels:
             _add_band_levels(report, rate, end-start)
         return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
@@ -204,10 +212,9 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
 
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
-                           blocks_per_point=None, score=None, include_levels=False):
+                           blocks_per_point=None, score=None, include_levels=False, include_channels=False):
     """Measure selection and optional history with score positions and RMS levels."""
-    if type(include_levels) is not bool:
-        raise ValueError("Expected boolean include_levels")
+    include_levels = _level_options(include_levels, include_channels)
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
@@ -218,7 +225,8 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
         start, end = result["processedFrames"]
         ticks = result["sourceTicks"]
         if blocks_per_point is None:
-            report = _measure_bands(snapshot, start, end, splits_hz, True)
+            report = _measure_bands(snapshot, start, end, splits_hz, True,
+                                    include_channels=include_channels)
         else:
             step = blocks_per_point*SIZE
             if end-start > 4096*step:
@@ -236,7 +244,8 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                     raise ValueError("Score or Source Tick mapping changed")
                 ticks = converted
             points = []
-            report = _measure_bands(snapshot, start, end, splits_hz, True, step, points)
+            report = _measure_bands(snapshot, start, end, splits_hz, True, step, points,
+                                    include_channels=include_channels)
             report.update(blocksPerPoint=blocks_per_point, points=points)
             if score is not None:
                 report["pointTickSource"] = "verified-score"
@@ -264,7 +273,8 @@ def _check_splits(splits_hz):
         raise ValueError("Expected 1 to 32 increasing positive frequency splits")
 
 
-def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, points=None):
+def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, points=None, *,
+                   include_channels=False):
     stream, _, rate, width = snapshot
     centers = [k*rate/SIZE for k in range(SIZE//2+1)]
     cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
@@ -278,32 +288,41 @@ def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, poi
     window = [1.0]*SIZE
     sums = [0.0]*len(centers)
     mid_sums = [0.0]*len(centers) if include_mono else None
+    # Direct channel transforms preserve weak or silent channels next to a loud one.
+    channels = {key: [0.0]*len(centers) for key in ("left", "right")} if include_channels else {}
+    local_channels = {}
     local_side = local_mid = None
     point_start = start
     stream.setpos(start)
     count = 0
     for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
-        side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+        left, right = block[::2], block[1::2]
+        side = [(l-r)/2 for l, r in zip(left, right, strict=True)]
         if step and count % step == 0:
             local_side = [0.0]*len(centers)
             local_mid = [0.0]*len(centers)
+            local_channels = {key: [0.0]*len(centers) for key in channels}
         count += len(side)
         _accumulate_spectrum(side, window, sums, local_side)
         if include_mono:
-            mid = [(l+r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+            mid = [(l+r)/2 for l, r in zip(left, right, strict=True)]
             _accumulate_spectrum(mid, window, mid_sums, local_mid)
+        if include_channels:
+            for key, samples in (("left", left), ("right", right)):
+                _accumulate_spectrum(list(samples), window, channels[key], local_channels.get(key))
         if step and (count % step == 0 or start+count == end):
             stop = start+count
-            point = _band_report(local_side, local_mid, cuts, edges, rate, stop-point_start)
+            point = _band_report(local_side, local_mid, cuts, edges, rate, stop-point_start,
+                                 local_channels)
             point["frames"] = [point_start, stop]
             points.append(point)
             point_start = stop
     if count != end-start:
         raise ValueError("Incomplete band analysis")
-    return _band_report(sums, mid_sums, cuts, edges, rate, count)
+    return _band_report(sums, mid_sums, cuts, edges, rate, count, channels)
 
 
-def _band_report(sums, mid_sums, cuts, edges, rate, count):
+def _band_report(sums, mid_sums, cuts, edges, rate, count, channels):
     bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
                   lostEnergy=fsum(sums[a:b])/(SIZE*rate))
              for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
@@ -319,6 +338,11 @@ def _band_report(sums, mid_sums, cuts, edges, rate, count):
         # Compute the ratio of totals, never an average of ratios or dB.
         mono = fsum(b["monoFoldDown"]["monoEnergy"] for b in bands)
         report["monoFoldDown"] = _band_fold_down(mono, report["lostEnergy"])
+    if channels:
+        for band in bands:
+            a, b = band["binRange"]
+            band["channelEnergy"] = {k: fsum(v[a:b])/(SIZE*rate) for k, v in channels.items()}
+        report["channelEnergy"] = {k: fsum(b["channelEnergy"][k] for b in bands) for k in channels}
     return report
 
 
