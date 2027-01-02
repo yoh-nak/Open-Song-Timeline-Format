@@ -1,4 +1,13 @@
 {
+  "onsetMarkerPcm": {
+    "branch": "develop",
+    "verifiedSource": "6c71f8dca40f2da8d04c93a61544904805d41f65",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py audition_marker, onset_ms_pcm.py, onset_ms_ticks.py, test_onset_ms_marker_pcm.py, ms-marker-pcm.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16 stereo 44100 and 48000 Hz. 94 focused analysis tests, 13 catalog tests, links and example checked. Synthetic PCM16/24 byte equality, reverse selection with overlapping context, changed WAV during replay, stale IDs and tampered range.",
+    "limits": "Written unwarped placement only. No playback, score edits, DAW or SDK export.",
+    "next": "Verify ordered batch retrieval of multiple marker IDs in one replay and reject duplicates.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetStereoMarkers": {
     "branch": "develop",
     "verifiedSource": "19bf20b18b98a22c65c2ec95c138c4f96789df02",

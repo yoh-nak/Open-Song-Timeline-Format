@@ -1,4 +1,16 @@
 {
+  "複数のマーカー候補IDを1回の再解析で選択順に取得し、重複IDを拒否できるか検証する。": {
+    "en": "Verify ordered batch retrieval of multiple marker IDs in one replay and reject duplicates.",
+    "ja": "複数のマーカー候補IDを1回の再解析で選択順に取得し、重複IDを拒否できるか検証する。",
+    "es": "Verificar la recuperación de varios ID en orden con un solo análisis y rechazar duplicados.",
+    "zh": "验证一次重分析按选择顺序提取多个标记候选，并拒绝重复ID。"
+  },
+  "The offline audition_marker example selects PCM by candidate ID from one verified WAV snapshot. Synthetic stereo PCM16/24 at 44.1 and 48 kHz matched byte for byte. No playback or DAW tests.": {
+    "en": "The offline audition_marker example selects PCM by candidate ID from one verified WAV snapshot. Synthetic stereo PCM16/24 at 44.1 and 48 kHz matched byte for byte. No playback or DAW tests.",
+    "ja": "オフライン例 audition_marker で同じWAVのスナップショットから候補IDで試聴用PCMを取得。44.1/48 kHzの合成ステレオPCM16/24でバイト一致を確認。再生・実DAW未検証。",
+    "es": "El ejemplo audition_marker extrae PCM por ID de una copia verificada del WAV. Coincidencia exacta en estéreo sintético PCM16/24 a 44,1 y 48 kHz. Sin pruebas de reproducción ni DAW.",
+    "zh": "离线示例 audition_marker 按候选ID从同一已验证WAV快照提取PCM。44.1/48 kHz合成立体声PCM16/24逐字节一致。未测试播放或实际宿主。"
+  },
   "マーカー候補IDで試聴用PCMを取得し、配置変更や再解析で古くなった選択を拒否することを検証する。": {
     "en": "Verify source PCM retrieval by marker candidate ID and reject stale selections after remapping or reanalysis.",
     "ja": "マーカー候補IDで試聴用PCMを取得し、配置変更や再解析で古くなった選択を拒否することを検証する。",

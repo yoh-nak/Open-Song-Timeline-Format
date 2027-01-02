@@ -2341,6 +2341,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
+El ejemplo audition_marker extrae PCM por ID de una copia verificada del WAV. Coincidencia exacta en estéreo sintético PCM16/24 a 44,1 y 48 kHz. Sin pruebas de reproducción ni DAW.
 El ejemplo stereo-review-markers/1 propone y verifica intervalos de marcadores y escucha por separado. Verificado en PCM16/24 sintético a 44,1 y 48 kHz. Sin edición ni pruebas en DAW.
 El ejemplo stereo-review-ticks/1 vincula avisos y escucha con cambios de tempo. Verificado en PCM16/24 a 44,1 y 48 kHz. Sin deformación ni pruebas en DAW.
 El ejemplo stereo-wav-review/1 recalcula la evidencia antes de extraer PCM. Verificado con PCM16/24 estéreo sintético a 44,1/48 kHz. Sin pruebas en DAW.
