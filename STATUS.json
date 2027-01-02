@@ -1,4 +1,13 @@
 {
+  "onsetStereoResponse": {
+    "branch": "develop",
+    "verifiedSource": "e0f8678a010c144102ce8857d1acf7180103e92b",
+    "scope": "examples/sdk/audio-analysis/onset_ms_response.py response and sweep, test_onset_ms_response.py, ms-response.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 50 focused analysis tests, 13 catalog tests, links, 6 table rows and example checked. 48 synthetic cases, 4 bands per case. Aligned theory and midpoint direct DFT checks.",
+    "limits": "Repeated synthetic window, source-frame timing and retrospective settling only. No recordings, DAW, real-time guarantee or SDK export.",
+    "next": "Measure steady correlation variability and polarity response on nonrepeating noise across history durations.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_response"
+  },
   "onsetStereoDuration": {
     "branch": "develop",
     "verifiedSource": "16f6ff8d6c37134aedb7e74dd35631d1b758a43a",

@@ -2340,6 +2340,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline stereo response probe measured sign and settling times in 48 synthetic polarity changes at 44.1 and 48 kHz. Source time only. No DAW tests.
 The offline stereo meters accept duration_ms and report rounded and measured spans. Eight timing cases verified at 44.1 and 48 kHz. No DAW tests.
 The offline stereo_measurement helper reports six FFT bins per band and actual pooled duration. Verified 24 band mappings at 44.1 and 48 kHz. No DAW tests.
 The offline stereo correlation examples accept 44100 and 48000 Hz. Direct DFT checked 24 synthetic bands. Existing 44100 Hz comparison outputs matched. No DAW tests.

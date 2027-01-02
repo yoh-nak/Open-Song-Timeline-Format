@@ -1,4 +1,16 @@
 {
+  "繰り返しのない雑音を使い、集計時間ごとに相関の平常時のばらつきと極性反転への追従を比較する。": {
+    "en": "Measure steady correlation variability and polarity response on nonrepeating noise across history durations.",
+    "ja": "繰り返しのない雑音を使い、集計時間ごとに相関の平常時のばらつきと極性反転への追従を比較する。",
+    "es": "Comparar la variabilidad estable y la respuesta a inversiones con ruido no repetido y distintas duraciones.",
+    "zh": "对非重复噪声比较不同统计时长下的稳定期相关性波动与极性反转响应。"
+  },
+  "The offline stereo response probe measured sign and settling times in 48 synthetic polarity changes at 44.1 and 48 kHz. Source time only. No DAW tests.": {
+    "en": "The offline stereo response probe measured sign and settling times in 48 synthetic polarity changes at 44.1 and 48 kHz. Source time only. No DAW tests.",
+    "ja": "ステレオ相関の極性反転試験で44.1/48 kHzの合成48条件の符号変化と整定時間を測定。音声上の時間のみ。実DAW未検証。",
+    "es": "Se midió el cambio de signo y la estabilización en 48 casos sintéticos a 44,1 y 48 kHz. Solo tiempo de audio. Sin pruebas en DAW.",
+    "zh": "44.1/48 kHz下48组合成极性反转测试测量符号变化和稳定时间。只计音频时间。未测试实际宿主。"
+  },
   "両レートでステレオ相関の集計時間を変え、急な極性反転への追従時間を検証する。": {
     "en": "Verify stereo correlation response to abrupt polarity changes across history durations at both rates.",
     "ja": "両レートでステレオ相関の集計時間を変え、急な極性反転への追従時間を検証する。",
