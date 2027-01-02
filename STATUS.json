@@ -1,4 +1,13 @@
 {
+  "onsetMarkerBatch": {
+    "branch": "develop",
+    "verifiedSource": "501e898b46af7eb8c0ac7fda3cdfd774e941963d",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py audition_markers, test_onset_ms_marker_pcm.py, ms-marker-pcm.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 96 focused analysis tests, 13 catalog tests, links and both examples checked. Two overlapping synthetic clips in reverse order at 44100 Hz PCM24 and 48000 Hz PCM16, one replay, exact bytes, duplicate and stale IDs, exact and one-byte-short budgets.",
+    "limits": "64 MiB returned PCM maximum. Offline written unwarped placement. No playback, DAW, GUI, SDK export or throughput benchmarks.",
+    "next": "Check existing waveform summaries for selected clips and verify per-channel extrema against original frame ranges.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetMarkerPcm": {
     "branch": "develop",
     "verifiedSource": "6c71f8dca40f2da8d04c93a61544904805d41f65",

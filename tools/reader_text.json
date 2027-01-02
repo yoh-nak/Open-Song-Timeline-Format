@@ -1,4 +1,16 @@
 {
+  "選択区間に使える既存の波形要約処理を確認し、チャンネル別の最小値・最大値を元音声のフレーム範囲と照合する。": {
+    "en": "Check existing waveform summaries for selected clips and verify per-channel extrema against original frame ranges.",
+    "ja": "選択区間に使える既存の波形要約処理を確認し、チャンネル別の最小値・最大値を元音声のフレーム範囲と照合する。",
+    "es": "Revisar los resúmenes de onda existentes y verificar los extremos por canal con los intervalos originales seleccionados.",
+    "zh": "检查现有波形摘要功能，对照原始帧区间验证所选片段的各声道极值。"
+  },
+  "The offline audition_markers example verifies ordered PCM retrieval in one replay. Tested two overlapping clips at 44.1 kHz PCM24 and 48 kHz PCM16. Duplicate and stale IDs and budget overruns rejected. No DAW.": {
+    "en": "The offline audition_markers example verifies ordered PCM retrieval in one replay. Tested two overlapping clips at 44.1 kHz PCM24 and 48 kHz PCM16. Duplicate and stale IDs and budget overruns rejected. No DAW.",
+    "ja": "オフライン例 audition_markers で1回の再解析による選択順のPCM取得を検証。重なる2区間を44.1 kHz PCM24と48 kHz PCM16で確認。重複・古いIDと容量超過を拒否。実DAW未検証。",
+    "es": "El ejemplo audition_markers extrae dos clips superpuestos en orden con una revisión a 44,1 kHz PCM24 y 48 kHz PCM16. Rechaza ID duplicados u obsoletos y excesos de bytes. Sin DAW.",
+    "zh": "离线示例 audition_markers 一次复核按顺序提取两个重叠片段，验证44.1 kHz PCM24及48 kHz PCM16。拒绝重复、过期ID和超限请求。未测试实际宿主。"
+  },
   "複数のマーカー候補IDを1回の再解析で選択順に取得し、重複IDを拒否できるか検証する。": {
     "en": "Verify ordered batch retrieval of multiple marker IDs in one replay and reject duplicates.",
     "ja": "複数のマーカー候補IDを1回の再解析で選択順に取得し、重複IDを拒否できるか検証する。",
