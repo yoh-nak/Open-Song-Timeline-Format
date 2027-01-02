@@ -32,21 +32,32 @@ def _groups(settings, index, evidence):
         yield current
 
 
-def group_auditions(rows, *, pre_frames=0, post_frames=0):
-    """Add optional audition context within each contiguous pass of measured audio."""
+def _check_context(pre_frames, post_frames):
     if any(type(n) is not int or n < 0 for n in (pre_frames, post_frames)):
         raise ValueError("Expected nonnegative integer context lengths in source frames")
+
+
+def _audition_context(lo, hi, first, end, pre_frames, post_frames):
+    """Clip optional source-frame margins to one measured pass."""
+    if not (pre_frames or post_frames):
+        return {}
+    left = max(first, lo - pre_frames)
+    right = min(end, hi + post_frames)
+    return dict(contextFrames=[left, right], measuredFrames=[first, end],
+                requestedPreFrames=pre_frames, requestedPostFrames=post_frames,
+                appliedPreFrames=lo - left, appliedPostFrames=right - hi)
+
+
+def group_auditions(rows, *, pre_frames=0, post_frames=0):
+    """Add optional audition context within each contiguous pass of measured audio."""
+    _check_context(pre_frames, post_frames)
 
     def finish_pass():
         # Wait for the pass boundary: later blocks may provide post-roll.
         for group in _groups(settings, index, evidence):
             if pre_frames or post_frames:
-                lo, hi = group["auditionFrames"]
-                left = max(first, lo - pre_frames)
-                right = min(end, hi + post_frames)
-                group.update(contextFrames=[left, right], measuredFrames=[first, end],
-                             requestedPreFrames=pre_frames, requestedPostFrames=post_frames,
-                             appliedPreFrames=lo - left, appliedPostFrames=right - hi)
+                group.update(_audition_context(*group["auditionFrames"], first, end,
+                                               pre_frames, post_frames))
             groups.append(group)
 
     groups, evidence = [], []

@@ -133,6 +133,49 @@ class StereoSelection(unittest.TestCase):
                     pair["interval"]["frames"].clear()
                     self.assertEqual(saved, result)
 
+    def test_audition_context_clips_at_selection_not_file_edges(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                result = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                                  below_retained=.5)
+                saved = json.loads(json.dumps(result))
+                with wave.open(str(self.wav), "rb") as stream:
+                    raw = stream.readframes(stream.getnframes())
+
+                def extract(index, **kwargs):
+                    return audition_stereo_interval(self.wav, saved, expected_result_id=result["resultId"],
+                                                    interval_index=index, **kwargs)
+                exact = extract(1)
+                self.assertEqual(exact, extract(1, pre_frames=0, post_frames=0))
+                self.assertEqual(set(exact), {"resultId", "intervalIndex", "interval", "stereo", "mono"})
+                for i, pre, post, a, b in [(0, 10, 3, 3, 14), (1, 1, 0, 14, 19),
+                                           (1, 0, 3, 15, 22), (1, 99, 99, 3, 29),
+                                           (2, 3, 5, 20, 29)]:
+                    pair = extract(i, pre_frames=pre, post_frames=post)
+                    run = result["intervals"][i]
+                    self.assertEqual(pair["interval"], run)
+                    self.assertEqual(pair["resultId"], result["resultId"])
+                    self.assertEqual(pair["measuredFrames"], [3, 29])
+                    self.assertEqual(pair["contextFrames"], [a, b])
+                    self.assertEqual((pair["requestedPreFrames"], pair["requestedPostFrames"]), (pre, post))
+                    self.assertEqual((pair["appliedPreFrames"], pair["appliedPostFrames"]),
+                                     (run["frames"][0]-a, b-run["frames"][1]))
+                    self.assertEqual(pair["stereo"]["frames"], [a, b])
+                    self.assertEqual(pair["mono"]["frames"], [a, b])
+                    self.assertEqual(pair["stereo"]["pcm"], raw[2*width*a:2*width*b])
+                    samples = [0]*3+[.125]*4+[0]*12+[.25]*4+[0]*7
+                    self.assertEqual(pair["mono"]["pcm"], struct.pack(f"<{b-a}f", *samples[a:b]))
+                self.assertEqual(saved, result)
+
+    def test_invalid_context_before_file_access(self):
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for key in ("pre_frames", "post_frames"):
+                for value in (-1, 1.0, True, "1", None):
+                    with self.assertRaises(ValueError):
+                        audition_stereo_interval(self.wav, {}, expected_result_id="", interval_index=0,
+                                                 **{key: value})
+
     def test_interval_requires_current_selection_and_wav(self):
         self.loss_fixture(48000, 2)
         def extract(saved, pin, index):
@@ -276,6 +319,10 @@ class StereoSelection(unittest.TestCase):
         pair = audition_stereo_interval(self.wav, result, expected_result_id=result["resultId"],
                                         interval_index=0)
         self.assertEqual(pair["interval"]["sourceTicks"], run["sourceTicks"])
+        padded = audition_stereo_interval(self.wav, result, expected_result_id=result["resultId"],
+                                          interval_index=0, pre_frames=17, post_frames=13)
+        self.assertEqual(padded["interval"], run)
+        self.assertNotEqual(padded["contextFrames"], run["frames"])
         self.assertEqual(run["sourceTicks"], [saved["sourceTicks"][str(f)] for f in run["frames"]])
         run["sourceTicks"][0][0] = "changed"
         self.assertEqual(result["sourceTicks"], saved["sourceTicks"])

@@ -143,7 +143,7 @@ assert "intervals" not in saved
 
 ## Interval audition / 区間試聴 / Escucha por intervalo / 区间试听
 
-`audition_stereo_interval(wav, saved, *, expected_result_id, interval_index) -> dict`
+`audition_stereo_interval(wav, saved, *, expected_result_id, interval_index, pre_frames=0, post_frames=0) -> dict`
 
 - EN · Compare one loss interval with its mono fold-down. Pin the active result ID separately before saving. Invalidate it on score or placement changes. The WAV is verified in memory, the score is not reopened. Playback belongs to the host.
 - JA · モノラル化で弱まる区間の原音と合成音を比較できます。保存前に有効な結果IDを別に保持し、スコアや配置を変更したら無効化してください。WAV全体をメモリ上で照合し、スコアは再読込しません。再生はホスト側で行います。
@@ -152,10 +152,26 @@ assert "intervals" not in saved
 
 | Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
 |---|---|
+| pre_frames, post_frames | source frames · integer ≥ 0 · bool, float, negative → ValueError |
+| measuredFrames, contextFrames | processedFrames · [start, end) = [max(measuredStart, intervalStart − pre), min(measuredEnd, intervalEnd + post)) |
+| requestedPreFrames, requestedPostFrames | pre_frames, post_frames |
+| appliedPreFrames, appliedPostFrames | intervalStart − start, end − intervalEnd |
 | resultId, intervalIndex, interval | saved.resultId, 0 ≤ index < len(saved.intervals), saved.intervals[index] including sourceTicks |
 | stereo.pcm | [start, end) · L,R · signed PCM16LE / PCM24LE |
 | mono.pcm | [start, end) · (L+R)/2 · normalized float32le |
 | ValueError | ID/WAV mismatch, changed result, missing interval, invalid index / ID・音源不一致、結果変更、区間なし、添字不正 / ID o WAV distinto, resultado modificado, intervalo ausente o índice inválido / ID或音源不符、结果变更、区间缺失或索引无效 |
+
+- EN · Request lead-in or tail to hear transitions. Only a nonzero request adds the six context fields to the pair. Both clips use contextFrames. The interval and its ticks stay fixed. No silence is added.
+- JA · 音の変化を聴くには前後の余白を指定します。片方でもゼロ以外なら戻り値に上記の余白関連6項目が加わり、両方の音声が contextFrames の範囲になります。検出区間とその Source Tick は変わりません。範囲外を無音で補う処理もありません。
+- ES · Si se solicita algún margen, se añaden los seis campos de contexto al resultado. Ambos clips usan contextFrames. Se conservan el intervalo y sus ticks, sin añadir silencio.
+- ZH · 任一余量非零时，返回值增加上述六个范围字段，两段音频均使用 contextFrames。检测区间及其 Source Tick 保持不变，不补静音。
+
+```text
+frame           0   1   2   3
+measuredFrames  [-----------)
+interval            [---)
+contextFrames   [-----------)   pre 2 → 1, post 1 → 1
+```
 
 ```python
 import json, struct, tempfile, wave
@@ -175,6 +191,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert pair["interval"]["frames"] == [1, 2]
     assert pair["stereo"]["pcm"] == raw[4:8]
     assert pair["mono"]["pcm"] == struct.pack("<f", 1/65536)
+    wider = audition_stereo_interval(path, saved, expected_result_id=pin, interval_index=0,
+                                     pre_frames=2, post_frames=1)
+    assert wider["interval"] == pair["interval"]
+    assert wider["contextFrames"] == [0, 3]
+    assert (wider["appliedPreFrames"], wider["appliedPostFrames"]) == (1, 1)
+    assert wider["stereo"]["pcm"] == raw
+    assert wider["mono"]["pcm"] == struct.pack("<3f", 1/32768, 1/65536, 1/32768)
 ```
 
 ```sh

@@ -4,6 +4,7 @@ from copy import deepcopy
 from math import log10, sqrt
 
 from analysis import identity, integer
+from onset_ms_auditions import _audition_context, _check_context
 from onset_ms_pcm import _mono_preview, _pcm_range, _snapshot
 from onset_ms_ticks import _map_frames
 from pcm16_wav import _read_pcm_blocks
@@ -95,8 +96,10 @@ def _checked_selection(saved, expected_result_id, current_source_id):
         raise ValueError("Invalid saved stereo selection") from exc
 
 
-def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index):
-    """Extract original stereo and a synchronized mono half-sum for one pinned loss run."""
+def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,
+                             pre_frames=0, post_frames=0):
+    """Return synchronized stereo/mono with optional margins inside the measured selection."""
+    _check_context(pre_frames, post_frames)
     with _snapshot(wav) as snapshot:
         stream, digest, rate, width = snapshot
         result = _checked_selection(saved, expected_result_id, digest)
@@ -110,9 +113,10 @@ def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index):
         if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
                 or result["sourceFrames"] != stream.getnframes() or not lo <= start < end <= hi):
             raise ValueError("Interval does not match measured audio")
-        stereo = _pcm_range(snapshot, start, end)
+        context = _audition_context(start, end, lo, hi, pre_frames, post_frames)
+        stereo = _pcm_range(snapshot, *context.get("contextFrames", run["frames"]))
         return dict(resultId=expected_result_id, intervalIndex=interval_index,
-                    interval=run, stereo=stereo, mono=_mono_preview(stereo))
+                    interval=run, stereo=stereo, mono=_mono_preview(stereo), **context)
 
 
 def _finish_selection(result, below_retained, min_input_power, min_duration_ms):
