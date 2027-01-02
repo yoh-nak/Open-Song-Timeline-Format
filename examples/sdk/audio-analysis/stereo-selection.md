@@ -591,3 +591,20 @@ with tempfile.TemporaryDirectory() as tmp:
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection
 ```
+
+### Two impulses · 2つのインパルス · Dos impulsos · 双脉冲
+
+[test_channel_bands_two_impulse_reference](test_stereo_selection.py) · 44.1/48 kHz · PCM16/24
+
+```text
+                 0                 d
+L                A                 B
+R                A                −B
+|X[k]|² = A² + B² ± 2AB cos(2πkd/1024)   L (+)   R (−)
+bins [0,1) [1,37) [37,38) [38,256) [256,512) [512,513)
+```
+
+- EN · Both channels have equal total power but different spectra. Check six bands against the formula, doubling only interior bins. Use 1024 and 73 actual frames for the two points.
+- JA · 左右の総パワーが同じでも周波数分布は異なります。直流とナイキスト以外を2倍し、6帯域を式と照合します。各点の実フレーム数は1024と73です。
+- ES · Ambos canales tienen igual potencia total y espectros distintos. Se comprueban seis bandas con la fórmula, duplicando solo los bins interiores. Los puntos contienen 1024 y 73 muestras por canal.
+- ZH · 左右声道总功率相同，频谱不同。按公式核对六个频带，仅将直流和奈奎斯特以外的频点加倍。两段实际长度为1024帧和73帧。

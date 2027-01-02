@@ -1,4 +1,5 @@
 {
+  "stereoTwoImpulseReference": {"branch": "develop", "verifiedSource": "36da2fef0371492eeb2deade06b2cc7d51fe23eb", "scope": "examples/sdk/audio-analysis/test_stereo_selection.py test_channel_bands_two_impulse_reference and stereo-selection.md. Python reference mid-side-rect-fft/1 include_channels.", "verified": "Windows x64 Python 3.12.16, 46 tests in test_stereo_selection and test_onset_compare. Synthetic stereo PCM16/24 at 44100/48000 Hz. Two impulses, equal channel power with unequal spectra. Six independent closed-form band energies, RMS and dBFS for 1024 and 73 frames plus aggregate, 144 channel-band comparisons.", "limits": "Offline synthetic WAV only. No DAW, real-time or SDK API changes.", "next": "Use equal-power spectra with opposite local imbalance to verify future channel balance measurements.", "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"},
   "stereoChannelLevels": {
     "branch": "develop",
     "verifiedSource": "c2bf4644b7cd5bafd55b5c09598885c77343b93a",

@@ -313,6 +313,50 @@ class StereoSelection(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mapping changed"):
                 history(empty, blocks_per_point=1)
 
+    def test_channel_bands_two_impulse_reference(self):
+        # Two impulses separated by d samples have squared DFT magnitude
+        # A²+B²+2AB cos(2πkd/N). No production transform or band cuts in this oracle.
+        cuts = (0, 1, 37, 38, 256, 512, 513)
+        blocks = ((1024, 13, .5, -.125), (73, 53, -.25, .375))
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                pairs = [(-1, -1)]  # excluded by the nonzero selection origin
+                expected = []
+                for length, delay, a, b in blocks:
+                    frames = [(0, 0)]*length
+                    frames[0], frames[delay] = (a, a), (b, -b)
+                    pairs.extend(frames)
+                    bands = []
+                    for lo, hi in zip(cuts, cuts[1:]):
+                        bands.append({
+                            key: math.fsum((1 if k in (0, 512) else 2) *
+                                           (a*a + b*b + sign*2*a*b*math.cos(math.tau*k*delay/1024))
+                                           for k in range(lo, hi))/(1024*rate)
+                            for key, sign in (("left", 1), ("right", -1))})
+                    expected.append(bands)
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(int(x*scale).to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, start=1)
+                # Split exactly at bin 37 and just above it to isolate one interior bin.
+                splits = [k*rate/1024 for k in (.5, 37, 37.25, 256, 511.5)]
+                report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                                 splits_hz=splits, blocks_per_point=1, include_channels=True)
+                full, tail = report["points"]
+                for row, length, indices in ((full, 1024, [0]), (tail, 73, [1]), (report, 1097, [0, 1])):
+                    self.assertEqual(len(row["bands"]), len(cuts)-1)
+                    for i, band in enumerate(row["bands"]):
+                        self.assertEqual(band["binRange"], list(cuts[i:i+2]))
+                        for key in ("left", "right"):
+                            energy = sum(expected[j][i][key] for j in indices)
+                            power = energy*rate/length
+                            self.assertTrue(math.isclose(band["channelEnergy"][key], energy, rel_tol=1e-11))
+                            self.assertTrue(math.isclose(band["levels"][key]["rms"], math.sqrt(power),
+                                                         rel_tol=1e-11))
+                            self.assertAlmostEqual(band["levels"][key]["dbfs"], 10*math.log10(power), places=9)
+
     def test_channel_bands_match_pcm_and_history(self):
         for rate in (44100, 48000):
             for width in (2, 3):
