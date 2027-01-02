@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Verify left/right energy balance and level differences by band, including one-sided and silent inputs.
 Verify separate left and right band RMS and dBFS against independent channel samples.
 Verify band RMS levels normalized to actual source frames, including partial final points.
 Verify optional Source Tick conversion for all band history boundaries across tempo changes using the pinned score.

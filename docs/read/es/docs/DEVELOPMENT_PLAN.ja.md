@@ -37,6 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+Verificar balance de energía y diferencias de nivel por banda, incluidos canales silenciosos.
 Verificar RMS y dBFS por banda de cada canal con muestras independientes.
 Verificar el RMS por banda normalizado por cuadros reales, incluido el último tramo parcial.
 Verificar la conversión opcional a Source Tick de todos los límites del historial con cambios de tempo y el documento original.

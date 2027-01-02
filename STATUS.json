@@ -1,4 +1,13 @@
 {
+  "stereoChannelLevels": {
+    "branch": "develop",
+    "verifiedSource": "c2bf4644b7cd5bafd55b5c09598885c77343b93a",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands and stereo_loss_bands include_channels, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 168 analysis tests, 13 catalog tests, links and thirteen examples. 44100/48000 Hz synthetic stereo PCM16/24 raw PCM channel RMS vs history and selection, DC and Nyquist swapped at full scale vs one LSB, interval parity, one-frame tail, silent channel and previous fields.",
+    "limits": "Offline only. Two extra 1024-frame FFTs per block for independent channel levels. No timing benchmark, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify left/right energy balance and level differences by band, including one-sided and silent inputs.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoBandLevels": {
     "branch": "develop",
     "verifiedSource": "188c8f132c0ec2e719618ef18a6c357491069bf6",

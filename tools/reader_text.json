@@ -1,4 +1,16 @@
 {
+  "左右のエネルギーバランスとレベル差を帯域別に算出し、片側のみの信号と無音を含めて検証する。": {
+    "en": "Verify left/right energy balance and level differences by band, including one-sided and silent inputs.",
+    "ja": "左右のエネルギーバランスとレベル差を帯域別に算出し、片側のみの信号と無音を含めて検証する。",
+    "es": "Verificar balance de energía y diferencias de nivel por banda, incluidos canales silenciosos.",
+    "zh": "验证分频带左右能量平衡和电平差，包括单侧信号和静音。"
+  },
+  "Offline include_channels=True measures L/R energy, RMS and dBFS. Synthetic stereo 44.1/48 kHz PCM16/24 checks include a full-scale channel opposite a one-LSB signal.": {
+    "en": "Offline include_channels=True measures L/R energy, RMS and dBFS. Synthetic stereo 44.1/48 kHz PCM16/24 checks include a full-scale channel opposite a one-LSB signal.",
+    "ja": "オフライン例 include_channels=True で左右別のエネルギー・RMS・dBFSを取得。44.1/48 kHzの合成PCM16/24で最大振幅と最小刻みを左右に分けて検証。",
+    "es": "include_channels=True mide energía, RMS y dBFS por canal. PCM16/24 sintético a 44,1/48 kHz con escala completa en un canal y un paso mínimo en el otro.",
+    "zh": "离线示例 include_channels=True 返回左右能量、RMS和dBFS。44.1/48 kHz合成PCM16/24验证一侧满幅、另一侧最小量化步长。"
+  },
   "左右各チャンネルの帯域別RMSとdBFSを独立したチャンネル別サンプルと照合する。": {
     "en": "Verify separate left and right band RMS and dBFS against independent channel samples.",
     "ja": "左右各チャンネルの帯域別RMSとdBFSを独立したチャンネル別サンプルと照合する。",
