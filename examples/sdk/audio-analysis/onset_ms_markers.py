@@ -8,8 +8,9 @@ from analysis import bounded, identity, integer, read_core_source_tick_positions
 from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _mono_preview, _pcm_range, _recheck_snapshot, _snapshot
-from onset_ms_ticks import _map_checked, map_review_ticks
-from stereo_selection import _check_loss_settings, _loss_runs, _stereo_result, _stereo_sums
+from onset_ms_ticks import _map_checked, _map_frames, map_review_ticks
+from stereo_selection import (_check_loss_settings, _checked_band_history, _loss_runs,
+                              _stereo_result, _stereo_sums)
 
 
 def propose_markers(wav, record, score, *, origin, expected_id=None, expected_mapping_id=None):
@@ -22,6 +23,71 @@ def propose_markers(wav, record, score, *, origin, expected_id=None, expected_ma
 
 def _mapped_span(frames, ticks):
     return dict(frames=list(frames), sourceTicks=[ticks[str(f)].copy() for f in frames])
+
+
+def propose_band_markers(wav, saved, score, *, expected_history_id, origin):
+    """Propose one read-only marker per simultaneous range from verified band history."""
+    with _snapshot(wav) as (stream, digest, rate, width):
+        report = _checked_band_history(saved, expected_history_id, digest)
+        start, end = report["processedFrames"]
+        if (report["sampleRate"] != rate or report["sampleBits"] != 8*width
+                or report["layout"] != ["L", "R"] or not 0 <= start <= end <= stream.getnframes()):
+            raise ValueError("Band history does not match measured audio")
+    if report["mapping"] is None or "simultaneousDuration" not in report:
+        raise ValueError("Expected a score-bound history with simultaneous ranges")
+    # Even a summary-only selection may now need interior ticks. Never interpolate.
+    frames = [start, *(point["frames"][1] for point in report["points"])]
+    mapping, ticks = _map_frames(score, origin, rate, frames)
+    if mapping != report["mapping"]:
+        raise ValueError("Band marker score or placement changed")
+    duration = report["simultaneousDuration"]
+    conditions = {k: report[k] for k in ("method", "fftSize", "blocksPerPoint", "splitsHz",
+                                         "correlationFloorDbfs", "belowCorrelation",
+                                         "minDurationMs", "minDurationFrames")}
+    conditions["minBands"] = duration["minBands"]
+    source = {k: report[k] for k in ("sourceId", "sampleRate", "sampleBits", "layout",
+                                     "requestedFrames", "processedFrames", "pendingFrames")}
+    mapping_id = identity([expected_history_id, mapping, ticks])
+    # Sweep sorted disjoint spans once, keeping active-band changes inside the marker.
+    spans = (span for group in report["correlationGroups"] for span in group["overlaps"]
+             if len(span["intervalIndices"]) >= duration["minBands"])
+    candidates = []
+    for index, row in enumerate(duration["ranges"]):
+        cursor, stop = row["frames"]
+        evidence = []
+        while cursor < stop:
+            span = next(spans, None)
+            if span is None or span["frames"][0] != cursor or not cursor < span["frames"][1] <= stop:
+                raise ValueError("Incomplete simultaneous marker evidence")
+            evidence.append(_band_span_evidence(report, span, ticks))
+            cursor = span["frames"][1]
+        candidate = dict(operation="stereo-band-marker", rangeIndex=index,
+                         marker=_mapped_span(row["frames"], ticks), evidence=evidence, confidence=None)
+        candidate["id"] = identity([mapping_id, candidate])
+        candidates.append(candidate)
+    if next(spans, None) is not None:
+        raise ValueError("Unexpected simultaneous marker evidence")
+    proposal = dict(contract="stereo-band-markers/1", stage="proposal", source=source,
+                    historyId=expected_history_id, resultId=report["resultId"], mappingId=mapping_id,
+                    mapping=mapping, conditions=conditions, sourceTicks=ticks, candidates=candidates)
+    return dict(proposal, proposalId=identity(proposal))
+
+
+def _band_span_evidence(report, span, ticks):
+    """Find each band's minimum inside this overlap, not elsewhere in its longer run."""
+    first, stop = span["pointRange"]
+    points = report["points"]
+    bands = []
+    for index in span["intervalIndices"]:
+        band_index = report["correlationIntervals"][index]["bandIndex"]
+        peak = min(range(first, stop), key=lambda i: points[i]["bands"][band_index]["correlation"])
+        band = points[peak]["bands"][band_index]
+        bands.append(dict(intervalIndex=index, bandIndex=band_index,
+                          lowHz=band["lowHz"], highHz=band["highHz"],
+                          minPoint=peak, minCorrelation=band["correlation"],
+                          leftDbfs=band["levels"]["left"]["dbfs"],
+                          rightDbfs=band["levels"]["right"]["dbfs"]))
+    return dict(_mapped_span(span["frames"], ticks), pointRange=span["pointRange"], bands=bands)
 
 
 def _proposal(saved, mapped):

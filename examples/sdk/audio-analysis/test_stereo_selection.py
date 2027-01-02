@@ -602,6 +602,96 @@ class StereoSelection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract(report, [row])
 
+    def test_band_marker_proposals_across_tempo_and_membership(self):
+        from onset_ms_markers import propose_band_markers
+        generate(self.root/"guide", 48000)
+        score = self.root/"guide"/"guide.ostf"
+        core = json.loads(score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                unit = 1 << (8*width-4)
+                pairs = [(0, 0)]*3701
+                for active in ({0}, {0, 1}, {1, 2}, set()):
+                    a, b, c = [-1 if i in active else 1 for i in range(3)]
+                    pairs.extend((unit*(1+x+y), unit*(a+b*x+c*y))
+                                 for x, y in [(1, 1), (0, -1), (-1, 1), (0, -1)]*256)
+                pairs.append((unit, -unit))
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                before = self.wav.read_bytes(), score.read_bytes()
+                saved = measure_stereo_selection(self.wav, start=3701, score=score, origin=360)
+                raw = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                             splits_hz=(4000, 16000), blocks_per_point=1, pin_history=True)
+                history = refilter_band_history(raw, expected_history_id=raw["historyId"],
+                                                current_source_id=saved["sourceId"], below_correlation=-.5,
+                                                correlation_floor_dbfs=-80, group_intervals=True,
+                                                min_simultaneous_bands=2)
+                pin = history["historyId"]
+                loaded = json.loads(json.dumps(history))
+                with patch("stereo_selection.windowed_fft", side_effect=AssertionError):
+                    proposal = propose_band_markers(self.wav, loaded, score, origin=360, expected_history_id=pin)
+                self.assertEqual(loaded, history)
+                self.assertEqual(before, (self.wav.read_bytes(), score.read_bytes()))
+                self.assertEqual(proposal["stage"], "proposal")
+                self.assertEqual(proposal["historyId"], pin)
+                self.assertEqual(proposal["conditions"]["minBands"], 2)
+                self.assertEqual(json.loads(json.dumps(proposal, allow_nan=False)),
+                                 propose_band_markers(self.wav, history, score, origin=360, expected_history_id=pin))
+                first, tail = proposal["candidates"]
+                self.assertNotEqual(first["id"], tail["id"])
+                self.assertEqual(first["marker"]["frames"], [4725, 6773])
+                self.assertEqual(tail["marker"]["frames"], [7797, 7798])
+                self.assertEqual([[b["bandIndex"] for b in e["bands"]] for e in first["evidence"]],
+                                 [[0, 1], [1, 2]])
+                self.assertEqual(first["evidence"][0]["bands"][0]["minPoint"], 1)
+                self.assertEqual(first["evidence"][1]["bands"][0]["minPoint"], 2)
+                clips = audition_band_ranges(self.wav, history, expected_history_id=pin,
+                                              requests=[(c["rangeIndex"], 0, 0) for c in (first, tail)])
+                for candidate, clip in zip((first, tail), clips, strict=True):
+                    self.assertIsNone(candidate["confidence"])
+                    self.assertEqual(candidate["marker"]["frames"], clip["stereo"]["frames"])
+                    for span in [candidate["marker"], *candidate["evidence"]]:
+                        for f, tick in zip(span["frames"], span["sourceTicks"], strict=True):
+                            sec = Fraction(f, rate)
+                            self.assertEqual(Fraction(*map(int, tick)), 360+480*(sec+min(sec, Fraction(1, 8))))
+
+    def test_band_marker_empty_and_stale(self):
+        from onset_ms_markers import propose_band_markers
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        self.loss_fixture(44100, 2)
+        def make(mapped):
+            saved = measure_stereo_selection(self.wav, **(dict(score=score, origin=0) if mapped else {}))
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                          pin_history=True, blocks_per_point=1, below_correlation=-1,
+                                          correlation_floor_dbfs=-60, group_intervals=True,
+                                          min_simultaneous_bands=2)
+        def propose(history, origin=0, pin=None):
+            return propose_band_markers(self.wav, history, score, origin=origin,
+                                        expected_history_id=pin or history["historyId"])
+        history = make(True)
+        self.assertEqual(propose(history)["candidates"], [])
+        with self.assertRaises(ValueError):
+            propose(make(False))
+        with self.assertRaises(ValueError):
+            propose(history, origin=1)
+        with self.assertRaises(ValueError):
+            propose(history, pin="stale")
+        with self.assertRaises(ValueError):
+            propose(dict(history, correlationGroups=[{}]))
+        data = score.read_bytes()
+        score.write_bytes(data+b" ")
+        with self.assertRaises(ValueError):
+            propose(history)
+        score.write_bytes(data)
+        self.loss_fixture(44100, 3)
+        with self.assertRaises(ValueError):
+            propose(history)
+
     def test_simultaneous_duration_changes_and_short_tail(self):
         generate(self.root/"guide", 48000)
         score = self.root/"guide"/"guide.ostf"

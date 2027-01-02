@@ -951,6 +951,48 @@ with tempfile.TemporaryDirectory() as tmp:
     assert struct.unpack_from("<f", pair["mono"]["pcm"], 128*4)[0] == 3072/32768
 ```
 
+## Band marker proposals / 帯域マーカー候補 / Propuestas de marcadores / 频带标记候选
+
+`propose_band_markers(wav, saved, score, *, expected_history_id, origin) -> dict`
+
+- EN · Keep the history ID separately. Reuse the original WAV, score and frame-zero tick. A mismatch raises `ValueError`. Each simultaneous range gives one read-only candidate with exact ticks and local minima per active band. No matches gives an empty list.
+- JA · 履歴IDを別途保管し、元のWAV、スコア、先頭フレームのTickを指定します。不一致は `ValueError` です。同時検出区間ごとに正確な時刻と帯域別の最低相関値を持つ候補を返します。該当なしは空配列で、編集は行いません。
+- ES · Guarde el ID del historial por separado. Use el WAV, el archivo de partitura y el tick inicial originales. Las discrepancias producen `ValueError`. Cada coincidencia genera una propuesta con tiempos exactos y mínimos locales por banda. Sin coincidencias la lista queda vacía. No se edita.
+- ZH · 单独保存历史标识，使用原始WAV、曲谱和首帧Tick。不一致时抛出 `ValueError`。每个同时检出区间返回一个候选，含精确时间和各频带的局部最低相关值。无匹配时返回空列表，不执行编辑。
+
+```text
+stereo-band-markers/1
+[1024,1025) frames → [512/25,41/2) Source Tick
+  candidates[0].rangeIndex → audition_band_ranges
+  evidence[] → bands[] → minPoint, minCorrelation, leftDbfs, rightDbfs
+  confidence = null
+```
+
+```python
+import tempfile, struct, wave
+from pathlib import Path
+from fixture import generate
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+from onset_ms_markers import propose_band_markers
+
+with tempfile.TemporaryDirectory() as tmp:
+    folder = Path(tmp)/"guide"
+    generate(folder, 48000)
+    score, path = folder/"guide.ostf", folder/"test.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(bytes(4096)+struct.pack("<hh", 16384, -16384))
+    selection = measure_stereo_selection(path, score=score, origin=0)
+    report = stereo_selection_bands(path, selection, expected_result_id=selection["resultId"],
+                                    blocks_per_point=1, pin_history=True, correlation_floor_dbfs=-80,
+                                    below_correlation=0, group_intervals=True, min_simultaneous_bands=2)
+    pin = report["historyId"]
+    proposal = propose_band_markers(path, report, score, origin=0, expected_history_id=pin)
+    candidate, = proposal["candidates"]
+    assert candidate["marker"]["frames"] == [1024, 1025]
+    assert candidate["marker"]["sourceTicks"] == [["512", "25"], ["41", "2"]]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection
