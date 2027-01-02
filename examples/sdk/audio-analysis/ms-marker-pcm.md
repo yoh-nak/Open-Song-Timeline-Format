@@ -91,6 +91,51 @@ with TemporaryDirectory() as folder:
     assert [r["clip"]["pcm"] for r in results] == [raw[4096*4:], raw[:6144*4]]
 ```
 
+## Waveform / 波形 / Forma de onda / 波形摘要
+
+`marker_waveforms(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> list[dict]`
+
+- EN · Draw the signed envelope of each audition in selection order. Use the earliest absolute WAV frame for tied extrema. A short final window keeps its actual width.
+- JA · 試聴区間ごとに左右の波形の上下端を選択順に取得します。同じ極値が続く場合は元WAVで最初のフレームを返します。末尾の短い窓は実際の長さで描画します。
+- ES · Dibuje los extremos con signo de cada canal en el orden solicitado. En caso de empate se usa el primer fotograma absoluto del WAV. La última ventana conserva su longitud real.
+- ZH · 按选择顺序获取每个回听区间左右声道的带符号极值。极值重复时返回原始WAV中首次出现的帧。末窗保留实际长度。
+
+Same IDs, replay and placement rules as the PCM batch. Each result retains candidateId, proposalId, mappingId, reviewId, marker and audition. It includes sourceId, sampleRate, sampleBits, layout, framesPerWindow and windows without clip bytes. No PCM export budget applies. Integer frames_per_window from 1 to 2147483647. Invalid size or more than 4096 windows across the batch raises ValueError. Count overlapping clips separately.
+
+Windows begin at each audition start. startFrame is absolute, frames is the actual count, end exclusive. L/R arrays minLinear and maxLinear use signed PCM divided by 2^(sampleBits−1). minFrame and maxFrame are absolute sample positions. peakLinear is the larger absolute magnitude, following Portable DSP inspect conventions. These are sample extrema, unsuitable for True Peak or reconstructing phase. No additional tick rounding.
+
+```text
+48 kHz   1952                              6052    6686
+         [            4100 frames           )[ 634 )
+         |----- audition including context --------|
+```
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from fixture import generate
+from test_onset_ms_pcm import fixture
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_waveforms
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"take.wav"
+    raw = fixture(wav, 48000, 2)
+    record = review_record(wav, 500, 2, start=31, windows=1, pre_frames=127, post_frames=511)
+    proposal = propose_markers(wav, record, score, origin=360)
+    candidate, = proposal["candidates"]
+    view, = marker_waveforms(wav, record, score, proposal, [candidate["id"]],
+                             origin=360, frames_per_window=4100)
+    assert [(w["startFrame"], w["frames"]) for w in view["windows"]] == [(1952, 4100), (6052, 634)]
+    for w in view["windows"]:
+        for ch, frame in enumerate(w["minFrame"]):
+            pos = (frame*2+ch)*2
+            assert int.from_bytes(raw[pos:pos+2], "little", signed=True)/32768 == w["minLinear"][ch]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm

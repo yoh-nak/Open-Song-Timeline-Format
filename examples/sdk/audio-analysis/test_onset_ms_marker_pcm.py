@@ -61,6 +61,59 @@ class MarkerPcm(unittest.TestCase):
         proposal = markers.propose_markers(self.wav, record, self.score, origin=360)
         return raw, record, proposal
 
+    def test_waveform_original_frames(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw = fixture(self.wav, rate, width)
+                record, proposal = self.prepare()
+                candidate, = proposal["candidates"]
+                result, = markers.marker_waveforms(self.wav, record, self.score, proposal,
+                                                   [candidate["id"]], origin=360,
+                                                   frames_per_window=4100)
+                self.assertEqual(result["marker"], candidate["marker"])
+                self.assertEqual(result["audition"], candidate["audition"])
+                self.assertEqual(result["sourceId"], proposal["source"]["sourceId"])
+                self.assertNotIn("clip", result)
+                self.assertEqual(json.loads(json.dumps(result, allow_nan=False)), result)
+                self.assertEqual([(w["startFrame"], w["frames"]) for w in result["windows"]],
+                                 [(1952, 4100), (6052, 634)])
+                for w in result["windows"]:
+                    a = w["startFrame"]
+                    for ch in range(2):
+                        offsets = [(2*i+ch)*width for i in range(a, a+w["frames"])]
+                        values = [int.from_bytes(raw[i:i+width], "little", signed=True)
+                                  / (1 << (8*width-1)) for i in offsets]
+                        for name, value in [("min", min(values)), ("max", max(values))]:
+                            self.assertEqual(w[name+"Linear"][ch], value)
+                            self.assertEqual(w[name+"Frame"][ch], a+values.index(value))
+                        self.assertEqual(w["peakLinear"][ch], max(map(abs, values)))
+
+    def test_waveform_batch_limits_and_ties(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in reversed(proposal["candidates"])]
+
+        def summary(size, selected=ids):
+            return markers.marker_waveforms(self.wav, record, self.score, proposal, selected,
+                                            origin=360, frames_per_window=size)
+
+        with patch.object(markers, "_window") as window:
+            for size in (False, 0, -1, 1.5, 2, 2**31):
+                with self.assertRaises(ValueError):
+                    summary(size)
+            with self.assertRaises(ValueError):
+                summary(4096, [ids[0], "stale"])
+            window.assert_not_called()
+        first, second = summary(3)
+        self.assertEqual(len(first["windows"])+len(second["windows"]), 4096)
+        self.assertEqual(first["windows"][0]["minFrame"], [4096, 4096])
+        self.assertEqual(first["windows"][0]["maxFrame"], [4096, 4096])
+        self.assertEqual(second["windows"][0]["startFrame"], 0)
+        first, second = summary(8192)
+        self.assertEqual([first["candidateId"], second["candidateId"]], ids)
+        self.assertEqual(first["windows"][0]["maxFrame"], [5120, 5120])
+        self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
+        self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
+
     def test_batch_replays_once(self):
         for rate, width in ((44100, 3), (48000, 2)):
             raw, record, proposal = self.pair(rate, width)
