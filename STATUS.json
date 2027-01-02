@@ -1,4 +1,13 @@
 {
+  "negativeBandGroups": {
+    "branch": "develop",
+    "verifiedSource": "8d79e1087fced0800782b0c6032f42d1177fe9db",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands group_intervals, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 181 analysis tests, 13 catalog tests, links and eighteen examples. 44100/48000 Hz synthetic stereo PCM16/24 chained vs simultaneous overlaps, touching boundaries, duration filters, score ticks, JSON and unchanged interval evidence. 48000 Hz PCM16 one-frame tail, empty, silent and invalid options.",
+    "limits": "Offline only, point boundaries, no playback, edits, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify the duration of simultaneous negative correlation in source frames without double-counting overlapping bands.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "negativeBandIntervals": {
     "branch": "develop",
     "verifiedSource": "b4dae942ae2c2f922df4811fb1afee0ffe13e8ed",

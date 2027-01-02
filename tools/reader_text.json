@@ -1,4 +1,16 @@
 {
+  "複数帯域で負の相関が同時に続いた時間を、帯域間の重複を二重計上せず元音声のフレーム数で検証する。": {
+    "en": "Verify the duration of simultaneous negative correlation in source frames without double-counting overlapping bands.",
+    "ja": "複数帯域で負の相関が同時に続いた時間を、帯域間の重複を二重計上せず元音声のフレーム数で検証する。",
+    "es": "Verificar la duración de la correlación negativa simultánea sin duplicar cuadros entre bandas.",
+    "zh": "按原始帧数验证多频带同时负相关的时长，避免重复计算。"
+  },
+  "Offline group_intervals=True keeps individual detections and separates connected groups from simultaneous spans. Synthetic 44.1/48 kHz PCM16/24 chains and touching boundaries verified.": {
+    "en": "Offline group_intervals=True keeps individual detections and separates connected groups from simultaneous spans. Synthetic 44.1/48 kHz PCM16/24 chains and touching boundaries verified.",
+    "ja": "オフライン例 group_intervals=True で各帯域の検出根拠を保持し、確認用の範囲と同時検出範囲を区別。44.1/48 kHzの合成PCM16/24で連鎖と端点の接触を検証。",
+    "es": "group_intervals=True conserva detecciones y distingue grupos conectados de tramos simultáneos. Cadenas y límites contiguos verificados con PCM16/24 sintético a 44,1/48 kHz.",
+    "zh": "离线示例 group_intervals=True 保留各频带依据，区分连通区间组和同时检出范围。44.1/48 kHz合成PCM16/24验证链式重叠及端点相接。"
+  },
   "帯域をまたいで重なる負相関区間を確認用にまとめ、各帯域の検出根拠を保持できるか検証する。": {
     "en": "Verify grouping overlapping negative-correlation intervals for review while retaining individual band evidence.",
     "ja": "帯域をまたいで重なる負相関区間を確認用にまとめ、各帯域の検出根拠を保持できるか検証する。",
