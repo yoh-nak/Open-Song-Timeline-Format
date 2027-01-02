@@ -200,6 +200,40 @@ with tempfile.TemporaryDirectory() as tmp:
     assert wider["mono"]["pcm"] == struct.pack("<3f", 1/32768, 1/65536, 1/32768)
 ```
 
+## Batch comparison / 一括比較 / Comparación por lotes / 批量比较
+
+`audition_stereo_intervals(wav, saved, *, expected_result_id, requests) -> list[dict]`
+
+- EN · Compare several dips in one WAV read. Supply 1–4096 triples in a list or tuple. Each result matches a single call, including order and repeats. The single-call rules above still apply. Invalid requests or more than 128 MiB of returned PCM raise ValueError before extraction.
+- JA · 低下区間をまとめて比較できます。WAVの読み込みは1回です。3要素の指定をリストかタプルで1〜4096件渡します。単一区間と同じ条件で、重複も指定順に返します。指定の不備や出力PCM合計が128 MiBを超える場合は、抽出前に ValueError になります。
+- ES · Compare varios intervalos con una lectura del WAV. Envíe una lista o tupla de 1 a 4096 ternas. Se aplican las reglas individuales y se conservan el orden y las repeticiones. Las solicitudes inválidas o más de 128 MiB de PCM de salida producen ValueError antes de extraer.
+- ZH · 一次读取WAV即可比较多个区间。用列表或元组传入1至4096组三元参数。沿用单区间规则，保留顺序和重复项。参数无效或输出PCM总量超过128 MiB时，在提取前抛出 ValueError。
+
+```text
+requests[i] = (interval_index, pre_frames, post_frames)   # list or tuple
+pairs[i]    = audition_stereo_interval(...)              # same fields
+PCM bytes   = Σ (end − start) × (2 × sampleBits / 8 + 4) ≤ 134217728
+```
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, audition_stereo_intervals
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"dips.wav"
+    raw = struct.pack("<10h", 2, 2, 2, -2, 1, 1, 4, -4, 3, 3)
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    saved = measure_stereo_selection(path, frames_per_window=1, below_retained=.5)
+    pin = saved["resultId"]
+    pairs = audition_stereo_intervals(path, saved, expected_result_id=pin,
+                                      requests=[(1, 1, 0), (0, 0, 1), (1, 0, 0)])
+    assert [p["stereo"]["frames"] for p in pairs] == [[2, 4], [1, 3], [3, 4]]
+    assert pairs[2]["mono"]["pcm"] == struct.pack("<f", 0)
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

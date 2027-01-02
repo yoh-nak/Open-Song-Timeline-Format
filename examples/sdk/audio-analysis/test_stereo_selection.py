@@ -10,9 +10,10 @@ import unittest
 from unittest.mock import patch
 import wave
 
+from analysis import bounded
 from fixture import generate
-from stereo_selection import (audition_stereo_interval, measure_stereo_selection,
-                              refilter_stereo_selection)
+from stereo_selection import (audition_stereo_interval, audition_stereo_intervals,
+                              measure_stereo_selection, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
 
@@ -167,6 +168,48 @@ class StereoSelection(unittest.TestCase):
                     samples = [0]*3+[.125]*4+[0]*12+[.25]*4+[0]*7
                     self.assertEqual(pair["mono"]["pcm"], struct.pack(f"<{b-a}f", *samples[a:b]))
                 self.assertEqual(saved, result)
+
+    def test_batch_matches_singles_from_one_read(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                result = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                                  below_retained=.5)
+                saved = json.loads(json.dumps(result))
+                pin = result["resultId"]
+                requests = [[2, 7, 40], [0, 21, 2], [1, 0, 0], [2, 7, 40], [2, 0, 0]]
+                expected = [audition_stereo_interval(self.wav, saved, expected_result_id=pin,
+                                                      interval_index=i, pre_frames=a, post_frames=b)
+                            for i, a, b in requests]
+                with patch("onset_ms_pcm.bounded", wraps=bounded) as read:
+                    pairs = audition_stereo_intervals(self.wav, saved, expected_result_id=pin,
+                                                       requests=requests)
+                read.assert_called_once_with(self.wav, 64 << 20)
+                self.assertEqual(pairs, expected)
+                pairs[0]["interval"]["frames"].clear()
+                pairs[0]["contextFrames"].clear()
+                self.assertEqual(pairs[3], expected[3])
+                self.assertEqual(saved, result)
+
+    def test_batch_preflight_and_pcm_budget(self):
+        for width in (2, 3):
+            self.loss_fixture(48000, width)
+            result = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                              below_retained=.5)
+            def batch(requests):
+                return audition_stereo_intervals(self.wav, result, expected_result_id=result["resultId"],
+                                                 requests=requests)
+            row = (1, 99, 99)
+            limit = 2*26*(2*width+4)
+            with patch("stereo_selection._MAX_PAIR_BYTES", limit):
+                self.assertEqual(len(batch([row, row])), 2)
+            with patch("stereo_selection._pcm_range", side_effect=AssertionError):
+                with patch("stereo_selection._MAX_PAIR_BYTES", limit-1), self.assertRaises(ValueError):
+                    batch([row, row])
+                for invalid in ([], None, [row]*4097, [row, (0, 1)], [row, (3, 0, 0)],
+                                [row, (True, 0, 0)], [row, (0, 0, -1)], [row, "abc"]):
+                    with self.assertRaises(ValueError):
+                        batch(invalid)
 
     def test_invalid_context_before_file_access(self):
         with patch("stereo_selection._snapshot", side_effect=AssertionError):

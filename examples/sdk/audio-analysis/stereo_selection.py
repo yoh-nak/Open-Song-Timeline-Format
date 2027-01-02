@@ -99,24 +99,56 @@ def _checked_selection(saved, expected_result_id, current_source_id):
 def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,
                              pre_frames=0, post_frames=0):
     """Return synchronized stereo/mono with optional margins inside the measured selection."""
-    _check_context(pre_frames, post_frames)
+    return audition_stereo_intervals(wav, saved, expected_result_id=expected_result_id,
+                                     requests=[(interval_index, pre_frames, post_frames)])[0]
+
+
+_MAX_PAIR_BYTES = 128 << 20
+
+
+def audition_stereo_intervals(wav, saved, *, expected_result_id, requests):
+    """Extract ordered (interval index, pre frames, post frames) requests from one WAV snapshot."""
+    if type(requests) not in (list, tuple) or not 1 <= len(requests) <= 4096:
+        raise ValueError("Expected 1 to 4096 audition requests")
+    checked = []
+    for item in requests:
+        if type(item) not in (tuple, list) or len(item) != 3:
+            raise ValueError("Expected interval index, pre frames and post frames")
+        index, pre, post = item
+        _check_context(pre, post)
+        checked.append((index, pre, post))
     with _snapshot(wav) as snapshot:
         stream, digest, rate, width = snapshot
         result = _checked_selection(saved, expected_result_id, digest)
         runs = result.get("intervals")
         if not isinstance(runs, list) or not runs:
             raise ValueError("No mono loss intervals to audition")
-        integer(interval_index, 0, len(runs)-1)
-        run = runs[interval_index]
-        start, end = run["frames"]
-        lo, hi = result["processedFrames"]
         if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
-                or result["sourceFrames"] != stream.getnframes() or not lo <= start < end <= hi):
-            raise ValueError("Interval does not match measured audio")
-        context = _audition_context(start, end, lo, hi, pre_frames, post_frames)
-        stereo = _pcm_range(snapshot, *context.get("contextFrames", run["frames"]))
-        return dict(resultId=expected_result_id, intervalIndex=interval_index,
-                    interval=run, stereo=stereo, mono=_mono_preview(stereo), **context)
+                or result["sourceFrames"] != stream.getnframes()):
+            raise ValueError("Selection does not match measured audio")
+        lo, hi = result["processedFrames"]
+        plans = []
+        size = 0
+        for index, pre, post in checked:
+            integer(index, 0, len(runs)-1)
+            start, end = runs[index]["frames"]
+            if not lo <= start < end <= hi:
+                raise ValueError("Interval outside measured audio")
+            context = _audition_context(start, end, lo, hi, pre, post)
+            left, right = context.get("contextFrames", (start, end))
+            # Charge each returned pair, including repeated or overlapping selections.
+            size += (right-left)*(2*width+4)
+            if size > _MAX_PAIR_BYTES:
+                raise ValueError("Audition PCM exceeds 128 MiB")
+            plans.append((index, left, right, context))
+
+        pairs = []
+        for index, left, right, context in plans:
+            stereo = _pcm_range(snapshot, left, right)
+            pairs.append(dict(resultId=expected_result_id, intervalIndex=index,
+                              interval=deepcopy(runs[index]), stereo=stereo,
+                              mono=_mono_preview(stereo), **context))
+        return pairs
 
 
 def _finish_selection(result, below_retained, min_input_power, min_duration_ms):
