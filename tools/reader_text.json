@@ -1,4 +1,16 @@
 {
+  "マーカー候補IDで試聴用PCMを取得し、配置変更や再解析で古くなった選択を拒否することを検証する。": {
+    "en": "Verify source PCM retrieval by marker candidate ID and reject stale selections after remapping or reanalysis.",
+    "ja": "マーカー候補IDで試聴用PCMを取得し、配置変更や再解析で古くなった選択を拒否することを検証する。",
+    "es": "Verificar la extracción de PCM por ID de candidato y rechazar selecciones obsoletas al cambiar la posición o el análisis.",
+    "zh": "按标记候选ID验证回听PCM提取，拒绝位置变更或重新分析后已过期的选择。"
+  },
+  "The offline stereo-review-markers/1 example proposes and rechecks marker and audition spans separately. Verified synthetic PCM16/24 at 44.1 and 48 kHz. No edits or DAW tests.": {
+    "en": "The offline stereo-review-markers/1 example proposes and rechecks marker and audition spans separately. Verified synthetic PCM16/24 at 44.1 and 48 kHz. No edits or DAW tests.",
+    "ja": "オフライン例 stereo-review-markers/1 でマーカー候補と試聴範囲を分けて生成・再照合。44.1/48 kHzの合成PCM16/24で検証。編集適用なし、実DAW未検証。",
+    "es": "El ejemplo stereo-review-markers/1 propone y verifica intervalos de marcadores y escucha por separado. Verificado en PCM16/24 sintético a 44,1 y 48 kHz. Sin edición ni pruebas en DAW.",
+    "zh": "离线示例 stereo-review-markers/1 分开生成和复核标记与回听范围。44.1/48 kHz合成PCM16/24验证。未应用编辑，未测试实际宿主。"
+  },
   "再検証した警告から元音声フレーム、Source Tick範囲、判定根拠を保持する確認用マーカー候補を作成し、編集適用と分離する。": {
     "en": "Derive read-only stereo review marker candidates with exact source frames, Source Tick ranges and evidence, without applying edits.",
     "ja": "再検証した警告から元音声フレーム、Source Tick範囲、判定根拠を保持する確認用マーカー候補を作成し、編集適用と分離する。",

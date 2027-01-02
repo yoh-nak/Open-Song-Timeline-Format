@@ -1,4 +1,13 @@
 {
+  "onsetStereoMarkers": {
+    "branch": "develop",
+    "verifiedSource": "19bf20b18b98a22c65c2ec95c138c4f96789df02",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py propose_markers and recheck_markers, test_onset_ms_markers.py, ms-markers.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16 stereo 44100 and 48000 Hz. 90 focused analysis tests, 13 catalog tests, links and example checked. PCM16/24 tempo crossing, JSON replay, overlapping context, pending only, stop, unchanged inputs and stale revisions.",
+    "limits": "Read-only review proposals. Written unwarped placement only. No score edits, DAW, GUI, playback or SDK export.",
+    "next": "Verify source PCM retrieval by marker candidate ID and reject stale selections after remapping or reanalysis.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_markers"
+  },
   "onsetStereoTicks": {
     "branch": "develop",
     "verifiedSource": "27c87187544a39d894ea65689be5ed8befc7f52b",
