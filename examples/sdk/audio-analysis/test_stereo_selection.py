@@ -10,7 +10,7 @@ from unittest.mock import patch
 import wave
 
 from fixture import generate
-from stereo_selection import measure_stereo_selection
+from stereo_selection import measure_stereo_selection, refilter_stereo_selection
 from test_onset_ms_pcm import fixture
 
 
@@ -182,6 +182,84 @@ class StereoSelection(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     measure_stereo_selection(self.wav, **options)
             snapshot.assert_not_called()
+
+    def test_refilter_json_and_repeat_without_files(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                args = dict(start=3, end=29, frames_per_window=4)
+                initial = measure_stereo_selection(self.wav, **args)
+                saved = json.loads(json.dumps(initial, sort_keys=True, allow_nan=False))
+                for settings in (dict(below_retained=.5, min_input_power=.02, min_duration_ms=.125),
+                                 dict(below_retained=.75), dict(below_retained=0)):
+                    direct = measure_stereo_selection(self.wav, **args, **settings)
+                    before = json.dumps(saved)
+                    with patch("stereo_selection._snapshot", side_effect=AssertionError), \
+                            patch("stereo_selection._stereo_sums", side_effect=AssertionError), \
+                            patch("stereo_selection._map_frames", side_effect=AssertionError):
+                        changed = refilter_stereo_selection(saved, expected_result_id=saved["resultId"],
+                                                            current_source_id=initial["sourceId"], **settings)
+                    self.assertEqual(changed, direct)
+                    self.assertEqual(json.dumps(saved), before)
+                    changed["windows"][0]["monoFoldDown"]["retained"] = 99
+                    self.assertEqual(json.dumps(saved), before)
+                    saved = direct
+
+    def test_refilter_maps_new_endpoints_across_tempo(self):
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        core = json.loads(score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        score.write_text(json.dumps(core), encoding="utf8")
+        fixture(self.wav, 44100, 3)
+        args = dict(start=1952, end=6686, frames_per_window=128, score=score, origin=360)
+        saved = measure_stereo_selection(self.wav, **args, below_retained=0)
+        expected = measure_stereo_selection(self.wav, **args, below_retained=.5)
+        self.assertEqual(saved["intervals"], [])
+        with patch("pathlib.Path.open", side_effect=AssertionError):
+            result = refilter_stereo_selection(saved, expected_result_id=saved["resultId"],
+                                               current_source_id=saved["sourceId"], below_retained=.5)
+        self.assertEqual(result, expected)
+        run, = result["intervals"]
+        self.assertEqual(run["sourceTicks"], [saved["sourceTicks"][str(f)] for f in run["frames"]])
+        run["sourceTicks"][0][0] = "changed"
+        self.assertEqual(result["sourceTicks"], saved["sourceTicks"])
+
+    def test_refilter_pins_and_modified_measurements(self):
+        self.loss_fixture(48000, 2)
+        saved = measure_stereo_selection(self.wav, frames_per_window=4, below_retained=.5)
+        pins = dict(expected_result_id=saved["resultId"], current_source_id=saved["sourceId"])
+        other = measure_stereo_selection(self.wav, start=1, frames_per_window=4)
+        with self.assertRaises(ValueError):
+            refilter_stereo_selection(other, **pins, below_retained=.5)
+        for key in ("expected_result_id", "current_source_id"):
+            with self.assertRaises(ValueError):
+                refilter_stereo_selection(saved, **dict(pins, **{key: "stale"}), below_retained=.5)
+        for field in ("windows", "intervals", "summary", "processedFrames", "sourceTicks"):
+            altered = json.loads(json.dumps(saved))
+            if field == "windows":
+                altered[field][0]["monoFoldDown"]["retained"] = .123
+            else:
+                altered[field] = "changed"
+            with self.assertRaises(ValueError):
+                refilter_stereo_selection(altered, **pins, below_retained=.5)
+        for invalid in (None, True, float("nan"), 1.1):
+            with self.assertRaises(ValueError):
+                refilter_stereo_selection(saved, **pins, below_retained=invalid)
+
+    def test_refilter_empty_and_summary_only(self):
+        self.loss_fixture(48000, 2)
+        for size in (None, 8):
+            saved = measure_stereo_selection(self.wav, start=2, end=2, frames_per_window=size)
+            options = dict(expected_result_id=saved["resultId"], current_source_id=saved["sourceId"],
+                           below_retained=.5)
+            if size is None:
+                with self.assertRaises(ValueError):
+                    refilter_stereo_selection(saved, **options)
+            else:
+                result = refilter_stereo_selection(saved, **options)
+                self.assertEqual(result["intervals"], [])
+                self.assertIsNone(result["summary"])
 
     def test_invalid_bounds_and_limits(self):
         fixture(self.wav, 48000, 2)

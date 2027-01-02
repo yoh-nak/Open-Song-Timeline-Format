@@ -91,6 +91,56 @@ with TemporaryDirectory() as folder:
 - min_input_power (linear mean channel power, 0–1) and min_duration_ms (0–2147483647) are inclusive. Both default to zero. Invalid settings or positive filters without detection raise ValueError. Below-floor and silent windows break runs. Round duration up to whole source frames and count only actual frames, including a short last window.
 - Detection adds belowRetained and intervals. Positive filters also add minInputPower, minDurationMs and minDurationFrames. Summary and evidence windows still cover the original selection. Empty selections and no matches both give intervals = []. Only an empty selection has a null summary.
 - Each run includes absolute half-open frames, zero-based half-open windowRange, minRetained and the earliest minWindow in the selection. sourceTicks is null without a score, otherwise it contains exact boundary pairs from the same mapping. Boundaries indicate analysis windows. No edits are applied.
+
+## Reuse a saved selection / 保存した選択範囲の再判定 / Reutilizar una selección / 复用已保存的选区
+
+`refilter_stereo_selection(saved, *, expected_result_id, current_source_id, below_retained, min_input_power=0.0, min_duration_ms=0) -> dict`
+
+- EN · Adjust mono loss settings on a saved windowed result without reopening the WAV or score. Keep the result ID separately for the active selection and supply the host's current source ID.
+- JA · 窓別の測定結果を保存しておくと、WAVやスコアを読み直さずにモノラル低下の判定条件を変えられます。ホストは現在の選択範囲に対応する結果IDを別に保持し、現在の音源IDとともに渡します。
+- ES · Ajuste los criterios de pérdida mono sin volver a abrir el WAV ni la partitura. Guarde aparte el ID del resultado de la selección activa y proporcione el ID actual del audio.
+- ZH · 复用已保存的分窗测量结果，无需重新打开WAV或曲谱即可调整单声道损失阈值。请单独保存当前选区的结果ID并传入当前音源ID。
+
+```text
+48 kHz       [1,3)   [3,5)    [5,7)   [7,9)   [9,10)
+retained       0     silent     0       0.5       0
+< 0.5          ✓                ✓                 ✓
++ 0.04 ms      ✓                ✓              1 < 2 frames
+```
+
+Supply the complete stereo-selection/1 JSON object from a windowed measurement or a previous refilter. Preserve numeric precision. The same threshold, power and duration rules apply. Omitted optional filters reset to zero. The returned independent result has the same fields and resultId as a fresh measurement with those settings. An empty windowed selection is valid. A summary without a window width, a modified result, mismatched IDs or invalid settings raises ValueError.
+
+The host must invalidate saved IDs when the source, placement, score, range or window size changes. Reading both IDs from an untrusted result cannot establish freshness. The content ID is not a signature. Checking and copying the full selection is offline work. No playback callback, file monitoring or automatic edits.
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from stereo_selection import measure_stereo_selection, refilter_stereo_selection
+
+with TemporaryDirectory() as folder:
+    path = Path(folder)/"selection.wav"
+    cancel, silent, left = (8192, -8192), (0, 0), (8192, 0)
+    pairs = [silent] + [cancel]*2 + [silent]*2 + [cancel]*2 + [left]*2 + [cancel]
+    with wave.open(str(path), "wb") as out:
+        out.setparams((2, 2, 48000, 0, "NONE", ""))
+        out.writeframes(b"".join(v.to_bytes(2, "little", signed=True) for p in pairs for v in p))
+    settings = dict(start=1, end=10, frames_per_window=2)
+    original = measure_stereo_selection(path, **settings)
+    pinned = original["resultId"]
+    source = original["sourceId"]
+    saved = json.loads(json.dumps(original, allow_nan=False))
+    direct = measure_stereo_selection(path, **settings, below_retained=.5, min_duration_ms=.04)
+
+# The temporary WAV is no longer available.
+result = refilter_stereo_selection(saved, expected_result_id=pinned, current_source_id=source,
+                                   below_retained=.5, min_duration_ms=.04)
+assert result == direct
+assert [r["frames"] for r in result["intervals"]] == [[1, 3], [5, 7]]
+assert "intervals" not in saved
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

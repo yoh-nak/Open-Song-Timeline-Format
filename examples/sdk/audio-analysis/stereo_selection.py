@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Offline stereo metrics on an arbitrary contiguous source-frame selection."""
+from copy import deepcopy
 from math import log10, sqrt
 
 from analysis import identity, integer
@@ -59,12 +60,41 @@ def measure_stereo_selection(wav, *, start=0, end=None, frames_per_window=None,
                       layout=["L", "R"], requestedFrames=[start, end], processedFrames=[start, end],
                       pendingFrames=None, framesPerWindow=frames_per_window, windows=windows,
                       summary=summary, mapping=mapping, sourceTicks=ticks)
-        if below_retained is not None:
-            _loss_runs([result], below_retained, min_input_power, min_duration_ms)
-            for run in result["intervals"]:
-                run["sourceTicks"] = (None if ticks is None else
-                                      [ticks[str(frame)].copy() for frame in run["frames"]])
-        return dict(result, resultId=identity(result))
+        return _finish_selection(result, below_retained, min_input_power, min_duration_ms)
+
+
+def refilter_stereo_selection(saved, *, expected_result_id, current_source_id,
+                              below_retained, min_input_power=0.0, min_duration_ms=0):
+    """Re-evaluate a pinned windowed selection without opening the WAV or score."""
+    _check_loss_settings(below_retained, min_input_power, min_duration_ms)
+    if (type(saved) is not dict or saved.get("contract") != "stereo-selection/1"
+            or saved.get("measurement") != "stereo-rms-zero-lag-dc/1"
+            or type(expected_result_id) is not str or saved.get("resultId") != expected_result_id
+            or type(current_source_id) is not str or saved.get("sourceId") != current_source_id):
+        raise ValueError("Unexpected stereo selection or stale source")
+    integer(saved.get("framesPerWindow"), 1, 2**31-1)
+    if type(saved.get("windows")) is not list or len(saved["windows"]) > 4096:
+        raise ValueError("Expected a windowed stereo selection")
+    try:
+        result = deepcopy({k: v for k, v in saved.items() if k != "resultId"})
+        if identity(result) != expected_result_id:
+            raise ValueError("Saved stereo selection changed")
+        # Verify all prior decisions before dropping them, including disabled filters.
+        for key in ("intervals", "belowRetained", "minInputPower", "minDurationMs", "minDurationFrames"):
+            result.pop(key, None)
+        return _finish_selection(result, below_retained, min_input_power, min_duration_ms)
+    except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+        raise ValueError("Invalid saved stereo selection") from exc
+
+
+def _finish_selection(result, below_retained, min_input_power, min_duration_ms):
+    if below_retained is not None:
+        ticks = result["sourceTicks"]
+        _loss_runs([result], below_retained, min_input_power, min_duration_ms)
+        for run in result["intervals"]:
+            run["sourceTicks"] = (None if ticks is None else
+                                  [ticks[str(frame)].copy() for frame in run["frames"]])
+    return dict(result, resultId=identity(result))
 
 
 def _stereo_sums(stream, width, count):
