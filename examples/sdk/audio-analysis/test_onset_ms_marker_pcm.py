@@ -253,6 +253,81 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def test_mono_reference_and_context(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in proposal["candidates"]]
+                args = self.wav, record, self.score, proposal, ids
+                baseline = markers.aggregate_marker_stereo(*args, origin=360, scope="both")
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                    both = markers.aggregate_marker_stereo(*args, origin=360, scope="both",
+                                                           include_mono=True)
+                    replay.assert_called_once()
+                self.assertEqual(json.loads(json.dumps(both, allow_nan=False)), both)
+                for scope in ("marker", "audition"):
+                    result = both[scope]
+                    mono = result.pop("monoFoldDown")
+                    self.assertEqual(result, baseline[scope])
+                    data = b"".join(raw[a*2*width:b*2*width]
+                                    for a, b in (r["frames"] for r in result["ranges"]))
+                    samples = [int.from_bytes(data[i:i+width], "little", signed=True)
+                               / (1 << (width*8-1)) for i in range(0, len(data), width)]
+                    folded = [(l+r)/2 for l, r in zip(samples[::2], samples[1::2])]
+                    reference = math.fsum(x*x for x in samples)/len(samples)
+                    power = math.fsum(x*x for x in folded)/len(folded)
+                    self.assertEqual(mono["monoPower"], power)
+                    self.assertEqual(mono["channelMeanPower"], reference)
+                    self.assertEqual(mono["retained"], power/reference)
+                    if scope == "marker":
+                        self.assertEqual(mono["status"], "cancelled")
+                        self.assertIsNone(mono["changeDb"])
+                    else:
+                        self.assertEqual(mono["status"], "measured")
+                        self.assertAlmostEqual(mono["changeDb"], 20*math.log10(math.sqrt(power/reference)))
+
+    def test_mono_windows_and_near_cancellation(self):
+        raw = bytearray(fixture(self.wav, 48000, 3))
+        top = (1 << 23)-1
+        cases = [(0, 0), (top, 0), (0, top), (top, top), (top, -top), (top, 1-top)]
+        payload = b"".join(x.to_bytes(3, "little", signed=True)
+                           for pair in cases for _ in range(16) for x in pair)
+        raw[1952*6:1952*6+len(payload)] = payload
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 3, 48000, 0, "NONE", ""))
+            w.writeframes(raw)
+        record, proposal = self.prepare()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][0]["id"]]
+        view, = markers.marker_stereo_metrics(*args, origin=360, frames_per_window=16,
+                                              include_mono=True)
+        rows = [w["monoFoldDown"] for w in view["windows"]]
+        self.assertEqual([m["status"] for m in rows[:6]],
+                         ["silent", "measured", "measured", "measured", "cancelled", "measured"])
+        self.assertEqual([m["retained"] for m in rows[:5]], [None, .5, .5, 1, 0])
+        self.assertIsNone(rows[0]["changeDb"])
+        self.assertIsNone(rows[4]["changeDb"])
+        self.assertEqual(rows[3]["changeDb"], 0)
+        for m in rows[1:3]:
+            self.assertAlmostEqual(m["changeDb"], -3.01029995664)
+        self.assertEqual(rows[5]["monoPower"], 2**-48)
+        self.assertTrue(math.isfinite(rows[5]["changeDb"]))
+        self.assertLess(rows[5]["changeDb"], -140)
+        self.assertEqual(view["windows"][-1]["frames"], 14)
+        original, = markers.marker_stereo_metrics(*args, origin=360, frames_per_window=16)
+        for w in view["windows"]:
+            del w["monoFoldDown"]
+        self.assertEqual(view, original)
+
+    def test_mono_requires_boolean(self):
+        with patch.object(markers, "_snapshot") as snapshot:
+            for flag in (None, 1, "false"):
+                args = self.wav, {}, self.score, {}, ["id"]
+                with self.assertRaises(ValueError):
+                    markers.marker_stereo_metrics(*args, origin=360, frames_per_window=1, include_mono=flag)
+                with self.assertRaises(ValueError):
+                    markers.aggregate_marker_stereo(*args, origin=360, include_mono=flag)
+            snapshot.assert_not_called()
+
     def test_stereo_metrics_against_raw_pcm(self):
         for rate in (44100, 48000):
             for width in (2, 3):

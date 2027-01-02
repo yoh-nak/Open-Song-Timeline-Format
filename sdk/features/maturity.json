@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Marker and audition totals verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Mono fold-down verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHz PCM16/24で警告区間と余白込みの相関・M/Sを比較検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24でモノラル合成時の残存率とdB変化を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Avisos y escuchas comparados a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Mezcla mono verificada a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz PCM16/24验证警告区间及含余量回听区间的相关性与M/S。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24验证单声道混合保留功率与电平变化。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ]
   },
   "noise-reduction": {

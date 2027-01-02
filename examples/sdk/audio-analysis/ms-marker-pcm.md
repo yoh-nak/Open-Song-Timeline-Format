@@ -289,7 +289,7 @@ with TemporaryDirectory() as folder:
 
 ## Stereo metrics / ステレオ測定 / Medición estéreo / 立体声测量
 
-`marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> list[dict]`
+`marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None, include_mono=False) -> list[dict]`
 
 - EN · Check mono compatibility on every frame of each audition, including context. A scope point can show a same-polarity peak while the window has negative correlation.
 - JA · 試聴区間の前後の余白を含め、全フレームでモノラルにまとめたときの打ち消しを確認できます。表示用のピークが同極性でも、窓全体の相関が負になる場合があります。
@@ -352,7 +352,7 @@ with TemporaryDirectory() as folder:
 
 ## Combined auditions / 複数区間の集計 / Medición conjunta / 多段合并测量
 
-`aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None, scope="audition") -> dict`
+`aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None, scope="audition", include_mono=False) -> dict`
 
 - EN · Measure selected auditions together, including context. Count overlapping frames once and skip gaps. Combine sample energies and cross products before computing RMS and correlation.
 - JA · 選択した試聴区間を前後の余白込みでまとめて測定します。重複は1回だけ数え、区間の隙間は除外します。各サンプルの二乗和と左右の積和を集計してからRMSと相関を求めます。
@@ -452,6 +452,62 @@ with TemporaryDirectory() as folder:
     assert both["marker"]["correlation"] == -1
     assert both["audition"]["frames"] == 10240
     assert abs(both["audition"]["correlation"] + 0.6) < 1e-12
+```
+
+## Mono fold-down / モノラル合成 / Mezcla mono / 单声道混合
+
+- EN · Pass include_mono=True to either stereo measurement function to inspect how much power remains after averaging L/R. Use status to distinguish silence from complete cancellation.
+- JA · 2つのステレオ測定関数で include_mono=True を指定すると、左右を平均したときのパワー残存率とレベル変化がわかります。無音と完全な打ち消しは status で区別します。音量の知覚や原因の判定には使えません。
+- ES · Con include_mono=True en ambas funciones estéreo, consulte la potencia conservada y el cambio de nivel al promediar L/R. El campo status distingue el silencio de la cancelación total.
+- ZH · 两个立体声测量函数均可指定 include_mono=True，查看左右声道取平均后的保留功率比例和电平变化。status 区分静音和完全抵消。
+
+```text
+L,R → mean((L²+R²)/2)      channelMeanPower
+L,R → mean(((L+R)/2)²)     monoPower
+          monoPower / channelMeanPower → retained → 10 log10(retained) dB
+```
+
+Optional monoFoldDown (method half-sum/1) appears in each window or each aggregate. Boolean only, otherwise ValueError. Omit the flag or use False to keep the previous shape. Full-band, DC included, normalized full-scale samples squared. No output quantization, gain compensation, threshold, loudness weighting or audio edits. The reference is mean channel power, so a single active channel measures −3.01 dB relative to that reference. A change in power alone cannot establish a phase problem.
+
+| L/R (x ≠ 0) | status | retained | changeDb |
+|---|---|---:|---:|
+| 0 / 0 | silent | null | null |
+| x / −x | cancelled | 0 | null |
+| x / 0 | measured | 0.5 | −3.0103 |
+| x / x | measured | 1 | 0 |
+
+Zero mono power with nonzero input has no finite dB value. Do not display null as 0 dB. The example compares the same two warnings and their surrounding audio.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, aggregate_marker_stereo
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    both = aggregate_marker_stereo(wav, record, score, proposal, [b["id"], a["id"]],
+                                   origin=360, scope="both", include_mono=True)
+    warning = both["marker"]["monoFoldDown"]
+    preview = both["audition"]["monoFoldDown"]
+    assert warning["status"] == "cancelled" and warning["changeDb"] is None
+    assert preview["status"] == "measured" and preview["retained"] == 0.2
+    assert abs(preview["changeDb"] + 6.9897) < 0.0001
 ```
 
 ```sh

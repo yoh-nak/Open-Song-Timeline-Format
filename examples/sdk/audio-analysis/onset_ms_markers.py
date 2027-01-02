@@ -2,7 +2,8 @@
 """Read-only marker candidates derived from a replayed stereo review."""
 from contextlib import contextmanager
 from copy import deepcopy
-from math import sqrt
+from functools import partial
+from math import log10, sqrt
 
 from analysis import identity, integer
 from pcm16_wav import _read_pcm_blocks
@@ -127,18 +128,23 @@ def marker_waveforms(wav, record, score, proposal, candidate_ids, *, origin,
 
 
 def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin,
-                          frames_per_window, expected_proposal_id=None):
+                          frames_per_window, expected_proposal_id=None, include_mono=False):
     """Measure full-band L/R and M/S RMS and zero-lag correlation including DC."""
+    if type(include_mono) is not bool:
+        raise ValueError("Expected boolean include_mono")
+    summarize = partial(_stereo_metrics, include_mono=include_mono)
     results = _marker_windows(wav, record, score, proposal, candidate_ids, origin,
-                              frames_per_window, expected_proposal_id, _stereo_metrics)
+                              frames_per_window, expected_proposal_id, summarize)
     for result in results:
         result["measurement"] = "stereo-rms-zero-lag-dc/1"
     return results
 
 
 def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin,
-                            expected_proposal_id=None, scope="audition"):
+                            expected_proposal_id=None, scope="audition", include_mono=False):
     """Measure marker or audition unions, optionally comparing both in one replay."""
+    if type(include_mono) is not bool:
+        raise ValueError("Expected boolean include_mono")
     if scope not in ("marker", "audition", "both"):
         raise ValueError("Expected marker, audition or both")
     scopes = ("marker", "audition") if scope == "both" else (scope,)
@@ -175,7 +181,7 @@ def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, orig
                 mappingId=current["mappingId"], reviewId=current["reviewId"],
                 sourceId=digest, sampleRate=rate, sampleBits=8*width, layout=["L", "R"],
                 ranges=[_mapped_span(span, current["sourceTicks"]) for span in spans],
-                frames=count, **_stereo_result(width, count, *sums[name]))
+                frames=count, **_stereo_result(width, count, *sums[name], include_mono=include_mono))
         return results if scope == "both" else results[scope]
 
 
@@ -189,9 +195,10 @@ def _union_ranges(selected, scope):
     return ranges
 
 
-def _stereo_metrics(stream, width, start, count):
+def _stereo_metrics(stream, width, start, count, *, include_mono):
     sums = _stereo_sums(stream, width, count)
-    return dict(startFrame=start, frames=count, **_stereo_result(width, count, *sums))
+    return dict(startFrame=start, frames=count,
+                **_stereo_result(width, count, *sums, include_mono=include_mono))
 
 
 def _stereo_sums(stream, width, count):
@@ -211,15 +218,26 @@ def _stereo_sums(stream, width, count):
     return ll, rr, lr
 
 
-def _stereo_result(width, count, ll, rr, lr):
+def _stereo_result(width, count, ll, rr, lr, *, include_mono):
     scale = 1 << (8*width-1)
     mid = ll + rr + 2*lr
     side = ll + rr - 2*lr
     total = mid + side
     correlation = max(-1., min(1., lr / sqrt(ll*rr))) if ll and rr else None
-    return dict(leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
-                midRms=sqrt(mid/count)/(2*scale), sideRms=sqrt(side/count)/(2*scale),
-                correlation=correlation, sidePowerFraction=side/total if total else None)
+    result = dict(leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
+                  midRms=sqrt(mid/count)/(2*scale), sideRms=sqrt(side/count)/(2*scale),
+                  correlation=correlation, sidePowerFraction=side/total if total else None)
+    if include_mono:
+        # Use the exact half-sum energy. Subtracting a rounded side fraction
+        # from one could hide a weak residual near complete cancellation.
+        retained = mid/total if total else None
+        status = "silent" if not total else "cancelled" if not mid else "measured"
+        divisor = 4*count*scale*scale
+        result["monoFoldDown"] = dict(
+            method="half-sum/1", status=status, channelMeanPower=total/divisor,
+            monoPower=mid/divisor, retained=retained,
+            changeDb=10*log10(retained) if mid else None)
+    return result
 
 
 def marker_scope_points(wav, record, score, proposal, candidate_ids, *, origin,
