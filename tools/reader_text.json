@@ -1,4 +1,16 @@
 {
+  "試聴用の前後余白を測定済み選択範囲内に制限し、境界を検証する。": {
+    "en": "Verify optional pre/post audition frames clipped to the measured selection.",
+    "ja": "試聴用の前後余白を測定済み選択範囲内に制限し、境界を検証する。",
+    "es": "Verificar márgenes de escucha limitados a la selección medida.",
+    "zh": "验证试听前后余量限定在已测选区内。"
+  },
+  "Offline audition_stereo_interval verifies a pinned selection and WAV. Original bytes and mono half-sums checked on synthetic 44.1/48 kHz PCM16/24. No playback.": {
+    "en": "Offline audition_stereo_interval verifies a pinned selection and WAV. Original bytes and mono half-sums checked on synthetic 44.1/48 kHz PCM16/24. No playback.",
+    "ja": "オフライン例 audition_stereo_interval で保存結果とWAVを照合。44.1/48 kHzの合成PCM16/24で原音バイト列とモノラル平均値を検証。再生は対象外。",
+    "es": "audition_stereo_interval verifica el resultado y el WAV sin conexión. Bytes originales y semisuma mono verificados en PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.",
+    "zh": "离线示例 audition_stereo_interval 核对已保存的结果和WAV。用44.1/48 kHz合成PCM16/24验证原始字节和单声道均值。无播放。"
+  },
   "保存した任意区間の低下検出結果から、マーカーなしで原音と同期モノラルの試聴用PCMを取得し照合する。": {
     "en": "Verify synchronized stereo and mono PCM extraction from a loss interval in a saved direct selection without a prior marker.",
     "ja": "保存した任意区間の低下検出結果から、マーカーなしで原音と同期モノラルの試聴用PCMを取得し照合する。",
