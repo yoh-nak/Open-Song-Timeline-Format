@@ -476,7 +476,7 @@ Windowsの参照例では、音符と発音を指定し、ホストが声部ご�
 | [周波数分布とハム音の点検](../portable-dsp/README.md#compare-a-take-with-background-noise)<a id="scope-spectrum-check"></a> | **P** | A | A | ? | ? | SpectrumAnalyzerで低域に残るピークを調べ、EQを試す帯域を絞れます。楽音もピークになるため、ハム音かどうかは聴いて判断します。 |
 | [環境音を基準にした帯域別の比較](../portable-dsp/examples/noise_profile.cpp)<a id="scope-noise-profile"></a> | **E** | E | ? | — | ? | 同じゲインとサンプルレートで、環境音だけの区間と演奏区間を比較。C++例で帯域ごとの増減をdBで確認できます。音源の特定、S/N比の算出、雑音除去はできません。 |
 | [ノイズ処理前後の音量比較](../portable-dsp/README.md)<a id="scope-loudness-check"></a> | **P** | A | A | ? | ? | 外部処理の前後で同一区間のLUFSを測り、音量をそろえて聴き比べます。LUFSだけでは雑音が何dB減ったかは分かりません。 |
-| [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | 処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。 |
+| [左右の相関とモノ互換性](../portable-dsp/README.md)<a id="scope-stereo-check"></a> | **P** | A | A | ? | ? | M/Sと左右相関でモノ合成時の変化を確認。中央には複数の楽器が含まれます。Python例はオフライン。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md) |
 | [白色雑音による音高の誤検出](../../examples/sdk/audio-analysis/noise-grid.md)<a id="scope-white-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1 kHzの合成モノ音285窓で、白色雑音により音高推定が崩れる条件を調査。抽出ガイドの見直しに使える試験で、除去後の音声は出力しません。 |
 | [相関雑音下の推定音高の補正](../../examples/sdk/audio-analysis/noise-covariance.md)<a id="scope-correlated-noise-pitch"></a> | **△** | E | ? | — | ? | 44.1/48 kHz PCM16/24でモノラル試聴用PCMのパワーと測定値が一致。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md) |
 | [自動ノイズ低減と音声出力](../../examples/sdk/audio-analysis/FEATURES.tsv)<a id="scope-noise-reduction"></a> | **?** | ? | ? | ? | ? | 雑音の特徴を学習し、除去後の音声を書き出す経路は未確認です。指定帯域をフィルターで弱めると、その帯域の楽音も弱まります。 |

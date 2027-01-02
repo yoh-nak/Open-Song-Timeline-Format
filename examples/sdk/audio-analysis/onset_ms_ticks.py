@@ -30,11 +30,21 @@ def map_review_ticks(wav, record, score, *, origin, expected_id=None, expected_m
 
 
 def _map_checked(checked, score, origin, expected_mapping_id=None):
-    integer(origin, 0, 2**53-1)
-    data = bounded(score, 1_000_000)
     report = checked["report"]
     rate = report["sampleRate"]
     frames = _boundaries(report)
+    mapping, ticks = _map_frames(score, origin, rate, frames)
+    result = dict(contract="stereo-review-ticks/1", reviewId=checked["reviewId"],
+                  mapping=mapping, sourceTicks=ticks, report=report)
+    mapping_id = identity(result)
+    if expected_mapping_id is not None and expected_mapping_id != mapping_id:
+        raise ValueError("Stereo review placement changed")
+    return dict(result, mappingId=mapping_id)
+
+
+def _map_frames(score, origin, rate, frames):
+    integer(origin, 0, 2**53-1)
+    data = bounded(score, 1_000_000)
     positions = read_core_source_tick_positions(data, frames, rate, origin, 1_000_000, 50_000)
     core = json.loads(data)
     duration = core["timeline"].get("duration")
@@ -45,9 +55,4 @@ def _map_checked(checked, score, origin, expected_mapping_id=None):
                    tempoChanges=core["timeline"]["tempoChanges"], mode="written-unwarped",
                    rounding="none", sourceTickUnit="global-PPQ")
     ticks = {str(f): [p.numerator, p.denominator] for f, p in zip(frames, positions, strict=True)}
-    result = dict(contract="stereo-review-ticks/1", reviewId=checked["reviewId"],
-                  mapping=mapping, sourceTicks=ticks, report=report)
-    mapping_id = identity(result)
-    if expected_mapping_id is not None and expected_mapping_id != mapping_id:
-        raise ValueError("Stereo review placement changed")
-    return dict(result, mappingId=mapping_id)
+    return mapping, ticks

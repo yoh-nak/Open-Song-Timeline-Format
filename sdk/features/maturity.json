@@ -2672,19 +2672,19 @@
     "target": "../portable-dsp/README.md",
     "en": [
       "Stereo balance and mono compatibility",
-      "Compare mid and side levels and L/R correlation after processing. Check for cancellation in mono. Centered sound can include several instruments."
+      "Check M/S and L/R correlation. Mid can include many instruments. Offline Python, no DAW. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "ja": [
       "左右の相関とモノ互換性",
-      "処理後の中央成分と左右の差のレベル、左右相関からモノ化で音が弱まるおそれを点検します。中央成分には歌声以外の音も含まれます。"
+      "M/Sと左右相関でモノ合成時の変化を確認。中央には複数の楽器が含まれます。Python例はオフライン。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "es": [
       "Correlación estéreo y compatibilidad mono",
-      "Compara niveles central y lateral y la correlación estéreo para detectar cancelaciones en mono. El centro puede contener varios instrumentos."
+      "Compruebe M/S y correlación L/R. El centro puede incluir varios instrumentos. Python sin DAW. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "zh": [
       "立体声相关性与单声道兼容性",
-      "比较中侧电平和左右相关性，检查单声道合并时的抵消风险。中央声部也可能包含多种乐器。"
+      "通过M/S及左右相关性检查单声道混合。中间可有多种乐器。Python离线示例，未测试实际宿主。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ]
   },
   "white-noise-pitch": {

@@ -108,6 +108,8 @@
 
 [Review markers / 確認用マーカー候補 / Marcadores de revisión / 检查标记候选](ms-markers.md)
 
+[Stereo selection / ステレオ区間測定 / Selección estéreo / 立体声区间测量](stereo-selection.md)
+
 [Marker PCM / 候補IDで試聴 / PCM por ID / 标记PCM](ms-marker-pcm.md)
 
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)

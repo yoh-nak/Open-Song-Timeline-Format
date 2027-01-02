@@ -3,13 +3,13 @@
 from contextlib import contextmanager
 from copy import deepcopy
 from functools import partial
-from math import log10, sqrt
 
 from analysis import bounded, identity, integer, read_core_source_tick_positions, sha
 from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _mono_preview, _pcm_range, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
+from stereo_selection import _stereo_result, _stereo_sums
 
 
 def propose_markers(wav, record, score, *, origin, expected_id=None, expected_mapping_id=None):
@@ -377,45 +377,6 @@ def _stereo_metrics(stream, width, start, count, *, include_mono):
     sums = _stereo_sums(stream, width, count)
     return dict(startFrame=start, frames=count,
                 **_stereo_result(width, count, *sums, include_mono=include_mono))
-
-
-def _stereo_sums(stream, width, count):
-    # PCM16/24 are exactly representable by the shared decoder. Accumulate in
-    # integer units to retain a one-bit side signal even under full-scale mid.
-    scale = 1 << (8*width-1)
-    ll = rr = lr = frames = 0
-    for block in _read_pcm_blocks(stream, count, width, 2, 4096):
-        for left, right in zip(block[::2], block[1::2], strict=True):
-            lval, rval = int(left*scale), int(right*scale)
-            ll += lval*lval
-            rr += rval*rval
-            lr += lval*rval
-        frames += len(block)//2
-    if frames != count:
-        raise ValueError("Incomplete stereo measurement window")
-    return ll, rr, lr
-
-
-def _stereo_result(width, count, ll, rr, lr, *, include_mono):
-    scale = 1 << (8*width-1)
-    mid = ll + rr + 2*lr
-    side = ll + rr - 2*lr
-    total = mid + side
-    correlation = max(-1., min(1., lr / sqrt(ll*rr))) if ll and rr else None
-    result = dict(leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
-                  midRms=sqrt(mid/count)/(2*scale), sideRms=sqrt(side/count)/(2*scale),
-                  correlation=correlation, sidePowerFraction=side/total if total else None)
-    if include_mono:
-        # Use the exact half-sum energy. Subtracting a rounded side fraction
-        # from one could hide a weak residual near complete cancellation.
-        retained = mid/total if total else None
-        status = "silent" if not total else "cancelled" if not mid else "measured"
-        divisor = 4*count*scale*scale
-        result["monoFoldDown"] = dict(
-            method="half-sum/1", status=status, channelMeanPower=total/divisor,
-            monoPower=mid/divisor, retained=retained,
-            changeDb=10*log10(retained) if mid else None)
-    return result
 
 
 def marker_scope_points(wav, record, score, proposal, candidate_ids, *, origin,
