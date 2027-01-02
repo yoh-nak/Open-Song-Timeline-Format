@@ -399,10 +399,7 @@ def _finish_band_detection(report, ticks, band_count, floors, below_correlation,
     return report
 
 
-def refilter_band_history(saved, *, expected_history_id, current_source_id, correlation_floor_dbfs=None,
-                          below_correlation=None, min_duration_ms=0, group_intervals=False,
-                          min_simultaneous_bands=None):
-    """Replace detection settings on a pinned correlation history without WAV, score or FFT access."""
+def _checked_band_history(saved, expected_history_id, current_source_id):
     if (type(saved) is not dict or type(expected_history_id) is not str
             or saved.get("historyId") != expected_history_id or type(current_source_id) is not str
             or saved.get("sourceId") != current_source_id or saved.get("method") != "mid-side-rect-fft/1"
@@ -412,6 +409,17 @@ def refilter_band_history(saved, *, expected_history_id, current_source_id, corr
         report = deepcopy({k: v for k, v in saved.items() if k != "historyId"})
         if identity(report) != expected_history_id:
             raise ValueError("Saved band history changed")
+        return report
+    except (TypeError, RecursionError) as exc:
+        raise ValueError("Invalid saved band history") from exc
+
+
+def refilter_band_history(saved, *, expected_history_id, current_source_id, correlation_floor_dbfs=None,
+                          below_correlation=None, min_duration_ms=0, group_intervals=False,
+                          min_simultaneous_bands=None):
+    """Replace detection settings on a pinned correlation history without WAV, score or FFT access."""
+    report = _checked_band_history(saved, expected_history_id, current_source_id)
+    try:
         splits = report["splitsHz"]
         floors = _check_band_detection(splits, report["blocksPerPoint"], correlation_floor_dbfs,
                                        below_correlation, min_duration_ms, group_intervals,
@@ -641,8 +649,7 @@ def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,
 _MAX_PAIR_BYTES = 128 << 20
 
 
-def audition_stereo_intervals(wav, saved, *, expected_result_id, requests):
-    """Extract ordered (interval index, pre frames, post frames) requests from one WAV snapshot."""
+def _checked_requests(requests):
     if type(requests) not in (list, tuple) or not 1 <= len(requests) <= 4096:
         raise ValueError("Expected 1 to 4096 audition requests")
     checked = []
@@ -652,30 +659,63 @@ def audition_stereo_intervals(wav, saved, *, expected_result_id, requests):
         index, pre, post = item
         _check_context(pre, post)
         checked.append((index, pre, post))
+    return checked
+
+
+def _audition_pairs(snapshot, checked, runs, lo, hi):
+    """Preflight the whole batch before extracting any original or half-sum PCM."""
+    width = snapshot[3]
+    plans = []
+    size = 0
+    for index, pre, post in checked:
+        integer(index, 0, len(runs)-1)
+        start, end = runs[index]["frames"]
+        if not lo <= start < end <= hi:
+            raise ValueError("Interval outside measured audio")
+        context = _audition_context(start, end, lo, hi, pre, post)
+        left, right = context.get("contextFrames", (start, end))
+        # Charge each returned pair, including repeated or overlapping selections.
+        size += (right-left)*(2*width+4)
+        if size > _MAX_PAIR_BYTES:
+            raise ValueError("Audition PCM exceeds 128 MiB")
+        plans.append((index, left, right, context))
+
+    pairs = []
+    for index, left, right, context in plans:
+        stereo = _pcm_range(snapshot, left, right)
+        pairs.append(dict(stereo=stereo, mono=_mono_preview(stereo), **context))
+    return pairs
+
+
+def audition_stereo_intervals(wav, saved, *, expected_result_id, requests):
+    """Extract ordered (interval index, pre frames, post frames) requests from one WAV snapshot."""
+    checked = _checked_requests(requests)
     with _snapshot(wav) as snapshot:
         runs, lo, hi = _verified_intervals(snapshot, saved, expected_result_id)
-        width = snapshot[3]
-        plans = []
-        size = 0
-        for index, pre, post in checked:
-            integer(index, 0, len(runs)-1)
-            start, end = runs[index]["frames"]
-            if not lo <= start < end <= hi:
-                raise ValueError("Interval outside measured audio")
-            context = _audition_context(start, end, lo, hi, pre, post)
-            left, right = context.get("contextFrames", (start, end))
-            # Charge each returned pair, including repeated or overlapping selections.
-            size += (right-left)*(2*width+4)
-            if size > _MAX_PAIR_BYTES:
-                raise ValueError("Audition PCM exceeds 128 MiB")
-            plans.append((index, left, right, context))
+        pairs = _audition_pairs(snapshot, checked, runs, lo, hi)
+        for pair, (index, _, _) in zip(pairs, checked, strict=True):
+            pair.update(resultId=expected_result_id, intervalIndex=index, interval=deepcopy(runs[index]))
+        return pairs
 
-        pairs = []
-        for index, left, right, context in plans:
-            stereo = _pcm_range(snapshot, left, right)
-            pairs.append(dict(resultId=expected_result_id, intervalIndex=index,
-                              interval=deepcopy(runs[index]), stereo=stereo,
-                              mono=_mono_preview(stereo), **context))
+
+def audition_band_ranges(wav, saved, *, expected_history_id, requests):
+    """Extract full-band PCM for simultaneousDuration.ranges without rerunning the FFT."""
+    checked = _checked_requests(requests)
+    with _snapshot(wav) as snapshot:
+        stream, digest, rate, width = snapshot
+        report = _checked_band_history(saved, expected_history_id, digest)
+        duration = report.get("simultaneousDuration")
+        if not duration or not duration["ranges"]:
+            raise ValueError("No simultaneous band ranges to audition")
+        lo, hi = report["processedFrames"]
+        if (report["sampleRate"] != rate or report["sampleBits"] != width*8
+                or report["layout"] != ["L", "R"] or not 0 <= lo <= hi <= stream.getnframes()):
+            raise ValueError("Band history does not match measured audio")
+        ranges = duration["ranges"]
+        pairs = _audition_pairs(snapshot, checked, ranges, lo, hi)
+        for pair, (index, _, _) in zip(pairs, checked, strict=True):
+            pair.update(historyId=expected_history_id, resultId=report["resultId"],
+                        minBands=duration["minBands"], rangeIndex=index, range=deepcopy(ranges[index]))
         return pairs
 
 

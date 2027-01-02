@@ -902,6 +902,55 @@ assert review["correlationIntervals"][0]["frames"] == [0, 2048]
 assert "correlationIntervals" not in saved
 ```
 
+## Compare simultaneous ranges / 同時検出区間の試聴 / Escucha de coincidencias / 同时检出区间试听
+
+`audition_band_ranges(wav, saved, *, expected_history_id, requests) -> list[dict]`
+
+- EN · Select indices from `simultaneousDuration.ranges` in a pinned or refiltered history. Keep the active history ID separately. One verified WAV read supplies full-band original stereo and synchronized mono. No FFT, score read or playback. Invalidate the ID on placement or score changes.
+- JA · 保存時または再判定後の `simultaneousDuration.ranges` から試聴する区間の番号を選びます。有効な履歴IDを別途保持し、配置やスコアを変更したら無効化します。WAVを1回読み込んで照合し、全帯域の原音とモノラル音声を同じ範囲で返します。FFT、スコアの再読込、再生は行いません。
+- ES · Seleccione índices de `simultaneousDuration.ranges` del historial guardado o reevaluado. Conserve el ID activo por separado e invalídelo al cambiar el documento o la posición. Una lectura verificada del WAV entrega el estéreo original de banda completa y el mono sincronizado. Sin FFT, lectura del documento ni reproducción.
+- ZH · 从保存或复判后的 `simultaneousDuration.ranges` 选择区间编号。单独保存当前历史标识，位置或乐曲变更后使其失效。读取并核对一次WAV，返回全频带原始立体声及同步单声道。不执行FFT、不重读乐曲、不播放。
+
+```text
+frames          0       1024                3072       4096
+range                   [===================)
+pre / post           128                     256
+stereo & mono        [896                       3328)
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| requests | 1…4096 × (rangeIndex, pre_frames, post_frames) · list/tuple · ordered · repeats allowed |
+| historyId, resultId, minBands | active history, original selection, simultaneous band threshold |
+| rangeIndex, range | zero-based · copy of the detection with original frames and sourceTicks |
+| stereo, mono | same PCM and clipped context rules as audition_stereo_interval · 128 MiB total output PCM |
+| ValueError | Missing ranges, stale WAV or history, invalid request or excess PCM / 区間なし、音源・履歴不一致、指定不正、容量超過 / Sin rangos, WAV o historial obsoleto, solicitud inválida o exceso de PCM / 无区间、音源或历史失效、请求无效或超出容量 |
+
+```python
+import json, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands, audition_band_ranges
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"review.wav"
+    signal = struct.pack("<4h", 12288, -6144, 4096, -2048)*1024
+    raw = bytes(4096) + signal + bytes(4096)
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    selection = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, selection, expected_result_id=selection["resultId"],
+                                     blocks_per_point=1, pin_history=True, correlation_floor_dbfs=-60,
+                                     below_correlation=-.5, group_intervals=True, min_simultaneous_bands=2)
+    pin = report["historyId"]
+    saved = json.loads(json.dumps(report))
+    pair, = audition_band_ranges(path, saved, expected_history_id=pin, requests=[(0, 128, 256)])
+    assert pair["range"]["frames"] == [1024, 3072]
+    assert pair["stereo"]["frames"] == pair["mono"]["frames"] == [896, 3328]
+    assert pair["stereo"]["pcm"] == raw[896*4:3328*4]
+    assert struct.unpack_from("<f", pair["mono"]["pcm"], 128*4)[0] == 3072/32768
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

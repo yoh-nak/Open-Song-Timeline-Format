@@ -12,7 +12,8 @@ import wave
 
 from analysis import bounded
 from fixture import generate
-from stereo_selection import (refilter_band_history, stereo_selection_bands, stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
+from stereo_selection import (audition_band_ranges, refilter_band_history, stereo_selection_bands,
+                              stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
                               measure_stereo_selection, rank_stereo_intervals, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
@@ -522,6 +523,84 @@ class StereoSelection(unittest.TestCase):
                                        current_source_id=saved["sourceId"], **settings)
         self.assertEqual(result, stereo_selection_bands(self.wav, saved, **args, **settings))
         self.assertEqual(result["simultaneousDuration"]["framesByBandCount"], [0, 0, 0])
+
+    def test_band_range_pcm_after_refilter(self):
+        generate(self.root/"guide", 48000)
+        score = self.root/"guide"/"guide.ostf"
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                unit = 1 << (8*width-3)
+                # Two isolated broadband inversions, with a one-frame range at the end.
+                samples = [(1, 1)]*3 + [(unit, -unit+1)] + [(0, 0)]*2047 + [(unit, -unit//2)] + [(1, 1)]
+                raw = b"".join(x.to_bytes(width, "little", signed=True) for pair in samples for x in pair)
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(raw)
+                saved = measure_stereo_selection(self.wav, start=3, end=2052, score=score, origin=0)
+                first = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                               pin_history=True, blocks_per_point=1, score=score)
+                history = refilter_band_history(first, expected_history_id=first["historyId"],
+                                                current_source_id=saved["sourceId"], below_correlation=-.5,
+                                                correlation_floor_dbfs=-90, group_intervals=True,
+                                                min_simultaneous_bands=3)
+                pinned = history["historyId"]
+                loaded = json.loads(json.dumps(history))
+                with patch("onset_ms_pcm.bounded", wraps=bounded) as read, patch(
+                        "stereo_selection.windowed_fft", side_effect=AssertionError), patch(
+                        "stereo_selection._map_frames", side_effect=AssertionError):
+                    clips = audition_band_ranges(self.wav, loaded, expected_history_id=pinned,
+                                                  requests=[(1, 0, 0), (0, 10, 1), (1, 2, 10)])
+                read.assert_called_once_with(self.wav, 64 << 20)
+                self.assertEqual([p["rangeIndex"] for p in clips], [1, 0, 1])
+                self.assertEqual(clips[1]["appliedPreFrames"], 0)
+                self.assertEqual(clips[2]["appliedPostFrames"], 0)
+                for clip, (a, b) in zip(clips, [(2051, 2052), (3, 1028), (2049, 2052)], strict=True):
+                    self.assertEqual(clip["historyId"], pinned)
+                    self.assertEqual(clip["resultId"], saved["resultId"])
+                    self.assertEqual(clip["minBands"], 3)
+                    self.assertEqual(clip["range"], history["simultaneousDuration"]["ranges"][clip["rangeIndex"]])
+                    self.assertEqual(set(clip["range"]["sourceTicks"]), set(map(str, clip["range"]["frames"])))
+                    for key in ("stereo", "mono"):
+                        self.assertEqual(clip[key]["frames"], [a, b])
+                        self.assertEqual(clip[key]["sampleRate"], rate)
+                        self.assertEqual(clip[key]["sourceId"], saved["sourceId"])
+                    self.assertEqual(clip["stereo"]["pcm"], raw[a*2*width:b*2*width])
+                    expected = [(l+r)/(1 << (8*width)) for l, r in samples[a:b]]
+                    self.assertEqual(clip["mono"]["pcm"], struct.pack(f"<{b-a}f", *expected))
+                clips[0]["range"]["frames"].clear()
+                self.assertEqual(clips[2]["range"]["frames"], [2051, 2052])
+                self.assertEqual(loaded, history)
+
+    def test_band_range_rejections_before_pcm(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(struct.pack("<hh", 8192, -8192))
+        saved = measure_stereo_selection(self.wav)
+        first = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                       pin_history=True, blocks_per_point=1)
+        report = refilter_band_history(first, expected_history_id=first["historyId"],
+                                      current_source_id=saved["sourceId"], below_correlation=0,
+                                      correlation_floor_dbfs=-80, group_intervals=True, min_simultaneous_bands=2)
+        def extract(history, requests, pin=None):
+            return audition_band_ranges(self.wav, history, expected_history_id=pin or history["historyId"],
+                                        requests=requests)
+        row = (0, 0, 0)
+        altered = json.loads(json.dumps(report))
+        altered["simultaneousDuration"]["ranges"][0]["frames"][0] = 1
+        with patch("stereo_selection._pcm_range", side_effect=AssertionError):
+            for history in (first, altered):
+                with self.assertRaises(ValueError):
+                    extract(history, [row])
+            with self.assertRaises(ValueError):
+                extract(report, [row], first["historyId"])
+            for invalid in ([], [row, (1, 0, 0)], [(True, 0, 0)], [(0, -1, 0)]):
+                with self.assertRaises(ValueError):
+                    extract(report, invalid)
+            with patch("stereo_selection._MAX_PAIR_BYTES", 15), self.assertRaises(ValueError):
+                extract(report, [row, row])
+            self.wav.write_bytes(self.wav.read_bytes()[:-1]+bytes([0]))
+            with self.assertRaises(ValueError):
+                extract(report, [row])
 
     def test_simultaneous_duration_changes_and_short_tail(self):
         generate(self.root/"guide", 48000)
