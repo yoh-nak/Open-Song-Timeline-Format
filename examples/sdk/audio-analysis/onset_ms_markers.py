@@ -144,15 +144,61 @@ def marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, o
                                frames_per_window, below_retained, expected_proposal_id=None,
                                min_input_power=0.0, min_duration_ms=0):
     """Group consecutive non-silent audition windows strictly below a power ratio."""
+    _check_loss_settings(below_retained, min_input_power, min_duration_ms)
+    views = marker_stereo_metrics(wav, record, score, proposal, candidate_ids, origin=origin,
+                                  frames_per_window=frames_per_window, include_mono=True,
+                                  expected_proposal_id=expected_proposal_id)
+    boundaries = _loss_runs(views, below_retained, min_input_power, min_duration_ms)
+    if boundaries:
+        ticks = _loss_ticks(score, proposal, origin, views[0]["sampleRate"], boundaries)
+        _map_loss_runs(views, ticks)
+    return views
+
+
+def prepare_mono_loss_review(wav, record, score, proposal, candidate_ids, *, origin,
+                             frames_per_window, expected_proposal_id=None):
+    """Verify a selection once and bind every possible window boundary for offline reuse."""
+    views = marker_stereo_metrics(wav, record, score, proposal, candidate_ids, origin=origin,
+                                  frames_per_window=frames_per_window, include_mono=True,
+                                  expected_proposal_id=expected_proposal_id)
+    boundaries = {v["audition"]["frames"][1] for v in views}
+    boundaries.update(w["startFrame"] for v in views for w in v["windows"])
+    ticks = _loss_ticks(score, proposal, origin, views[0]["sampleRate"], boundaries)
+    body = dict(contract="mono-loss-review/1", proposalId=views[0]["proposalId"],
+                views=views, sourceTicks=ticks)
+    return dict(body, cacheId=identity(body))
+
+
+def refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_retained,
+                       min_input_power=0.0, min_duration_ms=0):
+    """Apply new thresholds to a pinned JSON snapshot. No file access or DSP replay."""
+    _check_loss_settings(below_retained, min_input_power, min_duration_ms)
+    if (type(review) is not dict or review.get("contract") != "mono-loss-review/1"
+            or type(expected_cache_id) is not str or review.get("cacheId") != expected_cache_id
+            or type(current_proposal_id) is not str or review.get("proposalId") != current_proposal_id):
+        raise ValueError("Unexpected mono loss review or stale proposal")
+    try:
+        body = deepcopy({k: v for k, v in review.items() if k != "cacheId"})
+        if identity(body) != expected_cache_id:
+            raise ValueError("Saved mono loss review changed")
+        views = body["views"]
+        _loss_runs(views, below_retained, min_input_power, min_duration_ms)
+        _map_loss_runs(views, body["sourceTicks"])
+        return views
+    except (KeyError, IndexError, TypeError, RecursionError) as exc:
+        raise ValueError("Invalid mono loss review") from exc
+
+
+def _check_loss_settings(below_retained, min_input_power, min_duration_ms):
     if type(below_retained) not in (int, float) or not 0 <= below_retained <= 1:
         raise ValueError("Expected a retained power threshold in [0, 1]")
     if type(min_input_power) not in (int, float) or not 0 <= min_input_power <= 1:
         raise ValueError("Expected a mean input power floor in [0, 1]")
     if type(min_duration_ms) not in (int, float) or not 0 <= min_duration_ms <= 2**31-1:
         raise ValueError("Expected a minimum duration in [0, 2147483647] ms")
-    views = marker_stereo_metrics(wav, record, score, proposal, candidate_ids, origin=origin,
-                                  frames_per_window=frames_per_window, include_mono=True,
-                                  expected_proposal_id=expected_proposal_id)
+
+
+def _loss_runs(views, below_retained, min_input_power, min_duration_ms):
     # Round up once on the source clock, never to a whole analysis window.
     numerator, denominator = min_duration_ms.as_integer_ratio()
     min_frames = -(-numerator * views[0]["sampleRate"] // (1000 * denominator))
@@ -184,20 +230,24 @@ def marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, o
                              if run["frames"][1] - run["frames"][0] >= min_frames]
         for interval in view["intervals"]:
             boundaries.update(interval["frames"])
+    return boundaries
 
-    if boundaries:
-        # Interior window boundaries may not be present in the marker proposal.
-        data = bounded(score, 1_000_000)
-        if sha(data) != proposal["mapping"]["scoreSha256"]:
-            raise ValueError("Score changed while mapping loss intervals")
-        frames = sorted(boundaries)
-        positions = read_core_source_tick_positions(
-            data, frames, views[0]["sampleRate"], origin, 1_000_000, 50_000)
-        ticks = {str(f): [p.numerator, p.denominator] for f, p in zip(frames, positions, strict=True)}
-        for view in views:
-            for interval in view["intervals"]:
-                interval.update(_mapped_span(interval["frames"], ticks))
-    return views
+
+def _loss_ticks(score, proposal, origin, rate, boundaries):
+    # Interior window boundaries may not be present in the marker proposal.
+    data = bounded(score, 1_000_000)
+    if sha(data) != proposal["mapping"]["scoreSha256"]:
+        raise ValueError("Score changed while mapping loss intervals")
+    frames = sorted(boundaries)
+    positions = read_core_source_tick_positions(
+        data, frames, rate, origin, 1_000_000, 50_000)
+    return {str(f): [p.numerator, p.denominator] for f, p in zip(frames, positions, strict=True)}
+
+
+def _map_loss_runs(views, ticks):
+    for view in views:
+        for interval in view["intervals"]:
+            interval.update(_mapped_span(interval["frames"], ticks))
 
 
 def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin,

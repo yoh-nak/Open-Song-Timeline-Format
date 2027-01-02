@@ -254,6 +254,66 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def test_refilter_matches_fresh_without_io(self):
+        core = json.loads(self.score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        self.score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                _, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                args = self.wav, record, self.score, proposal, ids
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                    cache = markers.prepare_mono_loss_review(
+                        *args, origin=360, frames_per_window=4000,
+                        expected_proposal_id=proposal["proposalId"])
+                    replay.assert_called_once()
+                saved = json.loads(json.dumps(cache, sort_keys=True, allow_nan=False))
+                for settings in (dict(below_retained=0), dict(below_retained=.5, min_duration_ms=45),
+                                 dict(below_retained=1, min_input_power=1e-12)):
+                    direct = markers.marker_mono_loss_intervals(
+                        *args, origin=360, frames_per_window=4000, **settings)
+                    with patch("builtins.open", side_effect=AssertionError), \
+                            patch.object(markers, "_snapshot", side_effect=AssertionError), \
+                            patch.object(markers, "_read_pcm_blocks", side_effect=AssertionError), \
+                            patch.object(markers, "read_core_source_tick_positions", side_effect=AssertionError):
+                        result = markers.refilter_mono_loss(
+                            saved, expected_cache_id=cache["cacheId"],
+                            current_proposal_id=proposal["proposalId"], **settings)
+                    self.assertEqual(result, direct)
+                    result[0]["windows"][0]["monoFoldDown"]["retained"] = 99
+                    if result[0]["intervals"]:
+                        result[0]["intervals"][0]["sourceTicks"][0][0] = "changed"
+                    self.assertEqual(saved, cache)
+
+    def test_refilter_rejects_stale_or_modified_snapshot(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in proposal["candidates"]]
+        args = self.wav, record, self.score, proposal
+        cache = markers.prepare_mono_loss_review(*args, ids, origin=360, frames_per_window=2000)
+        moved = markers.propose_markers(self.wav, record, self.score, origin=361)
+        pins = dict(expected_cache_id=cache["cacheId"], current_proposal_id=proposal["proposalId"])
+        with self.assertRaises(ValueError):
+            markers.refilter_mono_loss(cache, below_retained=1,
+                                       **dict(pins, current_proposal_id=moved["proposalId"]))
+        with self.assertRaises(ValueError):
+            markers.refilter_mono_loss(cache, below_retained=1, min_duration_ms=-1, **pins)
+        for change in ("power", "tick", "order", "id"):
+            saved = json.loads(json.dumps(cache))
+            if change == "power":
+                saved["views"][0]["windows"][0]["monoFoldDown"]["retained"] = .2
+            elif change == "tick":
+                saved["sourceTicks"]["2000"][0] = "0"
+            elif change == "order":
+                saved["views"].reverse()
+            else:
+                saved["cacheId"] = "wrong"
+            with self.assertRaises(ValueError):
+                markers.refilter_mono_loss(saved, below_retained=.5, **pins)
+        other = markers.prepare_mono_loss_review(*args, ids, origin=360, frames_per_window=4000)
+        with self.assertRaises(ValueError):
+            markers.refilter_mono_loss(other, below_retained=1, **pins)
+
     def test_loss_power_floor_splits_before_duration(self):
         raw = bytearray(fixture(self.wav, 48000, 2))
         # At the floor, below, above for two windows, silence, then at the floor.

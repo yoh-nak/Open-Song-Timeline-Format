@@ -610,6 +610,63 @@ with TemporaryDirectory() as folder:
     assert short["windows"] == long["windows"]
 ```
 
+## Reuse measurements / 測定値の再利用 / Reutilizar mediciones / 复用测量值
+
+`prepare_mono_loss_review(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> dict`
+
+`refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0) -> list[dict]`
+
+- EN · Prepare once to tune thresholds without reopening the files. Retain cacheId separately and supply the current proposalId from the host. Rebuild after source, score, placement, selection or window changes.
+- JA · 初回に窓別の測定値と全境界のSource Tickを保存すると、ファイルを読み直さずに判定条件を調整できます。cacheIdは保存データと別に保持し、現在のproposalIdはホストから渡します。音源・スコア・配置・選択・窓幅が変わったら再作成してください。
+- ES · Prepare una vez para ajustar los umbrales sin volver a leer los archivos. Guarde cacheId por separado y use el proposalId actual del anfitrión. Repita la preparación si cambia el audio, la partitura, la posición, la selección o la ventana.
+- ZH · 首次保存各窗口的测量值和边界Source Tick，之后无需重读文件即可调整阈值。单独保留cacheId并由宿主提供当前proposalId。音源、曲谱、位置、选择或窗口变化后请重新生成。
+
+```text
+WAV + score + proposal → one replay → mono-loss-review/1
+                                         ├─ 44 ms → [8096,10240)
+                                         └─ 45 ms → []
+```
+
+Preparation uses the same verified audition selection and 4096-window batch limit. The JSON object binds contract, proposalId, ordered views and sourceTicks to cacheId. Keep the entire object and preserve numeric precision. The host must associate its independent cacheId with the active selection, order and window width. A content ID cannot authenticate a sender. If trusted IDs are unavailable, prepare again.
+
+Refiltering checks both supplied IDs and the saved content. It returns independent results in the marker_mono_loss_intervals format. Invalid thresholds, changed content or mismatched IDs raise ValueError. The host must invalidate the snapshot when inputs change. No file monitoring or automatic edit. Refiltering copies and checks the full batch, so keep it outside the audio callback.
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, prepare_mono_loss_review, refilter_mono_loss
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    args = wav, record, score, proposal, [b["id"]]
+    cache = prepare_mono_loss_review(*args, origin=360, frames_per_window=4000)
+    pinned = cache["cacheId"]
+    saved = json.loads(json.dumps(cache))
+    options = dict(expected_cache_id=pinned, current_proposal_id=proposal["proposalId"],
+                   below_retained=0.5, min_input_power=0.000001)
+    short, = refilter_mono_loss(saved, **options, min_duration_ms=44)
+    long, = refilter_mono_loss(saved, **options, min_duration_ms=45)
+    assert short["intervals"][0]["frames"] == [8096, 10240]
+    assert long["intervals"] == []
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
