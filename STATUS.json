@@ -1,4 +1,13 @@
 {
+  "onsetStereoContext": {
+    "branch": "develop",
+    "verifiedSource": "42c4e48b126e02ef596aeb0898d9643ed91d3cb8",
+    "scope": "examples/sdk/audio-analysis/onset_ms_auditions.py group_auditions pre_frames and post_frames, test_onset_ms_context.py, ms-context.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 76 focused analysis tests, 13 catalog tests, links and example checked. Four block sizes and whole input, adjacent seek boundaries, source changes, discontinuities, pending tail, overlapping context and integer frames above 2^53.",
+    "limits": "Source frame ranges only. No playback, edits, recordings, DAW, GUI or SDK export.",
+    "next": "Verify bounded audition ranges against source PCM frames with stereo WAV fixtures and reject mismatched source identities.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_context"
+  },
   "onsetStereoAuditions": {
     "branch": "develop",
     "verifiedSource": "c20ef5f08cc699e912c1dc45cd67f3f3c561f7aa",

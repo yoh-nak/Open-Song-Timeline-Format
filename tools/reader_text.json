@@ -1,4 +1,16 @@
 {
+  "ステレオWAVの試験素材で試聴範囲と元のPCMフレームの一致を検証し、音源識別情報の不一致を拒否する。": {
+    "en": "Verify bounded audition ranges against source PCM frames with stereo WAV fixtures and reject mismatched source identities.",
+    "ja": "ステレオWAVの試験素材で試聴範囲と元のPCMフレームの一致を検証し、音源識別情報の不一致を拒否する。",
+    "es": "Verificar los intervalos de escucha con tramas PCM de archivos WAV estéreo y rechazar identidades de origen distintas.",
+    "zh": "用立体声WAV测试素材验证回听范围与源PCM帧一致，拒绝音源标识不匹配的输入。"
+  },
+  "The offline group_auditions example bounds optional context by measured source ranges. Verified seek boundaries and pending tails at 44.1 and 48 kHz. No DAW tests.": {
+    "en": "The offline group_auditions example bounds optional context by measured source ranges. Verified seek boundaries and pending tails at 44.1 and 48 kHz. No DAW tests.",
+    "ja": "オフライン例 group_auditions の試聴余白を解析済み範囲に限定。44.1/48 kHzでシーク境界と未解析末尾を検証。実DAW未検証。",
+    "es": "El ejemplo group_auditions limita los márgenes al intervalo medido. Se verificaron saltos y colas pendientes a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 group_auditions 将回听余量限于已分析范围。44.1/48 kHz验证跳转边界与待分析尾部。未测试实际宿主。"
+  },
   "試聴区間に前後の余白を元音声フレーム単位で付け、解析済み範囲・未解析末尾・シーク境界を越えないことを検証する。": {
     "en": "Check audition context padding in source frames while respecting measured ranges, pending tails and seek boundaries.",
     "ja": "試聴区間に前後の余白を元音声フレーム単位で付け、解析済み範囲・未解析末尾・シーク境界を越えないことを検証する。",
