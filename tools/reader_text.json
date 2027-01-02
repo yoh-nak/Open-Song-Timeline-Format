@@ -1,4 +1,16 @@
 {
+  "警告マーカーだけの区間と前後の余白を含む試聴区間のステレオ測定を比較し、それぞれの対象範囲を元音声と照合する。": {
+    "en": "Compare stereo measurements of marker spans alone with audition spans including context and verify their respective source ranges.",
+    "ja": "警告マーカーだけの区間と前後の余白を含む試聴区間のステレオ測定を比較し、それぞれの対象範囲を元音声と照合する。",
+    "es": "Comparar las medidas estéreo de los marcadores solos y de las escuchas con contexto y verificar sus intervalos originales.",
+    "zh": "比较仅标记区间和包含前后余量的回听区间的立体声测量，并核对各自的源音频范围。"
+  },
+  "Offline aggregate_marker_stereo combines audition ranges with context, excluding gaps and duplicate frames. Verified overlapping synthetic PCM16/24 at 44.1/48 kHz and disjoint PCM16 at 48 kHz. No DAW.": {
+    "en": "Offline aggregate_marker_stereo combines audition ranges with context, excluding gaps and duplicate frames. Verified overlapping synthetic PCM16/24 at 44.1/48 kHz and disjoint PCM16 at 48 kHz. No DAW.",
+    "ja": "オフライン例 aggregate_marker_stereo で試聴区間を余白込みで集計し、隙間と重複を除外。重複は44.1/48 kHzの合成PCM16/24、離れた区間は48 kHzの合成PCM16で検証。実DAW未検証。",
+    "es": "aggregate_marker_stereo reúne los intervalos con contexto sin huecos ni duplicados. Solapes verificados en PCM16/24 sintético a 44,1/48 kHz e intervalos separados en PCM16 a 48 kHz. Sin DAW.",
+    "zh": "离线示例 aggregate_marker_stereo 合并包含余量的回听区间，排除间隙和重复帧。44.1/48 kHz合成PCM16/24验证重叠，48 kHz合成PCM16验证分离区间。未测试实际宿主。"
+  },
   "選択した複数の試聴区間の相関とMid/Sideをまとめて測定し、重複フレームの二重計上や区間外の混入がないか検証する。": {
     "en": "Verify aggregate stereo measurements across selected auditions without counting overlapping frames twice or including gaps.",
     "ja": "選択した複数の試聴区間の相関とMid/Sideをまとめて測定し、重複フレームの二重計上や区間外の混入がないか検証する。",
