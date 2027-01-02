@@ -1,4 +1,16 @@
 {
+  "可変長ステレオ入力で帯域別の警告開始・解除を元音声フレームに対応付け、シークと測定不能区間を検証する。": {
+    "en": "Map per-band alert transitions to source frames across variable stereo blocks, seeks and unavailable readings.",
+    "ja": "可変長ステレオ入力で帯域別の警告開始・解除を元音声フレームに対応付け、シークと測定不能区間を検証する。",
+    "es": "Vincular los cambios de aviso por banda con los fotogramas originales en bloques variables, saltos y lecturas no disponibles.",
+    "zh": "在可变长度立体声输入中将各频带警告的触发和解除对应到源帧，并验证跳转和无读数区间。"
+  },
+  "The offline CorrelationAlert example supports separate entry and release thresholds. Compared 18 settings at 44.1 and 48 kHz and tested missing readings. No DAW tests.": {
+    "en": "The offline CorrelationAlert example supports separate entry and release thresholds. Compared 18 settings at 44.1 and 48 kHz and tested missing readings. No DAW tests.",
+    "ja": "オフライン例 CorrelationAlert に警告開始と解除の個別しきい値を追加。44.1/48 kHzで18条件を比較し、測定不能時の解除も検証。実DAW未検証。",
+    "es": "CorrelationAlert permite umbrales de activación y desactivación distintos. Se compararon 18 ajustes a 44,1 y 48 kHz y se probaron lecturas ausentes. Sin pruebas en DAW.",
+    "zh": "离线示例 CorrelationAlert 支持独立触发与解除阈值。在44.1/48 kHz下比较18组设置并验证无读数时的解除。未测试实际宿主。"
+  },
   "ステレオ相関警告の開始と解除に異なるしきい値を設け、無音や下限未満の区間も含めて比較する。": {
     "en": "Compare separate entry and release thresholds for stereo alerts, including silent and below-floor intervals.",
     "ja": "ステレオ相関警告の開始と解除に異なるしきい値を設け、無音や下限未満の区間も含めて比較する。",

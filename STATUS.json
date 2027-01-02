@@ -1,4 +1,13 @@
 {
+  "onsetStereoRelease": {
+    "branch": "develop",
+    "verifiedSource": "6c0a7eb80e62368695a34778442b428a870f2bac",
+    "scope": "examples/sdk/audio-analysis/onset_ms_alerts.py CorrelationAlert and events, onset_ms_release.py, test_onset_ms_release.py, ms-release.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 61 focused analysis tests, 13 catalog tests, links, 18 table rows and example checked. 4096 legacy cases. Silence and below-floor reset tested separately.",
+    "limits": "Synthetic nominal correlation -0.2 to +0.2. 12 pre-step and 16 post-step readings. No recordings, DAW, host alert delivery or SDK export.",
+    "next": "Map per-band alert transitions to source frames across variable stereo blocks, seeks and unavailable readings.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_release"
+  },
   "onsetStereoAlerts": {
     "branch": "develop",
     "verifiedSource": "7a62c8d1b5c5c967b9d99874f64d9ce285ac1cdd",

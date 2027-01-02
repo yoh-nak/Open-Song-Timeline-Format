@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Map per-band alert transitions to source frames across variable stereo blocks, seeks and unavailable readings.
 Compare separate entry and release thresholds for stereo alerts, including silent and below-floor intervals.
 Compare false reversal events and detection delay for consecutive sign thresholds on weakly correlated noise.
 Measure steady correlation variability and polarity response on nonrepeating noise across history durations.
