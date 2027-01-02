@@ -8,7 +8,7 @@ from math import log10, sqrt
 from analysis import bounded, identity, integer, read_core_source_tick_positions, sha
 from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
-from onset_ms_pcm import _clip, _pcm_range, _recheck_snapshot, _snapshot
+from onset_ms_pcm import _clip, _mono_preview, _pcm_range, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
 
 
@@ -231,8 +231,10 @@ def mono_loss_evidence(review, summary, interval, *, expected_cache_id, current_
 
 def audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, current_proposal_id,
                        below_retained, min_input_power=0.0, min_duration_ms=0,
-                       max_pcm_bytes=64 << 20):
+                       max_pcm_bytes=64 << 20, include_mono=False):
     """Attach original stereo PCM for just one verified mono loss interval."""
+    if type(include_mono) is not bool:
+        raise ValueError("Expected boolean include_mono")
     integer(max_pcm_bytes, 1, 64 << 20)
     detail = mono_loss_evidence(
         review, summary, interval, expected_cache_id=expected_cache_id,
@@ -247,9 +249,11 @@ def audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, cur
         if (digest != detail["sourceId"] or rate != detail["sampleRate"]
                 or width*8 != detail["sampleBits"] or detail["layout"] != ["L", "R"]):
             raise ValueError("WAV does not match mono loss review")
-        if (end-start)*2*width > max_pcm_bytes:
+        if (end-start)*(2*width + (4 if include_mono else 0)) > max_pcm_bytes:
             raise ValueError("Selected PCM exceeds byte limit")
         detail["clip"] = _pcm_range(snapshot, start, end)
+    if include_mono:
+        detail["monoClip"] = _mono_preview(detail["clip"])
     return detail
 
 

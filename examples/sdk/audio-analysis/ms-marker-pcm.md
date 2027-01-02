@@ -796,7 +796,7 @@ with TemporaryDirectory() as folder:
 
 ## Audition a loss interval / 検出区間の試聴 / Escuchar un intervalo / 回听损失区间
 
-`audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0, max_pcm_bytes=64 << 20) -> dict`
+`audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0, max_pcm_bytes=64 << 20, include_mono=False) -> dict`
 
 - EN · Retrieve only the selected interval of the original stereo WAV. Even when mono cancels completely, the two original channels remain available to the host.
 - JA · 選択した低下区間だけを元のステレオWAVから取得します。モノラルで完全に打ち消される場合も、左右の音声をそのまま確認できます。再生はホストが担当します。
@@ -851,6 +851,71 @@ with TemporaryDirectory() as folder:
     assert clip["pcm"] == raw[9216*4:9472*4]
     assert clip["pcm"] != bytes(1024)
     assert result["interval"]["minRetained"] == 0
+```
+
+## Synchronized mono preview / 同期モノラル試聴 / Escucha mono sincronizada / 同步单声道回听
+
+- EN · Set include_mono=True to compare the original stereo interval with its arithmetic half-sum on the same source frames. Playback and channel routing belong to the host.
+- JA · include_mono=True を指定すると、元のステレオ区間と同じフレーム位置で左右を平均したモノラル音声も取得できます。再生とチャンネルの割り当てはホスト側で行います。
+- ES · Con include_mono=True se obtiene también la semisuma mono de los mismos fotogramas estéreo. El anfitrión controla la reproducción y el enrutamiento.
+- ZH · 设置 include_mono=True，同步获取相同帧范围的左右平均单声道音频。播放和声道路由由宿主负责。
+
+```text
+48 kHz    4096                  8096           10240
+stereo    [ 4000 frames         )[ 2144 frames  )   24576 bytes PCM16 L/R
+mono      [ 4000 frames         )[ 2144 frames  )   24576 bytes float32le
+power       nonzero                cancelled
+```
+
+Default False keeps the original result shape. True adds monoClip with sourceId, frames and sampleRate matching clip, method half-sum/1, layout ["M"], sampleBits 32 and sampleFormat float32le. Its pcm contains one headerless little-endian binary32 sample per frame. For signed B-bit integer input, output = (L + R) / 2^B. No gain matching, resampling, dither or integer rounding. A 24-bit pair summing to one yields 2^−24. Both clips share interval.sourceTicks.
+
+max_pcm_bytes limits the sum of the two returned payloads. Non-boolean flags and over-budget selections raise ValueError. The original clip remains byte-exact. Send the two buffers to the appropriate decoders. A mono sample is not an interleaved stereo pair.
+
+```python
+from struct import iter_unpack
+from math import fsum
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, prepare_mono_loss_review, refilter_mono_loss, audition_mono_loss
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    ids = [b["id"], a["id"]]
+    saved = prepare_mono_loss_review(wav, record, score, proposal, [b["id"]],
+                                     origin=360, frames_per_window=4000)
+    options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                   below_retained=0.6)
+    row, = refilter_mono_loss(saved, **options, intervals_only=True)
+    run, = row["intervals"]
+    result = audition_mono_loss(wav, saved, row, run, **options,
+                                include_mono=True, max_pcm_bytes=49152)
+    clip, mono = result["clip"], result["monoClip"]
+    assert clip["frames"] == mono["frames"] == [4096, 10240]
+    assert clip["pcm"] == raw[4096*4:10240*4]
+    samples = [x for x, in iter_unpack("<f", mono["pcm"])]
+    assert len(samples) == 6144
+    for w in result["windows"]:
+        start = w["startFrame"] - mono["frames"][0]
+        window = samples[start:start+w["frames"]]
+        power = fsum(x*x for x in window)/len(window)
+        assert power == w["monoFoldDown"]["monoPower"]
 ```
 
 ```sh

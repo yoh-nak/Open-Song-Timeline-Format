@@ -3,6 +3,7 @@ import json
 import math
 from fractions import Fraction
 from pathlib import Path
+from struct import iter_unpack
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -263,6 +264,81 @@ class MarkerPcm(unittest.TestCase):
                        below_retained=threshold)
         row = markers.refilter_mono_loss(saved, **options, intervals_only=True)[0]
         return raw, (self.wav, saved, row, row["intervals"][-1]), options
+
+    def test_mono_preview_power_and_sync(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, args, options = self.loss_selection(rate, width, size=4000, threshold=.6)
+                budget = 6144*(2*width+4)
+                with patch.object(markers, "_snapshot", wraps=markers._snapshot) as snapshot:
+                    result = markers.audition_mono_loss(*args, **options, include_mono=True,
+                                                        max_pcm_bytes=budget)
+                    snapshot.assert_called_once()
+                preview = result.pop("monoClip")
+                self.assertEqual(result, markers.audition_mono_loss(*args, **options))
+                clip = result["clip"]
+                for key in ("frames", "sampleRate", "sourceId"):
+                    self.assertEqual(preview[key], clip[key])
+                self.assertEqual(preview["sampleFormat"], "float32le")
+                self.assertEqual(preview["layout"], ["M"])
+                self.assertEqual(preview["method"], "half-sum/1")
+                self.assertEqual(preview["sampleBits"], 32)
+                self.assertEqual(len(clip["pcm"])+len(preview["pcm"]), budget)
+                samples = [x for x, in iter_unpack("<f", preview["pcm"])]
+                self.assertEqual(len(samples), 6144)
+                self.assertEqual(clip["pcm"], raw[4096*2*width:10240*2*width])
+                self.assertEqual(samples[1024], 12345/(1 << (width*8-1)))
+                self.assertEqual(sum(x != 0 for x in samples), 1)
+                for window in result["windows"]:
+                    start = window["startFrame"]-4096
+                    part = samples[start:start+window["frames"]]
+                    self.assertEqual(len(part), window["frames"])
+                    power = math.fsum(x*x for x in part)/len(part)
+                    self.assertEqual(power, window["monoFoldDown"]["monoPower"])
+                with patch.object(markers, "_pcm_range") as extract:
+                    with self.assertRaisesRegex(ValueError, "byte limit"):
+                        markers.audition_mono_loss(*args, **options, include_mono=True,
+                                                   max_pcm_bytes=budget-1)
+                    extract.assert_not_called()
+
+    def test_mono_preview_half_lsb_and_cancellation(self):
+        for width in (2, 3):
+            raw = bytearray(fixture(self.wav, 48000, width))
+            top = (1 << (width*8-1))-1
+            pairs = [(top, 1-top), (-top, top-1), (top, -top), (0, 0)]*4
+            payload = b"".join(x.to_bytes(width, "little", signed=True)
+                               for pair in pairs for x in pair)
+            pos = 1952*2*width
+            raw[pos:pos+len(payload)] = payload
+            with wave.open(str(self.wav), "wb") as w:
+                w.setparams((2, width, 48000, 0, "NONE", ""))
+                w.writeframes(raw)
+            record, proposal = self.prepare()
+            ids = [proposal["candidates"][0]["id"]]
+            saved = markers.prepare_mono_loss_review(self.wav, record, self.score, proposal,
+                                                     ids, origin=360, frames_per_window=16)
+            options = dict(expected_cache_id=saved["cacheId"],
+                           current_proposal_id=proposal["proposalId"], below_retained=.5)
+            row, = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+            detail = markers.audition_mono_loss(self.wav, saved, row, row["intervals"][0],
+                                                **options, include_mono=True)
+            self.assertEqual(detail["clip"]["pcm"], payload)
+            values = [x for x, in iter_unpack("<f", detail["monoClip"]["pcm"])]
+            tiny = 2**(-8*width)
+            self.assertEqual(values, [tiny, -tiny, 0., 0.]*4)
+            self.assertEqual(detail["windows"][0]["monoFoldDown"]["monoPower"], tiny*tiny/2)
+
+    def test_mono_preview_opt_in(self):
+        _, args, options = self.loss_selection()
+        with patch.object(markers, "_snapshot") as snapshot:
+            for invalid in (0, 1, None, "true"):
+                with self.assertRaises(ValueError):
+                    markers.audition_mono_loss(*args, **options, include_mono=invalid)
+            snapshot.assert_not_called()
+        self.assertNotIn("monoClip", markers.audition_mono_loss(*args, **options, include_mono=False))
+        detail = markers.audition_mono_loss(*args, **options, include_mono=True)
+        self.assertNotEqual(detail["clip"]["pcm"], bytes(1024))
+        self.assertEqual(detail["monoClip"]["pcm"], bytes(1024))
 
     def test_audition_mono_loss_exact_pcm(self):
         for rate in (44100, 48000):

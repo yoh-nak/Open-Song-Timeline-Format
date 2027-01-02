@@ -2,6 +2,7 @@
 """Bind stereo review groups to exact WAV bytes and return original PCM slices."""
 from contextlib import contextmanager
 from io import BytesIO
+from struct import pack_into
 import sys
 import wave
 
@@ -120,6 +121,25 @@ def _pcm_range(snapshot, start, end):
         pcm = b"".join(pcm[i:i+width][::-1] for i in range(0, len(pcm), width))
     return dict(sourceId=digest, frames=[start, end], sampleRate=rate,
                 sampleBits=width*8, layout=["L","R"], pcm=pcm)
+
+
+def _mono_preview(clip):
+    """Encode the arithmetic half-sum of verified PCM16/24 as normalized float32 LE."""
+    start, end = clip["frames"]
+    bits = clip["sampleBits"]
+    width = bits//8
+    # Even the sum of two signed 24-bit samples fits binary32 precision.
+    # Divide by twice the full-scale integer to avoid rounding half an LSB.
+    scale = 1 << bits
+    data = clip["pcm"]
+    output = bytearray(4*(end-start))
+    for frame, pos in enumerate(range(0, len(data), 2*width)):
+        left = int.from_bytes(data[pos:pos+width], "little", signed=True)
+        right = int.from_bytes(data[pos+width:pos+2*width], "little", signed=True)
+        pack_into("<f", output, frame*4, (left+right)/scale)
+    return dict(sourceId=clip["sourceId"], frames=[start, end], sampleRate=clip["sampleRate"],
+                layout=["M"], sampleBits=32, sampleFormat="float32le", method="half-sum/1",
+                pcm=bytes(output))
 
 
 def _record(snapshot, hz, count, *, start=0, end=None, pre_frames=0, post_frames=0,
