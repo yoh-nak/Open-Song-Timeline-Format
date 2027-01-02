@@ -5,7 +5,8 @@ from io import BytesIO
 import sys
 import wave
 
-from analysis import bounded, integer, sha
+from analysis import bounded, identity, integer, sha
+from onset_ms_alerts import ZERO
 from pcm16_wav import _read_pcm_blocks, _validate_pcm_chunks
 from onset_ms_correlation import LONG
 from onset_ms_alert_review import StereoAlertReview
@@ -30,25 +31,31 @@ def _snapshot(path):
 def review_wav(path, hz, count, *, start=0, end=None, pre_frames=0, post_frames=0,
                **settings):
     """Read one contiguous selection. Positions always reference the full WAV."""
-    with _snapshot(path) as (wav, digest, rate, width):
-        total = wav.getnframes()
-        integer(start, 0, total-1)
-        end = total if end is None else integer(end, start+1, total)
-        meter = StereoAlertReview(digest, hz, count, sample_rate=rate, **settings)
-        wav.setpos(start)
+    with _snapshot(path) as snapshot:
+        return _review(snapshot, hz, count, start=start, end=end, pre_frames=pre_frames,
+                       post_frames=post_frames, **settings)
 
-        def rows():
-            pos = start
-            for samples in _read_pcm_blocks(wav, end-start, width, 2, 4096):
-                yield meter.process(samples[::2], samples[1::2], pos)
-                pos += len(samples)//2
-            yield meter.reset("stop")
 
-        groups = group_auditions(rows(), pre_frames=pre_frames, post_frames=post_frames)
-        stop = end - (end-start) % LONG
-        return dict(sourceId=digest, sampleRate=rate, sampleBits=width*8, layout=["L","R"],
-                    requestedFrames=[start, end], processedFrames=[start, stop],
-                    pendingFrames=[stop, end] if stop < end else None, groups=groups)
+def _review(snapshot, hz, count, *, start, end, pre_frames, post_frames, **settings):
+    wav, digest, rate, width = snapshot
+    total = wav.getnframes()
+    integer(start, 0, total-1)
+    end = total if end is None else integer(end, start+1, total)
+    meter = StereoAlertReview(digest, hz, count, sample_rate=rate, **settings)
+    wav.setpos(start)
+
+    def rows():
+        pos = start
+        for samples in _read_pcm_blocks(wav, end-start, width, 2, 4096):
+            yield meter.process(samples[::2], samples[1::2], pos)
+            pos += len(samples)//2
+        yield meter.reset("stop")
+
+    groups = group_auditions(rows(), pre_frames=pre_frames, post_frames=post_frames)
+    stop = end - (end-start) % LONG
+    return dict(sourceId=digest, sampleRate=rate, sampleBits=width*8, layout=["L","R"],
+                requestedFrames=[start, end], processedFrames=[start, stop],
+                pendingFrames=[stop, end] if stop < end else None, groups=groups)
 
 
 def _selection(group, digest, rate, total):
@@ -91,13 +98,62 @@ def _selection(group, digest, rate, total):
 
 def audition_pcm(path, group):
     """Return interleaved little-endian stereo PCM, without a WAV header."""
-    with _snapshot(path) as (wav, digest, rate, width):
-        start, end = _selection(group, digest, rate, wav.getnframes())
-        wav.setpos(start)
-        pcm = wav.readframes(end-start)
-        if len(pcm) != (end-start)*2*width:
-            raise ValueError("Incomplete selection")
-        if sys.byteorder == "big":
-            pcm = b"".join(pcm[i:i+width][::-1] for i in range(0, len(pcm), width))
-        return dict(sourceId=digest, frames=[start, end], sampleRate=rate,
-                    sampleBits=width*8, layout=["L","R"], pcm=pcm)
+    with _snapshot(path) as snapshot:
+        return _clip(snapshot, group)
+
+
+def _clip(snapshot, group):
+    wav, digest, rate, width = snapshot
+    start, end = _selection(group, digest, rate, wav.getnframes())
+    wav.setpos(start)
+    pcm = wav.readframes(end-start)
+    if len(pcm) != (end-start)*2*width:
+        raise ValueError("Incomplete selection")
+    if sys.byteorder == "big":
+        pcm = b"".join(pcm[i:i+width][::-1] for i in range(0, len(pcm), width))
+    return dict(sourceId=digest, frames=[start, end], sampleRate=rate,
+                sampleBits=width*8, layout=["L","R"], pcm=pcm)
+
+
+def _record(snapshot, hz, count, *, start=0, end=None, pre_frames=0, post_frames=0,
+            windows=None, duration_ms=None, min_power=0., enter=-ZERO, release=-ZERO):
+    if type(hz) not in (int, float) or not 330 <= hz <= 700:
+        raise ValueError("Expected a candidate frequency in 330–700 Hz")
+    conditions = dict(hz=hz, count=count, start=start, end=end, pre_frames=pre_frames,
+                      post_frames=post_frames, windows=windows, duration_ms=duration_ms,
+                      min_power=min_power, enter=enter, release=release)
+    report = _review(snapshot, **conditions)
+    body = dict(contract="stereo-wav-review/1", conditions=conditions, report=report)
+    return dict(body, reviewId=identity(body))
+
+
+def review_record(path, hz, count, **settings):
+    """Create a replayable JSON record, including settings even without alerts."""
+    with _snapshot(path) as snapshot:
+        return _record(snapshot, hz, count, **settings)
+
+
+def recheck_wav(path, record, *, group_index=None, expected_id=None):
+    """Recompute the entire record; optionally extract a clip from that same snapshot."""
+    if not isinstance(record, dict) or record.get("contract") != "stereo-wav-review/1":
+        raise ValueError("Unsupported stereo review record")
+    try:
+        body = {k: record[k] for k in ("contract", "conditions", "report")}
+        if set(record) != {*body, "reviewId"} or record["reviewId"] != identity(body):
+            raise ValueError("Stereo review record changed")
+        if expected_id is not None and expected_id != record["reviewId"]:
+            raise ValueError("Unexpected stereo review ID")
+        with _snapshot(path) as snapshot:
+            if body["report"]["sourceId"] != snapshot[1]:
+                raise ValueError("WAV identity changed")
+            current = _record(snapshot, **body["conditions"])
+            if current["reviewId"] != record["reviewId"]:
+                raise ValueError("Recomputed stereo review does not match")
+            clip = None
+            if group_index is not None:
+                groups = current["report"]["groups"]
+                integer(group_index, 0, len(groups)-1)
+                clip = _clip(snapshot, groups[group_index])
+            return dict(reviewId=current["reviewId"], report=current["report"], clip=clip)
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise ValueError("Invalid stereo review record") from exc

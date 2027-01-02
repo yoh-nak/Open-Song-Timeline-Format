@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "12 stereo WAV selections matched PCM16/24 bytes at 44.1/48 kHz. No DAW. [Audition PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
+      "Recomputed saved alerts on 44.1/48 kHz stereo PCM16/24. Altered evidence rejected. No DAW. [Recheck alerts](../../examples/sdk/audio-analysis/ms-recheck.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzのステレオWAVから試聴用PCM16/24を取得し、12条件で元バイトと一致。実DAW未検証。 [試聴用PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
+      "44.1/48 kHzの合成ステレオPCM16/24で保存警告を再解析。根拠の変更を拒否。実DAW未検証。 [保存警告の再検証](../../examples/sdk/audio-analysis/ms-recheck.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "12 recortes WAV estéreo idénticos al PCM16/24 a 44,1/48 kHz. Sin DAW. [PCM para escucha](../../examples/sdk/audio-analysis/ms-pcm.md)"
+      "Avisos recalculados en PCM16/24 a 44,1/48 kHz. Evidencia alterada rechazada. Sin DAW. [Verificar avisos](../../examples/sdk/audio-analysis/ms-recheck.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz立体声WAV的12组PCM16/24片段与源字节一致。未测试实际宿主。 [回听PCM](../../examples/sdk/audio-analysis/ms-pcm.md)"
+      "44.1/48 kHz立体声PCM16/24重算已保存警告，拒绝被修改的依据。未测试实际宿主。 [重新验证警告](../../examples/sdk/audio-analysis/ms-recheck.md)"
     ]
   },
   "noise-reduction": {

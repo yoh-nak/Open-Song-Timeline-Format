@@ -1,6 +1,6 @@
 # Stereo WAV audition PCM / 試聴用PCM取得 / PCM para escucha / 提取回听PCM
 
-[Context](ms-context.md) · [Source](onset_ms_pcm.py) · [Tests](test_onset_ms_pcm.py) · [Index](README.md)
+[Context](ms-context.md) · [Recheck alerts / 保存警告の再検証 / Verificar avisos / 重新验证警告](ms-recheck.md) · [Source](onset_ms_pcm.py) · [Tests](test_onset_ms_pcm.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

@@ -102,6 +102,8 @@
 
 [Audition PCM / 試聴用PCM / PCM para escucha / 回听PCM](ms-pcm.md)
 
+[Recheck alerts / 保存警告の再検証 / Verificar avisos / 重新验证警告](ms-recheck.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
