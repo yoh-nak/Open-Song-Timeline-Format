@@ -1,4 +1,16 @@
 {
+  "帯域別の左右バランスと併せて時間差ゼロの左右相関を測り、同相・逆相・無音で検証する。": {
+    "en": "Verify per-band zero-lag L/R correlation alongside energy balance for in-phase, inverted and silent channels.",
+    "ja": "帯域別の左右バランスと併せて時間差ゼロの左右相関を測り、同相・逆相・無音で検証する。",
+    "es": "Verificar la correlación sin retardo por banda junto al balance con señales en fase, invertidas y silenciosas.",
+    "zh": "结合频带能量平衡验证同相、反相及静音时的左右零延迟相关性。"
+  },
+  "Offline include_balance=True reports energy balance and right-minus-left dB. Six-band two-impulse reference checked at 44.1/48 kHz PCM16/24. No perceptual localization.": {
+    "en": "Offline include_balance=True reports energy balance and right-minus-left dB. Six-band two-impulse reference checked at 44.1/48 kHz PCM16/24. No perceptual localization.",
+    "ja": "オフライン例 include_balance=True で左右のエネルギーバランスと右から左を引いたdB差を取得。44.1/48 kHzのPCM16/24で2インパルスの6帯域理論値を照合。聴感上の定位は対象外。",
+    "es": "include_balance=True mide balance de energía y dB de derecha menos izquierda. Dos impulsos en seis bandas a 44,1/48 kHz PCM16/24. Sin localización perceptiva.",
+    "zh": "离线示例 include_balance=True 返回左右能量平衡与右减左的dB差。44.1/48 kHz PCM16/24核对双脉冲六频带理论值。无听感定位。"
+  },
   "左右のエネルギーバランスとレベル差を帯域別に算出し、片側のみの信号と無音を含めて検証する。": {
     "en": "Verify left/right energy balance and level differences by band, including one-sided and silent inputs.",
     "ja": "左右のエネルギーバランスとレベル差を帯域別に算出し、片側のみの信号と無音を含めて検証する。",
