@@ -1,4 +1,16 @@
 {
+  "ステレオスコープ表示に使う同一フレームの左右サンプルを点数に上限を設けて取得し、元音声と照合する。": {
+    "en": "Verify bounded synchronous L/R sample pairs for stereo scope displays against original audio frames.",
+    "ja": "ステレオスコープ表示に使う同一フレームの左右サンプルを点数に上限を設けて取得し、元音声と照合する。",
+    "es": "Verificar un número limitado de pares L/R simultáneos para la visualización estéreo frente a los fotogramas originales.",
+    "zh": "对照原音频帧验证立体声示波显示所需的有限数量同步左右采样对。"
+  },
+  "Offline recheck_marker_waveforms compares saved views with one replay of the requested selection. Verified zoomed JSON batches at 44.1/48 kHz synthetic PCM16/24. No GUI or DAW.": {
+    "en": "Offline recheck_marker_waveforms compares saved views with one replay of the requested selection. Verified zoomed JSON batches at 44.1/48 kHz synthetic PCM16/24. No GUI or DAW.",
+    "ja": "オフライン例 recheck_marker_waveforms で保存波形を1回の再解析と照合。44.1/48 kHzの合成PCM16/24で縮小後のJSONを一括検証。GUI・実DAW未検証。",
+    "es": "recheck_marker_waveforms compara las vistas guardadas con un nuevo análisis del lote. Verificado con JSON a escala reducida y PCM16/24 sintético a 44,1/48 kHz. Sin GUI ni DAW.",
+    "zh": "离线示例 recheck_marker_waveforms 一次重算批量复核保存的波形。44.1/48 kHz合成PCM16/24验证缩小后的JSON。未测试GUI或实际宿主。"
+  },
   "保存した波形要約を現在の提案と照合し、再利用前に古い結果や内容の変更を検出する。": {
     "en": "Check saved waveform views against the current proposal and detect stale or modified summaries before reuse.",
     "ja": "保存した波形要約を現在の提案と照合し、再利用前に古い結果や内容の変更を検出する。",

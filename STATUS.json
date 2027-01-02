@@ -1,4 +1,13 @@
 {
+  "onsetWaveformRecheck": {
+    "branch": "develop",
+    "verifiedSource": "5d513255fc68aa051421c92a58180b96b0984b04",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py recheck_marker_waveforms, test_onset_ms_marker_pcm.py, ms-marker-pcm.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 104 focused analysis tests, 13 catalog tests, links and five examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz. Two zoomed JSON views in reverse order, one replay. Changed metadata, samples outside selection, score, placement, settings and extrema positions rejected.",
+    "limits": "Full offline replay with one shared resolution, up to 4096 windows. No sender authentication, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify bounded synchronous L/R sample pairs for stereo scope displays against original audio frames.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetWaveformMerge": {
     "branch": "develop",
     "verifiedSource": "284002e230fa3e3cc8cb329489e751f77aa8d2a5",
