@@ -5,6 +5,7 @@ from copy import deepcopy
 
 from analysis import identity, integer
 from pcm16_wav import _read_pcm_blocks
+from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
 
@@ -159,3 +160,57 @@ def _window(stream, width, start, count):
     return dict(startFrame=start, frames=count, minLinear=low, maxLinear=high,
                 minFrame=first_low, maxFrame=first_high,
                 peakLinear=[max(abs(a), abs(b)) for a, b in zip(low, high)])
+
+
+def coarsen_marker_waveform(view, *, frames_per_window):
+    """Merge aligned windows from one trusted marker view without reopening the WAV."""
+    try:
+        step = integer(view["framesPerWindow"], 1, 2**31-1)
+        integer(frames_per_window, step, 2**31-1)
+        if frames_per_window % step:
+            raise ValueError("Target width must be a multiple of the current width")
+        start, end = _span(view["audition"]["frames"])
+        windows = view["windows"]
+        if (view["layout"] != ["L", "R"] or type(windows) is not list
+                or len(windows) != (end-start+step-1)//step or len(windows) > 4096):
+            raise ValueError("Expected complete stereo waveform coverage")
+        for i, window in enumerate(windows):
+            pos = start + i*step
+            _check_window(window, pos, min(pos+step, end))
+    except (KeyError, TypeError, IndexError) as exc:
+        raise ValueError("Invalid marker waveform") from exc
+
+    factor = frames_per_window // step
+    result = deepcopy({k: v for k, v in view.items() if k != "windows"})
+    result["framesPerWindow"] = frames_per_window
+    result["windows"] = [_merge_windows(windows[i:i+factor])
+                         for i in range(0, len(windows), factor)]
+    return result
+
+
+def _check_window(window, start, end):
+    integer(window["startFrame"], start, start)
+    integer(window["frames"], end-start, end-start)
+    for key in ("minLinear", "maxLinear", "peakLinear", "minFrame", "maxFrame"):
+        if type(window[key]) is not list or len(window[key]) != 2:
+            raise ValueError("Expected two waveform channels")
+    for ch in range(2):
+        lo, hi, peak = (window[k][ch] for k in ("minLinear", "maxLinear", "peakLinear"))
+        a = integer(window["minFrame"][ch], start, end-1)
+        b = integer(window["maxFrame"][ch], start, end-1)
+        if (any(type(v) not in (int, float) for v in (lo, hi, peak))
+                or not -1 <= lo <= hi < 1 or peak != max(abs(lo), abs(hi))
+                or (lo == hi and (a != start or b != start)) or (lo != hi and a == b)):
+            raise ValueError("Inconsistent waveform extrema")
+
+
+def _merge_windows(group):
+    # Contiguous input is chronological. min and max retain the first equal key.
+    merged = dict(startFrame=group[0]["startFrame"], frames=sum(w["frames"] for w in group))
+    for name, choose in (("min", min), ("max", max)):
+        values, positions = name+"Linear", name+"Frame"
+        winners = [choose(group, key=lambda w: w[values][ch]) for ch in range(2)]
+        merged[values] = [w[values][ch] for ch, w in enumerate(winners)]
+        merged[positions] = [w[positions][ch] for ch, w in enumerate(winners)]
+    merged["peakLinear"] = [max(w["peakLinear"][ch] for w in group) for ch in range(2)]
+    return merged

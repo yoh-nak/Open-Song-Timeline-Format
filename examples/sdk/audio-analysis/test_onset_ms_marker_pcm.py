@@ -114,6 +114,61 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
 
+    def test_coarsen_matches_direct_after_json(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                fixture(self.wav, rate, width)
+                record, proposal = self.prepare()
+                ids = [proposal["candidates"][0]["id"]]
+
+                def direct(size):
+                    return markers.marker_waveforms(self.wav, record, self.score, proposal,
+                                                    ids, origin=360, frames_per_window=size)[0]
+
+                source = direct(41)
+                expected = direct(4100)
+                cached = json.loads(json.dumps(source))
+                with patch.object(markers, "_snapshot", side_effect=AssertionError), \
+                        patch.object(markers, "_read_pcm_blocks", side_effect=AssertionError):
+                    middle = markers.coarsen_marker_waveform(cached, frames_per_window=410)
+                    result = markers.coarsen_marker_waveform(middle, frames_per_window=4100)
+                    self.assertEqual(result, expected)
+                    self.assertEqual(result["windows"][-1]["frames"], 634)
+                    self.assertEqual(result, markers.coarsen_marker_waveform(
+                        cached, frames_per_window=4100))
+                result["marker"]["frames"][0] = 0
+                result["windows"][0]["minFrame"][0] = 0
+                self.assertEqual(cached, source)
+
+    def test_coarsen_ties_and_overlapping_auditions(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in reversed(proposal["candidates"])]
+        args = self.wav, record, self.score, proposal, ids
+        views = markers.marker_waveforms(*args, origin=360, frames_per_window=3)
+        merged = [markers.coarsen_marker_waveform(v, frames_per_window=9000) for v in views]
+        self.assertEqual(merged, markers.marker_waveforms(*args, origin=360, frames_per_window=9000))
+        self.assertEqual(merged[0]["windows"][0]["maxFrame"], [5120, 5120])
+        self.assertEqual(merged[1]["windows"][0]["minFrame"], [0, 1024])
+
+    def test_coarsen_invalid_coverage(self):
+        _, record, proposal = self.pair()
+        view, = markers.marker_waveforms(self.wav, record, self.score, proposal,
+                                         [proposal["candidates"][0]["id"]],
+                                         origin=360, frames_per_window=100)
+        for size in (True, 0, 50, 150, 200., 2**31):
+            with self.assertRaises(ValueError):
+                markers.coarsen_marker_waveform(view, frames_per_window=size)
+        for change in ({"startFrame": 101}, {"frames": 99}, {"minFrame": [0, 0]},
+                       {"maxLinear": [float("nan"), 0]}, {"peakLinear": [1, 0]},
+                       {"maxFrame": []}):
+            broken = json.loads(json.dumps(view))
+            broken["windows"][1].update(change)
+            with self.assertRaises(ValueError):
+                markers.coarsen_marker_waveform(broken, frames_per_window=200)
+        view["windows"].pop()
+        with self.assertRaises(ValueError):
+            markers.coarsen_marker_waveform(view, frames_per_window=200)
+
     def test_batch_replays_once(self):
         for rate, width in ((44100, 3), (48000, 2)):
             raw, record, proposal = self.pair(rate, width)

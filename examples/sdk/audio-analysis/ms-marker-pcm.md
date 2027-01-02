@@ -136,6 +136,52 @@ with TemporaryDirectory() as folder:
             assert int.from_bytes(raw[pos:pos+2], "little", signed=True)/32768 == w["minLinear"][ch]
 ```
 
+## Zoom out / 縮小表示 / Reducir escala / 缩小显示
+
+`coarsen_marker_waveform(view, *, frames_per_window) -> dict`
+
+- EN · Merge one trusted marker_waveforms result without reading audio. The new width must be an integer multiple of the current width. Keep the fine view for zooming back in.
+- JA · marker_waveforms が返した1候補分の波形を、音声を再読込せずに統合します。新しい窓幅は現在の窓幅の正の整数倍です。再拡大用に元の細かい波形を保持してください。
+- ES · Combine las ventanas de un resultado fiable de marker_waveforms sin leer el audio. El ancho debe ser múltiplo entero positivo del actual. Conserve la vista fina para ampliar.
+- ZH · 无需再次读取音频即可合并 marker_waveforms 返回的单个可信候选视图。新窗口宽度须为当前宽度的正整数倍。请保留精细视图以便重新放大。
+
+```text
+WAV frames       1952                           6052       6686
+41 frames          [       100 windows           )[15 + 19f)
+410 frames         [        10 windows           )[410 +224)
+4100 frames        [          4100               )[   634  )
+```
+
+Input and output share the waveform format. Each output window keeps the earliest original frame for each tied extreme. The final window covers only available samples. IDs, marker, audition and Source Tick endpoints are copied unchanged. No mutation, cross-candidate merging or new time mapping. ValueError for invalid widths (including values above 2147483647), gaps, incomplete coverage or inconsistent extrema. This checks window structure only. Refresh with marker_waveforms when the source, score, placement or settings change.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from fixture import generate
+from test_onset_ms_pcm import fixture
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_waveforms, coarsen_marker_waveform
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"take.wav"
+    raw = fixture(wav, 48000, 2)
+    record = review_record(wav, 500, 2, start=31, windows=1, pre_frames=127, post_frames=511)
+    proposal = propose_markers(wav, record, score, origin=360)
+    candidate, = proposal["candidates"]
+    args = wav, record, score, proposal, [candidate["id"]]
+    fine, = marker_waveforms(*args, origin=360, frames_per_window=41)
+    medium = coarsen_marker_waveform(fine, frames_per_window=410)
+    coarse = coarsen_marker_waveform(medium, frames_per_window=4100)
+    # Independent replay for comparison only.
+    direct, = marker_waveforms(*args, origin=360, frames_per_window=4100)
+    assert coarse == direct
+    assert [len(v["windows"]) for v in (fine, medium, coarse)] == [116, 12, 2]
+    assert [w["frames"] for w in coarse["windows"]] == [4100, 634]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
