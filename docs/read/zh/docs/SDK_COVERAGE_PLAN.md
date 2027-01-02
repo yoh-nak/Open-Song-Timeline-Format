@@ -2342,6 +2342,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
 离线示例 marker_mono_loss_intervals 按平均功率和最短持续时间筛选。44.1/48 kHz PCM16/24验证短尾窗，48 kHz PCM16验证功率下限。未测试实际宿主。
+离线示例 measure_stereo_selection 无需标记即可检测单声道损失。44.1/48 kHz合成PCM16/24验证静音间隙与短尾窗。PCM24跨速度变化与标记结果一致。未测试实际宿主。
 离线示例 measure_stereo_selection 无需标记即可测量立体声与单声道功率保留率。44.1/48 kHz合成PCM16/24核对原始字节，支持可选Source Tick映射。未测试实际宿主。
 离线示例 audition_mono_loss 可选返回同步float32单声道回听数据。44.1/48 kHz合成PCM16/24各窗功率与保存值一致。未测试播放或实际宿主。
 离线示例 audition_mono_loss 返回已核对区间的原始立体声PCM。44.1/48 kHz合成PCM16/24逐字节一致。检查整个WAV，未测试播放或实际宿主。

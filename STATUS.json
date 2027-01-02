@@ -1,4 +1,13 @@
 {
+  "directStereoLoss": {
+    "branch": "develop",
+    "verifiedSource": "2cba147698bfb2019fef06bb96acdf33af95683a",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py measure_stereo_selection below_retained, min_input_power and min_duration_ms, onset_ms_markers.py, test_stereo_selection.py, stereo-selection.md. Python reference stereo-selection/1.",
+    "verified": "Windows x64 Python 3.12.16. 149 focused analysis tests, 13 catalog tests, links and both direct examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz for silence, exact threshold, ties, clipped selection and short tail. PCM24 marker parity across tempo changes at both rates. PCM16 at 48000 Hz for power floor and duration.",
+    "limits": "Whole WAV snapshot up to 64 MiB, 4096 windows. Window resolution only. No recording accuracy benchmark, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify repeatable threshold changes on saved direct stereo measurements without reading audio again. Reject modified evidence and stale selection IDs.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "directStereoSelection": {
     "branch": "develop",
     "verifiedSource": "56131004dc3f8e32004cbe3d88de2732a0e3f59d",

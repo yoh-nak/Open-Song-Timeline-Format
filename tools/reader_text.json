@@ -1,4 +1,16 @@
 {
+  "保存した任意区間の測定値から音声の再読込なしで判定条件を変更し、変更された根拠や古い選択IDを拒否できるか検証する。": {
+    "en": "Verify repeatable threshold changes on saved direct stereo measurements without reading audio again. Reject modified evidence and stale selection IDs.",
+    "ja": "保存した任意区間の測定値から音声の再読込なしで判定条件を変更し、変更された根拠や古い選択IDを拒否できるか検証する。",
+    "es": "Verificar cambios de umbral sin releer audio en mediciones guardadas y rechazar datos alterados o selecciones obsoletas.",
+    "zh": "验证无需重读音频即可调整任意区间已保存测量值的判定阈值，并拒绝已修改的依据或过期选择ID。"
+  },
+  "Offline measure_stereo_selection detects mono loss without markers. Synthetic PCM16/24 at 44.1/48 kHz covered silent gaps and short tails. PCM24 matched marker results across tempo changes. No DAW.": {
+    "en": "Offline measure_stereo_selection detects mono loss without markers. Synthetic PCM16/24 at 44.1/48 kHz covered silent gaps and short tails. PCM24 matched marker results across tempo changes. No DAW.",
+    "ja": "オフライン例 measure_stereo_selection でマーカーなしにモノラル低下区間を検出。44.1/48 kHzの合成PCM16/24で無音の隙間と短い末尾を検証。PCM24でテンポ変更をまたぐマーカー経由の結果と一致。実DAW未検証。",
+    "es": "measure_stereo_selection detecta pérdidas mono sin marcadores. Silencios y colas breves verificados con PCM16/24 sintético a 44,1/48 kHz. En PCM24 coincidió con los marcadores al cambiar el tempo. Sin DAW.",
+    "zh": "离线示例 measure_stereo_selection 无需标记即可检测单声道损失。44.1/48 kHz合成PCM16/24验证静音间隙与短尾窗。PCM24跨速度变化与标记结果一致。未测试实际宿主。"
+  },
   "警告候補なしで任意のステレオ区間からモノラル低下区間を抽出し、無音の隙間と短い末尾を検証する。": {
     "en": "Verify mono loss interval detection directly on arbitrary stereo selections without prior alerts, including silent gaps and short tails.",
     "ja": "警告候補なしで任意のステレオ区間からモノラル低下区間を抽出し、無音の隙間と短い末尾を検証する。",
