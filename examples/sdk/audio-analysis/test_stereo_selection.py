@@ -12,7 +12,7 @@ import wave
 
 from analysis import bounded
 from fixture import generate
-from stereo_selection import (audition_stereo_interval, audition_stereo_intervals,
+from stereo_selection import (stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
                               measure_stereo_selection, rank_stereo_intervals, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
@@ -198,6 +198,73 @@ class StereoSelection(unittest.TestCase):
                     self.assertTrue(math.isclose(row["lostEnergy"], expected, rel_tol=1e-14))
                 rows[0]["interval"]["frames"].clear()
                 self.assertEqual(saved, result)
+
+    def test_band_tones_and_edges(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                # DC, two tones exactly on split frequencies and Nyquist.
+                values = [round(scale*(.0625 + .25*math.cos(2*math.pi*8*i/1024)
+                                      + .125*math.sin(2*math.pi*128*i/1024) + .03125*(-1)**i))
+                          for i in range(2048)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(v.to_bytes(width, "little", signed=True)
+                                           for x in [1]+values+[1] for v in (x, -x)))
+                saved = measure_stereo_selection(self.wav, start=1, end=2049, frames_per_window=321,
+                                                 below_retained=.5)
+                report = stereo_loss_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                           interval_index=0, splits_hz=[rate/128, rate/8, rate*.49])
+                self.assertEqual(report["paddedFrames"], 0)
+                self.assertEqual([b["binRange"] for b in report["bands"]],
+                                 [[0, 8], [8, 128], [128, 502], [502, 513]])
+                for band, power in zip(report["bands"], [.0625**2, .25**2/2, .125**2/2, .03125**2]):
+                    self.assertAlmostEqual(band["lostEnergy"]*rate/2048, power, delta=1/scale)
+                total = sum(x*x for x in values)/(scale*scale*rate)
+                self.assertTrue(math.isclose(report["lostEnergy"], total, rel_tol=1e-13))
+
+    def test_band_tail_and_rank(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                saved = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                                 below_retained=.5)
+                pin = saved["resultId"]
+                ranked = rank_stereo_intervals(saved, expected_result_id=pin,
+                                               current_source_id=saved["sourceId"])
+                for row in ranked["ranked"]:
+                    report = stereo_loss_bands(self.wav, saved, expected_result_id=pin,
+                                               interval_index=row["intervalIndex"])
+                    a, b = row["interval"]["frames"]
+                    self.assertEqual(report["interval"], row["interval"])
+                    self.assertEqual(report["paddedFrames"], 1024-(b-a))
+                    self.assertTrue(math.isclose(report["lostEnergy"], row["lostEnergy"], rel_tol=1e-13))
+                    self.assertEqual([band["highHz"] for band in report["bands"]], [250, 4000, rate/2])
+                    self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+
+    def test_band_impulse_and_rejections(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 44100, 0, "NONE", ""))
+            w.writeframes(bytes(4096)+struct.pack("<hh", 16384, -16384))
+        saved = measure_stereo_selection(self.wav, frames_per_window=1025, below_retained=.5)
+        def bands(edges, index=0, pin=saved["resultId"]):
+            return stereo_loss_bands(self.wav, saved, expected_result_id=pin, interval_index=index,
+                                     splits_hz=edges)
+        report = bands([11025])
+        self.assertEqual(report["paddedFrames"], 1023)
+        for band, weight in zip(report["bands"], (511, 513)):
+            self.assertAlmostEqual(band["lostEnergy"], .25*weight/(1024*44100), places=17)
+        for edges in ([], [0], [22050], [24000], [True], [math.nan], [1, 2], [300, 200],
+                      [100, 100], [100]*33, None):
+            with self.assertRaises(ValueError):
+                bands(edges)
+        with self.assertRaises(ValueError):
+            bands([250], index=1)
+        with self.assertRaises(ValueError):
+            bands([250], pin="wrong")
+        self.loss_fixture(44100, 2)
+        with self.assertRaises(ValueError):
+            bands([250])
 
     def test_rank_duration_ties_and_refilter(self):
         # Short full cancellation loses less than a longer, partially retained run.

@@ -277,6 +277,53 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [c["stereo"]["frames"] for c in clips] == [[2, 4], [0, 1]]
 ```
 
+## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
+
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000)) -> dict`
+
+- EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
+- JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
+- ES · Use el intervalIndex original de la clasificación. Se verifica el WAV y se mide la energía lateral sin márgenes. Los sonidos breves o entre centros pueden repartirse entre bandas. Añadir ceros no mejora la resolución.
+- ZH · 用排名表中的原始 intervalIndex 选择区间。重新核对WAV，仅测量不含余量的侧信号能量。短音或偏离频点的声音可能跨越多个频带。补零不会提高实际分辨能力。
+
+```text
+side-rect-fft/1   S = (L − R) / 2   N = hop = 1024   rectangular
+0 Hz         250 Hz          4000 Hz           sampleRate / 2
+[            )[              )[                             ]
+k → k × sampleRate / N          0 ≤ k ≤ 512
+energy = Σ weight(k) × |FFT(S)[k]|² / (N × sampleRate)
+weight(0) = weight(512) = 1     weight(1…511) = 2
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| resultId, sourceId, sampleRate, intervalIndex, interval | saved.resultId, saved.sourceId, Hz, original index, saved.intervals[intervalIndex] |
+| fftSize, binHz, paddedFrames | 1024, sampleRate / 1024, 0…1023 trailing zeros |
+| bands[] | [lowHz, highHz) except inclusive Nyquist · binRange [first, stop) · lostEnergy (FS^2 s) |
+| lostEnergy, unit | Σ bands[].lostEnergy · FS^2 s |
+| splits_hz | list / tuple · 1…32 · 0 < f₁ < … < fₙ < sampleRate / 2 · ≥ 1 bin per band |
+| ValueError | Invalid splits, index or stale data / 境界・添字不正、古い結果や音源 / Límites, índice o datos no válidos / 分界、索引或数据无效 |
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, rank_stereo_intervals, stereo_loss_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"bands.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        for i in range(1024):
+            x = round(8192*math.sin(2*math.pi*1500*i/48000))
+            w.writeframesraw(struct.pack("<hh", x, -x))
+    saved = measure_stereo_selection(path, frames_per_window=256, below_retained=.5)
+    pin = saved["resultId"]
+    top = rank_stereo_intervals(saved, expected_result_id=pin, current_source_id=saved["sourceId"])["ranked"][0]
+    report = stereo_loss_bands(path, saved, expected_result_id=pin, interval_index=top["intervalIndex"])
+    assert report["bands"][1]["lostEnergy"] > .999 * report["lostEnergy"]
+    assert math.isclose(report["lostEnergy"], top["lostEnergy"], rel_tol=1e-13)
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

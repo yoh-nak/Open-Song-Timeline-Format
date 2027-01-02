@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT
 """Offline stereo metrics on an arbitrary contiguous source-frame selection."""
+from bisect import bisect_left
 from copy import deepcopy
 from math import fsum, log10, sqrt
 
 from analysis import identity, integer
+from onset_compare import REVERSE, ROOTS, SIZE, windowed_fft
 from onset_ms_auditions import _audition_context, _check_context
 from onset_ms_pcm import _mono_preview, _pcm_range, _snapshot
 from onset_ms_ticks import _map_frames
@@ -115,6 +117,64 @@ def rank_stereo_intervals(saved, *, expected_result_id, current_source_id):
                 method="integrated-side-power/1", unit="FS^2 s", ranked=rows)
 
 
+def _verified_intervals(snapshot, saved, expected_result_id):
+    stream, digest, rate, width = snapshot
+    result = _checked_selection(saved, expected_result_id, digest)
+    runs = result.get("intervals")
+    if not isinstance(runs, list) or not runs:
+        raise ValueError("No mono loss intervals to audition")
+    if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
+            or result["sourceFrames"] != stream.getnframes()):
+        raise ValueError("Selection does not match measured audio")
+    lo, hi = result["processedFrames"]
+    return runs, lo, hi
+
+
+def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000)):
+    """Partition a verified interval's side energy by FFT bin center, including DC and Nyquist."""
+    if (type(splits_hz) not in (tuple, list) or not 1 <= len(splits_hz) <= 32
+            or any(type(hz) not in (int, float) or not 0 < hz < 24000 for hz in splits_hz)
+            or any(a >= b for a, b in zip(splits_hz, splits_hz[1:]))):
+        raise ValueError("Expected 1 to 32 increasing positive frequency splits")
+    with _snapshot(wav) as snapshot:
+        runs, lo, hi = _verified_intervals(snapshot, saved, expected_result_id)
+        stream, digest, rate, width = snapshot
+        integer(interval_index, 0, len(runs)-1)
+        run = runs[interval_index]
+        start, end = run["frames"]
+        if not lo <= start < end <= hi:
+            raise ValueError("Interval outside measured audio")
+        centers = [k*rate/SIZE for k in range(SIZE//2+1)]
+        cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
+        if splits_hz[-1] >= rate/2 or any(a == b for a, b in zip(cuts, cuts[1:])):
+            raise ValueError("Each band needs a bin and splits must be below Nyquist")
+        edges = [0, *splits_hz, rate/2]
+        # Rectangular, non-overlapping blocks preserve total energy, including the tail.
+        window = [1.0]*SIZE
+        sums = [0.0]*len(centers)
+        stream.setpos(start)
+        count = 0
+        for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
+            side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+            count += len(side)
+            side.extend([0.0]*(SIZE-len(side)))
+            # The shared onset transform omits the two real endpoints.
+            even, odd = fsum(side[::2]), fsum(side[1::2])
+            sums[0] += (even+odd)**2
+            sums[-1] += (even-odd)**2
+            for k, z in enumerate(windowed_fft(side, 0, window, REVERSE, ROOTS), 1):
+                sums[k] += 2*(z.real*z.real + z.imag*z.imag)
+        if count != end-start:
+            raise ValueError("Incomplete loss interval")
+        bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
+                      lostEnergy=fsum(sums[a:b])/(SIZE*rate))
+                 for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
+        return dict(method="side-rect-fft/1", resultId=expected_result_id, sourceId=digest,
+                    sampleRate=rate, intervalIndex=interval_index, interval=run,
+                    fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
+                    unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
+
+
 def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,
                              pre_frames=0, post_frames=0):
     """Return synchronized stereo/mono with optional margins inside the measured selection."""
@@ -137,15 +197,8 @@ def audition_stereo_intervals(wav, saved, *, expected_result_id, requests):
         _check_context(pre, post)
         checked.append((index, pre, post))
     with _snapshot(wav) as snapshot:
-        stream, digest, rate, width = snapshot
-        result = _checked_selection(saved, expected_result_id, digest)
-        runs = result.get("intervals")
-        if not isinstance(runs, list) or not runs:
-            raise ValueError("No mono loss intervals to audition")
-        if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
-                or result["sourceFrames"] != stream.getnframes()):
-            raise ValueError("Selection does not match measured audio")
-        lo, hi = result["processedFrames"]
+        runs, lo, hi = _verified_intervals(snapshot, saved, expected_result_id)
+        width = snapshot[3]
         plans = []
         size = 0
         for index, pre, post in checked:
