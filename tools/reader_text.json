@@ -1,4 +1,16 @@
 {
+  "保存した帯域別履歴の同時検出区間から原音とモノラルの同期PCMを抽出し、範囲を検証する。": {
+    "en": "Verify synchronized stereo and mono PCM extraction for simultaneous ranges from pinned band history.",
+    "ja": "保存した帯域別履歴の同時検出区間から原音とモノラルの同期PCMを抽出し、範囲を検証する。",
+    "es": "Verificar la extracción sincronizada de PCM estéreo y mono para intervalos simultáneos del historial guardado.",
+    "zh": "验证从保存的频带历史同时检测区间提取同步立体声和单声道PCM。"
+  },
+  "Offline refilter_band_history reuses pinned JSON without file reads or FFTs. Synthetic 44.1/48 kHz PCM16/24 results matched replay including history IDs. Host invalidation required.": {
+    "en": "Offline refilter_band_history reuses pinned JSON without file reads or FFTs. Synthetic 44.1/48 kHz PCM16/24 results matched replay including history IDs. Host invalidation required.",
+    "ja": "オフライン例 refilter_band_history は保存JSONからファイル読込・FFTなしで再判定。44.1/48 kHzの合成PCM16/24で再測定と履歴IDまで一致。変更時の無効化はホスト側。",
+    "es": "refilter_band_history reutiliza JSON sin leer archivos ni repetir FFT. Resultados e ID iguales a la nueva medición con PCM16/24 sintético a 44,1/48 kHz. El anfitrión invalida el historial.",
+    "zh": "离线示例 refilter_band_history 复用保存的JSON，无须读文件或重做FFT。44.1/48 kHz合成PCM16/24验证与重新分析结果及历史标识一致。宿主负责失效处理。"
+  },
   "保存した帯域別時系列を使い、音声の再読込なしで相関の検出条件を再判定できるか検証する。": {
     "en": "Verify re-evaluation of band correlation thresholds from saved history without reading audio again.",
     "ja": "保存した帯域別時系列を使い、音声の再読込なしで相関の検出条件を再判定できるか検証する。",

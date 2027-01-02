@@ -1,4 +1,13 @@
 {
+  "savedBandHistory": {
+    "branch": "develop",
+    "verifiedSource": "698059cec70f720e48eda67029c7be9c532c8fa1",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands pin_history and refilter_band_history, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 186 analysis tests, 13 catalog tests, links and twenty examples. 44100/48000 Hz synthetic stereo PCM16/24 JSON, repeated thresholds and reset vs fresh measurement including history ID. No FFT or file access on refilter. Partial ticks and verified score across tempo change. Empty and altered history, stale IDs and invalid settings checked.",
+    "limits": "Host pins active history and source IDs. Offline only, fixed band edges and point size. No latency measurement, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify synchronized stereo and mono PCM extraction for simultaneous ranges from pinned band history.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "simultaneousBandDuration": {
     "branch": "develop",
     "verifiedSource": "3b6f873e2cb28e2142f980fa907e8db5aa5bfbca",
