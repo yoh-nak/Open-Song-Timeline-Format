@@ -105,6 +105,13 @@ def audition_pcm(path, group):
 def _clip(snapshot, group):
     wav, digest, rate, width = snapshot
     start, end = _selection(group, digest, rate, wav.getnframes())
+    return _pcm_range(snapshot, start, end)
+
+
+def _pcm_range(snapshot, start, end):
+    wav, digest, rate, width = snapshot
+    if not 0 <= start < end <= wav.getnframes():
+        raise ValueError("Invalid PCM frame range")
     wav.setpos(start)
     pcm = wav.readframes(end-start)
     if len(pcm) != (end-start)*2*width:

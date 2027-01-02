@@ -8,7 +8,7 @@ from math import log10, sqrt
 from analysis import bounded, identity, integer, read_core_source_tick_positions, sha
 from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
-from onset_ms_pcm import _clip, _recheck_snapshot, _snapshot
+from onset_ms_pcm import _clip, _pcm_range, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
 
 
@@ -227,6 +227,30 @@ def mono_loss_evidence(review, summary, interval, *, expected_cache_id, current_
             return dict(current, interval=run, windows=view["windows"][first:stop],
                         minWindowOffset=run["minWindow"]-first)
     raise ValueError("Interval does not belong to this mono loss candidate")
+
+
+def audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, current_proposal_id,
+                       below_retained, min_input_power=0.0, min_duration_ms=0,
+                       max_pcm_bytes=64 << 20):
+    """Attach original stereo PCM for just one verified mono loss interval."""
+    integer(max_pcm_bytes, 1, 64 << 20)
+    detail = mono_loss_evidence(
+        review, summary, interval, expected_cache_id=expected_cache_id,
+        current_proposal_id=current_proposal_id, below_retained=below_retained,
+        min_input_power=min_input_power, min_duration_ms=min_duration_ms)
+    start, end = _span(detail["interval"]["frames"])
+    first, stop = _span(detail["audition"]["frames"])
+    if not first <= start < end <= stop:
+        raise ValueError("Loss interval outside audition")
+    with _snapshot(wav) as snapshot:
+        _, digest, rate, width = snapshot
+        if (digest != detail["sourceId"] or rate != detail["sampleRate"]
+                or width*8 != detail["sampleBits"] or detail["layout"] != ["L", "R"]):
+            raise ValueError("WAV does not match mono loss review")
+        if (end-start)*2*width > max_pcm_bytes:
+            raise ValueError("Selected PCM exceeds byte limit")
+        detail["clip"] = _pcm_range(snapshot, start, end)
+    return detail
 
 
 def _check_loss_settings(below_retained, min_input_power, min_duration_ms):

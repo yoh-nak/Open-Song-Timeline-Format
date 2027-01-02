@@ -794,6 +794,65 @@ with TemporaryDirectory() as folder:
     assert worst["monoFoldDown"]["status"] == "cancelled"
 ```
 
+## Audition a loss interval / 検出区間の試聴 / Escuchar un intervalo / 回听损失区间
+
+`audition_mono_loss(wav, review, summary, interval, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0, max_pcm_bytes=64 << 20) -> dict`
+
+- EN · Retrieve only the selected interval of the original stereo WAV. Even when mono cancels completely, the two original channels remain available to the host.
+- JA · 選択した低下区間だけを元のステレオWAVから取得します。モノラルで完全に打ち消される場合も、左右の音声をそのまま確認できます。再生はホストが担当します。
+- ES · Recupere solo el intervalo elegido del WAV estéreo original. Aunque la mezcla mono se anule por completo, el anfitrión puede reproducir ambos canales originales.
+- ZH · 只提取原始立体声WAV中选中的损失区间。即使单声道混合完全抵消，宿主仍可播放原始左右声道。
+
+```text
+B audition   [4096                                   10240)
+loss                                  [9216    9472)
+PCM16 L/R                              256 × 2 × 2 = 1024 bytes
+```
+
+Use the same pinned selection and settings as mono_loss_evidence. Its result gains a clip containing sourceId, frames, sampleRate, sampleBits, layout and pcm. Frames are absolute and half-open, with Source Tick endpoints in interval.sourceTicks. pcm holds interleaved little-endian L/R bytes without a header, gain, padding or fold-down. Keep the bytes separate from JSON.
+
+The host supplies the current proposal ID and invalidates stale score or placement references. After verifying the selection, the function reads the whole WAV once (64 MiB file cap), checks its identity and extracts from that snapshot. max_pcm_bytes is an integer from 1 through 67108864 and limits returned PCM only. An invalid selection, source mismatch, bad limit or over-budget clip raises ValueError. Offline Python, no automatic playback.
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, prepare_mono_loss_review, refilter_mono_loss, audition_mono_loss
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    ids = [b["id"], a["id"]]
+    saved = prepare_mono_loss_review(wav, record, score, proposal, ids,
+                                     origin=360, frames_per_window=256)
+    options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                   below_retained=0.5, min_input_power=1e-12, min_duration_ms=1)
+    rows = refilter_mono_loss(saved, **options, intervals_only=True)
+    row = next(r for r in rows if r["candidateId"] == b["id"])
+    selected = row["intervals"][-1]
+    result = audition_mono_loss(wav, saved, row, selected, **options, max_pcm_bytes=1024)
+    clip = result["clip"]
+    assert clip["frames"] == [9216, 9472]
+    assert clip["pcm"] == raw[9216*4:9472*4]
+    assert clip["pcm"] != bytes(1024)
+    assert result["interval"]["minRetained"] == 0
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm

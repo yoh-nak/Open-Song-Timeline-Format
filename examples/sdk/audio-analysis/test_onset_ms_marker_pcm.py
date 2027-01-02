@@ -254,6 +254,80 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def loss_selection(self, rate=48000, width=2, size=256, threshold=.5):
+        raw, record, proposal = self.pair(rate, width)
+        ids = [c["id"] for c in reversed(proposal["candidates"])]
+        saved = markers.prepare_mono_loss_review(
+            self.wav, record, self.score, proposal, ids, origin=360, frames_per_window=size)
+        options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                       below_retained=threshold)
+        row = markers.refilter_mono_loss(saved, **options, intervals_only=True)[0]
+        return raw, (self.wav, saved, row, row["intervals"][-1]), options
+
+    def test_audition_mono_loss_exact_pcm(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, args, options = self.loss_selection(rate, width)
+                size = 256*2*width
+                with patch.object(markers, "_recheck_snapshot", side_effect=AssertionError), \
+                        patch.object(markers, "_snapshot", wraps=markers._snapshot) as snapshot:
+                    result = markers.audition_mono_loss(*args, **options, max_pcm_bytes=size)
+                    snapshot.assert_called_once()
+                clip = result.pop("clip")
+                self.assertEqual(result, markers.mono_loss_evidence(*args[1:], **options))
+                self.assertEqual(clip["sourceId"], result["sourceId"])
+                self.assertEqual(clip["frames"], [9216, 9472])
+                self.assertEqual(clip["layout"], ["L", "R"])
+                self.assertEqual(clip["sampleBits"], 8*width)
+                self.assertEqual(clip["sampleRate"], rate)
+                self.assertEqual(clip["pcm"], raw[9216*2*width:9472*2*width])
+                self.assertNotEqual(clip["pcm"], bytes(size))
+                with self.assertRaisesRegex(ValueError, "byte limit"):
+                    markers.audition_mono_loss(*args, **options, max_pcm_bytes=size-1)
+
+    def test_audition_mono_loss_tail_and_multiple_windows(self):
+        for threshold, start in ((.5, 8096), (.6, 4096)):
+            raw, args, options = self.loss_selection(size=4000, threshold=threshold)
+            result = markers.audition_mono_loss(*args, **options)
+            self.assertEqual(result["clip"]["frames"], [start, 10240])
+            self.assertEqual(result["clip"]["pcm"], raw[start*4:10240*4])
+            self.assertEqual(result["windows"][-1]["frames"], 2144)
+
+    def test_audition_mono_loss_rejects_stale_selection(self):
+        _, args, options = self.loss_selection()
+        with patch.object(markers, "_snapshot") as snapshot:
+            for limit in (False, 0, 2.5, (64 << 20)+1):
+                with self.assertRaises(ValueError):
+                    markers.audition_mono_loss(*args, **options, max_pcm_bytes=limit)
+            for change in (dict(current_proposal_id="old"), dict(expected_cache_id="old"),
+                           dict(below_retained=.4)):
+                with self.assertRaises(ValueError):
+                    markers.audition_mono_loss(*args, **dict(options, **change))
+            with self.assertRaises(ValueError):
+                markers.audition_mono_loss(*args[:3], dict(args[3], frames=[0, 10240]), **options)
+            snapshot.assert_not_called()
+        data = bytearray(self.wav.read_bytes())
+        data[-1] ^= 1  # outside the requested interval, same format and length
+        self.wav.write_bytes(data)
+        with patch.object(markers, "_pcm_range") as extract:
+            with self.assertRaisesRegex(ValueError, "WAV does not match"):
+                markers.audition_mono_loss(*args, **options)
+            extract.assert_not_called()
+
+    def test_audition_mono_loss_replacement_after_validation(self):
+        raw, args, options = self.loss_selection()
+        original = markers._pcm_range
+
+        def replace(*params):
+            fixture(self.wav, 44100, 3)
+            return original(*params)
+
+        with patch.object(markers, "_pcm_range", replace):
+            clip = markers.audition_mono_loss(*args, **options)["clip"]
+        self.assertEqual(clip["pcm"], raw[9216*4:9472*4])
+        with self.assertRaises(ValueError):
+            markers.audition_mono_loss(*args, **options)
+
     def test_mono_loss_evidence_order_and_isolation(self):
         for rate in (44100, 48000):
             for width in (2, 3):
