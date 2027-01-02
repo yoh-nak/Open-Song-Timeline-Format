@@ -295,30 +295,22 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                            blocks_per_point=None, score=None, include_levels=False,
                            include_channels=False, include_balance=False, include_correlation=False,
                            correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0,
-                           group_intervals=False, min_simultaneous_bands=None):
+                           group_intervals=False, min_simultaneous_bands=None, pin_history=False):
     """Measure a selection and optionally detect sustained negative correlation per band."""
-    floors = _correlation_floors(correlation_floor_dbfs)
-    _check_duration(min_duration_ms)
-    if type(group_intervals) is not bool or (group_intervals and below_correlation is None):
-        raise ValueError("Expected boolean group_intervals and a threshold when grouping")
-    if below_correlation is not None:
-        if type(below_correlation) not in (int, float) or not -1 <= below_correlation <= 0:
-            raise ValueError("Expected a correlation threshold in [-1, 0]")
-        if blocks_per_point is None or floors is None:
-            raise ValueError("Correlation intervals require blocks_per_point and correlation_floor_dbfs")
-    elif min_duration_ms:
-        raise ValueError("Minimum duration requires below_correlation")
+    if type(pin_history) is not bool or (pin_history and blocks_per_point is None):
+        raise ValueError("Expected boolean pin_history and a point size for pinned history")
+    floors = _check_band_detection(splits_hz, blocks_per_point, correlation_floor_dbfs, below_correlation,
+                                   min_duration_ms, group_intervals, min_simultaneous_bands)
+    if pin_history:
+        if type(include_correlation) is not bool:
+            raise ValueError("Expected boolean include_correlation")
+        include_correlation = True
     include_levels, include_channels, include_balance, include_correlation = _level_options(
         include_levels, include_channels, include_balance, include_correlation, floors)
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
         integer(blocks_per_point, 1, 2**31-1)
-    _check_splits(splits_hz)
-    if min_simultaneous_bands is not None:
-        if not group_intervals:
-            raise ValueError("Simultaneous duration requires group_intervals=True")
-        integer(min_simultaneous_bands, 2, len(splits_hz)+1)
     with _snapshot(wav) as snapshot:
         result = _verified_selection(snapshot, saved, expected_result_id, require_windows=False)
         start, end = result["processedFrames"]
@@ -356,22 +348,88 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
             for point in report.get("points", ()):
                 first, stop = point["frames"]
                 _add_band_levels(point, result["sampleRate"], stop-first, include_balance)
-        if floors is not None:
-            _flag_correlation(report, floors)
-        if below_correlation is not None:
-            _correlation_runs(report, below_correlation, min_duration_ms, result["sampleRate"], ticks)
-            if group_intervals:
-                groups = _correlation_groups(report["correlationIntervals"], ticks)
-                report["correlationGroups"] = groups
-                if min_simultaneous_bands is not None:
-                    report["simultaneousDuration"] = _simultaneous_duration(
-                        groups, min_simultaneous_bands, len(splits_hz)+1, end-start,
-                        result["sampleRate"], ticks)
-        return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
-                    sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
-                    layout=result["layout"], requestedFrames=result["requestedFrames"],
-                    processedFrames=[start, end], pendingFrames=None, mapping=result["mapping"],
-                    sourceTicks=None if ticks is None else {str(f): ticks[str(f)] for f in (start, end)})
+        report.update(resultId=expected_result_id, sourceId=result["sourceId"],
+                      sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
+                      layout=result["layout"], requestedFrames=result["requestedFrames"],
+                      processedFrames=[start, end], pendingFrames=None, mapping=result["mapping"],
+                      sourceTicks=_endpoint_ticks(ticks, (start, end)))
+        if pin_history:
+            report["splitsHz"] = list(splits_hz)
+        return _finish_band_detection(report, ticks, len(splits_hz)+1, floors, below_correlation,
+                                      min_duration_ms, group_intervals, min_simultaneous_bands)
+
+
+def _check_band_detection(splits_hz, blocks_per_point, correlation_floor_dbfs, below_correlation,
+                          min_duration_ms, group_intervals, min_simultaneous_bands):
+    floors = _correlation_floors(correlation_floor_dbfs)
+    _check_duration(min_duration_ms)
+    if type(group_intervals) is not bool or (group_intervals and below_correlation is None):
+        raise ValueError("Expected boolean group_intervals and a threshold when grouping")
+    if below_correlation is not None:
+        if type(below_correlation) not in (int, float) or not -1 <= below_correlation <= 0:
+            raise ValueError("Expected a correlation threshold in [-1, 0]")
+        if blocks_per_point is None or floors is None:
+            raise ValueError("Correlation intervals require blocks_per_point and correlation_floor_dbfs")
+    elif min_duration_ms:
+        raise ValueError("Minimum duration requires below_correlation")
+    _check_splits(splits_hz)
+    if min_simultaneous_bands is not None:
+        if not group_intervals:
+            raise ValueError("Simultaneous duration requires group_intervals=True")
+        integer(min_simultaneous_bands, 2, len(splits_hz)+1)
+    return floors
+
+
+def _finish_band_detection(report, ticks, band_count, floors, below_correlation, min_duration_ms,
+                           group_intervals, min_simultaneous_bands):
+    start, end = report["processedFrames"]
+    if floors is not None:
+        _flag_correlation(report, floors)
+    if below_correlation is not None:
+        _correlation_runs(report, below_correlation, min_duration_ms, report["sampleRate"], ticks)
+        if group_intervals:
+            groups = _correlation_groups(report["correlationIntervals"], ticks)
+            report["correlationGroups"] = groups
+            if min_simultaneous_bands is not None:
+                report["simultaneousDuration"] = _simultaneous_duration(
+                    groups, min_simultaneous_bands, band_count, end-start,
+                    report["sampleRate"], ticks)
+    if "splitsHz" in report:
+        report["historyId"] = identity(report)
+    return report
+
+
+def refilter_band_history(saved, *, expected_history_id, current_source_id, correlation_floor_dbfs=None,
+                          below_correlation=None, min_duration_ms=0, group_intervals=False,
+                          min_simultaneous_bands=None):
+    """Replace detection settings on a pinned correlation history without WAV, score or FFT access."""
+    if (type(saved) is not dict or type(expected_history_id) is not str
+            or saved.get("historyId") != expected_history_id or type(current_source_id) is not str
+            or saved.get("sourceId") != current_source_id or saved.get("method") != "mid-side-rect-fft/1"
+            or type(saved.get("points")) is not list or len(saved["points"]) > 4096):
+        raise ValueError("Expected pinned band history for the current source")
+    try:
+        report = deepcopy({k: v for k, v in saved.items() if k != "historyId"})
+        if identity(report) != expected_history_id:
+            raise ValueError("Saved band history changed")
+        splits = report["splitsHz"]
+        floors = _check_band_detection(splits, report["blocksPerPoint"], correlation_floor_dbfs,
+                                       below_correlation, min_duration_ms, group_intervals,
+                                       min_simultaneous_bands)
+        # Clear all prior decisions, including flags when the new floor is disabled.
+        for key in ("correlationFloorDbfs", "belowCorrelation", "minDurationMs", "minDurationFrames",
+                    "correlationIntervals", "correlationGroups", "simultaneousDuration"):
+            report.pop(key, None)
+        ticks = deepcopy(report["sourceTicks"])
+        for group in (report, *report["points"]):
+            if ticks is not None:
+                ticks.update(group["sourceTicks"])
+            for row in (group, *group["bands"]):
+                row.pop("correlationLevel", None)
+        return _finish_band_detection(report, ticks, len(splits)+1, floors, below_correlation,
+                                      min_duration_ms, group_intervals, min_simultaneous_bands)
+    except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+        raise ValueError("Invalid saved band history") from exc
 
 
 def _correlation_runs(report, threshold, duration, rate, ticks):

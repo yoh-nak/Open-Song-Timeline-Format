@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False, min_simultaneous_bands=None) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False, min_simultaneous_bands=None, pin_history=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -850,6 +850,56 @@ with tempfile.TemporaryDirectory() as tmp:
     assert duration["framesByBandCount"] == [1024, 0, 0, 1]
     assert duration["totalFrames"] == 1
     assert duration["ranges"][duration["longestIndex"]]["frames"] == [1024, 1025]
+```
+
+## Saved band history / 帯域別履歴の再判定 / Reevaluar el historial / 频带历史复判
+
+`refilter_band_history(saved, *, expected_history_id, current_source_id, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0, group_intervals=False, min_simultaneous_bands=None) -> dict`
+
+- EN · To compare detection settings without file reads or FFTs, request `pin_history=True` with blocks_per_point. This enables correlation. Keep historyId separately and pass the active source ID. Replace all settings on each call. Omitted options reset. Invalidate the pin on audio, score or placement changes. New band edges or point size require fresh measurements.
+- JA · ファイル読込やFFTなしで検出条件を比較するには、最初の測定で blocks_per_point と `pin_history=True` を指定し、相関解析を有効にします。historyId を別に保持し、現在の音源IDとともに渡します。毎回すべての検出条件を指定してください。省略した条件は初期値に戻ります。音源・スコア・配置の変更時はホスト側で履歴IDを無効化します。帯域境界や測定間隔の変更には再測定が必要です。
+- ES · Para comparar ajustes sin leer archivos ni repetir FFT, use blocks_per_point y `pin_history=True`. Se activa la correlación. Guarde historyId por separado y pase el ID de la fuente activa. Los ajustes omitidos vuelven al valor inicial. Invalide el ID si cambia el audio, documento o posición. Cambiar bandas o paso requiere medir de nuevo.
+- ZH · 首次测量指定 blocks_per_point 和 `pin_history=True` 开启相关分析，即可在不读取文件或重做FFT的情况下比较检测条件。单独保留 historyId 并传入当前音源ID。每次重新指定条件，省略项恢复默认。音源、乐曲或位置改变时由宿主使旧标识失效。更改频带边界或时间步长须重新测量。
+
+```text
+stereo_selection_bands(pin_history=True) → historyId A + splitsHz + points
+refilter_band_history(A, settings)        → historyId B + same points with new level flags
+refilter_band_history(B)                  → unfiltered measurements
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| pin_history | bool · False → unchanged contract · True requires blocks_per_point |
+| resultId / sourceId | original selection ID / WAV SHA-256 |
+| historyId | analysis.identity(report excluding historyId) · includes settings and decisions |
+| splitsHz | fixed list of band boundaries in Hz |
+| saved | pinned report or JSON round trip · input preserved |
+| ValueError | Missing or stale pin, changed report, invalid options / ID不一致・履歴変更・設定不正 / ID obsoleto, cambios o ajustes inválidos / 标识失效、历史变更或设置无效 |
+
+```python
+import json, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands, refilter_band_history
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"history.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<hh", 8192, -8192)*2048)
+    selection = measure_stereo_selection(path)
+    source = selection["sourceId"]
+    args = dict(expected_result_id=selection["resultId"], blocks_per_point=1, pin_history=True)
+    original = stereo_selection_bands(path, selection, **args)
+    pin = original["historyId"]
+    saved = json.loads(json.dumps(original, allow_nan=False))
+    settings = dict(correlation_floor_dbfs=-60, below_correlation=-.5, min_duration_ms=40)
+    direct = stereo_selection_bands(path, selection, **args, **settings)
+
+# The temporary WAV is gone.
+review = refilter_band_history(saved, expected_history_id=pin, current_source_id=source, **settings)
+assert review == direct
+assert review["correlationIntervals"][0]["frames"] == [0, 2048]
+assert "correlationIntervals" not in saved
 ```
 
 ```sh

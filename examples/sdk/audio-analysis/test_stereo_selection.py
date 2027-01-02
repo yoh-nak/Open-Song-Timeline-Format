@@ -12,7 +12,7 @@ import wave
 
 from analysis import bounded
 from fixture import generate
-from stereo_selection import (stereo_selection_bands, stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
+from stereo_selection import (refilter_band_history, stereo_selection_bands, stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
                               measure_stereo_selection, rank_stereo_intervals, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
@@ -447,6 +447,81 @@ class StereoSelection(unittest.TestCase):
                 filtered = stereo_selection_bands(self.wav, saved, group_intervals=True,
                                                   min_duration_ms=25, **args)
                 self.assertEqual(filtered["correlationGroups"], groups[:1])
+
+    def test_refilter_band_history_without_files_matches_replay(self):
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        core = json.loads(score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                unit = 1 << (width*8-3)
+                pairs = [(0, 0)]*4701 + [(unit, -unit)]*2048 + [(unit, -1)]*1024 + [(unit, -unit)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, start=4701, score=score, origin=360)
+                options = dict(expected_result_id=saved["resultId"], blocks_per_point=1, pin_history=True,
+                               splits_hz=[500, 2500], score=score if width == 3 else None)
+                original = stereo_selection_bands(self.wav, saved, **options)
+                current = original
+                for settings in (dict(correlation_floor_dbfs=-60, below_correlation=0, group_intervals=True,
+                                      min_simultaneous_bands=2),
+                                 dict(correlation_floor_dbfs=(-50, -150), below_correlation=-.5,
+                                      min_duration_ms=30),
+                                 dict(correlation_floor_dbfs=-80), {}):
+                    direct = stereo_selection_bands(self.wav, saved, **options, **settings)
+                    source = json.loads(json.dumps(current, allow_nan=False))
+                    with patch("pathlib.Path.open", side_effect=AssertionError), patch(
+                            "stereo_selection._snapshot", side_effect=AssertionError), patch(
+                            "stereo_selection._map_frames", side_effect=AssertionError), patch(
+                            "stereo_selection.windowed_fft", side_effect=AssertionError):
+                        result = refilter_band_history(source, expected_history_id=current["historyId"],
+                                                       current_source_id=saved["sourceId"], **settings)
+                    self.assertEqual(result, direct)
+                    self.assertEqual(source, current)
+                    self.assertIsNot(result["points"][0]["bands"][0], source["points"][0]["bands"][0])
+                    if "simultaneousDuration" in result:
+                        self.assertEqual(result["simultaneousDuration"]["totalFrames"], 1)
+                        self.assertEqual(result["correlationIntervals"][0]["frames"], [4701, 6749])
+                    current = result
+                self.assertEqual(current, original)
+
+    def test_refilter_band_pins_and_invalid_settings(self):
+        self.loss_fixture(48000, 2)
+        saved = measure_stereo_selection(self.wav)
+        args = dict(expected_result_id=saved["resultId"], blocks_per_point=1, pin_history=True)
+        settings = dict(correlation_floor_dbfs=-100, below_correlation=0, group_intervals=True)
+        history = stereo_selection_bands(self.wav, saved, **args, **settings)
+        pins = dict(expected_history_id=history["historyId"], current_source_id=saved["sourceId"])
+        for field in ("correlationIntervals", "correlationGroups", "points", "splitsHz", "levels"):
+            with self.assertRaises(ValueError):
+                refilter_band_history(dict(history, **{field: None}), **pins)
+        for invalid in (dict(expected_history_id=saved["resultId"]), dict(current_source_id="stale"),
+                        dict(group_intervals=True), dict(below_correlation=0), dict(correlation_floor_dbfs=1)):
+            with self.assertRaises(ValueError):
+                refilter_band_history(history, **dict(pins, **invalid))
+        other = stereo_selection_bands(self.wav, saved, **args, splits_hz=[1000])
+        with self.assertRaises(ValueError):
+            refilter_band_history(other, **pins)
+        for invalid in (dict(pin_history=1), dict(blocks_per_point=None), dict(include_correlation=1)):
+            with self.assertRaises(ValueError):
+                stereo_selection_bands(self.wav, saved, **dict(args, **invalid))
+
+    def test_refilter_band_empty_preserves_split_count(self):
+        self.loss_fixture(44100, 3)
+        saved = measure_stereo_selection(self.wav, end=0)
+        args = dict(expected_result_id=saved["resultId"], blocks_per_point=2, splits_hz=[1000],
+                    pin_history=True)
+        empty = stereo_selection_bands(self.wav, saved, **args)
+        settings = dict(correlation_floor_dbfs=-60, below_correlation=0, group_intervals=True,
+                        min_simultaneous_bands=2)
+        result = refilter_band_history(empty, expected_history_id=empty["historyId"],
+                                       current_source_id=saved["sourceId"], **settings)
+        self.assertEqual(result, stereo_selection_bands(self.wav, saved, **args, **settings))
+        self.assertEqual(result["simultaneousDuration"]["framesByBandCount"], [0, 0, 0])
 
     def test_simultaneous_duration_changes_and_short_tail(self):
         generate(self.root/"guide", 48000)
