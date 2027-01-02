@@ -234,6 +234,49 @@ with tempfile.TemporaryDirectory() as tmp:
     assert pairs[2]["mono"]["pcm"] == struct.pack("<f", 0)
 ```
 
+## Lost energy / 損失エネルギー / Energía perdida / 损失能量
+
+`rank_stereo_intervals(saved, *, expected_result_id, current_source_id) -> dict`
+
+- EN · Review the largest cumulative losses first. Use separately pinned IDs as for refiltering. No file reads. Longer or louder passages can rank above a brief cancellation. This measures signal energy, not perceived loudness or mix quality.
+- JA · 保存済みの測定値から、モノラル化で失われるエネルギーの合計が大きい順に確認できます。再判定と同様に別途保持したIDを渡します。ファイルの再読込はありません。短い完全消音よりも長い部分的な低下が上位になる場合があります。聴感上の音量やミックスの良否は判定しません。
+- ES · Revise primero las mayores pérdidas acumuladas. Use los ID guardados por separado como en la reevaluación. No se leen archivos. Un pasaje largo puede superar una cancelación breve. No mide sonoridad percibida ni calidad.
+- ZH · 按累计损失能量从高到低检查。与复判一样使用单独保存的标识，无需读取文件。长时间的部分损失可能排在短暂完全抵消之前。此值不代表听感响度或混音质量。
+
+```text
+S = (L − R) / 2                  L,R normalized to full scale
+lostEnergy ≈ Σ S² / sampleRate   FS^2 s
+           = Σ (frames × channelMeanPower × sidePowerFraction) / sampleRate
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| method, unit | integrated-side-power/1 · FS^2 s |
+| resultId, sourceId, sampleRate | saved.resultId, saved.sourceId, Hz |
+| ranked[] | lostEnergy ↓ · equal values → intervalIndex ↑ · interval = saved.intervals[intervalIndex] |
+| ranked = [] | No detections / 該当なし / Sin detecciones / 无检出 |
+| ValueError | Stale ID, altered result or missing threshold / ID不一致・結果変更・閾値未設定 / ID obsoleto, resultado alterado o sin umbral / 标识失效、结果变更或未设阈值 |
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, rank_stereo_intervals, audition_stereo_intervals
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"energy.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<8h", 2, -2, 2, 2, 3, -1, 3, -1))
+    saved = measure_stereo_selection(path, frames_per_window=1, below_retained=.5)
+    pin, source = saved["resultId"], saved["sourceId"]
+    report = rank_stereo_intervals(saved, expected_result_id=pin, current_source_id=source)
+    first, second = report["ranked"]
+    assert first["lostEnergy"] == 2 * second["lostEnergy"]
+    clips = audition_stereo_intervals(path, saved, expected_result_id=pin,
+                                      requests=[(r["intervalIndex"], 0, 0) for r in report["ranked"]])
+    assert [c["stereo"]["frames"] for c in clips] == [[2, 4], [0, 1]]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

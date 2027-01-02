@@ -13,7 +13,7 @@ import wave
 from analysis import bounded
 from fixture import generate
 from stereo_selection import (audition_stereo_interval, audition_stereo_intervals,
-                              measure_stereo_selection, refilter_stereo_selection)
+                              measure_stereo_selection, rank_stereo_intervals, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
 
@@ -168,6 +168,71 @@ class StereoSelection(unittest.TestCase):
                     samples = [0]*3+[.125]*4+[0]*12+[.25]*4+[0]*7
                     self.assertEqual(pair["mono"]["pcm"], struct.pack(f"<{b-a}f", *samples[a:b]))
                 self.assertEqual(saved, result)
+
+    def test_rank_matches_pcm_and_batch_after_json(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                result = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                                  below_retained=.5)
+                saved = json.loads(json.dumps(result))
+                pin = result["resultId"]
+                with patch("pathlib.Path.open", side_effect=AssertionError), patch(
+                        "stereo_selection._snapshot", side_effect=AssertionError):
+                    report = rank_stereo_intervals(saved, expected_result_id=pin,
+                                                   current_source_id=result["sourceId"])
+                self.assertEqual(report["unit"], "FS^2 s")
+                self.assertEqual(report["sampleRate"], rate)
+                self.assertEqual(report["sourceId"], result["sourceId"])
+                rows = report["ranked"]
+                self.assertEqual([r["intervalIndex"] for r in rows], [0, 1, 2])
+                pairs = audition_stereo_intervals(self.wav, saved, expected_result_id=report["resultId"],
+                                                  requests=[(r["intervalIndex"], 0, 0) for r in rows])
+                for pair, row in zip(pairs, rows, strict=True):
+                    self.assertEqual(pair["interval"], row["interval"])
+                    pcm = pair["stereo"]["pcm"]
+                    samples = [int.from_bytes(pcm[i:i+width], "little", signed=True)
+                               for i in range(0, len(pcm), width)]
+                    side = sum((l-r)**2 for l, r in zip(samples[::2], samples[1::2]))
+                    expected = side / (rate * (1 << (16*width)))
+                    self.assertTrue(math.isclose(row["lostEnergy"], expected, rel_tol=1e-14))
+                rows[0]["interval"]["frames"].clear()
+                self.assertEqual(saved, result)
+
+    def test_rank_duration_ties_and_refilter(self):
+        # Short full cancellation loses less than a longer, partially retained run.
+        pairs = [(2, -2), (2, 2), (3, -1), (3, -1), (2, 2), (2, -2)]
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(b"".join(struct.pack("<hh", *p) for p in pairs))
+        saved = measure_stereo_selection(self.wav, frames_per_window=1, below_retained=.5)
+        pins = dict(expected_result_id=saved["resultId"], current_source_id=saved["sourceId"])
+        rows = rank_stereo_intervals(saved, **pins)["ranked"]
+        self.assertEqual([r["intervalIndex"] for r in rows], [1, 0, 2])
+        self.assertEqual(rows[0]["lostEnergy"], 2*rows[1]["lostEnergy"])
+        updated = refilter_stereo_selection(saved, **pins, below_retained=.1)
+        with self.assertRaises(ValueError):
+            rank_stereo_intervals(updated, **pins)
+        pins["expected_result_id"] = updated["resultId"]
+        rows = rank_stereo_intervals(updated, **pins)["ranked"]
+        self.assertEqual([r["interval"]["frames"] for r in rows], [[0, 1], [5, 6]])
+        updated["windows"][0]["sidePowerFraction"] = 0
+        with self.assertRaises(ValueError):
+            rank_stereo_intervals(updated, **pins)
+
+    def test_rank_disabled_empty_and_stale_source(self):
+        self.loss_fixture(48000, 2)
+        for threshold in (None, 0):
+            result = measure_stereo_selection(self.wav, frames_per_window=2, below_retained=threshold)
+            pins = dict(expected_result_id=result["resultId"], current_source_id=result["sourceId"])
+            if threshold is None:
+                with self.assertRaises(ValueError):
+                    rank_stereo_intervals(result, **pins)
+            else:
+                self.assertEqual(rank_stereo_intervals(result, **pins)["ranked"], [])
+                pins["current_source_id"] = "stale"
+                with self.assertRaises(ValueError):
+                    rank_stereo_intervals(result, **pins)
 
     def test_batch_matches_singles_from_one_read(self):
         for rate in (44100, 48000):
@@ -365,6 +430,9 @@ class StereoSelection(unittest.TestCase):
         padded = audition_stereo_interval(self.wav, result, expected_result_id=result["resultId"],
                                           interval_index=0, pre_frames=17, post_frames=13)
         self.assertEqual(padded["interval"], run)
+        ranked = rank_stereo_intervals(result, expected_result_id=result["resultId"],
+                                       current_source_id=result["sourceId"])
+        self.assertEqual(ranked["ranked"][0]["interval"]["sourceTicks"], run["sourceTicks"])
         self.assertNotEqual(padded["contextFrames"], run["frames"])
         self.assertEqual(run["sourceTicks"], [saved["sourceTicks"][str(f)] for f in run["frames"]])
         run["sourceTicks"][0][0] = "changed"

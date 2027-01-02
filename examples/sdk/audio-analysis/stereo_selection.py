@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Offline stereo metrics on an arbitrary contiguous source-frame selection."""
 from copy import deepcopy
-from math import log10, sqrt
+from math import fsum, log10, sqrt
 
 from analysis import identity, integer
 from onset_ms_auditions import _audition_context, _check_context
@@ -94,6 +94,25 @@ def _checked_selection(saved, expected_result_id, current_source_id):
         return result
     except (TypeError, RecursionError) as exc:
         raise ValueError("Invalid saved stereo selection") from exc
+
+
+def rank_stereo_intervals(saved, *, expected_result_id, current_source_id):
+    """Order detected runs by integrated side energy (FS² s), keeping original audition indices."""
+    result = _checked_selection(saved, expected_result_id, current_source_id)
+    if not isinstance(result.get("intervals"), list):
+        raise ValueError("Rank requires a mono loss threshold")
+    rate = result["sampleRate"]
+    rows = []
+    for index, run in enumerate(result["intervals"]):
+        first, stop = run["windowRange"]
+        # Weight a partial final window by its actual frame count. Use the
+        # measured side fraction to avoid subtracting nearly equal powers.
+        energy = fsum(w["frames"] * w["monoFoldDown"]["channelMeanPower"] * w["sidePowerFraction"]
+                      for w in result["windows"][first:stop]) / rate
+        rows.append(dict(intervalIndex=index, interval=run, lostEnergy=energy))
+    rows.sort(key=lambda row: -row["lostEnergy"])  # stable, earliest first on ties
+    return dict(resultId=expected_result_id, sourceId=current_source_id, sampleRate=rate,
+                method="integrated-side-power/1", unit="FS^2 s", ranked=rows)
 
 
 def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,

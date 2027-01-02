@@ -2672,19 +2672,19 @@
     "target": "../portable-dsp/README.md",
     "en": [
       "Stereo balance and mono compatibility",
-      "M/S and correlation. Refilter and batch stereo/mono PCM with margins at 44.1/48 kHz PCM16/24. No DAW. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S and correlation. Loss energy ranking and batch stereo/mono PCM at 44.1/48 kHz PCM16/24. No DAW. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "ja": [
       "左右の相関とモノ互換性",
-      "M/Sと左右相関を測定。44.1/48 kHz PCM16/24で再判定と余白付き原音・モノラル一括抽出を検証。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/Sと左右相関を測定。44.1/48 kHz PCM16/24で損失エネルギー順と原音・モノラル一括抽出を検証。実DAW未検証。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "es": [
       "Correlación estéreo y compatibilidad mono",
-      "M/S y correlación. Revisión y PCM estéreo/mono por lotes con márgenes a 44,1/48 kHz PCM16/24. Sin DAW. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S y correlación. Orden por energía perdida y PCM por lotes a 44,1/48 kHz PCM16/24. Sin DAW. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "zh": [
       "立体声相关性与单声道兼容性",
-      "测量M/S及左右相关性。44.1/48 kHz PCM16/24验证单声道损失复判及选区内带余量的立体声和单声道批量提取。未测试实际宿主。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "测量M/S及左右相关性。44.1/48 kHz PCM16/24验证损失能量排序及立体声和单声道批量提取。未测试实际宿主。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ]
   },
   "white-noise-pitch": {
