@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False, include_balance=False) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False, include_balance=False, include_correlation=False) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -627,6 +627,47 @@ with tempfile.TemporaryDirectory() as tmp:
     assert math.isclose(low["balance"], .6)
     assert math.isclose(low["rightMinusLeftDb"], 6.02059991328)
     assert report["bands"][1]["channelBalance"]["status"] == "silent"
+```
+
+## Zero-lag correlation / 時間差ゼロの左右相関 / Correlación sin retardo / 零延迟相关性
+
+- EN · Set `include_correlation=True` on either band function to distinguish matching and inverted waveforms at equal balance. This enables channel levels and balance. DC is included. There is no time shift or mean subtraction. Weak bands can be sensitive to spectral leakage.
+- JA · どちらの帯域解析でも `include_correlation=True` を指定すると、左右バランスが同じ音の同相と逆相を区別できます。左右レベルとバランスも取得できます。直流を含め、時間をずらしたり平均を引いたりせずに計算します。微弱な帯域では他の帯域からの漏れに注意してください。
+- ES · Active `include_correlation=True` para distinguir señales iguales e invertidas con el mismo balance. Incluye niveles y balance, sin desplazar las señales ni restar la media. La fuga espectral puede afectar a bandas débiles.
+- ZH · 两个函数均可用 `include_correlation=True` 区分平衡相同的同相和反相信号，同时返回左右电平及平衡。保留直流，不移位、不减均值。弱频带容易受到频谱泄漏影响。
+
+```text
+report · bands[i] · points[j] · points[j].bands[i]
+crossEnergy = Σ weight(k) × Re(L[k] × conj(R[k])) / (1024 × sampleRate)   FS² s
+correlation = crossEnergy / √(channelEnergy.left × channelEnergy.right)
+−1  opposite polarity           0  orthogonal           +1  same polarity
+```
+
+| Case / 状態 / Caso / 情况 | crossEnergy | correlation |
+|---|---|---|
+| Two active channels / 両側あり / Ambos activos / 双侧有信号 | signed | [−1, +1] |
+| Either side silent / 片側以上が無音 / Algún canal en silencio / 任一侧静音 | 0 | null |
+| Empty / 空範囲 / Vacío / 空选区 | null | null |
+
+`include_correlation` · bool (default False) · invalid → ValueError
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"polarity.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<hh", 8192, 8192)*1024 + struct.pack("<hh", 4096, -4096)*1024)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     blocks_per_point=1, include_correlation=True)
+    a, b = [p["bands"][0] for p in report["points"]]
+    assert a["channelBalance"]["balance"] == b["channelBalance"]["balance"] == 0
+    assert math.isclose(a["correlation"], 1) and math.isclose(b["correlation"], -1)
+    assert math.isclose(report["correlation"], .6)
 ```
 
 ```sh

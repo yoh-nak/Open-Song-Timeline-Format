@@ -147,11 +147,37 @@ def _accumulate_spectrum(samples, window, sums, local=None):
     if local is not None:
         local[0] += dc
         local[-1] += nyquist
-    for k, z in enumerate(windowed_fft(samples, 0, window, REVERSE, ROOTS), 1):
+    bins = windowed_fft(samples, 0, window, REVERSE, ROOTS)
+    for k, z in enumerate(bins, 1):
         energy = 2*(z.real*z.real + z.imag*z.imag)
         sums[k] += energy
         if local is not None:
             local[k] += energy
+    return even+odd, bins, even-odd
+
+
+def _accumulate_cross(left, right, sums, local):
+    # Integrate Re(L * conjugate(R)) directly. Subtracting mid and side
+    # energies can lose precision when the channels have very different levels.
+    dc, nyquist = left[0]*right[0], left[2]*right[2]
+    sums[0] += dc
+    sums[-1] += nyquist
+    if local is not None:
+        local[0] += dc
+        local[-1] += nyquist
+    for k, (l, r) in enumerate(zip(left[1], right[1], strict=True), 1):
+        cross = 2*(l.real*r.real + l.imag*r.imag)
+        sums[k] += cross
+        if local is not None:
+            local[k] += cross
+
+
+def _add_correlation(row, cross):
+    energy = row["channelEnergy"]
+    left, right = energy["left"], energy["right"]
+    row["crossEnergy"] = cross
+    row["correlation"] = (max(-1., min(1., cross/sqrt(left*right)))
+                          if left and right else None)
 
 
 def _band_fold_down(mid, side):
@@ -164,11 +190,13 @@ def _band_fold_down(mid, side):
                 changeDb=10*log10(retained) if mid else None)
 
 
-def _level_options(include_levels, include_channels, include_balance):
-    if any(type(flag) is not bool for flag in (include_levels, include_channels, include_balance)):
-        raise ValueError("Expected boolean include_levels, include_channels and include_balance")
-    channels = include_channels or include_balance
-    return include_levels or channels, channels
+def _level_options(include_levels, include_channels, include_balance, include_correlation):
+    if any(type(flag) is not bool for flag in
+           (include_levels, include_channels, include_balance, include_correlation)):
+        raise ValueError("Expected boolean level, channel, balance and correlation options")
+    balance = include_balance or include_correlation
+    channels = include_channels or balance
+    return include_levels or channels, channels, balance
 
 
 def _channel_balance(left, right):
@@ -209,9 +237,10 @@ def _add_band_levels(report, rate, count, include_balance):
 
 def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
                       include_mono=False, include_levels=False, include_channels=False,
-                      include_balance=False):
+                      include_balance=False, include_correlation=False):
     """Measure side energy. Optional input, mid and side levels also enable mono analysis."""
-    include_levels, include_channels = _level_options(include_levels, include_channels, include_balance)
+    include_levels, include_channels, include_balance = _level_options(
+        include_levels, include_channels, include_balance, include_correlation)
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
     _check_splits(splits_hz)
@@ -224,7 +253,7 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
         if not lo <= start < end <= hi:
             raise ValueError("Interval outside measured audio")
         report = _measure_bands(snapshot, start, end, splits_hz, include_mono or include_levels,
-                                include_channels=include_channels)
+                                include_channels=include_channels, include_correlation=include_correlation)
         if include_levels:
             _add_band_levels(report, rate, end-start, include_balance)
         return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
@@ -233,9 +262,10 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
                            blocks_per_point=None, score=None, include_levels=False,
-                           include_channels=False, include_balance=False):
+                           include_channels=False, include_balance=False, include_correlation=False):
     """Measure selection and optional history with score positions and RMS levels."""
-    include_levels, include_channels = _level_options(include_levels, include_channels, include_balance)
+    include_levels, include_channels, include_balance = _level_options(
+        include_levels, include_channels, include_balance, include_correlation)
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
@@ -247,7 +277,7 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
         ticks = result["sourceTicks"]
         if blocks_per_point is None:
             report = _measure_bands(snapshot, start, end, splits_hz, True,
-                                    include_channels=include_channels)
+                                    include_channels=include_channels, include_correlation=include_correlation)
         else:
             step = blocks_per_point*SIZE
             if end-start > 4096*step:
@@ -266,7 +296,7 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                 ticks = converted
             points = []
             report = _measure_bands(snapshot, start, end, splits_hz, True, step, points,
-                                    include_channels=include_channels)
+                                    include_channels=include_channels, include_correlation=include_correlation)
             report.update(blocksPerPoint=blocks_per_point, points=points)
             if score is not None:
                 report["pointTickSource"] = "verified-score"
@@ -295,7 +325,7 @@ def _check_splits(splits_hz):
 
 
 def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, points=None, *,
-                   include_channels=False):
+                   include_channels=False, include_correlation=False):
     stream, _, rate, width = snapshot
     centers = [k*rate/SIZE for k in range(SIZE//2+1)]
     cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
@@ -303,14 +333,19 @@ def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, poi
         raise ValueError("Each band needs a bin and splits must be below Nyquist")
     edges = [0, *splits_hz, rate/2]
     if start == end:
-        return dict(method="mid-side-rect-fft/1", fftSize=SIZE, binHz=rate/SIZE, paddedFrames=0,
-                    unit="FS^2 s", bands=[], lostEnergy=None, monoFoldDown=None)
+        empty = dict(method="mid-side-rect-fft/1", fftSize=SIZE, binHz=rate/SIZE, paddedFrames=0,
+                     unit="FS^2 s", bands=[], lostEnergy=None, monoFoldDown=None)
+        if include_correlation:
+            empty.update(crossEnergy=None, correlation=None)
+        return empty
     # Rectangular, non-overlapping blocks preserve total energy, including the tail.
     window = [1.0]*SIZE
     sums = [0.0]*len(centers)
     mid_sums = [0.0]*len(centers) if include_mono else None
     # Direct channel transforms preserve weak or silent channels next to a loud one.
     channels = {key: [0.0]*len(centers) for key in ("left", "right")} if include_channels else {}
+    cross = [0.0]*len(centers) if include_correlation else None
+    local_cross = None
     local_channels = {}
     local_side = local_mid = None
     point_start = start
@@ -322,6 +357,8 @@ def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, poi
         if step and count % step == 0:
             local_side = [0.0]*len(centers)
             local_mid = [0.0]*len(centers)
+            if include_correlation:
+                local_cross = [0.0]*len(centers)
             local_channels = {key: [0.0]*len(centers) for key in channels}
         count += len(side)
         _accumulate_spectrum(side, window, sums, local_side)
@@ -329,21 +366,23 @@ def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, poi
             mid = [(l+r)/2 for l, r in zip(left, right, strict=True)]
             _accumulate_spectrum(mid, window, mid_sums, local_mid)
         if include_channels:
-            for key, samples in (("left", left), ("right", right)):
-                _accumulate_spectrum(list(samples), window, channels[key], local_channels.get(key))
+            lspec = _accumulate_spectrum(list(left), window, channels["left"], local_channels.get("left"))
+            rspec = _accumulate_spectrum(list(right), window, channels["right"], local_channels.get("right"))
+            if include_correlation:
+                _accumulate_cross(lspec, rspec, cross, local_cross)
         if step and (count % step == 0 or start+count == end):
             stop = start+count
             point = _band_report(local_side, local_mid, cuts, edges, rate, stop-point_start,
-                                 local_channels)
+                                 local_channels, local_cross)
             point["frames"] = [point_start, stop]
             points.append(point)
             point_start = stop
     if count != end-start:
         raise ValueError("Incomplete band analysis")
-    return _band_report(sums, mid_sums, cuts, edges, rate, count, channels)
+    return _band_report(sums, mid_sums, cuts, edges, rate, count, channels, cross)
 
 
-def _band_report(sums, mid_sums, cuts, edges, rate, count, channels):
+def _band_report(sums, mid_sums, cuts, edges, rate, count, channels, cross):
     bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
                   lostEnergy=fsum(sums[a:b])/(SIZE*rate))
              for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
@@ -364,6 +403,11 @@ def _band_report(sums, mid_sums, cuts, edges, rate, count, channels):
             a, b = band["binRange"]
             band["channelEnergy"] = {k: fsum(v[a:b])/(SIZE*rate) for k, v in channels.items()}
         report["channelEnergy"] = {k: fsum(b["channelEnergy"][k] for b in bands) for k in channels}
+    if cross is not None:
+        for band in bands:
+            a, b = band["binRange"]
+            _add_correlation(band, fsum(cross[a:b])/(SIZE*rate))
+        _add_correlation(report, fsum(b["crossEnergy"] for b in bands))
     return report
 
 

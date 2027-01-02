@@ -343,7 +343,7 @@ class StereoSelection(unittest.TestCase):
                 # Split exactly at bin 37 and just above it to isolate one interior bin.
                 splits = [k*rate/1024 for k in (.5, 37, 37.25, 256, 511.5)]
                 report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
-                                                 splits_hz=splits, blocks_per_point=1, include_balance=True)
+                                                 splits_hz=splits, blocks_per_point=1, include_correlation=True)
                 full, tail = report["points"]
                 for row, length, indices in ((full, 1024, [0]), (tail, 73, [1]), (report, 1097, [0, 1])):
                     self.assertEqual(len(row["bands"]), len(cuts)-1)
@@ -351,6 +351,11 @@ class StereoSelection(unittest.TestCase):
                         self.assertEqual(band["binRange"], list(cuts[i:i+2]))
                         left = sum(expected[j][i]["left"] for j in indices)
                         right = sum(expected[j][i]["right"] for j in indices)
+                        # Re((A+Bz) conjugate(A-Bz)) = A²-B² for every bin.
+                        weight = sum(1 if k in (0, 512) else 2 for k in range(cuts[i], cuts[i+1]))
+                        cross = sum(blocks[j][2]**2-blocks[j][3]**2 for j in indices)*weight/(1024*rate)
+                        self.assertTrue(math.isclose(band["crossEnergy"], cross, rel_tol=1e-11))
+                        self.assertAlmostEqual(band["correlation"], cross/math.sqrt(left*right), places=11)
                         balance = band["channelBalance"]
                         self.assertAlmostEqual(balance["balance"], (right-left)/(right+left), places=11)
                         self.assertAlmostEqual(balance["rightMinusLeftDb"], 10*math.log10(right/left), places=9)
@@ -361,6 +366,67 @@ class StereoSelection(unittest.TestCase):
                             self.assertTrue(math.isclose(band["levels"][key]["rms"], math.sqrt(power),
                                                          rel_tol=1e-11))
                             self.assertAlmostEqual(band["levels"][key]["dbfs"], 10*math.log10(power), places=9)
+
+    def test_band_correlation_sign_and_weight(self):
+        from onset_compare import windowed_fft
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                # Equal channel levels, opposite polarities. Second point has 1/4 the power.
+                pairs = [(4, 4)]*1024 + [(2, -2)]*1024 + [(1, 0)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join((x*scale//8).to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, frames_per_window=1024, below_retained=.5)
+                pin = saved["resultId"]
+                with patch("stereo_selection.windowed_fft", wraps=windowed_fft) as fft:
+                    report = stereo_selection_bands(self.wav, saved, expected_result_id=pin,
+                                                    blocks_per_point=1, include_correlation=True)
+                self.assertEqual(fft.call_count, 12)
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                first, second, last = report["points"]
+                for row, sign in ((first, 1), (second, -1)):
+                    self.assertAlmostEqual(row["correlation"], sign)
+                    self.assertAlmostEqual(row["bands"][0]["correlation"], sign)
+                    self.assertIsNone(row["bands"][1]["correlation"])
+                    self.assertEqual(row["channelBalance"]["balance"], 0)
+                self.assertIsNone(last["correlation"])
+                self.assertEqual(last["crossEnergy"], 0)
+                self.assertAlmostEqual(report["correlation"], saved["summary"]["correlation"])
+                self.assertAlmostEqual(report["crossEnergy"], 192/rate)
+                interval = stereo_loss_bands(self.wav, saved, expected_result_id=pin, interval_index=0,
+                                             include_correlation=True)
+                self.assertEqual(interval["bands"], second["bands"])
+                previous = stereo_selection_bands(self.wav, saved, expected_result_id=pin,
+                                                  blocks_per_point=1, include_balance=True)
+                for row in [report, *report["points"]]:
+                    for item in [row, *row["bands"]]:
+                        item.pop("crossEnergy")
+                        item.pop("correlation")
+                self.assertEqual(report, previous)
+
+    def test_band_correlation_quadrature_and_empty(self):
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 3, 48000, 0, "NONE", ""))
+            pairs = [(1, 0), (0, 1), (-1, 0), (0, -1)]*256 + [(1, -8388608)]
+            w.writeframes(b"".join(x.to_bytes(3, "little", signed=True) for pair in pairs for x in pair))
+        def read(start, end):
+            saved = measure_stereo_selection(self.wav, start=start, end=end)
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                          include_correlation=True)
+        self.assertAlmostEqual(read(0, 1024)["bands"][-1]["correlation"], 0)
+        self.assertAlmostEqual(read(1024, 1025)["correlation"], -1)
+        empty = read(0, 0)
+        self.assertIsNone(empty["correlation"])
+        self.assertIsNone(empty["crossEnergy"])
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (1, None, "true"):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, {}, expected_result_id="", include_correlation=invalid)
+                with self.assertRaises(ValueError):
+                    stereo_loss_bands(self.wav, {}, expected_result_id="", interval_index=0,
+                                      include_correlation=invalid)
 
     def test_band_balance_swapped_and_history(self):
         for rate in (44100, 48000):
