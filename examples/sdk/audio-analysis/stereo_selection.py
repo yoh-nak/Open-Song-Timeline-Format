@@ -3,6 +3,7 @@
 from bisect import bisect_left
 from copy import deepcopy
 from math import fsum, log10, sqrt
+from sys import float_info
 
 from analysis import identity, integer
 from onset_compare import REVERSE, ROOTS, SIZE, windowed_fft
@@ -190,13 +191,40 @@ def _band_fold_down(mid, side):
                 changeDb=10*log10(retained) if mid else None)
 
 
-def _level_options(include_levels, include_channels, include_balance, include_correlation):
+def _correlation_floors(value):
+    """Normalize a common dBFS floor or an ordered pair without rounding measured levels."""
+    if value is None:
+        return None
+    pair = value if type(value) in (list, tuple) else (value, value)
+    if len(pair) != 2 or any(type(x) not in (int, float) or not -float_info.max <= x <= 0 for x in pair):
+        raise ValueError("Expected one finite nonpositive dBFS floor or a left/right pair")
+    return dict(left=pair[0], right=pair[1])
+
+
+def _flag_correlation(report, floors):
+    """Attach level evidence only. Never replace a correlation or zero a measured channel."""
+    report["correlationFloorDbfs"] = floors
+    for group in (report, *report.get("points", ())):
+        for row in (group, *group["bands"]):
+            if row["levels"] is None:
+                row["correlationLevel"] = dict(status="unmeasured", left=None, right=None)
+                continue
+            flags = {}
+            for channel, floor in floors.items():
+                db = row["levels"][channel]["dbfs"]
+                flags[channel] = "silent" if db is None else "below" if db < floor else "meets"
+            status = "silent" if "silent" in flags.values() else "below" if "below" in flags.values() else "meets"
+            row["correlationLevel"] = dict(status=status, **flags)
+
+
+def _level_options(include_levels, include_channels, include_balance, include_correlation, floors):
     if any(type(flag) is not bool for flag in
            (include_levels, include_channels, include_balance, include_correlation)):
         raise ValueError("Expected boolean level, channel, balance and correlation options")
-    balance = include_balance or include_correlation
+    correlation = include_correlation or floors is not None
+    balance = include_balance or correlation
     channels = include_channels or balance
-    return include_levels or channels, channels, balance
+    return include_levels or channels, channels, balance, correlation
 
 
 def _channel_balance(left, right):
@@ -237,10 +265,11 @@ def _add_band_levels(report, rate, count, include_balance):
 
 def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
                       include_mono=False, include_levels=False, include_channels=False,
-                      include_balance=False, include_correlation=False):
+                      include_balance=False, include_correlation=False, correlation_floor_dbfs=None):
     """Measure side energy. Optional input, mid and side levels also enable mono analysis."""
-    include_levels, include_channels, include_balance = _level_options(
-        include_levels, include_channels, include_balance, include_correlation)
+    floors = _correlation_floors(correlation_floor_dbfs)
+    include_levels, include_channels, include_balance, include_correlation = _level_options(
+        include_levels, include_channels, include_balance, include_correlation, floors)
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
     _check_splits(splits_hz)
@@ -256,16 +285,20 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
                                 include_channels=include_channels, include_correlation=include_correlation)
         if include_levels:
             _add_band_levels(report, rate, end-start, include_balance)
+        if floors is not None:
+            _flag_correlation(report, floors)
         return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
                     intervalIndex=interval_index, interval=run)
 
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
                            blocks_per_point=None, score=None, include_levels=False,
-                           include_channels=False, include_balance=False, include_correlation=False):
+                           include_channels=False, include_balance=False, include_correlation=False,
+                           correlation_floor_dbfs=None):
     """Measure selection and optional history with score positions and RMS levels."""
-    include_levels, include_channels, include_balance = _level_options(
-        include_levels, include_channels, include_balance, include_correlation)
+    floors = _correlation_floors(correlation_floor_dbfs)
+    include_levels, include_channels, include_balance, include_correlation = _level_options(
+        include_levels, include_channels, include_balance, include_correlation, floors)
     if score is not None and blocks_per_point is None:
         raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
@@ -310,6 +343,8 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
             for point in report.get("points", ()):
                 first, stop = point["frames"]
                 _add_band_levels(point, result["sampleRate"], stop-first, include_balance)
+        if floors is not None:
+            _flag_correlation(report, floors)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],

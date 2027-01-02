@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False, include_balance=False, include_correlation=False) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -668,6 +668,49 @@ with tempfile.TemporaryDirectory() as tmp:
     assert a["channelBalance"]["balance"] == b["channelBalance"]["balance"] == 0
     assert math.isclose(a["correlation"], 1) and math.isclose(b["correlation"], -1)
     assert math.isclose(report["correlation"], .6)
+```
+
+## Correlation level check / 相関のレベル判定 / Nivel de correlación / 相关性电平检查
+
+- EN · Pass `correlation_floor_dbfs` to either band function to flag weak channels while keeping the raw correlation. This enables correlation analysis. The floor is a display criterion chosen by the host. It does not estimate confidence or noise.
+- JA · どちらの帯域解析でも `correlation_floor_dbfs` を指定すると相関解析が有効になり、相関値を保持したまま微弱なチャンネルを識別できます。下限はホストが選ぶ表示の判断基準です。信頼度やノイズ量は推定しません。
+- ES · Use `correlation_floor_dbfs` en ambas funciones para activar el análisis y marcar canales débiles conservando la correlación original. El anfitrión elige el umbral para la presentación. No estima confianza ni ruido.
+- ZH · 任一频带函数指定 `correlation_floor_dbfs` 即启用相关分析，在保留原始相关值的同时标记微弱声道。下限由宿主选择，仅用于显示判断，不估算置信度或噪声。
+
+```text
+correlation_floor_dbfs = −60
+left RMS       right RMS      correlation   correlationLevel.status
+−6.02 dBFS     −90.31 dBFS       −1         below
+−6.02 dBFS     −60.00 dBFS       −1         meets
+−6.02 dBFS     silence           null       silent
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| correlation_floor_dbfs | None → disabled · one number or [left, right] (list/tuple) · finite dBFS ≤ 0 · invalid → ValueError |
+| report.correlationFloorDbfs | {left, right} · RMS dBFS |
+| report, bands[i], points[j], points[j].bands[i] | correlationLevel.{left, right, status} |
+| left, right | silent if RMS = 0 · below if dbfs < floor · meets if dbfs ≥ floor |
+| status | either silent → silent · otherwise either below → below · otherwise meets |
+| Empty / 空範囲 / Vacío / 空选区 | status = unmeasured · left = right = null |
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"weak.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<hh", 16384, -1)*1024)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     correlation_floor_dbfs=(-60, -60))
+    low = report["bands"][0]
+    assert math.isclose(low["correlation"], -1)
+    assert low["correlationLevel"] == dict(status="below", left="meets", right="below")
+    assert report["bands"][1]["correlationLevel"]["status"] == "silent"
 ```
 
 ```sh

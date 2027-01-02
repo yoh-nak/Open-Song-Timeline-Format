@@ -367,6 +367,70 @@ class StereoSelection(unittest.TestCase):
                                                          rel_tol=1e-11))
                             self.assertAlmostEqual(band["levels"][key]["dbfs"], 10*math.log10(power), places=9)
 
+    def test_correlation_floor_preserves_measurements(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                pairs = [(scale//2, -1)]*1024 + [(1, 0)]*1024 + [(1, 1)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, frames_per_window=1024, below_retained=.5)
+                pin = saved["resultId"]
+                args = dict(expected_result_id=pin, blocks_per_point=1)
+                prior = stereo_selection_bands(self.wav, saved, include_correlation=True, **args)
+                report = stereo_selection_bands(self.wav, saved, correlation_floor_dbfs=-60, **args)
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                self.assertEqual(report.pop("correlationFloorDbfs"), dict(left=-60, right=-60))
+                first, second, tail = report["points"]
+                self.assertAlmostEqual(first["correlation"], -1)
+                self.assertEqual(first["correlationLevel"], dict(status="below", left="meets", right="below"))
+                self.assertEqual(first["bands"][0]["correlationLevel"], first["correlationLevel"])
+                self.assertEqual(first["bands"][1]["correlationLevel"],
+                                 dict(status="silent", left="silent", right="silent"))
+                self.assertEqual(second["correlationLevel"], dict(status="silent", left="below", right="silent"))
+                self.assertIsNone(second["correlation"])
+                self.assertEqual(tail["correlationLevel"], dict(status="below", left="below", right="below"))
+                self.assertAlmostEqual(tail["correlation"], 1)
+                interval = stereo_loss_bands(self.wav, saved, expected_result_id=pin, interval_index=0,
+                                             correlation_floor_dbfs=-60)
+                self.assertEqual(interval["bands"], first["bands"])
+                self.assertEqual(interval["correlationLevel"], first["correlationLevel"])
+                for row in [report, *report["points"]]:
+                    for entry in [row, *row["bands"]]:
+                        entry.pop("correlationLevel")
+                self.assertEqual(report, prior)
+
+    def test_correlation_floor_boundary_and_empty(self):
+        self.loss_fixture(48000, 2)
+        def measure(start, end, floor):
+            saved = measure_stereo_selection(self.wav, start=start, end=end)
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                           correlation_floor_dbfs=floor)
+        report = measure(3, 7, -60)
+        left, right = (report["levels"][c]["dbfs"] for c in ("left", "right"))
+        equal = measure(3, 7, [left, right])
+        self.assertEqual(equal["correlationLevel"], dict(status="meets", left="meets", right="meets"))
+        above = measure(3, 7, (math.nextafter(left, 0), right))
+        self.assertEqual(above["correlationLevel"], dict(status="below", left="below", right="meets"))
+        self.assertEqual(above["correlation"], equal["correlation"])
+        self.assertEqual(measure(3, 3, 0)["correlationLevel"],
+                         dict(status="unmeasured", left=None, right=None))
+
+    def test_invalid_correlation_floors(self):
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for bad in (True, .1, "-60", [], [-1], [-60, 1], [None, -50], [0, 0, 0],
+                        math.nan, -math.inf, math.inf, -10**400):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, {}, expected_result_id="", correlation_floor_dbfs=bad)
+                with self.assertRaises(ValueError):
+                    stereo_loss_bands(self.wav, {}, expected_result_id="", interval_index=0,
+                                      correlation_floor_dbfs=bad)
+            with self.assertRaises(ValueError):
+                stereo_selection_bands(self.wav, {}, expected_result_id="", include_correlation=1,
+                                       correlation_floor_dbfs=-60)
+
     def test_band_correlation_sign_and_weight(self):
         from onset_compare import windowed_fft
         for rate in (44100, 48000):

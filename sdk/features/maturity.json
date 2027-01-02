@@ -2672,19 +2672,19 @@
     "target": "../portable-dsp/README.md",
     "en": [
       "Stereo balance and mono compatibility",
-      "M/S, band correlation, RMS, balance, Source Tick, batch PCM at 44.1/48 kHz PCM16/24. No DAW. 6 bands checked. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S, band correlation with L/R RMS floors and Source Tick at 44.1/48 kHz PCM16/24. No DAW. 6 bands checked. [Python · Stereo selection](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "ja": [
       "左右の相関とモノ互換性",
-      "M/Sと左右相関を測定。44.1/48 kHz PCM16/24で帯域別相関・左右RMS・バランスとSource Tickを検証。実DAW未検証。6帯域を理論値と照合。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/Sと左右相関を測定。44.1/48 kHz PCM16/24で帯域別相関・左右RMS下限とSource Tickを検証。実DAW未検証。6帯域を理論値と照合。 [Python · ステレオ区間測定](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "es": [
       "Correlación estéreo y compatibilidad mono",
-      "M/S, correlación por banda, RMS, balance, Source Tick y PCM a 44,1/48 kHz PCM16/24. Sin DAW. 6 bandas verificadas. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "M/S, correlación con umbrales RMS L/R y Source Tick a 44,1/48 kHz PCM16/24. Sin DAW. 6 bandas verificadas. [Python · Selección estéreo](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ],
     "zh": [
       "立体声相关性与单声道兼容性",
-      "测量M/S及左右相关性。44.1/48 kHz PCM16/24验证频带相关性、左右RMS、能量平衡及Source Tick。未测试实际宿主。核对6个频带理论值。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
+      "测量M/S及左右相关性。44.1/48 kHz PCM16/24验证频带相关性、左右RMS下限及Source Tick。未测试实际宿主。核对6个频带理论值。 [Python · 立体声区间测量](../../examples/sdk/audio-analysis/stereo-selection.md)"
     ]
   },
   "white-noise-pitch": {
