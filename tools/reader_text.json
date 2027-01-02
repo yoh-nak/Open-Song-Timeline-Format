@@ -1,4 +1,16 @@
 {
+  "再検証した試聴範囲を、フレーム0の配置と既存のワープなしのスコア時間軸を明示してSource Tickに対応付ける。": {
+    "en": "Map rechecked stereo audition ranges to Source Tick using explicit frame-zero placement and the existing unwarped score clock.",
+    "ja": "再検証した試聴範囲を、フレーム0の配置と既存のワープなしのスコア時間軸を明示してSource Tickに対応付ける。",
+    "es": "Relacionar los intervalos verificados con Source Tick mediante la posición explícita del fotograma cero y el reloj sin deformación.",
+    "zh": "使用明确的第零帧位置和现有未变速时间轴，将重新验证的回听范围对应到Source Tick。"
+  },
+  "The offline stereo-wav-review/1 example recomputes saved evidence before PCM extraction. Verified synthetic 44.1/48 kHz stereo PCM16/24. No DAW tests.": {
+    "en": "The offline stereo-wav-review/1 example recomputes saved evidence before PCM extraction. Verified synthetic 44.1/48 kHz stereo PCM16/24. No DAW tests.",
+    "ja": "オフライン例 stereo-wav-review/1 でPCM取得前に保存警告の根拠を再計算。44.1/48 kHzの合成ステレオPCM16/24で検証。実DAW未検証。",
+    "es": "El ejemplo stereo-wav-review/1 recalcula la evidencia antes de extraer PCM. Verificado con PCM16/24 estéreo sintético a 44,1/48 kHz. Sin pruebas en DAW.",
+    "zh": "离线示例 stereo-wav-review/1 在提取PCM前重算警告依据。已验证44.1/48 kHz合成立体声PCM16/24。未测试实际宿主。"
+  },
   "保存した警告の根拠を試聴前に照合できるよう、元WAVと解析条件から試聴区間を再計算して検証する。": {
     "en": "Recompute stereo review groups from the bound WAV and settings to check saved evidence before audition.",
     "ja": "保存した警告の根拠を試聴前に照合できるよう、元WAVと解析条件から試聴区間を再計算して検証する。",

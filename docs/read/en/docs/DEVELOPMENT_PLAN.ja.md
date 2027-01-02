@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Map rechecked stereo audition ranges to Source Tick using explicit frame-zero placement and the existing unwarped score clock.
 Recompute stereo review groups from the bound WAV and settings to check saved evidence before audition.
 Verify bounded audition ranges against source PCM frames with stereo WAV fixtures and reject mismatched source identities.
 Check audition context padding in source frames while respecting measured ranges, pending tails and seek boundaries.

@@ -37,6 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+Relacionar los intervalos verificados con Source Tick mediante la posición explícita del fotograma cero y el reloj sin deformación.
 Recalcular los intervalos desde el WAV y los ajustes para verificar la evidencia guardada antes de la escucha.
 Verificar los intervalos de escucha con tramas PCM de archivos WAV estéreo y rechazar identidades de origen distintas.
 Verificar márgenes de escucha sin sobrepasar intervalos analizados, colas pendientes ni saltos.

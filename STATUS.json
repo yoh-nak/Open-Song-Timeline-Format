@@ -1,4 +1,13 @@
 {
+  "onsetStereoReplay": {
+    "branch": "develop",
+    "verifiedSource": "36be835d6a8149f7db6d50fdd117be564f773b94",
+    "scope": "examples/sdk/audio-analysis/onset_ms_pcm.py review_record and recheck_wav, test_onset_ms_recheck.py, ms-recheck.md. Python reference stereo-wav-review/1.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 83 focused analysis tests, 13 catalog tests, links and example checked. PCM16/24 JSON roundtrip, zero alerts, altered evidence with recomputed ID, source replacement, invalid indexes and expected ID mismatch.",
+    "limits": "64 MiB WAV, exact comparison. IDs do not authenticate authors. No recordings, playback, DAW, GUI or SDK export.",
+    "next": "Map rechecked stereo audition ranges to Source Tick using explicit frame-zero placement and the existing unwarped score clock.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_recheck"
+  },
   "onsetStereoPcm": {
     "branch": "develop",
     "verifiedSource": "e129f75fb6443c4d3ed870baa16f4a905c9fbcb5",
