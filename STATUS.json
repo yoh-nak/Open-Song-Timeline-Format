@@ -1,4 +1,13 @@
 {
+  "directStereoRetention": {
+    "branch": "develop",
+    "verifiedSource": "50353acf1815b3d45bbdebeb205e2080433cc252",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_loss_bands include_mono=True, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 154 analysis tests, 13 catalog tests, links and eight examples. Synthetic 44100/48000 Hz stereo PCM16/24 DC, Nyquist, zero bands, cancellation, half-LSB impulse at frame 1024, aggregate vs time domain, default loss-only format. 48000 Hz PCM16 example low band 20 percent and -6.99 dB.",
+    "limits": "Pinned WAV and detected interval. Exact-zero states, 1024-frame rectangular FFT with leakage. No perceptual assessment, DAW, realtime tests or SDK export.",
+    "next": "Verify band retention for a whole selection without requiring a detected loss interval, including silence and in-phase material.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "directStereoBands": {
     "branch": "develop",
     "verifiedSource": "a29bea8feee5c527b2eea93aa09cd091ac2c4d49",

@@ -37,6 +37,7 @@ Comparar cancelación mono y niveles suavizados por banda. Medir por separado la
 
 Desarrollar Audio Analysis como componente común del SDK. Definir primero ventanas PCM, relojes y estimaciones ausentes. Desarrollar la edición de tono y la separación de fuentes junto con sus análisis especializados. Verificar la identidad del audio antes de reutilizar resultados.
 
+Verificar la retención por banda en toda la selección sin exigir pérdidas detectadas, incluso con silencio y señales en fase.
 Comparar energía de entrada y energía mono por banda, incluidas bandas silenciosas.
 Verificar las pérdidas mono por banda de frecuencia con tonos sintéticos independientes.
 Verificar la clasificación de intervalos por energía perdida en mono.

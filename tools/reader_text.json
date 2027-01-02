@@ -1,4 +1,16 @@
 {
+  "低下区間の検出を前提とせず、無音や同相の素材を含む選択範囲全体で帯域別残存率を検証する。": {
+    "en": "Verify band retention for a whole selection without requiring a detected loss interval, including silence and in-phase material.",
+    "ja": "低下区間の検出を前提とせず、無音や同相の素材を含む選択範囲全体で帯域別残存率を検証する。",
+    "es": "Verificar la retención por banda en toda la selección sin exigir pérdidas detectadas, incluso con silencio y señales en fase.",
+    "zh": "无需先检出损失区间，验证整个选区的分频带保留率，包括静音和同相信号。"
+  },
+  "Offline stereo_loss_bands with include_mono=True reports energy ratios and dB. Synthetic 44.1/48 kHz PCM16/24 checks distinguish silent bands, cancellation and a half-LSB residual.": {
+    "en": "Offline stereo_loss_bands with include_mono=True reports energy ratios and dB. Synthetic 44.1/48 kHz PCM16/24 checks distinguish silent bands, cancellation and a half-LSB residual.",
+    "ja": "オフライン例 stereo_loss_bands の include_mono=True で帯域別残存率とdB変化を算出。44.1/48 kHzの合成PCM16/24で無音、完全な打ち消し、最小刻みの半分の残留を区別。",
+    "es": "stereo_loss_bands con include_mono=True calcula proporciones y dB. Pruebas con PCM16/24 sintético a 44,1/48 kHz distinguen silencio, cancelación y un residuo de medio paso.",
+    "zh": "离线示例 stereo_loss_bands 设置 include_mono=True 返回各频带保留率及dB变化。44.1/48 kHz合成PCM16/24验证静音、完全抵消和半个量化步长的残留。"
+  },
   "無音帯域も含め、帯域ごとの入力エネルギーとモノラル化後に残るエネルギーを比較する。": {
     "en": "Compare input and retained mono energy within each frequency band, including silent bands.",
     "ja": "無音帯域も含め、帯域ごとの入力エネルギーとモノラル化後に残るエネルギーを比較する。",
