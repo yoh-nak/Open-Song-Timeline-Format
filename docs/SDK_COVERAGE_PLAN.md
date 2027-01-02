@@ -2335,6 +2335,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
+The offline weak correlation probe compared false alert events and new detections in 24 settings at 44.1 and 48 kHz. Synthetic data only. No DAW tests.
 The offline stereo stability probe measured pre-step variation and three-update sign confirmation in 384 synthetic traces at 44.1 and 48 kHz. No DAW tests.
 The offline stereo response probe measured sign and settling times in 48 synthetic polarity changes at 44.1 and 48 kHz. Source time only. No DAW tests.
 The offline stereo meters accept duration_ms and report rounded and measured spans. Eight timing cases verified at 44.1 and 48 kHz. No DAW tests.

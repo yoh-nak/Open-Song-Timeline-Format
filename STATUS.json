@@ -1,4 +1,13 @@
 {
+  "onsetStereoAlerts": {
+    "branch": "develop",
+    "verifiedSource": "7a62c8d1b5c5c967b9d99874f64d9ce285ac1cdd",
+    "scope": "examples/sdk/audio-analysis/onset_ms_alerts.py events, evaluate, compare, onset_ms_stability.py source and trial, test_onset_ms_alerts.py, ms-alerts.md. Python reference only.",
+    "verified": "Windows x64 Python 3.12.16 planar stereo 44100 and 48000 Hz. 57 focused analysis tests, 13 catalog tests, links, 24 table rows and example checked. Four paired thresholds per 64 traces at each of six settings. Pre-step, active, crossing and fresh events distinguished.",
+    "limits": "Synthetic nominal correlation +0.2 to -0.2. 12 pre-step and 16 post-step readings. No recordings, DAW, host alert delivery or SDK export.",
+    "next": "Compare separate entry and release thresholds for stereo alerts, including silent and below-floor intervals.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_alerts"
+  },
   "onsetStereoStability": {
     "branch": "develop",
     "verifiedSource": "8c811225dc5c3841e423cef76ae093da3eb2f733",

@@ -1,4 +1,16 @@
 {
+  "ステレオ相関警告の開始と解除に異なるしきい値を設け、無音や下限未満の区間も含めて比較する。": {
+    "en": "Compare separate entry and release thresholds for stereo alerts, including silent and below-floor intervals.",
+    "ja": "ステレオ相関警告の開始と解除に異なるしきい値を設け、無音や下限未満の区間も含めて比較する。",
+    "es": "Comparar umbrales de activación y desactivación para alertas estéreo con silencio y niveles bajos.",
+    "zh": "比较立体声相关警告不同触发和解除阈值，覆盖静音和低于下限的区间。"
+  },
+  "The offline weak correlation probe compared false alert events and new detections in 24 settings at 44.1 and 48 kHz. Synthetic data only. No DAW tests.": {
+    "en": "The offline weak correlation probe compared false alert events and new detections in 24 settings at 44.1 and 48 kHz. Synthetic data only. No DAW tests.",
+    "ja": "弱いステレオ相関のオフライン試験で誤警告と新規検出を44.1/48 kHzの合成24条件で比較。実DAW未検証。",
+    "es": "Se compararon falsas alertas y detecciones nuevas en 24 ajustes sintéticos a 44,1 y 48 kHz. Sin pruebas en DAW.",
+    "zh": "在44.1/48 kHz下用24组合成条件比较弱相关误报和新检测。未测试实际宿主。"
+  },
   "弱い相関の雑音で符号反転の連続確認回数を変え、誤検出イベント数と検出時間を比較する。": {
     "en": "Compare false reversal events and detection delay for consecutive sign thresholds on weakly correlated noise.",
     "ja": "弱い相関の雑音で符号反転の連続確認回数を変え、誤検出イベント数と検出時間を比較する。",

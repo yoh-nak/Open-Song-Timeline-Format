@@ -2340,6 +2340,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
+Se compararon falsas alertas y detecciones nuevas en 24 ajustes sintéticos a 44,1 y 48 kHz. Sin pruebas en DAW.
 Se midieron la variación previa y la confirmación de tres signos consecutivos en 384 series sintéticas a 44,1 y 48 kHz. Sin pruebas en DAW.
 Se midió el cambio de signo y la estabilización en 48 casos sintéticos a 44,1 y 48 kHz. Solo tiempo de audio. Sin pruebas en DAW.
 Los medidores estéreo admiten duration_ms e indican los intervalos redondeados y medidos. Ocho casos verificados a 44,1 y 48 kHz. Sin pruebas en DAW.
