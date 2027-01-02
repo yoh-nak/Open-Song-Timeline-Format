@@ -1,4 +1,16 @@
 {
+  "モノラル合成時のパワー残存率が指定値を下回る連続区間を、無音を除外して元音声のフレーム位置で抽出する。": {
+    "en": "Identify contiguous windows below a caller-selected mono retention threshold, excluding silence and preserving source frames.",
+    "ja": "モノラル合成時のパワー残存率が指定値を下回る連続区間を、無音を除外して元音声のフレーム位置で抽出する。",
+    "es": "Identificar ventanas consecutivas por debajo del umbral de potencia mono conservada elegido, excluyendo el silencio y manteniendo los fotogramas originales.",
+    "zh": "按指定单声道功率保留率阈值提取低于阈值的连续区间，排除静音并保留原始帧位置。"
+  },
+  "Offline include_mono on marker_stereo_metrics and aggregate_marker_stereo compares half-sum power with mean channel power. Verified synthetic stereo PCM16/24 at 44.1/48 kHz. No DAW.": {
+    "en": "Offline include_mono on marker_stereo_metrics and aggregate_marker_stereo compares half-sum power with mean channel power. Verified synthetic stereo PCM16/24 at 44.1/48 kHz. No DAW.",
+    "ja": "オフライン例 marker_stereo_metrics と aggregate_marker_stereo の include_mono で左右の平均パワーとモノラル合成後のパワーを比較。44.1/48 kHzの合成ステレオPCM16/24で検証。実DAW未検証。",
+    "es": "La opción include_mono de marker_stereo_metrics y aggregate_marker_stereo compara la potencia de la semisuma con la media de las potencias. Verificada en PCM16/24 estéreo sintético a 44,1/48 kHz. Sin DAW.",
+    "zh": "离线示例 marker_stereo_metrics 和 aggregate_marker_stereo 的 include_mono 比较左右半和功率与双声道平均功率。44.1/48 kHz合成立体声PCM16/24验证。未测试实际宿主。"
+  },
   "モノラル合成時のレベル変化を左右の和を半分にしたPCMと照合し、無音と完全な打ち消しを区別する。": {
     "en": "Check mono fold-down level change against direct half-sum PCM, distinguishing silence from complete cancellation.",
     "ja": "モノラル合成時のレベル変化を左右の和を半分にしたPCMと照合し、無音と完全な打ち消しを区別する。",

@@ -1,4 +1,13 @@
 {
+  "onsetMarkerMonoFoldDown": {
+    "branch": "develop",
+    "verifiedSource": "2ca5a023a7b282b4cf897afb1d489c990e8a84c3",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py marker_stereo_metrics and aggregate_marker_stereo include_mono, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference half-sum/1.",
+    "verified": "Windows x64 Python 3.12.16. 119 focused analysis tests, 13 catalog tests, links and ten examples checked. Synthetic PCM16/24 at 44100/48000 Hz against direct half-sum of original marker and audition samples. PCM24 at 48000 Hz for silence, single channel, identical and opposite polarity, one-bit residual, short tail and default window compatibility.",
+    "limits": "Offline full-band power including DC, no output quantization or loudness measurement. No native parity run, DAW, GUI, realtime tests or SDK export.",
+    "next": "Identify contiguous windows below a caller-selected mono retention threshold, excluding silence and preserving source frames.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetStereoScopeComparison": {
     "branch": "develop",
     "verifiedSource": "04a254fedac76ab88d4dea9e771ea2be3f0187dc",

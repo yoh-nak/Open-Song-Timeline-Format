@@ -2341,6 +2341,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 离线示例 onset-adjacent-period/1 检查6例，要求前后两窗差值均较小后保留1个修正，误降从4例减少到2例。命中427例，原为428例。
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
+离线示例 marker_stereo_metrics 和 aggregate_marker_stereo 的 include_mono 比较左右半和功率与双声道平均功率。44.1/48 kHz合成立体声PCM16/24验证。未测试实际宿主。
 离线示例 aggregate_marker_stereo 一次重算比较警告区间与含余量的回听区间。已核对44.1/48 kHz合成立体声PCM16/24。未测试实际宿主。
 离线示例 aggregate_marker_stereo 合并包含余量的回听区间，排除间隙和重复帧。44.1/48 kHz合成PCM16/24验证重叠，48 kHz合成PCM16验证分离区间。未测试实际宿主。
 离线示例 marker_stereo_metrics 使用全部采样测量L/R和M/S均方根、含直流的相关性及Side功率比。44.1/48 kHz合成PCM16/24验证，包括静音。未测试实际宿主。
