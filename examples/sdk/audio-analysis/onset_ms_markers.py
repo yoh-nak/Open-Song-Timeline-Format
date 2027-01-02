@@ -5,7 +5,7 @@ from copy import deepcopy
 from functools import partial
 from math import log10, sqrt
 
-from analysis import identity, integer
+from analysis import bounded, identity, integer, read_core_source_tick_positions, sha
 from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _recheck_snapshot, _snapshot
@@ -138,6 +138,51 @@ def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin
     for result in results:
         result["measurement"] = "stereo-rms-zero-lag-dc/1"
     return results
+
+
+def marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, origin,
+                               frames_per_window, below_retained, expected_proposal_id=None):
+    """Group consecutive non-silent audition windows strictly below a power ratio."""
+    if type(below_retained) not in (int, float) or not 0 <= below_retained <= 1:
+        raise ValueError("Expected a retained power threshold in [0, 1]")
+    views = marker_stereo_metrics(wav, record, score, proposal, candidate_ids, origin=origin,
+                                  frames_per_window=frames_per_window, include_mono=True,
+                                  expected_proposal_id=expected_proposal_id)
+    boundaries = set()
+    for view in views:
+        view["belowRetained"] = below_retained
+        intervals = view["intervals"] = []
+        active = None
+        for index, window in enumerate(view["windows"]):
+            retained = window["monoFoldDown"]["retained"]
+            if retained is None or retained >= below_retained:
+                active = None
+                continue
+            start = window["startFrame"]
+            if active is None:
+                active = dict(frames=[start, start], windowRange=[index, index],
+                              minRetained=retained, minWindow=index)
+                intervals.append(active)
+            active["frames"][1] = start + window["frames"]
+            active["windowRange"][1] = index + 1
+            if retained < active["minRetained"]:
+                active.update(minRetained=retained, minWindow=index)
+        for interval in intervals:
+            boundaries.update(interval["frames"])
+
+    if boundaries:
+        # Interior window boundaries may not be present in the marker proposal.
+        data = bounded(score, 1_000_000)
+        if sha(data) != proposal["mapping"]["scoreSha256"]:
+            raise ValueError("Score changed while mapping loss intervals")
+        frames = sorted(boundaries)
+        positions = read_core_source_tick_positions(
+            data, frames, views[0]["sampleRate"], origin, 1_000_000, 50_000)
+        ticks = {str(f): [p.numerator, p.denominator] for f, p in zip(frames, positions, strict=True)}
+        for view in views:
+            for interval in view["intervals"]:
+                interval.update(_mapped_span(interval["frames"], ticks))
+    return views
 
 
 def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin,

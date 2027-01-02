@@ -510,6 +510,57 @@ with TemporaryDirectory() as folder:
     assert abs(preview["changeDb"] + 6.9897) < 0.0001
 ```
 
+## Mono loss intervals / モノラル合成時の低下区間 / Intervalos de pérdida mono / 单声道功率下降区间
+
+`marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, below_retained, expected_proposal_id=None) -> list[dict]`
+
+- EN · Find adjacent windows whose retained power is strictly below the chosen fraction. Silence breaks a run. Complete cancellation qualifies for any positive threshold.
+- JA · モノラル合成後のパワー残存率が指定値を下回る窓を、候補ごとに連結します。無音やしきい値と同じ窓では区切ります。正のしきい値なら完全な打ち消しも含みます。境界は解析窓単位です。
+- ES · Agrupe por candidato las ventanas consecutivas con potencia conservada inferior al umbral. El silencio y la igualdad interrumpen el intervalo. La cancelación total cuenta con cualquier umbral positivo.
+- ZH · 按候选合并功率保留率严格低于阈值的连续窗口。静音或等于阈值时分段。正阈值包含完全抵消的窗口。
+
+```text
+48 kHz    below_retained = 0.5    frames_per_window = 4000
+B         4096                       8096           10240
+          [ retained = 0.5           )[ retained = 0 )
+                                      ↑ 2144 frames ↑
+```
+
+below_retained is a finite fraction in [0,1]. For example 0.5 means less than half the mean channel power remains. Zero returns no intervals. Each candidate keeps the original stereo windows including monoFoldDown evidence, belowRetained and an intervals list (possibly empty). The full audition includes context. Overlapping candidates stay separate. A partly silent window uses its total energy. No noise floor or minimum duration is applied.
+
+Each interval gives half-open absolute WAV frames, exact Source Tick endpoints (sourceTicks), zero-based half-open windowRange, minRetained and the earliest minWindow index in that candidate. These boundaries resolve to windows, not individual acoustic events. Invalid thresholds, stale placement, a changed score at tick lookup and batches exceeding 4096 windows raise ValueError. Read-only, offline, no automatic correction.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_mono_loss_intervals
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    view, = marker_mono_loss_intervals(wav, record, score, proposal, [b["id"]],
+                                       origin=360, frames_per_window=4000, below_retained=0.5)
+    loss, = view["intervals"]
+    assert loss["frames"] == [8096, 10240]
+    assert loss["windowRange"] == [1, 2]
+    assert view["windows"][loss["minWindow"]]["monoFoldDown"]["status"] == "cancelled"
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm

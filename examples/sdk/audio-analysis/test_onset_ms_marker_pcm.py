@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 import json
 import math
+from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -252,6 +253,91 @@ class MarkerPcm(unittest.TestCase):
             with self.assertRaises(ValueError):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
+
+    def test_loss_silence_threshold_and_earliest_minimum(self):
+        raw = bytearray(fixture(self.wav, 48000, 3))
+        # Retention: 0.1, 0, 0, silence, 0, 0.5, 0, 1.
+        cases = [(3000, -1500), (3000, -3000), (3000, -3000), (0, 0),
+                 (3000, -3000), (3000, 0), (3000, -3000), (3000, 3000)]
+        payload = b"".join(x.to_bytes(3, "little", signed=True)
+                           for pair in cases for _ in range(12) for x in pair)
+        raw[1952*6:1952*6+len(payload)] = payload
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 3, 48000, 0, "NONE", ""))
+            w.writeframes(raw)
+        record, proposal = self.prepare()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][0]["id"]]
+        view, = markers.marker_mono_loss_intervals(*args, origin=360, frames_per_window=12,
+                                                   below_retained=.5)
+        intervals = view["intervals"]
+        self.assertEqual([i["frames"] for i in intervals[:3]],
+                         [[1952, 1988], [2000, 2012], [2024, 2036]])
+        self.assertEqual(intervals[0]["windowRange"], [0, 3])
+        self.assertEqual(intervals[0]["minWindow"], 1)
+        self.assertEqual(intervals[0]["minRetained"], 0)
+        self.assertEqual(view["windows"][3]["monoFoldDown"]["status"], "silent")
+        self.assertEqual(view["windows"][5]["monoFoldDown"]["retained"], .5)
+        empty, = markers.marker_mono_loss_intervals(*args, origin=360, frames_per_window=12,
+                                                    below_retained=0)
+        self.assertEqual(empty["intervals"], [])
+
+    def test_loss_ranges_and_tempo(self):
+        core = json.loads(self.score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        self.score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                    views = markers.marker_mono_loss_intervals(
+                        self.wav, record, self.score, proposal, ids, origin=360,
+                        frames_per_window=2000, below_retained=1,
+                        expected_proposal_id=proposal["proposalId"])
+                    replay.assert_called_once()
+                self.assertEqual([v["candidateId"] for v in views], ids)
+                self.assertEqual(json.loads(json.dumps(views, allow_nan=False)), views)
+                for view, span in zip(views, [[6096, 10096], [0, 4000]]):
+                    interval, = view["intervals"]
+                    self.assertEqual(interval["frames"], span)
+                    for frame, tick in zip(span, interval["sourceTicks"]):
+                        sec = Fraction(frame, rate)
+                        expected = 360 + 480*(sec + min(sec, Fraction(1, 8)))
+                        self.assertEqual(Fraction(*map(int, tick)), expected)
+                    for window in view["windows"]:
+                        a = window["startFrame"]
+                        b = a+window["frames"]
+                        values = [int.from_bytes(raw[i:i+width], "little", signed=True)
+                                  for i in range(a*2*width, b*2*width, width)]
+                        energy = sum(x*x for x in values)
+                        mono = sum((l+r)**2 for l, r in zip(values[::2], values[1::2]))
+                        self.assertEqual(span[0] <= a < span[1], 0 <= mono < 2*energy)
+
+    def test_loss_short_tail_and_invalid_requests(self):
+        _, record, proposal = self.pair()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][1]["id"]]
+        view, = markers.marker_mono_loss_intervals(*args, origin=360, frames_per_window=4000,
+                                                   below_retained=.5)
+        self.assertEqual(view["intervals"][0]["frames"], [8096, 10240])
+        with patch.object(markers, "_snapshot") as snapshot:
+            for bad in (True, -1, 1.01, None, "0.3", float("nan"), float("inf")):
+                with self.assertRaises(ValueError):
+                    markers.marker_mono_loss_intervals(*args, origin=360, frames_per_window=4000,
+                                                       below_retained=bad)
+            snapshot.assert_not_called()
+        for origin, size in [(361, 4000), (360, 1)]:
+            with self.assertRaises(ValueError):
+                markers.marker_mono_loss_intervals(*args, origin=origin, frames_per_window=size,
+                                                   below_retained=.5)
+
+    def test_loss_rejects_changed_score_at_tick_lookup(self):
+        _, record, proposal = self.pair()
+        ids = [proposal["candidates"][0]["id"]]
+        with patch.object(markers, "bounded", return_value=self.score.read_bytes()+b" "):
+            with self.assertRaisesRegex(ValueError, "Score changed"):
+                markers.marker_mono_loss_intervals(self.wav, record, self.score, proposal, ids,
+                                                   origin=360, frames_per_window=2048,
+                                                   below_retained=.5)
 
     def test_mono_reference_and_context(self):
         for rate in (44100, 48000):
