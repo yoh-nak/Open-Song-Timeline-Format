@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None, include_levels=False, include_channels=False, include_balance=False, include_correlation=False, correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -711,6 +711,50 @@ with tempfile.TemporaryDirectory() as tmp:
     assert math.isclose(low["correlation"], -1)
     assert low["correlationLevel"] == dict(status="below", left="meets", right="below")
     assert report["bands"][1]["correlationLevel"]["status"] == "silent"
+```
+
+## Negative intervals / 負の相関が続く区間 / Intervalos negativos / 负相关区间
+
+- EN · To review sustained negative correlation, set `below_correlation` on stereo_selection_bands. Supply a point size and RMS floor. Only consecutive points with both channels meeting the floor and correlation strictly below the threshold join within each band. Boundaries follow points. No edit is applied.
+- JA · stereo_selection_bands の `below_correlation` に閾値を指定し、測定間隔とRMS下限を設定します。左右とも下限以上で、相関が閾値を下回る測定点だけを帯域ごとに連結します。区間の境界は測定点単位です。検出による自動編集は行いません。
+- ES · En stereo_selection_bands, indique `below_correlation`, el tamaño del punto y el mínimo RMS. Se unen por banda los puntos consecutivos con ambos canales al menos en el mínimo y correlación estrictamente inferior al umbral. Los límites siguen los puntos. No se edita el audio.
+- ZH · 在 stereo_selection_bands 中指定 `below_correlation`、测量间隔及RMS下限。各频带仅合并左右均达到下限且相关值严格低于阈值的连续测量点。区间边界按测量点划分，不自动编辑。
+
+```text
+frames          0         1024      2048      3072      4096      5120
+low band        [   −1    |   −1    )[ silent )[   −1    |   −1    )
+pointRange      [0, 2)                         [3, 5)
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| below_correlation → belowCorrelation | None → disabled · [−1, 0] · requires blocks_per_point and correlation_floor_dbfs |
+| min_duration_ms → minDurationMs | [0, 2147483647] ms · nonzero requires below_correlation |
+| minDurationFrames | ceil(minDurationMs × sampleRate / 1000) |
+| correlationIntervals | ordered by startFrame then bandIndex · [] if none |
+| bandIndex | zero-based index into bands |
+| frames, pointRange | [start, end) source frames · [first, stop) point indices |
+| minCorrelation, minPoint | minimum value and first corresponding point index |
+| sourceTicks | endpoint map as in points · score supplied → both endpoints |
+| ValueError | Missing options or invalid bounds / 設定不足・範囲外 / Faltan opciones o límites inválidos / 缺少参数或超出范围 |
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"runs.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        signal = struct.pack("<hh", 8192, -8192)*2048
+        w.writeframes(signal + bytes(4096) + signal)
+    saved = measure_stereo_selection(path)
+    report = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     blocks_per_point=1, correlation_floor_dbfs=-60,
+                                     below_correlation=-.5, min_duration_ms=40)
+    runs = report["correlationIntervals"]
+    assert [(r["bandIndex"], r["frames"]) for r in runs] == [(0, [0, 2048]), (0, [3072, 5120])]
 ```
 
 ```sh

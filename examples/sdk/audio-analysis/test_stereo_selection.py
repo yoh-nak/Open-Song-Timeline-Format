@@ -367,6 +367,82 @@ class StereoSelection(unittest.TestCase):
                                                          rel_tol=1e-11))
                             self.assertAlmostEqual(band["levels"][key]["dbfs"], 10*math.log10(power), places=9)
 
+    def test_negative_intervals_are_independent_by_band(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                unit = 1 << (8*width-4)
+                # DC reverses at 0, 1 and 3. Nyquist reverses at 0, 2 and 3.
+                pairs = [(1, 1)]*7
+                for dc, ny in [(-1, -1), (-1, 1), (1, -1), (-1, -1)]:
+                    pairs += [(unit*(2+s), unit*(2*dc+s*ny)) for s in (1, -1)]*512
+                pairs += [(1, -1)]*1024 + [(unit, -unit)]*1024 + [(0, 0)]*1024 + [(unit, -unit)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, start=7)
+                args = dict(expected_result_id=saved["resultId"], blocks_per_point=1,
+                            correlation_floor_dbfs=-60)
+                prior = stereo_selection_bands(self.wav, saved, **args)
+                self.assertNotIn("correlationIntervals", prior)
+                report = stereo_selection_bands(self.wav, saved, below_correlation=-.5, **args)
+                self.assertEqual(report["points"], prior["points"])
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                self.assertEqual(report["points"][4]["bands"][0]["correlationLevel"]["status"], "below")
+                self.assertEqual(report["points"][6]["bands"][0]["correlationLevel"]["status"], "silent")
+                runs = report["correlationIntervals"]
+                self.assertEqual([(r["bandIndex"], *r["pointRange"]) for r in runs],
+                                 [(0, 0, 2), (2, 0, 1), (2, 2, 4), (0, 3, 4), (0, 5, 6),
+                                  (0, 7, 8), (1, 7, 8), (2, 7, 8)])
+                for run in runs:
+                    a, b = run["pointRange"]
+                    self.assertEqual(run["frames"], [7+1024*a, min(7+1024*b, len(pairs))])
+                    self.assertIsNone(run["sourceTicks"])
+                    self.assertAlmostEqual(run["minCorrelation"], -1)
+                    self.assertEqual(run["minPoint"], a)
+                filtered = stereo_selection_bands(self.wav, saved, below_correlation=0,
+                                                  min_duration_ms=24, **args)
+                self.assertEqual(filtered["minDurationFrames"], math.ceil(rate*.024))
+                self.assertEqual(filtered["correlationIntervals"], [runs[0], runs[2]])
+                equal = stereo_selection_bands(self.wav, saved, below_correlation=-1, **args)
+                self.assertEqual(equal["correlationIntervals"], [])
+
+    def test_negative_run_score_and_short_tail(self):
+        generate(self.root/"guide", 48000)
+        score = self.root/"guide"/"guide.ostf"
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(bytes(4096)+struct.pack("<hh", 16384, -16384)*1056)
+        saved = measure_stereo_selection(self.wav, score=score, origin=0)
+        args = dict(expected_result_id=saved["resultId"], blocks_per_point=1,
+                    correlation_floor_dbfs=-80, below_correlation=0, min_duration_ms=22)
+        partial = stereo_selection_bands(self.wav, saved, **args)
+        run, = partial["correlationIntervals"]
+        self.assertEqual(run["frames"], [1024, 2080])
+        self.assertEqual(set(run["sourceTicks"]), {"2080"})
+        full = stereo_selection_bands(self.wav, saved, score=score, **args)
+        run, = full["correlationIntervals"]
+        self.assertEqual(set(run["sourceTicks"]), {"1024", "2080"})
+        for frame, tick in run["sourceTicks"].items():
+            self.assertEqual(Fraction(*map(int, tick)), Fraction(int(frame), 50))
+        args["min_duration_ms"] = 22.001
+        self.assertEqual(stereo_selection_bands(self.wav, saved, **args)["correlationIntervals"], [])
+
+    def test_negative_interval_options_and_empty(self):
+        self.loss_fixture(48000, 2)
+        saved = measure_stereo_selection(self.wav, end=0)
+        args = dict(blocks_per_point=1, correlation_floor_dbfs=-60, below_correlation=0)
+        report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"], **args)
+        self.assertEqual(report["correlationIntervals"], [])
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (dict(blocks_per_point=None), dict(correlation_floor_dbfs=None),
+                            dict(below_correlation=None, min_duration_ms=1), dict(min_duration_ms=-1),
+                            dict(min_duration_ms=True), dict(below_correlation=True),
+                            dict(below_correlation=.1), dict(below_correlation=-1.1),
+                            dict(below_correlation=math.nan)):
+                with self.assertRaises(ValueError):
+                    stereo_selection_bands(self.wav, {}, expected_result_id="", **dict(args, **invalid))
+
     def test_correlation_floor_preserves_measurements(self):
         for rate in (44100, 48000):
             for width in (2, 3):

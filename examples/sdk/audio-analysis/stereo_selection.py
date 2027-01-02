@@ -294,9 +294,17 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
                            blocks_per_point=None, score=None, include_levels=False,
                            include_channels=False, include_balance=False, include_correlation=False,
-                           correlation_floor_dbfs=None):
-    """Measure selection and optional history with score positions and RMS levels."""
+                           correlation_floor_dbfs=None, below_correlation=None, min_duration_ms=0):
+    """Measure a selection and optionally detect sustained negative correlation per band."""
     floors = _correlation_floors(correlation_floor_dbfs)
+    _check_duration(min_duration_ms)
+    if below_correlation is not None:
+        if type(below_correlation) not in (int, float) or not -1 <= below_correlation <= 0:
+            raise ValueError("Expected a correlation threshold in [-1, 0]")
+        if blocks_per_point is None or floors is None:
+            raise ValueError("Correlation intervals require blocks_per_point and correlation_floor_dbfs")
+    elif min_duration_ms:
+        raise ValueError("Minimum duration requires below_correlation")
     include_levels, include_channels, include_balance, include_correlation = _level_options(
         include_levels, include_channels, include_balance, include_correlation, floors)
     if score is not None and blocks_per_point is None:
@@ -335,9 +343,7 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                 report["pointTickSource"] = "verified-score"
             for point in points:
                 # Without the score, the saved selection may only cover the endpoints.
-                point["sourceTicks"] = (None if ticks is None else
-                                        {str(f): ticks[str(f)].copy() for f in point["frames"]
-                                         if str(f) in ticks})
+                point["sourceTicks"] = _endpoint_ticks(ticks, point["frames"])
         if include_levels:
             _add_band_levels(report, result["sampleRate"], end-start, include_balance)
             for point in report.get("points", ()):
@@ -345,11 +351,49 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
                 _add_band_levels(point, result["sampleRate"], stop-first, include_balance)
         if floors is not None:
             _flag_correlation(report, floors)
+        if below_correlation is not None:
+            _correlation_runs(report, below_correlation, min_duration_ms, result["sampleRate"], ticks)
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
                     processedFrames=[start, end], pendingFrames=None, mapping=result["mapping"],
                     sourceTicks=None if ticks is None else {str(f): ticks[str(f)] for f in (start, end)})
+
+
+def _correlation_runs(report, threshold, duration, rate, ticks):
+    """Keep independent runs in start-frame then band order. Never bridge a weak point."""
+    minimum = _duration_frames(duration, rate)
+    active = [None]*len(report["bands"])
+    runs = []
+    for i, point in enumerate(report["points"]):
+        start, end = point["frames"]
+        for j, band in enumerate(point["bands"]):
+            value = band["correlation"]
+            if band["correlationLevel"]["status"] != "meets" or value >= threshold:
+                active[j] = None
+                continue
+            run = active[j]
+            if run is None:
+                run = dict(bandIndex=j, frames=[start, end], pointRange=[i, i+1],
+                           minCorrelation=value, minPoint=i)
+                runs.append(run)
+                active[j] = run
+            else:
+                run["frames"][1] = end
+                run["pointRange"][1] = i+1
+                if value < run["minCorrelation"]:
+                    run.update(minCorrelation=value, minPoint=i)
+    kept = [run for run in runs if run["frames"][1]-run["frames"][0] >= minimum]
+    for run in kept:
+        run["sourceTicks"] = _endpoint_ticks(ticks, run["frames"])
+    report.update(belowCorrelation=threshold, minDurationMs=duration, minDurationFrames=minimum,
+                  correlationIntervals=kept)
+
+
+def _endpoint_ticks(ticks, frames):
+    if ticks is None:
+        return None
+    return {str(f): ticks[str(f)].copy() for f in frames if str(f) in ticks}
 
 
 def _check_splits(splits_hz):
@@ -548,14 +592,22 @@ def _check_loss_settings(below_retained, min_input_power, min_duration_ms):
         raise ValueError("Expected a retained power threshold in [0, 1]")
     if type(min_input_power) not in (int, float) or not 0 <= min_input_power <= 1:
         raise ValueError("Expected a mean input power floor in [0, 1]")
+    _check_duration(min_duration_ms)
+
+
+def _check_duration(min_duration_ms):
     if type(min_duration_ms) not in (int, float) or not 0 <= min_duration_ms <= 2**31-1:
         raise ValueError("Expected a minimum duration in [0, 2147483647] ms")
 
 
-def _loss_runs(views, below_retained, min_input_power, min_duration_ms):
+def _duration_frames(min_duration_ms, rate):
     # Round up once on the source clock, never to a whole analysis window.
     numerator, denominator = min_duration_ms.as_integer_ratio()
-    min_frames = -(-numerator * views[0]["sampleRate"] // (1000 * denominator))
+    return -(-numerator * rate // (1000 * denominator))
+
+
+def _loss_runs(views, below_retained, min_input_power, min_duration_ms):
+    min_frames = _duration_frames(min_duration_ms, views[0]["sampleRate"])
     boundaries = set()
     for view in views:
         view["belowRetained"] = below_retained
