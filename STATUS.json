@@ -1,4 +1,13 @@
 {
+  "negativeBandIntervals": {
+    "branch": "develop",
+    "verifiedSource": "b4dae942ae2c2f922df4811fb1afee0ffe13e8ed",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands below_correlation and min_duration_ms, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 179 analysis tests, 13 catalog tests, links and seventeen examples. 44100/48000 Hz synthetic stereo PCM16/24 independent DC and Nyquist runs, weak and silent gaps, one-frame tail, strict threshold and duration filter. 48000 Hz PCM16 partial and verified endpoint ticks, 1056-frame cutoff and empty selection.",
+    "limits": "Offline only, point boundaries, host-selected RMS floors. No edits, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify grouping overlapping negative-correlation intervals for review while retaining individual band evidence.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoCorrelationFloors": {
     "branch": "develop",
     "verifiedSource": "745178689e51755c29aeddad5a09ed04aa578817",

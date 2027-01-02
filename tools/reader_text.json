@@ -1,4 +1,16 @@
 {
+  "帯域をまたいで重なる負相関区間を確認用にまとめ、各帯域の検出根拠を保持できるか検証する。": {
+    "en": "Verify grouping overlapping negative-correlation intervals for review while retaining individual band evidence.",
+    "ja": "帯域をまたいで重なる負相関区間を確認用にまとめ、各帯域の検出根拠を保持できるか検証する。",
+    "es": "Agrupar intervalos negativos superpuestos conservando la evidencia de cada banda.",
+    "zh": "验证合并跨频带重叠的负相关区间并保留各频带检测依据。"
+  },
+  "Offline stereo_selection_bands below_correlation detects contiguous points per band. Synthetic 44.1/48 kHz PCM16/24 checks include RMS floors, gaps and a partial tail. Boundaries follow points.": {
+    "en": "Offline stereo_selection_bands below_correlation detects contiguous points per band. Synthetic 44.1/48 kHz PCM16/24 checks include RMS floors, gaps and a partial tail. Boundaries follow points.",
+    "ja": "オフライン例 stereo_selection_bands の below_correlation で帯域別の負相関区間を抽出。44.1/48 kHzの合成PCM16/24で左右下限・途切れ・短い末尾を検証。境界は測定点単位。",
+    "es": "stereo_selection_bands con below_correlation detecta intervalos por banda. PCM16/24 sintético a 44,1/48 kHz con umbrales RMS, pausas y cola parcial. Límites por punto.",
+    "zh": "离线示例 stereo_selection_bands 的 below_correlation 检出分频带负相关区间。44.1/48 kHz合成PCM16/24验证电平下限、中断及短尾。边界按测量点划分。"
+  },
   "レベル下限を満たし負の相関が続く区間を帯域別に抽出し、元音声のフレーム境界を検証する。": {
     "en": "Verify contiguous negative-correlation intervals by band with level floors and explicit frame boundaries.",
     "ja": "レベル下限を満たし負の相関が続く区間を帯域別に抽出し、元音声のフレーム境界を検証する。",

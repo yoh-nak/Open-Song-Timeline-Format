@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Verify grouping overlapping negative-correlation intervals for review while retaining individual band evidence.
 Verify contiguous negative-correlation intervals by band with level floors and explicit frame boundaries.
 Verify optional per-channel level floors for flagging weak band correlations while preserving measurements.
 Verify per-band zero-lag L/R correlation alongside energy balance for in-phase, inverted and silent channels.
