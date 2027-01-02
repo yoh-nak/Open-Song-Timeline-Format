@@ -1,4 +1,16 @@
 {
+  "レベル下限を満たし負の相関が続く区間を帯域別に抽出し、元音声のフレーム境界を検証する。": {
+    "en": "Verify contiguous negative-correlation intervals by band with level floors and explicit frame boundaries.",
+    "ja": "レベル下限を満たし負の相関が続く区間を帯域別に抽出し、元音声のフレーム境界を検証する。",
+    "es": "Verificar intervalos continuos de correlación negativa por banda con umbrales de nivel y límites de cuadros.",
+    "zh": "验证各频带满足电平下限的连续负相关区间和原始帧边界。"
+  },
+  "Offline correlation_floor_dbfs flags weak L/R levels while preserving measurements. Synthetic 44.1/48 kHz PCM16/24 checks include one-LSB signals and silence. No confidence estimate.": {
+    "en": "Offline correlation_floor_dbfs flags weak L/R levels while preserving measurements. Synthetic 44.1/48 kHz PCM16/24 checks include one-LSB signals and silence. No confidence estimate.",
+    "ja": "オフライン例 correlation_floor_dbfs で測定値を保持したまま左右のレベル下限を判定。44.1/48 kHzの合成PCM16/24で最小刻みの信号と無音を確認。信頼度推定は対象外。",
+    "es": "correlation_floor_dbfs marca niveles débiles sin alterar mediciones. PCM16/24 sintético a 44,1/48 kHz con silencio y señal mínima. Sin estimar confianza.",
+    "zh": "离线示例 correlation_floor_dbfs 标记微弱声道并保留测量值。44.1/48 kHz合成PCM16/24验证最小量化步长信号及静音。不估算置信度。"
+  },
   "左右のレベル下限を指定し、測定値を保持したまま微弱な帯域の相関を識別できるか検証する。": {
     "en": "Verify optional per-channel level floors for flagging weak band correlations while preserving measurements.",
     "ja": "左右のレベル下限を指定し、測定値を保持したまま微弱な帯域の相関を識別できるか検証する。",

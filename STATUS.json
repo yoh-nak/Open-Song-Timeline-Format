@@ -1,4 +1,13 @@
 {
+  "stereoCorrelationFloors": {
+    "branch": "develop",
+    "verifiedSource": "745178689e51755c29aeddad5a09ed04aa578817",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands and stereo_loss_bands correlation_floor_dbfs, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 176 analysis tests, 13 catalog tests, links and sixteen examples. 44100/48000 Hz synthetic stereo PCM16/24 one-LSB inverted signal, silence, one-frame tail, interval parity and unchanged measurements. 48000 Hz PCM16 separate floors, equality, adjacent float, empty selection and invalid values.",
+    "limits": "Offline host-defined RMS levels. No confidence or noise estimate, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify contiguous negative-correlation intervals by band with level floors and explicit frame boundaries.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoBandCorrelation": {
     "branch": "develop",
     "verifiedSource": "78a4c4ad8defdf9a2a5351eaadc0d6acaea7849f",

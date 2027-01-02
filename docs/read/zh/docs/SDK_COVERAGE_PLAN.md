@@ -2342,6 +2342,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
 离线示例 marker_mono_loss_intervals 按平均功率和最短持续时间筛选。44.1/48 kHz PCM16/24验证短尾窗，48 kHz PCM16验证功率下限。未测试实际宿主。
+离线示例 correlation_floor_dbfs 标记微弱声道并保留测量值。44.1/48 kHz合成PCM16/24验证最小量化步长信号及静音。不估算置信度。
 离线示例 include_correlation=True 返回含直流的零延迟频带相关性。44.1/48 kHz PCM16/24核对双脉冲六频带理论值。不估计延迟。
 离线示例 include_balance=True 返回左右能量平衡与右减左的dB差。44.1/48 kHz PCM16/24核对双脉冲六频带理论值。无听感定位。
 离线示例 include_channels=True 返回左右能量、RMS和dBFS。44.1/48 kHz合成PCM16/24验证一侧满幅、另一侧最小量化步长。
