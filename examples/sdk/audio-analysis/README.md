@@ -108,6 +108,8 @@
 
 [Review markers / 確認用マーカー候補 / Marcadores de revisión / 检查标记候选](ms-markers.md)
 
+[Marker PCM / 候補IDで試聴 / PCM por ID / 标记PCM](ms-marker-pcm.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

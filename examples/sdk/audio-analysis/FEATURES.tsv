@@ -91,3 +91,4 @@ Stereo WAV audition PCM	Reference example	review_wav and audition_pcm, no SDK ex
 Stereo review replay	Reference example	review_record and recheck_wav, no SDK export	Windows x64	Python 3.12.16, synthetic PCM16/24 stereo at 44.1/48 kHz, no DAW	Exact recomputation, 64 MiB WAV, no author authentication	ms-recheck.md
 Stereo review Source Tick mapping	Reference example	map_review_ticks, no SDK export	Windows x64	Python 3.12.16, synthetic PCM16/24 stereo at 44.1/48 kHz, no DAW	Explicit frame-zero origin, written unwarped tempo only	ms-ticks.md
 Stereo review marker proposals	Reference example	propose_markers and recheck_markers, no SDK export	Windows x64	Python 3.12.16, synthetic PCM16/24 stereo at 44.1/48 kHz, no DAW	Unwarped Source Tick, no edit application	ms-markers.md
+Stereo marker audition PCM	Reference example	audition_marker, no SDK export	Windows x64	Python 3.12.16, synthetic PCM16/24 stereo at 44.1/48 kHz, no DAW	No playback, exact replay	ms-marker-pcm.md

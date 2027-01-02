@@ -1,6 +1,6 @@
 # Stereo review markers / 確認用マーカー候補 / Marcadores de revisión / 检查标记候选
 
-[Source Tick](ms-ticks.md) · [Source](onset_ms_markers.py) · [Tests](test_onset_ms_markers.py) · [Index](README.md)
+[Source Tick](ms-ticks.md) · [Marker PCM / 候補IDで試聴 / PCM por ID / 标记PCM](ms-marker-pcm.md) · [Source](onset_ms_markers.py) · [Tests](test_onset_ms_markers.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

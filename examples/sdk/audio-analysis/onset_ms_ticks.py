@@ -25,9 +25,13 @@ def _boundaries(report):
 
 def map_review_ticks(wav, record, score, *, origin, expected_id=None, expected_mapping_id=None):
     """Map absolute WAV frames through the written score without quantization."""
+    checked = recheck_wav(wav, record, expected_id=expected_id)
+    return _map_checked(checked, score, origin, expected_mapping_id)
+
+
+def _map_checked(checked, score, origin, expected_mapping_id=None):
     integer(origin, 0, 2**53-1)
     data = bounded(score, 1_000_000)
-    checked = recheck_wav(wav, record, expected_id=expected_id)
     report = checked["report"]
     rate = report["sampleRate"]
     frames = _boundaries(report)

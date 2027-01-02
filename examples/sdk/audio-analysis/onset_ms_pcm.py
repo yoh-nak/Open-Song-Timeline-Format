@@ -135,6 +135,17 @@ def review_record(path, hz, count, **settings):
 
 def recheck_wav(path, record, *, group_index=None, expected_id=None):
     """Recompute the entire record; optionally extract a clip from that same snapshot."""
+    with _snapshot(path) as snapshot:
+        current = _recheck_snapshot(snapshot, record, expected_id)
+        clip = None
+        if group_index is not None:
+            groups = current["report"]["groups"]
+            integer(group_index, 0, len(groups)-1)
+            clip = _clip(snapshot, groups[group_index])
+        return dict(reviewId=current["reviewId"], report=current["report"], clip=clip)
+
+
+def _recheck_snapshot(snapshot, record, expected_id=None):
     if not isinstance(record, dict) or record.get("contract") != "stereo-wav-review/1":
         raise ValueError("Unsupported stereo review record")
     try:
@@ -143,17 +154,11 @@ def recheck_wav(path, record, *, group_index=None, expected_id=None):
             raise ValueError("Stereo review record changed")
         if expected_id is not None and expected_id != record["reviewId"]:
             raise ValueError("Unexpected stereo review ID")
-        with _snapshot(path) as snapshot:
-            if body["report"]["sourceId"] != snapshot[1]:
-                raise ValueError("WAV identity changed")
-            current = _record(snapshot, **body["conditions"])
-            if current["reviewId"] != record["reviewId"]:
-                raise ValueError("Recomputed stereo review does not match")
-            clip = None
-            if group_index is not None:
-                groups = current["report"]["groups"]
-                integer(group_index, 0, len(groups)-1)
-                clip = _clip(snapshot, groups[group_index])
-            return dict(reviewId=current["reviewId"], report=current["report"], clip=clip)
+        if body["report"]["sourceId"] != snapshot[1]:
+            raise ValueError("WAV identity changed")
+        current = _record(snapshot, **body["conditions"])
+        if current["reviewId"] != record["reviewId"]:
+            raise ValueError("Recomputed stereo review does not match")
+        return current
     except (KeyError, TypeError, OverflowError) as exc:
         raise ValueError("Invalid stereo review record") from exc
