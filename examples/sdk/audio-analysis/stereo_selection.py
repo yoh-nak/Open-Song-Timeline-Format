@@ -4,7 +4,7 @@ from copy import deepcopy
 from math import log10, sqrt
 
 from analysis import identity, integer
-from onset_ms_pcm import _snapshot
+from onset_ms_pcm import _mono_preview, _pcm_range, _snapshot
 from onset_ms_ticks import _map_frames
 from pcm16_wav import _read_pcm_blocks
 
@@ -67,6 +67,17 @@ def refilter_stereo_selection(saved, *, expected_result_id, current_source_id,
                               below_retained, min_input_power=0.0, min_duration_ms=0):
     """Re-evaluate a pinned windowed selection without opening the WAV or score."""
     _check_loss_settings(below_retained, min_input_power, min_duration_ms)
+    result = _checked_selection(saved, expected_result_id, current_source_id)
+    try:
+        # Replace only the decisions, keeping the original measurements.
+        for key in ("intervals", "belowRetained", "minInputPower", "minDurationMs", "minDurationFrames"):
+            result.pop(key, None)
+        return _finish_selection(result, below_retained, min_input_power, min_duration_ms)
+    except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+        raise ValueError("Invalid saved stereo selection") from exc
+
+
+def _checked_selection(saved, expected_result_id, current_source_id):
     if (type(saved) is not dict or saved.get("contract") != "stereo-selection/1"
             or saved.get("measurement") != "stereo-rms-zero-lag-dc/1"
             or type(expected_result_id) is not str or saved.get("resultId") != expected_result_id
@@ -79,12 +90,29 @@ def refilter_stereo_selection(saved, *, expected_result_id, current_source_id,
         result = deepcopy({k: v for k, v in saved.items() if k != "resultId"})
         if identity(result) != expected_result_id:
             raise ValueError("Saved stereo selection changed")
-        # Verify all prior decisions before dropping them, including disabled filters.
-        for key in ("intervals", "belowRetained", "minInputPower", "minDurationMs", "minDurationFrames"):
-            result.pop(key, None)
-        return _finish_selection(result, below_retained, min_input_power, min_duration_ms)
-    except (KeyError, TypeError, AttributeError, RecursionError) as exc:
+        return result
+    except (TypeError, RecursionError) as exc:
         raise ValueError("Invalid saved stereo selection") from exc
+
+
+def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index):
+    """Extract original stereo and a synchronized mono half-sum for one pinned loss run."""
+    with _snapshot(wav) as snapshot:
+        stream, digest, rate, width = snapshot
+        result = _checked_selection(saved, expected_result_id, digest)
+        runs = result.get("intervals")
+        if not isinstance(runs, list) or not runs:
+            raise ValueError("No mono loss intervals to audition")
+        integer(interval_index, 0, len(runs)-1)
+        run = runs[interval_index]
+        start, end = run["frames"]
+        lo, hi = result["processedFrames"]
+        if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
+                or result["sourceFrames"] != stream.getnframes() or not lo <= start < end <= hi):
+            raise ValueError("Interval does not match measured audio")
+        stereo = _pcm_range(snapshot, start, end)
+        return dict(resultId=expected_result_id, intervalIndex=interval_index,
+                    interval=run, stereo=stereo, mono=_mono_preview(stereo))
 
 
 def _finish_selection(result, below_retained, min_input_power, min_duration_ms):

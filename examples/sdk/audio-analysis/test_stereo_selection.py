@@ -3,6 +3,7 @@ from fractions import Fraction
 import hashlib
 import json
 import math
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -10,7 +11,8 @@ from unittest.mock import patch
 import wave
 
 from fixture import generate
-from stereo_selection import measure_stereo_selection, refilter_stereo_selection
+from stereo_selection import (audition_stereo_interval, measure_stereo_selection,
+                              refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
 
@@ -105,6 +107,56 @@ class StereoSelection(unittest.TestCase):
             w.setparams((2, width, rate, 0, "NONE", ""))
             w.writeframes(b"".join((v*unit).to_bytes(width, "little", signed=True)
                                    for pair in pairs for v in pair))
+
+    def test_interval_pcm_from_refiltered_json(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                self.loss_fixture(rate, width)
+                original = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4)
+                result = refilter_stereo_selection(original, expected_result_id=original["resultId"],
+                                                   current_source_id=original["sourceId"], below_retained=.5)
+                saved = json.loads(json.dumps(result))
+                with wave.open(str(self.wav), "rb") as stream:
+                    raw = stream.readframes(stream.getnframes())
+                for index, (a, b) in enumerate([(3, 11), (15, 19), (23, 29)]):
+                    with patch("stereo_selection._stereo_sums", side_effect=AssertionError):
+                        pair = audition_stereo_interval(self.wav, saved, expected_result_id=result["resultId"],
+                                                        interval_index=index)
+                    self.assertEqual(pair["interval"], result["intervals"][index])
+                    for clip in (pair["stereo"], pair["mono"]):
+                        self.assertEqual(clip["frames"], [a, b])
+                        self.assertEqual(clip["sampleRate"], rate)
+                        self.assertEqual(clip["sourceId"], original["sourceId"])
+                    self.assertEqual(pair["stereo"]["pcm"], raw[2*width*a:2*width*b])
+                    expected = [1/8]*4+[0]*4 if index == 0 else [0]*(b-a)
+                    self.assertEqual(pair["mono"]["pcm"], struct.pack(f"<{b-a}f", *expected))
+                    pair["interval"]["frames"].clear()
+                    self.assertEqual(saved, result)
+
+    def test_interval_requires_current_selection_and_wav(self):
+        self.loss_fixture(48000, 2)
+        def extract(saved, pin, index):
+            return audition_stereo_interval(self.wav, saved, expected_result_id=pin, interval_index=index)
+        for threshold in (None, 0, .5):
+            result = measure_stereo_selection(self.wav, start=3, end=29, frames_per_window=4,
+                                              below_retained=threshold)
+            pin = result["resultId"]
+            if threshold != .5:
+                with self.assertRaises(ValueError):
+                    extract(result, pin, 0)
+        for index in (-1, True, 3, 1.0):
+            with self.assertRaises(ValueError):
+                extract(result, pin, index)
+        with self.assertRaises(ValueError):
+            extract(result, "wrong", 0)
+        altered = json.loads(json.dumps(result))
+        altered["intervals"][0]["frames"][0] += 1
+        with self.assertRaises(ValueError):
+            extract(altered, pin, 0)
+        raw = self.wav.read_bytes()
+        self.wav.write_bytes(raw[:-1]+bytes([raw[-1] ^ 1]))
+        with self.assertRaises(ValueError):
+            extract(result, pin, 0)
 
     def test_direct_loss_boundaries_and_evidence(self):
         for rate in (44100, 48000):
@@ -221,6 +273,9 @@ class StereoSelection(unittest.TestCase):
                                                current_source_id=saved["sourceId"], below_retained=.5)
         self.assertEqual(result, expected)
         run, = result["intervals"]
+        pair = audition_stereo_interval(self.wav, result, expected_result_id=result["resultId"],
+                                        interval_index=0)
+        self.assertEqual(pair["interval"]["sourceTicks"], run["sourceTicks"])
         self.assertEqual(run["sourceTicks"], [saved["sourceTicks"][str(f)] for f in run["frames"]])
         run["sourceTicks"][0][0] = "changed"
         self.assertEqual(result["sourceTicks"], saved["sourceTicks"])

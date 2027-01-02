@@ -141,6 +141,42 @@ assert [r["frames"] for r in result["intervals"]] == [[1, 3], [5, 7]]
 assert "intervals" not in saved
 ```
 
+## Interval audition / 区間試聴 / Escucha por intervalo / 区间试听
+
+`audition_stereo_interval(wav, saved, *, expected_result_id, interval_index) -> dict`
+
+- EN · Compare one loss interval with its mono fold-down. Pin the active result ID separately before saving. Invalidate it on score or placement changes. The WAV is verified in memory, the score is not reopened. Playback belongs to the host.
+- JA · モノラル化で弱まる区間の原音と合成音を比較できます。保存前に有効な結果IDを別に保持し、スコアや配置を変更したら無効化してください。WAV全体をメモリ上で照合し、スコアは再読込しません。再生はホスト側で行います。
+- ES · Compare un intervalo con su mezcla mono. Conserve el ID activo por separado e invalídelo al cambiar el documento o la posición. Se comprueba todo el WAV en memoria sin releer el documento. El anfitrión reproduce el audio.
+- ZH · 比较损失区间的原声与单声道混音。单独保存当前结果ID，修改乐曲或位置后应使其失效。在内存中校验整个WAV，不重读乐曲。由宿主播放。
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| resultId, intervalIndex, interval | saved.resultId, 0 ≤ index < len(saved.intervals), saved.intervals[index] including sourceTicks |
+| stereo.pcm | [start, end) · L,R · signed PCM16LE / PCM24LE |
+| mono.pcm | [start, end) · (L+R)/2 · normalized float32le |
+| ValueError | ID/WAV mismatch, changed result, missing interval, invalid index / ID・音源不一致、結果変更、区間なし、添字不正 / ID o WAV distinto, resultado modificado, intervalo ausente o índice inválido / ID或音源不符、结果变更、区间缺失或索引无效 |
+
+```python
+import json, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, audition_stereo_interval
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"comparison.wav"
+    raw = struct.pack("<6h", 1, 1, 8192, -8191, 1, 1)
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 44100, 0, "NONE", ""))
+        w.writeframes(raw)
+    result = measure_stereo_selection(path, frames_per_window=1, below_retained=.5)
+    pin = result["resultId"]
+    saved = json.loads(json.dumps(result))
+    pair = audition_stereo_interval(path, saved, expected_result_id=pin, interval_index=0)
+    assert pair["interval"]["frames"] == [1, 2]
+    assert pair["stereo"]["pcm"] == raw[4:8]
+    assert pair["mono"]["pcm"] == struct.pack("<f", 1/65536)
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection
