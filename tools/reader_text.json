@@ -1,4 +1,16 @@
 {
+  "保存時と同じスコアで帯域別時系列の全境界をSource Tickに変換し、テンポ変更をまたぐ場合を検証する。": {
+    "en": "Verify optional Source Tick conversion for all band history boundaries across tempo changes using the pinned score.",
+    "ja": "保存時と同じスコアで帯域別時系列の全境界をSource Tickに変換し、テンポ変更をまたぐ場合を検証する。",
+    "es": "Verificar la conversión opcional a Source Tick de todos los límites del historial con cambios de tempo y el documento original.",
+    "zh": "使用原始乐曲验证跨速度变化时频带时间序列所有边界的Source Tick转换。"
+  },
+  "Offline stereo_selection_bands groups 1024-frame blocks into up to 4096 points. Synthetic 44.1/48 kHz PCM16/24 point energies matched selection totals. Stored boundary ticks only.": {
+    "en": "Offline stereo_selection_bands groups 1024-frame blocks into up to 4096 points. Synthetic 44.1/48 kHz PCM16/24 point energies matched selection totals. Stored boundary ticks only.",
+    "ja": "オフライン例 stereo_selection_bands で1024フレーム単位の時系列を最大4096点取得。44.1/48 kHzの合成PCM16/24で帯域別エネルギーの合計を照合。保存済み境界の時刻のみ。",
+    "es": "stereo_selection_bands agrupa bloques de 1024 cuadros hasta 4096 puntos. Energías cotejadas con totales en PCM16/24 sintético a 44,1/48 kHz. Solo ticks guardados.",
+    "zh": "离线示例 stereo_selection_bands 按1024帧分组，最多4096点。用44.1/48 kHz合成PCM16/24核对各频带能量总和。仅返回已保存的边界时刻。"
+  },
   "帯域別残存率の時間変化を元音声のフレーム範囲とともに取得し、選択範囲の合計と照合する。": {
     "en": "Verify time-resolved band retention with source frame ranges and agreement with selection totals.",
     "ja": "帯域別残存率の時間変化を元音声のフレーム範囲とともに取得し、選択範囲の合計と照合する。",

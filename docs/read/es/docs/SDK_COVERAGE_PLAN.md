@@ -2342,6 +2342,7 @@ El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir 
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.
+stereo_selection_bands agrupa bloques de 1024 cuadros hasta 4096 puntos. Energías cotejadas con totales en PCM16/24 sintético a 44,1/48 kHz. Solo ticks guardados.
 stereo_selection_bands mide sin umbral la selección guardada. PCM16/24 sintético a 44,1/48 kHz con selección vacía, silencio y señales en fase.
 stereo_loss_bands con include_mono=True calcula proporciones y dB. Pruebas con PCM16/24 sintético a 44,1/48 kHz distinguen silencio, cancelación y un residuo de medio paso.
 stereo_loss_bands usa FFT rectangular de 1024 cuadros. Verificación con continua, Nyquist y tonos en límites en PCM16/24 sintético a 44,1/48 kHz. Hay fuga espectral.

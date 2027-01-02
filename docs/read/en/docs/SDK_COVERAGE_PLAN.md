@@ -2342,6 +2342,7 @@ The offline onset-adjacent-period/1 example checked six centers. Requiring lower
 
 StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.
 Offline marker_mono_loss_intervals filters by mean channel power and minimum elapsed source frames. Verified short tails at 44.1/48 kHz PCM16/24 and power boundaries at 48 kHz PCM16. No DAW.
+Offline stereo_selection_bands groups 1024-frame blocks into up to 4096 points. Synthetic 44.1/48 kHz PCM16/24 point energies matched selection totals. Stored boundary ticks only.
 Offline stereo_selection_bands measures pinned selections without a threshold. Synthetic 44.1/48 kHz PCM16/24 checks include empty, silent and in-phase selections.
 Offline stereo_loss_bands with include_mono=True reports energy ratios and dB. Synthetic 44.1/48 kHz PCM16/24 checks distinguish silent bands, cancellation and a half-LSB residual.
 Offline stereo_loss_bands uses a 1024-frame rectangular FFT. Synthetic 44.1/48 kHz PCM16/24 side energy checked with DC, Nyquist and split tones. Short clips leak across bands.

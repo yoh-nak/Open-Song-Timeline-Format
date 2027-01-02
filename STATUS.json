@@ -1,4 +1,13 @@
 {
+  "stereoBandHistory": {
+    "branch": "develop",
+    "verifiedSource": "6e499f669ddf8b9c4e22eb920ddf8804882aa579",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands blocks_per_point, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 160 analysis tests, 13 catalog tests, links and ten examples. Synthetic 44100/48000 Hz stereo PCM16/24 grouped points vs independent ranges and per-band energy totals at relative tolerance 1e-13. 44100 Hz PCM16 saved ticks, silence, cancellation and one-frame tail. Excess point count refused.",
+    "limits": "Offline only. 4096 points, 1024-frame rectangular FFT, stored ticks only. No GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify optional Source Tick conversion for all band history boundaries across tempo changes using the pinned score.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "wholeStereoBands": {
     "branch": "develop",
     "verifiedSource": "5615ab49bd5a62f3393cbad22b3a1f905e43f785",
