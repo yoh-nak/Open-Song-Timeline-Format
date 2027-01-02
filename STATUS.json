@@ -1,4 +1,13 @@
 {
+  "onsetStereoTicks": {
+    "branch": "develop",
+    "verifiedSource": "27c87187544a39d894ea65689be5ed8befc7f52b",
+    "scope": "examples/sdk/audio-analysis/onset_ms_ticks.py map_review_ticks, test_onset_ms_ticks.py, ms-ticks.md. Python reference stereo-review-ticks/1.",
+    "verified": "Windows x64 Python 3.12.16 stereo 44100 and 48000 Hz. 86 focused analysis tests, 13 catalog tests, links and example checked. PCM16/24 tempo crossing, fractional frames, nonzero origin, pending tail, duration limit, stale audio, record, score and origin checks.",
+    "limits": "Explicit integer frame-zero placement, written unwarped tempo only. No playback, edits, DAW or SDK export.",
+    "next": "Derive read-only stereo review marker candidates with exact source frames, Source Tick ranges and evidence, without applying edits.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_ticks"
+  },
   "onsetStereoReplay": {
     "branch": "develop",
     "verifiedSource": "36be835d6a8149f7db6d50fdd117be564f773b94",

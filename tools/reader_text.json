@@ -1,4 +1,16 @@
 {
+  "再検証した警告から元音声フレーム、Source Tick範囲、判定根拠を保持する確認用マーカー候補を作成し、編集適用と分離する。": {
+    "en": "Derive read-only stereo review marker candidates with exact source frames, Source Tick ranges and evidence, without applying edits.",
+    "ja": "再検証した警告から元音声フレーム、Source Tick範囲、判定根拠を保持する確認用マーカー候補を作成し、編集適用と分離する。",
+    "es": "Crear candidatos de marcadores de revisión con fotogramas, intervalos Source Tick y evidencia sin aplicar ediciones.",
+    "zh": "从复核后的警告生成保留源帧、Source Tick范围及判定依据的标记候选，不应用编辑。"
+  },
+  "The offline stereo-review-ticks/1 example maps rechecked alert and audition boundaries across written tempo changes. Verified PCM16/24 at 44.1 and 48 kHz. No warp or DAW tests.": {
+    "en": "The offline stereo-review-ticks/1 example maps rechecked alert and audition boundaries across written tempo changes. Verified PCM16/24 at 44.1 and 48 kHz. No warp or DAW tests.",
+    "ja": "オフライン例 stereo-review-ticks/1 で再検証した警告と試聴範囲をSource Tickに対応付け。44.1/48 kHzのPCM16/24でテンポ変更を検証。ワープなし、実DAW未検証。",
+    "es": "El ejemplo stereo-review-ticks/1 vincula avisos y escucha con cambios de tempo. Verificado en PCM16/24 a 44,1 y 48 kHz. Sin deformación ni pruebas en DAW.",
+    "zh": "离线示例 stereo-review-ticks/1 映射复核后的警告和回听范围。44.1/48 kHz的PCM16/24验证速度变化。无变速，未测试实际宿主。"
+  },
   "再検証した試聴範囲を、フレーム0の配置と既存のワープなしのスコア時間軸を明示してSource Tickに対応付ける。": {
     "en": "Map rechecked stereo audition ranges to Source Tick using explicit frame-zero placement and the existing unwarped score clock.",
     "ja": "再検証した試聴範囲を、フレーム0の配置と既存のワープなしのスコア時間軸を明示してSource Tickに対応付ける。",
