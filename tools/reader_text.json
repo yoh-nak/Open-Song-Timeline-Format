@@ -1,4 +1,16 @@
 {
+  "検出区間のステレオ原音と同じフレーム範囲のモノラル試聴用データを比較し、左右の和を半分にした信号のパワーを保存済みの測定値と照合する。": {
+    "en": "Compare the original stereo interval with a synchronized half-sum mono preview and verify its power against the saved measurements.",
+    "ja": "検出区間のステレオ原音と同じフレーム範囲のモノラル試聴用データを比較し、左右の和を半分にした信号のパワーを保存済みの測定値と照合する。",
+    "es": "Comparar el intervalo estéreo original con una escucha mono sincronizada y verificar la potencia de la semisuma frente a las mediciones guardadas.",
+    "zh": "对比原始立体声区间与同步的单声道回听数据，并核对左右半和功率与保存的测量值。"
+  },
+  "Offline audition_mono_loss returns original stereo PCM for a verified interval. Synthetic 44.1/48 kHz PCM16/24 matched byte for byte. Full WAV check, no playback or DAW tests.": {
+    "en": "Offline audition_mono_loss returns original stereo PCM for a verified interval. Synthetic 44.1/48 kHz PCM16/24 matched byte for byte. Full WAV check, no playback or DAW tests.",
+    "ja": "オフライン例 audition_mono_loss で照合済み低下区間の原音を取得。44.1/48 kHzの合成ステレオPCM16/24でバイト一致。WAV全体を照合。再生・実DAW未検証。",
+    "es": "audition_mono_loss devuelve el PCM estéreo original del intervalo verificado. Coincidencia exacta en PCM16/24 sintético a 44,1/48 kHz. Verificación completa del WAV, sin reproducción ni DAW.",
+    "zh": "离线示例 audition_mono_loss 返回已核对区间的原始立体声PCM。44.1/48 kHz合成PCM16/24逐字节一致。检查整个WAV，未测试播放或实际宿主。"
+  },
   "選択したモノラル低下区間だけの試聴用PCMを元音声のフレームと照合し、音源の変更を検出する。": {
     "en": "Verify exact PCM audition of one mono loss interval against original frames, rejecting changed source bytes.",
     "ja": "選択したモノラル低下区間だけの試聴用PCMを元音声のフレームと照合し、音源の変更を検出する。",

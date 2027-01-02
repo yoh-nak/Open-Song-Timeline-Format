@@ -1,4 +1,13 @@
 {
+  "onsetMonoLossPcm": {
+    "branch": "develop",
+    "verifiedSource": "e5a0de759c17774dc94c9952294ebde886385d33",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py audition_mono_loss, onset_ms_pcm.py, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference mono-loss-review/1.",
+    "verified": "Windows x64 Python 3.12.16. 138 focused analysis tests, 13 catalog tests, links and sixteen examples checked. Original bytes and output limits at 44100/48000 Hz synthetic stereo PCM16/24. PCM16 at 48000 Hz for multiple windows, short tail, altered range, stale settings, modified WAV and replacement during extraction.",
+    "limits": "Full WAV and pinned batch checks. Original stereo only. No playback, DAW, GUI, realtime tests or SDK export.",
+    "next": "Compare the original stereo interval with a synchronized half-sum mono preview and verify its power against the saved measurements.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm -k audition_mono_loss"
+  },
   "onsetMonoEvidenceLookup": {
     "branch": "develop",
     "verifiedSource": "a04a44d2339ad64a29c00b39c73511d02938b0de",
