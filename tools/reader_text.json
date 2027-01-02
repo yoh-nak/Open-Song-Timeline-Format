@@ -1,4 +1,16 @@
 {
+  "左右各チャンネルの帯域別RMSとdBFSを独立したチャンネル別サンプルと照合する。": {
+    "en": "Verify separate left and right band RMS and dBFS against independent channel samples.",
+    "ja": "左右各チャンネルの帯域別RMSとdBFSを独立したチャンネル別サンプルと照合する。",
+    "es": "Verificar RMS y dBFS por banda de cada canal con muestras independientes.",
+    "zh": "用独立声道样本验证左右声道的分频带RMS和dBFS。"
+  },
+  "Offline include_levels=True reports input, mid and side RMS and dBFS. Synthetic 44.1/48 kHz PCM16/24 checks exclude FFT padding from duration.": {
+    "en": "Offline include_levels=True reports input, mid and side RMS and dBFS. Synthetic 44.1/48 kHz PCM16/24 checks exclude FFT padding from duration.",
+    "ja": "オフライン例 include_levels=True で入力・Mid・SideのRMSとdBFSを取得。44.1/48 kHzの合成PCM16/24でFFTのゼロ埋めを測定時間から除外することを確認。",
+    "es": "include_levels=True mide RMS y dBFS de entrada, centro y lateral sin conexión. Verificado sin contar el relleno con PCM16/24 sintético a 44,1/48 kHz.",
+    "zh": "离线示例 include_levels=True 返回输入、中间和侧信号的RMS及dBFS。用44.1/48 kHz合成PCM16/24验证时长不含FFT补零。"
+  },
   "帯域別RMSを実際のフレーム数で正規化し、短い最終区間を含めて検証する。": {
     "en": "Verify band RMS levels normalized to actual source frames, including partial final points.",
     "ja": "帯域別RMSを実際のフレーム数で正規化し、短い最終区間を含めて検証する。",

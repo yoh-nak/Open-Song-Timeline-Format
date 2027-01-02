@@ -1,4 +1,13 @@
 {
+  "stereoBandLevels": {
+    "branch": "develop",
+    "verifiedSource": "188c8f132c0ec2e719618ef18a6c357491069bf6",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands and stereo_loss_bands include_levels, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 165 analysis tests, 13 catalog tests, links and twelve examples. 44100/48000 Hz synthetic stereo PCM16/24 DC, Nyquist, selection vs interval, half-scale 1024-frame and one-frame totals, silent bins and unchanged default. 48000 Hz PCM16 empty and full scale.",
+    "limits": "Offline, input channel mean power and mid/side, rectangular FFT leakage. No GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify separate left and right band RMS and dBFS against independent channel samples.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoBandHistoryTicks": {
     "branch": "develop",
     "verifiedSource": "85dad645b2491386193905de5b9d8343878fc318",
