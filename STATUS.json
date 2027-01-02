@@ -1,4 +1,13 @@
 {
+  "directStereoSelection": {
+    "branch": "develop",
+    "verifiedSource": "56131004dc3f8e32004cbe3d88de2732a0e3f59d",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py measure_stereo_selection, onset_ms_markers.py, onset_ms_ticks.py, test_stereo_selection.py, stereo-selection.md. Python reference stereo-selection/1.",
+    "verified": "Windows x64 Python 3.12.16. 145 focused analysis tests, 13 catalog tests, new example and links checked. Stereo PCM16/24 synthetic at 44100/48000 Hz against source samples. Whole and windowed summary agreement, empty and one-frame input ranges, silence, mono cancellation, Source Tick across tempo change, invalid inputs and 4096-window limit.",
+    "limits": "Whole WAV snapshot up to 64 MiB. Offline reference only. No DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify mono loss interval detection directly on arbitrary stereo selections without prior alerts, including silent gaps and short tails.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "onsetMonoLossPreview": {
     "branch": "develop",
     "verifiedSource": "819732356abf4deacb07ae01ba1a1a2a85f84f50",

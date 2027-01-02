@@ -1,4 +1,16 @@
 {
+  "警告候補なしで任意のステレオ区間からモノラル低下区間を抽出し、無音の隙間と短い末尾を検証する。": {
+    "en": "Verify mono loss interval detection directly on arbitrary stereo selections without prior alerts, including silent gaps and short tails.",
+    "ja": "警告候補なしで任意のステレオ区間からモノラル低下区間を抽出し、無音の隙間と短い末尾を検証する。",
+    "es": "Detectar pérdidas mono en selecciones estéreo sin avisos previos y verificar silencios y ventanas finales cortas.",
+    "zh": "无需警告候选即可从任意立体声区间提取单声道损失区间，验证静音间隙与短尾窗。"
+  },
+  "Offline measure_stereo_selection reports full-band stereo and mono retention without a marker. Synthetic 44.1/48 kHz PCM16/24 checked against source bytes with optional Source Tick mapping. No DAW.": {
+    "en": "Offline measure_stereo_selection reports full-band stereo and mono retention without a marker. Synthetic 44.1/48 kHz PCM16/24 checked against source bytes with optional Source Tick mapping. No DAW.",
+    "ja": "オフライン例 measure_stereo_selection でマーカーなしの任意区間を測定。44.1/48 kHzの合成PCM16/24で全帯域のステレオ測定とモノラル残存率を元音声と照合。Source Tick変換は任意。実DAW未検証。",
+    "es": "measure_stereo_selection mide estéreo y potencia mono conservada sin marcadores. Verificado con PCM16/24 sintético a 44,1/48 kHz y conversión opcional a Source Tick. Sin DAW.",
+    "zh": "离线示例 measure_stereo_selection 无需标记即可测量立体声与单声道功率保留率。44.1/48 kHz合成PCM16/24核对原始字节，支持可选Source Tick映射。未测试实际宿主。"
+  },
   "警告候補を作らずに任意の元音声フレーム範囲を指定し、全帯域のステレオ測定とモノラル合成時の残存率を検証する。": {
     "en": "Verify full-band stereo and mono retention measurements for arbitrary source frame selections without a prior alert candidate.",
     "ja": "警告候補を作らずに任意の元音声フレーム範囲を指定し、全帯域のステレオ測定とモノラル合成時の残存率を検証する。",
