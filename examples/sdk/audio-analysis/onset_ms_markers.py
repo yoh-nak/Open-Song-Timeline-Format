@@ -2,7 +2,7 @@
 """Read-only marker candidates derived from a replayed stereo review."""
 from copy import deepcopy
 
-from analysis import identity
+from analysis import identity, integer
 from onset_ms_pcm import _clip, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, map_review_ticks
 
@@ -64,22 +64,46 @@ def _require_match(proposal, current, expected_proposal_id):
 
 def audition_marker(wav, record, score, proposal, candidate_id, *, origin, expected_proposal_id=None):
     """Resolve an exact candidate ID and extract the checked audition range."""
-    if type(candidate_id) is not str or not candidate_id:
+    return audition_markers(wav, record, score, proposal, [candidate_id], origin=origin,
+                            expected_proposal_id=expected_proposal_id)[0]
+
+
+def audition_markers(wav, record, score, proposal, candidate_ids, *, origin,
+                     expected_proposal_id=None, max_pcm_bytes=64 << 20):
+    """Replay once and return complete, independently bounded clips in selection order."""
+    integer(max_pcm_bytes, 1, 64 << 20)
+    if type(candidate_ids) not in (list, tuple) or not candidate_ids:
+        raise ValueError("Expected a nonempty list or tuple of candidate IDs")
+    ids = tuple(candidate_ids)
+    if any(type(cid) is not str or not cid for cid in ids):
         raise ValueError("Expected a marker candidate ID")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate marker candidate ID")
+
     saved = deepcopy(record)
     with _snapshot(wav) as snapshot:
         review = _recheck_snapshot(snapshot, saved)
         mapped = _map_checked(review, score, origin)
         current = _proposal(saved, mapped)
         _require_match(proposal, current, expected_proposal_id)
-        matches = [c for c in current["candidates"] if c["id"] == candidate_id]
-        if len(matches) != 1:
+        candidates = current["candidates"]
+        by_id = {c["id"]: c for c in candidates}
+        if len(by_id) != len(candidates) or any(cid not in by_id for cid in ids):
             raise ValueError("Unknown or ambiguous marker candidate ID")
-        candidate, = matches
-        group = review["report"]["groups"][candidate["groupIndex"]]
-        clip = _clip(snapshot, group)
-        if clip["frames"] != candidate["audition"]["frames"]:
-            raise ValueError("Audition range changed")
-        return dict(candidateId=candidate_id, proposalId=current["proposalId"],
-                    mappingId=current["mappingId"], reviewId=current["reviewId"],
-                    marker=candidate["marker"], audition=candidate["audition"], clip=clip)
+
+        # Overlapping context is returned in each clip, so charge it each time.
+        selected = [by_id[cid] for cid in ids]
+        frames = sum(end-start for start, end in (c["audition"]["frames"] for c in selected))
+        if frames * 2 * snapshot[3] > max_pcm_bytes:
+            raise ValueError("Selected PCM exceeds byte limit")
+
+        results = []
+        for candidate in selected:
+            group = review["report"]["groups"][candidate["groupIndex"]]
+            clip = _clip(snapshot, group)
+            if clip["frames"] != candidate["audition"]["frames"]:
+                raise ValueError("Audition range changed")
+            results.append(dict(candidateId=candidate["id"], proposalId=current["proposalId"],
+                                mappingId=current["mappingId"], reviewId=current["reviewId"],
+                                marker=candidate["marker"], audition=candidate["audition"], clip=clip))
+        return results

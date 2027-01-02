@@ -49,16 +49,61 @@ class MarkerPcm(unittest.TestCase):
                     self.assertEqual(result["clip"]["frames"], [1952, 6686])
                     self.assertEqual(result["clip"]["pcm"], raw[1952*2*width:6686*2*width])
 
-    def test_reverse_selection_overlapping_context(self):
+    def pair(self, rate=48000, width=2):
         x = [0]*2048
         x[1024] = 12345
-        raw = b"".join(v.to_bytes(2, "little", signed=True)
+        raw = b"".join(v.to_bytes(width, "little", signed=True)
                        for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
         with wave.open(str(self.wav), "wb") as w:
-            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.setparams((2, width, rate, 0, "NONE", ""))
             w.writeframes(raw)
         record = review_record(self.wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
         proposal = markers.propose_markers(self.wav, record, self.score, origin=360)
+        return raw, record, proposal
+
+    def test_batch_replays_once(self):
+        for rate, width in ((44100, 3), (48000, 2)):
+            raw, record, proposal = self.pair(rate, width)
+            ids = [c["id"] for c in reversed(proposal["candidates"])]
+            size = 2 * 6144 * 2 * width
+            with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+                results = markers.audition_markers(
+                    self.wav, record, self.score, proposal, ids, origin=360,
+                    expected_proposal_id=proposal["proposalId"], max_pcm_bytes=size)
+                replay.assert_called_once()
+            self.assertEqual([r["candidateId"] for r in results], ids)
+            self.assertEqual(results, [self.get(record, proposal, cid) for cid in ids])
+            self.assertEqual(results[0]["clip"]["pcm"], raw[4096*2*width:])
+            self.assertEqual(results[1]["clip"]["pcm"], raw[:6144*2*width])
+            with patch.object(markers, "_clip") as extract:
+                with self.assertRaisesRegex(ValueError, "byte limit"):
+                    markers.audition_markers(self.wav, record, self.score, proposal,
+                                             ids, origin=360, max_pcm_bytes=size-1)
+                extract.assert_not_called()
+
+    def test_batch_rejects_whole_selection(self):
+        _, record, proposal = self.pair()
+        a, b = [c["id"] for c in proposal["candidates"]]
+        moved = markers.propose_markers(self.wav, record, self.score, origin=361)
+        stale = moved["candidates"][1]["id"]
+
+        def batch(ids, **kwargs):
+            return markers.audition_markers(self.wav, record, self.score, proposal,
+                                            ids, origin=360, **kwargs)
+
+        with patch.object(markers, "_clip") as extract:
+            for ids in ([], a, {a, b}, [a, a], [a, None], [a, stale], [a, "missing"]):
+                with self.assertRaises(ValueError):
+                    batch(ids)
+            for limit in (0, True, 1.5, (64 << 20)+1):
+                with self.assertRaises(ValueError):
+                    batch((a, b), max_pcm_bytes=limit)
+            with self.assertRaises(ValueError):
+                batch((a, b), expected_proposal_id=moved["proposalId"])
+            extract.assert_not_called()
+
+    def test_reverse_selection_overlapping_context(self):
+        raw, record, proposal = self.pair()
         first, second = proposal["candidates"]
         for candidate, a, b in [(second, 4096, 10240), (first, 0, 6144)]:
             clip = self.get(record, proposal, candidate["id"])["clip"]

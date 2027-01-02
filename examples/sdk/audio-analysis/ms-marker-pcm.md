@@ -44,6 +44,53 @@ with TemporaryDirectory() as folder:
     assert result["clip"]["pcm"] == raw[1952*4:6686*4]
 ```
 
+## Batch / 一括取得 / Lote / 批量提取
+
+`audition_markers(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None, max_pcm_bytes=64 << 20) -> list[dict]`
+
+- EN · Compare several alerts with one replay. Supply a nonempty list or tuple of unique IDs. Results use the single-selection format in request order. Duplicate, unknown or stale IDs and budget errors raise ValueError before extraction. No partial return.
+- JA · 複数の警告を1回の再解析で比較できます。重複のない候補IDを空でないリストまたはタプルで渡すと、単体取得と同じ形式で指定順に返します。重複・不明・古いIDや容量超過は切り出す前にValueErrorとなり、一部だけを返すことはありません。
+- ES · Una sola revisión devuelve los resultados individuales en el orden solicitado. Use una lista o tupla no vacía de ID únicos. Un ID repetido, desconocido u obsoleto o un exceso de bytes provoca ValueError antes de la extracción. Sin resultados parciales.
+- ZH · 一次复核按选择顺序返回单项结果。传入非空列表或元组，ID必须唯一。重复、未知、过期ID或超出容量会在提取前引发ValueError，不返回部分结果。
+
+max_pcm_bytes ∈ [1, 67108864] · integer · returned PCM only / 仅返回的PCM / 返却PCMのみ / solo PCM devuelto.
+Overlaps count per clip / 重なりは各クリップに算入 / Las zonas comunes cuentan por clip / 重叠部分逐段计入。
+
+```text
+48 kHz PCM16 L/R
+A  [0             6144)
+B            [4096           10240)
+[B, A] → 2 × 6144 × 4 = 49152 bytes
+```
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, audition_markers
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    results = audition_markers(wav, record, score, proposal, [b["id"], a["id"]],
+                               origin=360, max_pcm_bytes=49152)
+    assert [r["clip"]["pcm"] for r in results] == [raw[4096*4:], raw[:6144*4]]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm

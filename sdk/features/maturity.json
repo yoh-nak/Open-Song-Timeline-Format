@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Marker ID to PCM verified at 44.1/48 kHz, 16/24 bit. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Ordered PCM batch verified at 44.1/48 kHz, 16/24 bit. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzのPCM16/24で候補IDによる試聴用PCM取得を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHzのPCM16/24で候補ID順の一括取得を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "PCM por ID verificado a 44,1/48 kHz y 16/24 bits. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Lote PCM en orden verificado a 44,1/48 kHz y 16/24 bits. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz PCM16/24验证按候选ID提取回听PCM。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24验证按选择顺序批量提取。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ]
   },
   "noise-reduction": {
