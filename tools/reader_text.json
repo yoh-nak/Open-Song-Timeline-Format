@@ -1,4 +1,16 @@
 {
+  "複数の低下区間を個別の余白付きで比較する際に、WAVを一度だけ読み込む処理を検証する。": {
+    "en": "Verify a single WAV snapshot for comparing multiple selected loss intervals with independent margins.",
+    "ja": "複数の低下区間を個別の余白付きで比較する際に、WAVを一度だけ読み込む処理を検証する。",
+    "es": "Verificar una sola lectura del WAV al comparar varios intervalos con márgenes independientes.",
+    "zh": "验证一次读取WAV即可比较多个带独立余量的损失区间。"
+  },
+  "Offline audition_stereo_interval clips pre/post margins to measured frames. Synthetic PCM16/24 at 44.1/48 kHz, original stereo and mono checked. No playback.": {
+    "en": "Offline audition_stereo_interval clips pre/post margins to measured frames. Synthetic PCM16/24 at 44.1/48 kHz, original stereo and mono checked. No playback.",
+    "ja": "オフライン例 audition_stereo_interval の前後余白を測定範囲内に制限。44.1/48 kHzの合成PCM16/24で原音とモノラルを照合。再生は対象外。",
+    "es": "audition_stereo_interval limita los márgenes al tramo medido. Estéreo y mono verificados en PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.",
+    "zh": "离线示例 audition_stereo_interval 限制前后余量在测量范围内。用44.1/48 kHz合成PCM16/24核对原声及单声道。无播放。"
+  },
   "試聴用の前後余白を測定済み選択範囲内に制限し、境界を検証する。": {
     "en": "Verify optional pre/post audition frames clipped to the measured selection.",
     "ja": "試聴用の前後余白を測定済み選択範囲内に制限し、境界を検証する。",

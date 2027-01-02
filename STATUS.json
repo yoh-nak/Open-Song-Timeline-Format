@@ -1,4 +1,13 @@
 {
+  "directStereoMargins": {
+    "branch": "develop",
+    "verifiedSource": "511ba4f41be72bd52918146b09fbb4fddfbd247d",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py audition_stereo_interval pre_frames and post_frames, onset_ms_auditions.py, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference stereo-selection/1.",
+    "verified": "Windows x64 Python 3.12.16. 139 analysis tests, 13 catalog tests, links and four examples. Synthetic PCM16/24 stereo 44100/48000 Hz original bytes and float32 half-sums, clipped and asymmetric margins, default return compatibility, invalid lengths, unchanged interval ticks.",
+    "limits": "Offline only. Host pins active result and invalidates on score changes. No playback, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify a single WAV snapshot for comparing multiple selected loss intervals with independent margins.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "directStereoAudition": {
     "branch": "develop",
     "verifiedSource": "0d64614b6b20c7f66a47d6a0bb772dd3c8b2810f",
