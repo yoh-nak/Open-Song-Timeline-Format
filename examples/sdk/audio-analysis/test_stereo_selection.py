@@ -202,6 +202,79 @@ class StereoSelection(unittest.TestCase):
                 rows[0]["interval"]["frames"].clear()
                 self.assertEqual(saved, result)
 
+    def test_band_points_match_subranges_and_totals(self):
+        from onset_compare import windowed_fft
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                fixture(self.wav, rate, width)
+                saved = measure_stereo_selection(self.wav, start=53, end=8591)
+                args = dict(expected_result_id=saved["resultId"], splits_hz=[500, 3000])
+                original = stereo_selection_bands(self.wav, saved, **args)
+                with patch("stereo_selection.windowed_fft", wraps=windowed_fft) as fft:
+                    report = stereo_selection_bands(self.wav, saved, blocks_per_point=2, **args)
+                self.assertEqual(fft.call_count, 18)
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                points = report.pop("points")
+                self.assertEqual(report.pop("blocksPerPoint"), 2)
+                self.assertEqual(report, original)
+                self.assertEqual([p["frames"] for p in points],
+                                 [[53, 2101], [2101, 4149], [4149, 6197], [6197, 8245], [8245, 8591]])
+                for point in points:
+                    a, b = point["frames"]
+                    self.assertIsNone(point["sourceTicks"])
+                    self.assertEqual(point["paddedFrames"], (a-b) % 1024)
+                    local = measure_stereo_selection(self.wav, start=a, end=b)
+                    direct = stereo_selection_bands(self.wav, local, expected_result_id=local["resultId"],
+                                                     splits_hz=args["splits_hz"])
+                    self.assertEqual(point["bands"], direct["bands"])
+                    self.assertEqual(point["monoFoldDown"], direct["monoFoldDown"])
+                for i, band in enumerate(report["bands"]):
+                    rows = [p["bands"][i] for p in points]
+                    self.assertTrue(math.isclose(math.fsum(r["lostEnergy"] for r in rows),
+                                                 band["lostEnergy"], rel_tol=1e-13))
+                    for key in ("channelMeanEnergy", "monoEnergy"):
+                        self.assertTrue(math.isclose(math.fsum(r["monoFoldDown"][key] for r in rows),
+                                                     band["monoFoldDown"][key], rel_tol=1e-13))
+
+    def test_band_point_states_and_ticks(self):
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 44100, 0, "NONE", ""))
+            w.writeframes(struct.pack("<hh", 8, 8)*1024 + bytes(4096) + struct.pack("<hh", 1, -1))
+        for width in (None, 1024):
+            saved = measure_stereo_selection(self.wav, frames_per_window=width, score=score, origin=360)
+            report = stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                            blocks_per_point=1)
+            rows = report["points"]
+            self.assertEqual([r["monoFoldDown"]["status"] for r in rows],
+                             ["measured", "silent", "cancelled"])
+            self.assertEqual(rows[-1]["frames"], [2048, 2049])
+            self.assertEqual(rows[-1]["paddedFrames"], 1023)
+            for r in rows:
+                self.assertEqual(r["sourceTicks"], {k: v for k, v in saved["sourceTicks"].items()
+                                                    if int(k) in r["frames"]})
+            self.assertTrue(math.isclose(report["monoFoldDown"]["retained"], 65536/65537))
+
+    def test_band_point_limits(self):
+        self.loss_fixture(48000, 2)
+        saved = measure_stereo_selection(self.wav, start=7, end=7)
+        def measure(n):
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                          blocks_per_point=n)
+        self.assertEqual(measure(1)["points"], [])
+        for invalid in (True, 0, -1, 1.0, 2**31):
+            with self.assertRaises(ValueError):
+                measure(invalid)
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(bytes(4*(4096*1024+1)))
+        with patch("stereo_selection._stereo_sums", return_value=(0, 0, 0)):
+            saved = measure_stereo_selection(self.wav)
+        with patch("stereo_selection._read_pcm_blocks", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "4096"):
+                measure(1)
+
     def test_selection_bands_without_detection(self):
         for rate in (44100, 48000):
             for width in (2, 3):

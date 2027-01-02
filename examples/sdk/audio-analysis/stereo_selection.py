@@ -137,14 +137,21 @@ def _verified_intervals(snapshot, saved, expected_result_id):
     return runs, lo, hi
 
 
-def _accumulate_spectrum(samples, window, sums):
+def _accumulate_spectrum(samples, window, sums, local=None):
     samples.extend([0.0]*(SIZE-len(samples)))
     # The shared onset transform omits the two real endpoints.
     even, odd = fsum(samples[::2]), fsum(samples[1::2])
-    sums[0] += (even+odd)**2
-    sums[-1] += (even-odd)**2
+    dc, nyquist = (even+odd)**2, (even-odd)**2
+    sums[0] += dc
+    sums[-1] += nyquist
+    if local is not None:
+        local[0] += dc
+        local[-1] += nyquist
     for k, z in enumerate(windowed_fft(samples, 0, window, REVERSE, ROOTS), 1):
-        sums[k] += 2*(z.real*z.real + z.imag*z.imag)
+        energy = 2*(z.real*z.real + z.imag*z.imag)
+        sums[k] += energy
+        if local is not None:
+            local[k] += energy
 
 
 def _band_fold_down(mid, side):
@@ -176,14 +183,30 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
                     intervalIndex=interval_index, interval=run)
 
 
-def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000)):
-    """Measure the entire pinned selection, even without windows or detected loss."""
+def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
+                           blocks_per_point=None):
+    """Measure a pinned selection, optionally grouping consecutive FFT blocks into a time series."""
+    if blocks_per_point is not None:
+        integer(blocks_per_point, 1, 2**31-1)
     _check_splits(splits_hz)
     with _snapshot(wav) as snapshot:
         result = _verified_selection(snapshot, saved, expected_result_id, require_windows=False)
         start, end = result["processedFrames"]
-        report = _measure_bands(snapshot, start, end, splits_hz, True)
         ticks = result["sourceTicks"]
+        if blocks_per_point is None:
+            report = _measure_bands(snapshot, start, end, splits_hz, True)
+        else:
+            step = blocks_per_point*SIZE
+            if end-start > 4096*step:
+                raise ValueError("More than 4096 band points, increase blocks_per_point")
+            points = []
+            report = _measure_bands(snapshot, start, end, splits_hz, True, step, points)
+            report.update(blocksPerPoint=blocks_per_point, points=points)
+            for point in points:
+                # A pinned score may only provide the selection endpoints.
+                point["sourceTicks"] = (None if ticks is None else
+                                        {str(f): ticks[str(f)].copy() for f in point["frames"]
+                                         if str(f) in ticks})
         return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
                     sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
                     layout=result["layout"], requestedFrames=result["requestedFrames"],
@@ -198,7 +221,7 @@ def _check_splits(splits_hz):
         raise ValueError("Expected 1 to 32 increasing positive frequency splits")
 
 
-def _measure_bands(snapshot, start, end, splits_hz, include_mono):
+def _measure_bands(snapshot, start, end, splits_hz, include_mono, step=None, points=None):
     stream, _, rate, width = snapshot
     centers = [k*rate/SIZE for k in range(SIZE//2+1)]
     cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
@@ -212,24 +235,39 @@ def _measure_bands(snapshot, start, end, splits_hz, include_mono):
     window = [1.0]*SIZE
     sums = [0.0]*len(centers)
     mid_sums = [0.0]*len(centers) if include_mono else None
+    local_side = local_mid = None
+    point_start = start
     stream.setpos(start)
     count = 0
     for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
         side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+        if step and count % step == 0:
+            local_side = [0.0]*len(centers)
+            local_mid = [0.0]*len(centers)
         count += len(side)
-        _accumulate_spectrum(side, window, sums)
+        _accumulate_spectrum(side, window, sums, local_side)
         if include_mono:
             mid = [(l+r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
-            _accumulate_spectrum(mid, window, mid_sums)
+            _accumulate_spectrum(mid, window, mid_sums, local_mid)
+        if step and (count % step == 0 or start+count == end):
+            stop = start+count
+            point = _band_report(local_side, local_mid, cuts, edges, rate, stop-point_start)
+            point["frames"] = [point_start, stop]
+            points.append(point)
+            point_start = stop
     if count != end-start:
         raise ValueError("Incomplete band analysis")
+    return _band_report(sums, mid_sums, cuts, edges, rate, count)
+
+
+def _band_report(sums, mid_sums, cuts, edges, rate, count):
     bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
                   lostEnergy=fsum(sums[a:b])/(SIZE*rate))
              for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
     report = dict(method="side-rect-fft/1",
                   fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
                   unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
-    if include_mono:
+    if mid_sums is not None:
         report["method"] = "mid-side-rect-fft/1"
         for band in bands:
             a, b = band["binRange"]
