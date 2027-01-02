@@ -114,6 +114,60 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
 
+    def test_scope_synchronous_impulses(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw = bytearray(fixture(self.wav, rate, width))
+                scale = 1 << (8*width-1)
+                # Two independent channels, with a late winner after a decoder boundary.
+                for frame, channel, value in [(2100, 0, scale-1), (6049, 1, -scale),
+                                               (6685, 0, -scale), (6686, 1, -scale)]:
+                    i = (frame*2+channel)*width
+                    raw[i:i+width] = value.to_bytes(width, "little", signed=True)
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(raw)
+                record, proposal = self.prepare()
+                candidate, = proposal["candidates"]
+                view, = markers.marker_scope_points(
+                    self.wav, record, self.score, proposal, [candidate["id"]],
+                    origin=360, frames_per_window=4100, expected_proposal_id=proposal["proposalId"])
+                self.assertEqual(view["audition"], candidate["audition"])
+                self.assertEqual(view["marker"], candidate["marker"])
+                self.assertEqual(view["sourceId"], proposal["source"]["sourceId"])
+                self.assertEqual(json.loads(json.dumps(view, allow_nan=False)), view)
+                self.assertEqual([(p["startFrame"], p["frames"], p["sourceFrame"])
+                                  for p in view["points"]], [(1952, 4100, 6049), (6052, 634, 6685)])
+                for point in view["points"]:
+                    j = point["sourceFrame"]*2*width
+                    expected = [int.from_bytes(raw[i:i+width], "little", signed=True)/scale
+                                for i in (j, j+width)]
+                    self.assertEqual(point["pairLinear"], expected)
+
+    def test_scope_batch_and_ties(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in reversed(proposal["candidates"])]
+        args = self.wav, record, self.score, proposal, ids
+        with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+            views = markers.marker_scope_points(*args, origin=360, frames_per_window=8192)
+            replay.assert_called_once()
+        self.assertEqual([v["candidateId"] for v in views], ids)
+        points = [v["points"][0] for v in views]
+        self.assertEqual([p["sourceFrame"] for p in points], [5120, 1024])
+        x = 12345/32768
+        self.assertEqual([p["pairLinear"] for p in points], [[x, x], [x, -x]])
+        views = markers.marker_scope_points(*args, origin=360, frames_per_window=3)
+        self.assertEqual(sum(len(v["points"]) for v in views), 4096)
+        self.assertEqual(views[0]["points"][0], dict(startFrame=4096, frames=3,
+                                                     sourceFrame=4096, pairLinear=[0., 0.]))
+        with patch.object(markers, "_scope_point") as read:
+            for size in (False, 0, 2):
+                with self.assertRaises(ValueError):
+                    markers.marker_scope_points(*args, origin=360, frames_per_window=size)
+            with self.assertRaises(ValueError):
+                markers.marker_scope_points(*args, origin=361, frames_per_window=8192)
+            read.assert_not_called()
+
     def test_recheck_saved_waveforms(self):
         for rate in (44100, 48000):
             for width in (2, 3):

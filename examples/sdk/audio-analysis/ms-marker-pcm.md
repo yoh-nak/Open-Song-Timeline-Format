@@ -239,6 +239,54 @@ with TemporaryDirectory() as folder:
         raise AssertionError("Modified position accepted")
 ```
 
+## Stereo scope / ステレオスコープ / Visor estéreo / 立体声示波
+
+`marker_scope_points(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> list[dict]`
+
+- EN · Plot one simultaneous L/R pair per window. Use the earliest frame with the largest absolute sample in either channel. Smaller peaks may be omitted. Compute correlation from full audio.
+- JA · 各窓で左右どちらかの絶対値が最大になる最初のフレームを選び、その瞬間の左右を1点として描画できます。小さいピークは省略されるため、相関の測定には元音声を使います。
+- ES · Cada punto contiene L/R del primer fotograma con la máxima amplitud absoluta en cualquier canal de la ventana. Se pueden perder picos menores. Calcule la correlación con el audio completo.
+- ZH · 每窗选择任一声道绝对值达到最大值的最早帧，返回该帧的左右采样对。较小峰值可能被省略。请用完整音频测量相关性。
+
+```text
+48 kHz PCM16    x = 12345 / 32768
+B  [4096    5120                     10240)  →  (+x, +x)
+A  [0       1024                      6144)  →  (+x, −x)
+```
+
+The same ordered IDs, replay checks, metadata and window widths as marker_waveforms apply. selection is first-absolute-channel-peak. Each entry in points includes startFrame and actual frames, absolute WAV sourceFrame and pairLinear [L, R] in signed full-scale units. Windows start at each audition boundary, including context. Silence selects the first frame. Width 1 returns every pair within the limit. Invalid width, stale selection or more than 4096 points across the batch raises ValueError. The points expose actual samples. They represent sample peaks only and do not preserve the distribution of the full signal. No GUI or realtime transport.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_scope_points
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    views = marker_scope_points(wav, record, score, proposal, [b["id"], a["id"]],
+                                origin=360, frames_per_window=8192)
+    points = [v["points"][0] for v in views]
+    x = 12345/32768
+    assert [p["sourceFrame"] for p in points] == [5120, 1024]
+    assert [p["pairLinear"] for p in points] == [[x, x], [x, -x]]
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm

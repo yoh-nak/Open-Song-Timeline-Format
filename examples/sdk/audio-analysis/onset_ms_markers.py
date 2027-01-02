@@ -120,6 +120,41 @@ def _selected(wav, record, score, proposal, candidate_ids, origin, expected_prop
 def marker_waveforms(wav, record, score, proposal, candidate_ids, *, origin,
                      frames_per_window, expected_proposal_id=None):
     """Summarize verified stereo auditions in request order without exporting PCM."""
+    return _marker_windows(wav, record, score, proposal, candidate_ids, origin,
+                           frames_per_window, expected_proposal_id, _window)
+
+
+def marker_scope_points(wav, record, score, proposal, candidate_ids, *, origin,
+                        frames_per_window, expected_proposal_id=None):
+    """Return simultaneous L/R samples at each window's earliest absolute channel peak."""
+    results = _marker_windows(wav, record, score, proposal, candidate_ids, origin,
+                              frames_per_window, expected_proposal_id, _scope_point)
+    for result in results:
+        result["selection"] = "first-absolute-channel-peak"
+        result["points"] = result.pop("windows")
+    return results
+
+
+def _scope_point(stream, width, start, count):
+    best = -1.
+    pos = start
+    for block in _read_pcm_blocks(stream, count, width, 2, 4096):
+        # The first interleaved maximum also identifies the earliest winning frame.
+        index = max(range(len(block)), key=lambda i: abs(block[i]))
+        level = abs(block[index])
+        if level > best:
+            best = level
+            frame = pos + index//2
+            left = index - index%2
+            pair = [block[left], block[left+1]]
+        pos += len(block)//2
+    if pos != start + count or best < 0:
+        raise ValueError("Incomplete stereo scope window")
+    return dict(startFrame=start, frames=count, sourceFrame=frame, pairLinear=pair)
+
+
+def _marker_windows(wav, record, score, proposal, candidate_ids, origin,
+                    frames_per_window, expected_proposal_id, summarize):
     integer(frames_per_window, 1, 2**31-1)
     with _selected(wav, record, score, proposal, candidate_ids, origin,
                    expected_proposal_id) as (snapshot, review, current, selected):
@@ -130,7 +165,7 @@ def marker_waveforms(wav, record, score, proposal, candidate_ids, *, origin,
         results = []
         for candidate, (start, end) in zip(selected, spans, strict=True):
             stream.setpos(start)
-            windows = [_window(stream, width, pos, min(end-pos, frames_per_window))
+            windows = [summarize(stream, width, pos, min(end-pos, frames_per_window))
                        for pos in range(start, end, frames_per_window)]
             results.append(dict(candidateId=candidate["id"], proposalId=current["proposalId"],
                                 mappingId=current["mappingId"], reviewId=current["reviewId"],

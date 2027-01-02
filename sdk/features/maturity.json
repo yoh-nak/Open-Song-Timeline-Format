@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Saved waveform replay verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Paired L/R peaks verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHz PCM16/24で保存波形の一括再照合を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24でピーク時の左右同期点を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Vistas guardadas verificadas a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Pares L/R en picos verificados a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz PCM16/24验证保存波形批量复核。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24验证峰值帧的左右同步采样对。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ]
   },
   "noise-reduction": {
