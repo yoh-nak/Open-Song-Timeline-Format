@@ -242,6 +242,68 @@ class StereoSelection(unittest.TestCase):
                     self.assertEqual([band["highHz"] for band in report["bands"]], [250, 4000, rate/2])
                     self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
 
+    def test_band_mono_states_and_aggregate(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                # Mid only at DC, no input in the middle, side only at Nyquist.
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    pair = b"".join((x*scale//8).to_bytes(width, "little", signed=True)
+                                    for x in (3, -1, -1, 3))
+                    w.writeframes(pair*1024)
+                saved = measure_stereo_selection(self.wav, frames_per_window=512, below_retained=.5)
+                args = dict(expected_result_id=saved["resultId"], interval_index=0)
+                original = stereo_loss_bands(self.wav, saved, **args)
+                self.assertNotIn("monoFoldDown", original)
+                self.assertEqual(original, stereo_loss_bands(self.wav, saved, include_mono=False, **args))
+                report = stereo_loss_bands(self.wav, saved, include_mono=True, **args)
+                self.assertEqual(report["method"], "mid-side-rect-fft/1")
+                self.assertEqual(json.loads(json.dumps(report, allow_nan=False)), report)
+                self.assertEqual(report["lostEnergy"], original["lostEnergy"])
+                low, gap, high = [b["monoFoldDown"] for b in report["bands"]]
+                self.assertEqual((low["status"], low["retained"], low["changeDb"]), ("measured", 1, 0))
+                self.assertEqual(gap, dict(status="silent", channelMeanEnergy=0, monoEnergy=0,
+                                           retained=None, lostFraction=None, changeDb=None))
+                self.assertEqual((high["status"], high["retained"], high["lostFraction"], high["changeDb"]),
+                                 ("cancelled", 0, 1, None))
+                total = report["monoFoldDown"]
+                self.assertAlmostEqual(total["retained"], .2)
+                self.assertAlmostEqual(total["changeDb"], -6.989700043360188)
+                self.assertAlmostEqual(total["monoEnergy"], 2048/(64*rate))
+                self.assertAlmostEqual(total["channelMeanEnergy"], 5*2048/(64*rate))
+
+    def test_band_mono_tail_and_half_lsb(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                scale = 1 << (8*width-1)
+                # One half-LSB of mid in the last frame survives near-full side energy.
+                pairs = [(scale-1, 1-scale)]*1024 + [(scale-1, -scale)]
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for pair in pairs for x in pair))
+                saved = measure_stereo_selection(self.wav, frames_per_window=1025, below_retained=.5)
+                report = stereo_loss_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                           interval_index=0, splits_hz=[rate/4], include_mono=True)
+                mid = 1/(4*scale**2*rate)
+                for band, weight in zip(report["bands"], (511, 513)):
+                    self.assertTrue(math.isclose(band["monoFoldDown"]["monoEnergy"],
+                                                 mid*weight/1024, rel_tol=1e-13))
+                total = report["monoFoldDown"]
+                self.assertEqual(total["status"], "measured")
+                self.assertTrue(math.isclose(total["monoEnergy"], mid, rel_tol=1e-13))
+                for key in ("retained", "changeDb"):
+                    self.assertTrue(math.isclose(total[key], saved["summary"]["monoFoldDown"][key],
+                                                 rel_tol=1e-13))
+
+    def test_band_invalid_mono_option(self):
+        with patch("stereo_selection._snapshot", side_effect=AssertionError):
+            for invalid in (0, 1, None, "true"):
+                with self.assertRaises(ValueError):
+                    stereo_loss_bands(self.wav, {}, expected_result_id="", interval_index=0,
+                                      include_mono=invalid)
+
     def test_band_impulse_and_rejections(self):
         with wave.open(str(self.wav), "wb") as w:
             w.setparams((2, 2, 44100, 0, "NONE", ""))

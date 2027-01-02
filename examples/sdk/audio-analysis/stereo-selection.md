@@ -279,7 +279,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Frequency bands / 帯域別の損失 / Pérdida por banda / 分频带损失
 
-`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000)) -> dict`
+`stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000), include_mono=False) -> dict`
 
 - EN · Locate lost side energy in a ranked interval. Reopen the verified WAV without audition margins. Use the original intervalIndex, not the rank. Short clips and off-bin tones can spread across bands. Padding adds no frequency detail.
 - JA · 順位表の intervalIndex で元の検出区間を選び、WAVを再照合して余白を除くサイド成分のエネルギーを測ります。短い音やFFTの中心周波数から外れた音は複数帯域に広がります。末尾にゼロを補っても周波数の識別能力は上がりません。
@@ -322,6 +322,49 @@ with tempfile.TemporaryDirectory() as tmp:
     report = stereo_loss_bands(path, saved, expected_result_id=pin, interval_index=top["intervalIndex"])
     assert report["bands"][1]["lostEnergy"] > .999 * report["lostEnergy"]
     assert math.isclose(report["lostEnergy"], top["lostEnergy"], rel_tol=1e-13)
+```
+
+## Mono retention / モノラル残存率 / Energía mono conservada / 单声道保留率
+
+- EN · Set `include_mono=True` to compare retained power across bands in a detected interval. The default preserves the original loss-only result. A non-boolean raises ValueError. Silence requires exact zero. Leakage and tiny numerical residues may register as measured.
+- JA · 検出区間の帯域別残存率を比較するには `include_mono=True` を指定します。既定では従来の損失のみの形式を維持します。真偽値以外は ValueError です。無音は厳密なゼロで判定するため、周波数の漏れや計算誤差による微小な成分も測定値に現れます。
+- ES · Use `include_mono=True` para comparar la energía conservada por banda. Por defecto se mantiene la salida original. Un valor no booleano produce ValueError. El silencio exige cero exacto. La fuga espectral y residuos numéricos pueden aparecer como señal.
+- ZH · 设置 `include_mono=True` 比较检出区间各频带保留率。默认保留原有损失结果。非布尔值引发 ValueError。仅精确零判定为静音，频谱泄漏和计算残差可能被测出。
+
+```text
+mid-side-rect-fft/1   report.monoFoldDown  ·  report.bands[i].monoFoldDown
+M = (L + R) / 2       S = (L − R) / 2
+monoEnergy = E(M)     lostEnergy = E(S)                       FS^2 s
+channelMeanEnergy = E(M) + E(S) = (E(L) + E(R)) / 2          FS^2 s
+retained = E(M) / channelMeanEnergy     lostFraction = E(S) / channelMeanEnergy
+changeDb = 10 × log10(retained)                               dB
+total retained = Σ monoEnergy / Σ channelMeanEnergy
+```
+
+| status | channelMeanEnergy | monoEnergy | retained | lostFraction | changeDb |
+|---|---|---|---|---|---|
+| silent | 0 | 0 | null | null | null |
+| cancelled | > 0 | 0 | 0 | 1 | null |
+| measured | > 0 | > 0 | (0, 1] | [0, 1] | ≤ 0 |
+
+```python
+import math, struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_loss_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"retained.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<4h", 5, -3, 1, 1)*512)
+    saved = measure_stereo_selection(path, frames_per_window=1024, below_retained=.5)
+    report = stereo_loss_bands(path, saved, expected_result_id=saved["resultId"],
+                               interval_index=0, include_mono=True)
+    low, gap, high = [b["monoFoldDown"] for b in report["bands"]]
+    assert math.isclose(low["retained"], .2) and math.isclose(low["changeDb"], -6.98970004336)
+    assert gap["status"] == "silent" and gap["retained"] is None
+    assert high["status"] == "cancelled" and high["retained"] == 0
+    assert math.isclose(report["monoFoldDown"]["retained"], 1/9)
 ```
 
 ```sh

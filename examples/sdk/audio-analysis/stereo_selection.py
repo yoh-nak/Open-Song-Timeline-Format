@@ -130,8 +130,31 @@ def _verified_intervals(snapshot, saved, expected_result_id):
     return runs, lo, hi
 
 
-def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000)):
-    """Partition a verified interval's side energy by FFT bin center, including DC and Nyquist."""
+def _accumulate_spectrum(samples, window, sums):
+    samples.extend([0.0]*(SIZE-len(samples)))
+    # The shared onset transform omits the two real endpoints.
+    even, odd = fsum(samples[::2]), fsum(samples[1::2])
+    sums[0] += (even+odd)**2
+    sums[-1] += (even-odd)**2
+    for k, z in enumerate(windowed_fft(samples, 0, window, REVERSE, ROOTS), 1):
+        sums[k] += 2*(z.real*z.real + z.imag*z.imag)
+
+
+def _band_fold_down(mid, side):
+    # Integrate both signals independently to preserve weak residuals.
+    total = mid + side
+    retained = mid/total if total else None
+    return dict(channelMeanEnergy=total, monoEnergy=mid,
+                status="silent" if not total else "cancelled" if not mid else "measured",
+                retained=retained, lostFraction=side/total if total else None,
+                changeDb=10*log10(retained) if mid else None)
+
+
+def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_hz=(250, 4000),
+                      include_mono=False):
+    """Partition side energy by FFT bin center and optionally measure retained mono energy."""
+    if type(include_mono) is not bool:
+        raise ValueError("Expected boolean include_mono")
     if (type(splits_hz) not in (tuple, list) or not 1 <= len(splits_hz) <= 32
             or any(type(hz) not in (int, float) or not 0 < hz < 24000 for hz in splits_hz)
             or any(a >= b for a, b in zip(splits_hz, splits_hz[1:]))):
@@ -152,27 +175,35 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
         # Rectangular, non-overlapping blocks preserve total energy, including the tail.
         window = [1.0]*SIZE
         sums = [0.0]*len(centers)
+        mid_sums = [0.0]*len(centers) if include_mono else None
         stream.setpos(start)
         count = 0
         for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
             side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
             count += len(side)
-            side.extend([0.0]*(SIZE-len(side)))
-            # The shared onset transform omits the two real endpoints.
-            even, odd = fsum(side[::2]), fsum(side[1::2])
-            sums[0] += (even+odd)**2
-            sums[-1] += (even-odd)**2
-            for k, z in enumerate(windowed_fft(side, 0, window, REVERSE, ROOTS), 1):
-                sums[k] += 2*(z.real*z.real + z.imag*z.imag)
+            _accumulate_spectrum(side, window, sums)
+            if include_mono:
+                mid = [(l+r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+                _accumulate_spectrum(mid, window, mid_sums)
         if count != end-start:
             raise ValueError("Incomplete loss interval")
         bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
                       lostEnergy=fsum(sums[a:b])/(SIZE*rate))
                  for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
-        return dict(method="side-rect-fft/1", resultId=expected_result_id, sourceId=digest,
-                    sampleRate=rate, intervalIndex=interval_index, interval=run,
-                    fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
-                    unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
+        report = dict(method="side-rect-fft/1", resultId=expected_result_id, sourceId=digest,
+                      sampleRate=rate, intervalIndex=interval_index, interval=run,
+                      fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
+                      unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
+        if include_mono:
+            report["method"] = "mid-side-rect-fft/1"
+            for band in bands:
+                a, b = band["binRange"]
+                mono = fsum(mid_sums[a:b])/(SIZE*rate)
+                band["monoFoldDown"] = _band_fold_down(mono, band["lostEnergy"])
+            # Compute the ratio of totals, never an average of ratios or dB.
+            mono = fsum(b["monoFoldDown"]["monoEnergy"] for b in bands)
+            report["monoFoldDown"] = _band_fold_down(mono, report["lostEnergy"])
+        return report
 
 
 def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,
