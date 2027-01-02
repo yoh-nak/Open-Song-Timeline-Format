@@ -702,21 +702,31 @@ def audition_band_ranges(wav, saved, *, expected_history_id, requests):
     """Extract full-band PCM for simultaneousDuration.ranges without rerunning the FFT."""
     checked = _checked_requests(requests)
     with _snapshot(wav) as snapshot:
-        stream, digest, rate, width = snapshot
-        report = _checked_band_history(saved, expected_history_id, digest)
-        duration = report.get("simultaneousDuration")
-        if not duration or not duration["ranges"]:
-            raise ValueError("No simultaneous band ranges to audition")
-        lo, hi = report["processedFrames"]
-        if (report["sampleRate"] != rate or report["sampleBits"] != width*8
-                or report["layout"] != ["L", "R"] or not 0 <= lo <= hi <= stream.getnframes()):
-            raise ValueError("Band history does not match measured audio")
-        ranges = duration["ranges"]
-        pairs = _audition_pairs(snapshot, checked, ranges, lo, hi)
-        for pair, (index, _, _) in zip(pairs, checked, strict=True):
-            pair.update(historyId=expected_history_id, resultId=report["resultId"],
-                        minBands=duration["minBands"], rangeIndex=index, range=deepcopy(ranges[index]))
-        return pairs
+        report = _verified_band_history(snapshot, saved, expected_history_id)
+        return _band_pairs(snapshot, report, expected_history_id, checked)
+
+
+def _verified_band_history(snapshot, saved, expected_history_id):
+    stream, digest, rate, width = snapshot
+    report = _checked_band_history(saved, expected_history_id, digest)
+    lo, hi = report["processedFrames"]
+    if (report["sampleRate"] != rate or report["sampleBits"] != width*8
+            or report["layout"] != ["L", "R"] or not 0 <= lo <= hi <= stream.getnframes()):
+        raise ValueError("Band history does not match measured audio")
+    return report
+
+
+def _band_pairs(snapshot, report, expected_history_id, checked):
+    duration = report.get("simultaneousDuration")
+    if not duration or not duration["ranges"]:
+        raise ValueError("No simultaneous band ranges to audition")
+    lo, hi = report["processedFrames"]
+    ranges = duration["ranges"]
+    pairs = _audition_pairs(snapshot, checked, ranges, lo, hi)
+    for pair, (index, _, _) in zip(pairs, checked, strict=True):
+        pair.update(historyId=expected_history_id, resultId=report["resultId"],
+                    minBands=duration["minBands"], rangeIndex=index, range=deepcopy(ranges[index]))
+    return pairs
 
 
 def _finish_selection(result, below_retained, min_input_power, min_duration_ms):

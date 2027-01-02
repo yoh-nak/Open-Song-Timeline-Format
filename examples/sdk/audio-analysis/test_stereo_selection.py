@@ -651,6 +651,36 @@ class StereoSelection(unittest.TestCase):
                 self.assertEqual(first["evidence"][1]["bands"][0]["minPoint"], 2)
                 clips = audition_band_ranges(self.wav, history, expected_history_id=pin,
                                               requests=[(c["rangeIndex"], 0, 0) for c in (first, tail)])
+                from onset_ms_markers import audition_band_markers
+                stored = json.loads(json.dumps(proposal))
+                def replay(requests, draft=stored, pin_id=proposal["proposalId"], origin=360):
+                    return audition_band_markers(self.wav, loaded, score, draft, origin=origin,
+                                                 expected_history_id=pin, expected_proposal_id=pin_id,
+                                                 requests=requests)
+                order = [(tail["id"], 0, 0), (first["id"], 0, 0), (tail["id"], 3, 20)]
+                with patch("onset_ms_pcm.bounded", wraps=bounded) as read, patch(
+                        "stereo_selection.windowed_fft", side_effect=AssertionError):
+                    results = replay(order)
+                read.assert_called_once_with(self.wav, 64 << 20)
+                self.assertEqual([r["candidateId"] for r in results], [cid for cid, _, _ in order])
+                for pair, original in zip(results[:2], reversed(clips), strict=True):
+                    self.assertEqual({k: pair[k] for k in original}, original)
+                    self.assertEqual(pair["proposalId"], proposal["proposalId"])
+                    self.assertEqual(pair["mappingId"], proposal["mappingId"])
+                self.assertEqual(results[2]["stereo"]["frames"], [7794, 7798])
+                self.assertEqual(results[2]["marker"], tail["marker"])
+                changed = json.loads(json.dumps(stored))
+                changed["candidates"][0]["evidence"][0]["bands"][0]["minPoint"] = True
+                with patch("stereo_selection._pcm_range", side_effect=AssertionError):
+                    for bad in ([], [(0, 0, 0)], order+[("unknown", 0, 0)], order*1366):
+                        with self.assertRaises(ValueError):
+                            replay(bad)
+                    for kwargs in (dict(draft=changed), dict(pin_id=None), dict(pin_id="stale"), dict(origin=0)):
+                        with self.assertRaises(ValueError):
+                            replay(order, **kwargs)
+                    with patch("stereo_selection._MAX_PAIR_BYTES", 1), self.assertRaises(ValueError):
+                        replay(order)
+                self.assertEqual(before, (self.wav.read_bytes(), score.read_bytes()))
                 for candidate, clip in zip((first, tail), clips, strict=True):
                     self.assertIsNone(candidate["confidence"])
                     self.assertEqual(candidate["marker"]["frames"], clip["stereo"]["frames"])

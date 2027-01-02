@@ -989,9 +989,29 @@ with tempfile.TemporaryDirectory() as tmp:
     pin = report["historyId"]
     proposal = propose_band_markers(path, report, score, origin=0, expected_history_id=pin)
     candidate, = proposal["candidates"]
+    import json
+    from onset_ms_markers import audition_band_markers
+    proposal_pin = proposal["proposalId"]
+    saved = json.loads(json.dumps(proposal))
+    pair, = audition_band_markers(path, report, score, saved, expected_history_id=pin,
+                                  expected_proposal_id=proposal_pin, origin=0,
+                                  requests=[(candidate["id"], 8, 8)])
+    assert pair["stereo"]["frames"] == pair["mono"]["frames"] == [1016, 1025]
+    assert pair["marker"] == candidate["marker"]
     assert candidate["marker"]["frames"] == [1024, 1025]
     assert candidate["marker"]["sourceTicks"] == [["512", "25"], ["41", "2"]]
 ```
+
+### Audition by ID / 候補IDで試聴用PCMを取得 / Escucha por ID / 按标识提取试听PCM
+
+`audition_band_markers(wav, saved, score, proposal, *, expected_history_id, expected_proposal_id, origin, requests) -> list[dict]`
+
+`requests = [(candidateId, preFrames, postFrames), ...]` · 1–4096 · ≤128 MiB PCM
+
+- EN · Keep both IDs independently of the saved history and proposal. The example above adds eight frames on each side, clipped to the processed range. Full-band stereo and mono follow request order, including repeats. A stale proposal, unknown ID or excess size raises `ValueError` for the whole batch.
+- JA · 履歴と提案のIDは保存データと別に保管します。上例では前後8フレームを処理済み範囲内で追加します。全帯域の原音とモノラルPCMを重複も含めて指定順に返します。提案の不一致、未知のID、容量超過は全件 `ValueError` です。
+- ES · Conserve ambos ID aparte del historial y la propuesta. El ejemplo añade ocho cuadros por lado dentro del rango procesado. El PCM estéreo y mono de banda completa conserva el orden y las repeticiones. Una discrepancia, un ID desconocido o exceso de tamaño causa `ValueError` para todo el lote.
+- ZH · 历史与提案的标识应另存。上例在已处理区间内前后各扩展八帧。按请求顺序返回全频带立体声和单声道PCM，允许重复。提案不一致、未知标识或超限会使整批请求抛出 `ValueError`。
 
 ```sh
 cd examples/sdk/audio-analysis

@@ -9,7 +9,8 @@ from pcm16_wav import _read_pcm_blocks
 from onset_ms_auditions import _span
 from onset_ms_pcm import _clip, _mono_preview, _pcm_range, _recheck_snapshot, _snapshot
 from onset_ms_ticks import _map_checked, _map_frames, map_review_ticks
-from stereo_selection import (_check_loss_settings, _checked_band_history, _loss_runs,
+from stereo_selection import (_band_pairs, _check_loss_settings, _checked_requests, _loss_runs,
+                              _verified_band_history,
                               _stereo_result, _stereo_sums)
 
 
@@ -27,12 +28,35 @@ def _mapped_span(frames, ticks):
 
 def propose_band_markers(wav, saved, score, *, expected_history_id, origin):
     """Propose one read-only marker per simultaneous range from verified band history."""
-    with _snapshot(wav) as (stream, digest, rate, width):
-        report = _checked_band_history(saved, expected_history_id, digest)
-        start, end = report["processedFrames"]
-        if (report["sampleRate"] != rate or report["sampleBits"] != 8*width
-                or report["layout"] != ["L", "R"] or not 0 <= start <= end <= stream.getnframes()):
-            raise ValueError("Band history does not match measured audio")
+    with _snapshot(wav) as snapshot:
+        report = _verified_band_history(snapshot, saved, expected_history_id)
+    return _band_proposal(report, score, origin, expected_history_id)
+
+
+def audition_band_markers(wav, saved, score, proposal, *, expected_history_id, expected_proposal_id,
+                          origin, requests):
+    """Replay a pinned proposal and extract (candidate ID, pre frames, post frames) requests."""
+    checked = _checked_requests(requests)
+    if type(expected_proposal_id) is not str or any(type(cid) is not str or not cid for cid, _, _ in checked):
+        raise ValueError("Expected proposal and candidate IDs")
+    with _snapshot(wav) as snapshot:
+        report = _verified_band_history(snapshot, saved, expected_history_id)
+        current = _band_proposal(report, score, origin, expected_history_id)
+        _require_match(proposal, current, expected_proposal_id)
+        by_id = {c["id"]: c for c in current["candidates"]}
+        if len(by_id) != len(current["candidates"]) or any(cid not in by_id for cid, _, _ in checked):
+            raise ValueError("Unknown or ambiguous band marker ID")
+        indices = [(by_id[cid]["rangeIndex"], pre, post) for cid, pre, post in checked]
+        pairs = _band_pairs(snapshot, report, expected_history_id, indices)
+        for pair, (cid, _, _) in zip(pairs, checked, strict=True):
+            pair.update(candidateId=cid, proposalId=current["proposalId"], mappingId=current["mappingId"],
+                        marker=deepcopy(by_id[cid]["marker"]))
+        return pairs
+
+
+def _band_proposal(report, score, origin, expected_history_id):
+    start = report["processedFrames"][0]
+    rate = report["sampleRate"]
     if report["mapping"] is None or "simultaneousDuration" not in report:
         raise ValueError("Expected a score-bound history with simultaneous ranges")
     # Even a summary-only selection may now need interior ticks. Never interpolate.
@@ -126,8 +150,8 @@ def recheck_markers(wav, record, score, proposal, *, origin, expected_proposal_i
 
 
 def _require_match(proposal, current, expected_proposal_id):
-    if not isinstance(proposal, dict) or proposal.get("contract") != "stereo-review-markers/1":
-        raise ValueError("Expected a stereo review marker proposal")
+    if not isinstance(proposal, dict) or proposal.get("contract") != current["contract"]:
+        raise ValueError("Expected a matching marker proposal contract")
     if expected_proposal_id is not None and current["proposalId"] != expected_proposal_id:
         raise ValueError("Unexpected marker proposal ID")
     if identity(proposal) != identity(current):
