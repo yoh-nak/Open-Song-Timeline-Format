@@ -254,6 +254,74 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def test_loss_power_floor_splits_before_duration(self):
+        raw = bytearray(fixture(self.wav, 48000, 2))
+        # At the floor, below, above for two windows, silence, then at the floor.
+        levels = [4096, 4095, 4097, 4097, 0, 4096, 0]
+        payload = b"".join(v.to_bytes(2, "little", signed=True)
+                           for x in levels for _ in range(16) for v in (x, -x))
+        raw[1952*4:1952*4+len(payload)] = payload
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 2, 48000, 0, "NONE", ""))
+            w.writeframes(raw)
+        record, proposal = self.prepare()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][0]["id"]]
+
+        def measure(**options):
+            view, = markers.marker_mono_loss_intervals(*args, origin=360, frames_per_window=16,
+                                                       below_retained=.5, **options)
+            return view
+
+        default = measure()
+        self.assertEqual(default, measure(min_input_power=0, min_duration_ms=0))
+        self.assertNotIn("minDurationFrames", default)
+        self.assertEqual(default["intervals"][0]["frames"], [1952, 2016])
+        floor = (4096/32768)**2
+        gated = measure(min_input_power=floor)
+        self.assertEqual(gated["minInputPower"], floor)
+        self.assertEqual(gated["windows"], default["windows"])
+        self.assertEqual([r["frames"] for r in gated["intervals"][:3]],
+                         [[1952, 1968], [1984, 2016], [2032, 2048]])
+        kept = measure(min_input_power=floor, min_duration_ms=.5)
+        self.assertEqual(kept["minDurationFrames"], 24)
+        self.assertEqual(kept["intervals"][0], gated["intervals"][1])
+        self.assertEqual(kept["intervals"][0]["windowRange"], [2, 4])
+        self.assertEqual(kept["intervals"][0]["minWindow"], 2)
+        self.assertFalse(any(i["frames"][0] == 2032 for i in kept["intervals"]))
+
+    def test_loss_duration_counts_actual_tail_at_source_rate(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                _, record, proposal = self.pair(rate, width)
+                args = self.wav, record, self.score, proposal, [proposal["candidates"][1]["id"]]
+                view, = markers.marker_mono_loss_intervals(
+                    *args, origin=360, frames_per_window=4000, below_retained=.5,
+                    min_input_power=1e-12, min_duration_ms=45)
+                self.assertEqual(view["minDurationMs"], 45)
+                self.assertEqual(view["minDurationFrames"], 1985 if rate == 44100 else 2160)
+                self.assertEqual([r["frames"] for r in view["intervals"]],
+                                 [[8096, 10240]] if rate == 44100 else [])
+                self.assertEqual(view["windows"][-1]["frames"], 2144)
+
+    def test_loss_duration_inclusive_boundary(self):
+        _, record, proposal = self.pair()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][0]["id"]]
+        for duration, expected in [(80, [[0, 3840]]), (80.001, [])]:
+            view, = markers.marker_mono_loss_intervals(
+                *args, origin=360, frames_per_window=1920, below_retained=.5,
+                min_duration_ms=duration)
+            self.assertEqual([r["frames"] for r in view["intervals"]], expected)
+
+    def test_loss_invalid_filters_before_replay(self):
+        with patch.object(markers, "_snapshot") as snapshot:
+            for name, high in (("min_input_power", 1.01), ("min_duration_ms", 2**31)):
+                for invalid in (high, -1, False, None, float("nan"), float("inf"), "1"):
+                    with self.assertRaises(ValueError):
+                        markers.marker_mono_loss_intervals(
+                            self.wav, {}, self.score, {}, ["id"], origin=360,
+                            frames_per_window=512, below_retained=.5, **{name: invalid})
+            snapshot.assert_not_called()
+
     def test_loss_silence_threshold_and_earliest_minimum(self):
         raw = bytearray(fixture(self.wav, 48000, 3))
         # Retention: 0.1, 0, 0, silence, 0, 0.5, 0, 1.

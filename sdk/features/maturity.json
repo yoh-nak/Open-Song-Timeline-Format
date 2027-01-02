@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Mono loss intervals verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Mono loss filters verified at 44.1/48 kHz PCM16/24. No DAW. [Marker PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHz PCM16/24でモノラル合成時の低下区間とSource Tickを検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24で入力パワーと最短時間による低下区間の抽出を検証。実DAW未検証。 [候補IDで試聴](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Intervalos de pérdida mono a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "Filtros de pérdida mono a 44,1/48 kHz PCM16/24. Sin DAW. [PCM por ID](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz PCM16/24验证单声道功率下降区间及Source Tick。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
+      "44.1/48 kHz PCM16/24验证输入功率与最短持续时间筛选。未测试实际宿主。 [标记PCM](../../examples/sdk/audio-analysis/ms-marker-pcm.md)"
     ]
   },
   "noise-reduction": {

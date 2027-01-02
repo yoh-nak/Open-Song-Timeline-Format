@@ -141,21 +141,34 @@ def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin
 
 
 def marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, origin,
-                               frames_per_window, below_retained, expected_proposal_id=None):
+                               frames_per_window, below_retained, expected_proposal_id=None,
+                               min_input_power=0.0, min_duration_ms=0):
     """Group consecutive non-silent audition windows strictly below a power ratio."""
     if type(below_retained) not in (int, float) or not 0 <= below_retained <= 1:
         raise ValueError("Expected a retained power threshold in [0, 1]")
+    if type(min_input_power) not in (int, float) or not 0 <= min_input_power <= 1:
+        raise ValueError("Expected a mean input power floor in [0, 1]")
+    if type(min_duration_ms) not in (int, float) or not 0 <= min_duration_ms <= 2**31-1:
+        raise ValueError("Expected a minimum duration in [0, 2147483647] ms")
     views = marker_stereo_metrics(wav, record, score, proposal, candidate_ids, origin=origin,
                                   frames_per_window=frames_per_window, include_mono=True,
                                   expected_proposal_id=expected_proposal_id)
+    # Round up once on the source clock, never to a whole analysis window.
+    numerator, denominator = min_duration_ms.as_integer_ratio()
+    min_frames = -(-numerator * views[0]["sampleRate"] // (1000 * denominator))
     boundaries = set()
     for view in views:
         view["belowRetained"] = below_retained
-        intervals = view["intervals"] = []
+        if min_input_power or min_duration_ms:
+            view.update(minInputPower=min_input_power, minDurationMs=min_duration_ms,
+                        minDurationFrames=min_frames)
+        intervals = []
         active = None
         for index, window in enumerate(view["windows"]):
-            retained = window["monoFoldDown"]["retained"]
-            if retained is None or retained >= below_retained:
+            mono = window["monoFoldDown"]
+            retained = mono["retained"]
+            if (retained is None or retained >= below_retained
+                    or mono["channelMeanPower"] < min_input_power):
                 active = None
                 continue
             start = window["startFrame"]
@@ -167,7 +180,9 @@ def marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, o
             active["windowRange"][1] = index + 1
             if retained < active["minRetained"]:
                 active.update(minRetained=retained, minWindow=index)
-        for interval in intervals:
+        view["intervals"] = [run for run in intervals
+                             if run["frames"][1] - run["frames"][0] >= min_frames]
+        for interval in view["intervals"]:
             boundaries.update(interval["frames"])
 
     if boundaries:

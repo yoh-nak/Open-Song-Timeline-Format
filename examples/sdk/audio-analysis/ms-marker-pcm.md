@@ -512,7 +512,7 @@ with TemporaryDirectory() as folder:
 
 ## Mono loss intervals / モノラル合成時の低下区間 / Intervalos de pérdida mono / 单声道功率下降区间
 
-`marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, below_retained, expected_proposal_id=None) -> list[dict]`
+`marker_mono_loss_intervals(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, below_retained, expected_proposal_id=None, min_input_power=0.0, min_duration_ms=0) -> list[dict]`
 
 - EN · Find adjacent windows whose retained power is strictly below the chosen fraction. Silence breaks a run. Complete cancellation qualifies for any positive threshold.
 - JA · モノラル合成後のパワー残存率が指定値を下回る窓を、候補ごとに連結します。無音やしきい値と同じ窓では区切ります。正のしきい値なら完全な打ち消しも含みます。境界は解析窓単位です。
@@ -526,7 +526,7 @@ B         4096                       8096           10240
                                       ↑ 2144 frames ↑
 ```
 
-below_retained is a finite fraction in [0,1]. For example 0.5 means less than half the mean channel power remains. Zero returns no intervals. Each candidate keeps the original stereo windows including monoFoldDown evidence, belowRetained and an intervals list (possibly empty). The full audition includes context. Overlapping candidates stay separate. A partly silent window uses its total energy. No noise floor or minimum duration is applied.
+below_retained is a finite fraction in [0,1]. For example 0.5 means less than half the mean channel power remains. Zero returns no intervals. Each candidate keeps the original stereo windows including monoFoldDown evidence, belowRetained and an intervals list (possibly empty). The full audition includes context. Overlapping candidates stay separate. A partly silent window uses its total energy. By default no power floor or minimum duration is applied.
 
 Each interval gives half-open absolute WAV frames, exact Source Tick endpoints (sourceTicks), zero-based half-open windowRange, minRetained and the earliest minWindow index in that candidate. These boundaries resolve to windows, not individual acoustic events. Invalid thresholds, stale placement, a changed score at tick lookup and batches exceeding 4096 windows raise ValueError. Read-only, offline, no automatic correction.
 
@@ -559,6 +559,55 @@ with TemporaryDirectory() as folder:
     assert loss["frames"] == [8096, 10240]
     assert loss["windowRange"] == [1, 2]
     assert view["windows"][loss["minWindow"]]["monoFoldDown"]["status"] == "cancelled"
+```
+
+## Input power and duration / 入力パワーと継続時間 / Potencia y duración / 输入功率和持续时间
+
+- EN · Set min_input_power to exclude quiet windows, then min_duration_ms to skip short runs. A window below the floor breaks the run. Both lower limits are inclusive.
+- JA · min_input_power で小さすぎる入力を除外し、min_duration_ms で短い低下区間を除外します。下限未満の窓があれば前後を別区間として扱います。下限ちょうどの値は残します。
+- ES · min_input_power excluye ventanas débiles y separa los tramos. min_duration_ms elimina después los tramos breves. Se incluyen los valores iguales a los mínimos.
+- ZH · min_input_power 排除低功率窗口并分隔区间，随后 min_duration_ms 排除过短的连续区间。等于下限时保留。
+
+min_input_power uses channelMeanPower in linear full-scale squared units [0,1]. For example, 0.000001 is −60 dB relative to unit power. min_duration_ms accepts fractional milliseconds in [0,2147483647]. Both must be finite numbers excluding booleans, otherwise ValueError. Convert the supplied duration to the minimum whole source frame count by rounding up once. Count actual frames including the last short window. No padding or gap bridging. The strict below_retained comparison is unchanged.
+
+| 45 ms minimum | Required frames | Last 2144 frames | Result |
+|---|---:|---:|---|
+| 44100 Hz | 1985 | 48.62 ms | keep |
+| 48000 Hz | 2160 | 44.67 ms | omit |
+
+With either option positive, each view adds minInputPower, minDurationMs and minDurationFrames. Both default to zero and preserve the previous result shape. The full windows array remains available for comparison, including excluded windows. Filtering only changes the reported intervals and their settings.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_mono_loss_intervals
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    args = wav, record, score, proposal, [b["id"]]
+    settings = dict(origin=360, frames_per_window=4000, below_retained=0.5,
+                    min_input_power=0.000001)
+    short, = marker_mono_loss_intervals(*args, **settings, min_duration_ms=44)
+    long, = marker_mono_loss_intervals(*args, **settings, min_duration_ms=45)
+    assert short["intervals"][0]["frames"] == [8096, 10240]
+    assert long["minDurationFrames"] == 2160 and not long["intervals"]
+    assert short["windows"] == long["windows"]
 ```
 
 ```sh
