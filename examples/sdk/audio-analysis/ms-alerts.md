@@ -1,6 +1,6 @@
 # Weak correlation alerts / 弱い相関の警告 / Avisos de correlación débil / 弱相关警告
 
-[Stability](ms-stability.md) · [Source](onset_ms_alerts.py) · [Tests](test_onset_ms_alerts.py) · [Index](README.md)
+[Stability](ms-stability.md) · [Alert hysteresis / 警告の開始と解除 / Histéresis de avisos / 警告迟滞](ms-release.md) · [Source](onset_ms_alerts.py) · [Tests](test_onset_ms_alerts.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
@@ -52,7 +52,7 @@ row = evaluate([.2]*12 + [-.2]*16, 3)
 assert row["freshFrame"] == 58152 + 3*2048
 ```
 
-`events(values, count) -> list[tuple[int,int]]` · zero-based (start, confirmation) · positive integer N · values in [−1,1] or None · None or value ≥ −1e−12 resets the run · invalid inputs → ValueError.
+`events(values, count, *, enter=-1e-12, release=-1e-12) -> list[tuple[int,int]]` · zero-based (start, confirmation) · positive integer N · values in [−1,1] or None · default thresholds only: None or value ≥ −1e−12 resets the run · invalid inputs → ValueError.
 `evaluate(trace, count) -> dict` · 12 pre-step + 16 post-step readings · confirmation frames are exclusive window ends · last pre-step end equals stepFrame 58152. Active or crossing traces may later give a fresh event. Counts overlap.
 `compare(rate, duration_ms) -> dict` · 44100/48000 Hz · tested 100/300/400 ms · 500 Hz candidate · 16 seeds × 4 bands · identical readings across N · median and nearest-rank P90 in frames, None without hits. Each update spans 2048 source frames. Histories overlap. Observation times differ by rate.
 Windows x64 Python 3.12.16 · synthetic offline reference only · no DAW, display latency or real recording tests.

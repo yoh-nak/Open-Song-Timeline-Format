@@ -11,18 +11,48 @@ COUNTS = (1, 2, 3, 5)
 STEP = START + BEFORE * LONG
 
 
-def events(values, count):
-    """Emit one (start index, confirmation index) per qualifying negative run."""
-    if type(count) is not int or count < 1:
-        raise ValueError("Expected a positive integer count")
-    run = 0
+class CorrelationAlert:
+    """One band, one update per reading. Missing measurements clear all state."""
+
+    def __init__(self, count, *, enter=-ZERO, release=-ZERO):
+        if type(count) is not int or count < 1:
+            raise ValueError("Expected a positive integer count")
+        if (any(type(v) not in (int, float) for v in (enter, release))
+                or not -1 < enter <= release <= 1):
+            raise ValueError("Expected -1 < enter <= release <= 1")
+        self._count = count
+        self._enter = enter
+        self._release = release
+        self.reset()
+
+    def reset(self):
+        self._run = 0
+        self._active = False
+
+    def update(self, value):
+        if value is None:
+            self.reset()
+        elif type(value) not in (int, float) or not -1 <= value <= 1:
+            raise ValueError("Expected correlation in [-1,1] or None")
+        elif self._active:
+            if value >= self._release:
+                self.reset()
+        else:
+            self._run = self._run + 1 if value < self._enter else 0
+            self._active = self._run >= self._count
+        return self._active
+
+
+def events(values, count, *, enter=-ZERO, release=-ZERO):
+    """Emit one (start index, confirmation index) per activation."""
+    gate = CorrelationAlert(count, enter=enter, release=release)
+    previous = False
     result = []
     for i, value in enumerate(values):
-        if value is not None and (type(value) not in (int, float) or not -1 <= value <= 1):
-            raise ValueError("Expected correlation in [-1,1] or None")
-        run = run + 1 if value is not None and value < -ZERO else 0
-        if run == count:
+        active = gate.update(value)
+        if active and not previous:
             result.append((i + 1 - count, i))
+        previous = active
     return result
 
 

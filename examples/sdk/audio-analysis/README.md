@@ -90,6 +90,8 @@
 
 [Weak correlation / 弱い相関の警告 / Correlación débil / 弱相关警告](ms-alerts.md)
 
+[Alert hysteresis / 警告の開始と解除 / Histéresis de avisos / 警告迟滞](ms-release.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

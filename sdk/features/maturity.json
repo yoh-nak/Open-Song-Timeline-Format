@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Weak stereo correlation alerts at 44.1/48 kHz. 24 synthetic cases. No DAW. [Weak correlation](../../examples/sdk/audio-analysis/ms-alerts.md)"
+      "Stereo release thresholds tested at 44.1/48 kHz in 18 synthetic cases. No DAW. [Alert hysteresis](../../examples/sdk/audio-analysis/ms-release.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "弱い相関の誤警告と反転検出時間を44.1/48 kHzで合成24条件比較。実DAW未検証。 [弱い相関の警告](../../examples/sdk/audio-analysis/ms-alerts.md)"
+      "相関警告の解除しきい値を44.1/48 kHzの合成18条件で比較。実DAW未検証。 [警告の開始と解除](../../examples/sdk/audio-analysis/ms-release.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Avisos de correlación débil a 44,1/48 kHz en 24 casos sintéticos. Sin DAW. [Correlación débil](../../examples/sdk/audio-analysis/ms-alerts.md)"
+      "Umbrales de desactivación a 44,1/48 kHz en 18 casos sintéticos. Sin DAW. [Histéresis de avisos](../../examples/sdk/audio-analysis/ms-release.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz下24组合成测试比较弱相关误报与延迟。未测试实际宿主。 [弱相关警告](../../examples/sdk/audio-analysis/ms-alerts.md)"
+      "44.1/48 kHz下18组合成测试比较警告解除阈值。未测试实际宿主。 [警告迟滞](../../examples/sdk/audio-analysis/ms-release.md)"
     ]
   },
   "noise-reduction": {
