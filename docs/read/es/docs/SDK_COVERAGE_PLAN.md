@@ -2341,6 +2341,7 @@ El ejemplo sin conexión onset-ceiling-context/1 encontró 104 conflictos de oct
 El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir menor diferencia en ambos lados conservó una corrección y redujo los descensos erróneos de cuatro a dos. Hubo 427 aciertos frente a 428 originales.
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
+marker_mono_loss_intervals agrupa ventanas con potencia conservada inferior al umbral. Fotogramas originales y Source Tick verificados en PCM16/24 sintético a 44,1/48 kHz. Sin DAW.
 La opción include_mono de marker_stereo_metrics y aggregate_marker_stereo compara la potencia de la semisuma con la media de las potencias. Verificada en PCM16/24 estéreo sintético a 44,1/48 kHz. Sin DAW.
 aggregate_marker_stereo compara los avisos y las escuchas con contexto en un análisis. Verificado con PCM16/24 estéreo sintético a 44,1/48 kHz. Sin DAW.
 aggregate_marker_stereo reúne los intervalos con contexto sin huecos ni duplicados. Solapes verificados en PCM16/24 sintético a 44,1/48 kHz e intervalos separados en PCM16 a 48 kHz. Sin DAW.

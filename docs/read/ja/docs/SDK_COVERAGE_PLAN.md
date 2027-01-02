@@ -2341,6 +2341,7 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 オフライン例 onset-adjacent-period/1 は6件の前後両窓で低い候補の差が小さいことを求めると修正1件を維持し、誤った引き下げを4件から2件に減らした。元の一致428件に対して427件。
 
 StereoAlertBlocks で帯域別の警告判定を元音声フレームに対応付け。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。
+オフライン例 marker_mono_loss_intervals でモノラル合成時のパワー残存率が指定値を下回る試聴窓を連結。44.1/48 kHzの合成PCM16/24で元音声フレームとSource Tickを検証。実DAW未検証。
 オフライン例 marker_stereo_metrics と aggregate_marker_stereo の include_mono で左右の平均パワーとモノラル合成後のパワーを比較。44.1/48 kHzの合成ステレオPCM16/24で検証。実DAW未検証。
 オフライン例 aggregate_marker_stereo で警告区間と余白込みの試聴区間を1回の再解析で比較。44.1/48 kHzの合成ステレオPCM16/24と照合。実DAW未検証。
 オフライン例 aggregate_marker_stereo で試聴区間を余白込みで集計し、隙間と重複を除外。重複は44.1/48 kHzの合成PCM16/24、離れた区間は48 kHzの合成PCM16で検証。実DAW未検証。

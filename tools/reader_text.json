@@ -1,4 +1,16 @@
 {
+  "モノラル合成時の低下区間に入力パワーの下限と最短継続時間を任意指定し、短い末尾や隙間の扱いを検証する。": {
+    "en": "Check optional minimum input power and minimum run length for mono loss review, preserving short final windows and gaps.",
+    "ja": "モノラル合成時の低下区間に入力パワーの下限と最短継続時間を任意指定し、短い末尾や隙間の扱いを検証する。",
+    "es": "Verificar límites opcionales de potencia de entrada y duración mínima de pérdidas mono, incluidas ventanas finales cortas y huecos.",
+    "zh": "验证单声道功率下降区间的可选输入功率下限及最短持续时间，覆盖短尾窗和间隙。"
+  },
+  "Offline marker_mono_loss_intervals groups audition windows strictly below a retained power threshold. Verified source frames and Source Tick positions on synthetic PCM16/24 at 44.1/48 kHz. No DAW.": {
+    "en": "Offline marker_mono_loss_intervals groups audition windows strictly below a retained power threshold. Verified source frames and Source Tick positions on synthetic PCM16/24 at 44.1/48 kHz. No DAW.",
+    "ja": "オフライン例 marker_mono_loss_intervals でモノラル合成時のパワー残存率が指定値を下回る試聴窓を連結。44.1/48 kHzの合成PCM16/24で元音声フレームとSource Tickを検証。実DAW未検証。",
+    "es": "marker_mono_loss_intervals agrupa ventanas con potencia conservada inferior al umbral. Fotogramas originales y Source Tick verificados en PCM16/24 sintético a 44,1/48 kHz. Sin DAW.",
+    "zh": "离线示例 marker_mono_loss_intervals 合并功率保留率低于阈值的回听窗口。44.1/48 kHz合成PCM16/24验证源帧和Source Tick。未测试实际宿主。"
+  },
   "モノラル合成時のパワー残存率が指定値を下回る連続区間を、無音を除外して元音声のフレーム位置で抽出する。": {
     "en": "Identify contiguous windows below a caller-selected mono retention threshold, excluding silence and preserving source frames.",
     "ja": "モノラル合成時のパワー残存率が指定値を下回る連続区間を、無音を除外して元音声のフレーム位置で抽出する。",

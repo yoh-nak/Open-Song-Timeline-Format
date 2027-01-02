@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Check optional minimum input power and minimum run length for mono loss review, preserving short final windows and gaps.
 Identify contiguous windows below a caller-selected mono retention threshold, excluding silence and preserving source frames.
 Check mono fold-down level change against direct half-sum PCM, distinguishing silence from complete cancellation.
 Compare stereo measurements of marker spans alone with audition spans including context and verify their respective source ranges.
