@@ -256,6 +256,63 @@ class StereoSelection(unittest.TestCase):
                                                     if int(k) in r["frames"]})
             self.assertTrue(math.isclose(report["monoFoldDown"]["retained"], 65536/65537))
 
+    def test_history_score_boundaries_across_tempo(self):
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        core = json.loads(score.read_bytes())
+        core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+        score.write_text(json.dumps(core), encoding="utf8")
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                fixture(self.wav, rate, width)
+                for step, window in ((1, None), (2, 1000)):
+                    saved = measure_stereo_selection(self.wav, start=4701, end=7000, frames_per_window=window,
+                                                      score=score, origin=360)
+                    args = dict(expected_result_id=saved["resultId"], blocks_per_point=step)
+                    partial = stereo_selection_bands(self.wav, saved, **args)
+                    with patch("onset_ms_ticks.bounded", wraps=bounded) as read:
+                        full = stereo_selection_bands(self.wav, json.loads(json.dumps(saved)), score=score, **args)
+                    read.assert_called_once_with(score, 1_000_000)
+                    self.assertEqual(full.pop("pointTickSource"), "verified-score")
+                    self.assertEqual(full["sourceTicks"], partial["sourceTicks"])
+                    self.assertEqual(json.loads(json.dumps(full, allow_nan=False)), full)
+                    for p, old in zip(full["points"], partial["points"], strict=True):
+                        ticks = p.pop("sourceTicks")
+                        old_ticks = old.pop("sourceTicks")
+                        self.assertEqual(p, old)
+                        self.assertLess(len(old_ticks), 2)
+                        self.assertEqual(set(ticks), set(map(str, p["frames"])))
+                        for frame, value in ticks.items():
+                            sec = Fraction(int(frame), rate)
+                            expected = 360 + 480*(sec + min(sec, Fraction(1, 8)))
+                            self.assertEqual(Fraction(*map(int, value)), expected)
+                    self.assertEqual(full, partial)
+
+    def test_history_score_pins_and_empty(self):
+        generate(self.root/"guide", 44100)
+        score = self.root/"guide"/"guide.ostf"
+        fixture(self.wav, 44100, 2)
+        def history(saved, **kwargs):
+            return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                           score=score, **kwargs)
+        empty = measure_stereo_selection(self.wav, start=100, end=100, score=score, origin=12)
+        result = history(empty, blocks_per_point=1)
+        self.assertEqual(result["points"], [])
+        self.assertEqual(result["sourceTicks"], empty["sourceTicks"])
+        plain = measure_stereo_selection(self.wav, end=2048)
+        pinned = measure_stereo_selection(self.wav, end=2048, score=score, origin=12)
+        self.assertEqual(history(pinned, blocks_per_point=1)["points"][-1]["frames"], [1024, 2048])
+        with patch("stereo_selection._measure_bands", side_effect=AssertionError):
+            with self.assertRaises(ValueError):
+                history(plain, blocks_per_point=1)
+            with self.assertRaises(ValueError):
+                history(pinned)
+            score.write_bytes(score.read_bytes()+b" ")
+            with self.assertRaisesRegex(ValueError, "mapping changed"):
+                history(pinned, blocks_per_point=1)
+            with self.assertRaisesRegex(ValueError, "mapping changed"):
+                history(empty, blocks_per_point=1)
+
     def test_band_point_limits(self):
         self.loss_fixture(48000, 2)
         saved = measure_stereo_selection(self.wav, start=7, end=7)

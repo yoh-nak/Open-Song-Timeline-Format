@@ -184,8 +184,10 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
 
 
 def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000),
-                           blocks_per_point=None):
-    """Measure a pinned selection, optionally grouping consecutive FFT blocks into a time series."""
+                           blocks_per_point=None, score=None):
+    """Optionally map every band history boundary through the original pinned score."""
+    if score is not None and blocks_per_point is None:
+        raise ValueError("Score mapping requires blocks_per_point")
     if blocks_per_point is not None:
         integer(blocks_per_point, 1, 2**31-1)
     _check_splits(splits_hz)
@@ -199,11 +201,25 @@ def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 40
             step = blocks_per_point*SIZE
             if end-start > 4096*step:
                 raise ValueError("More than 4096 band points, increase blocks_per_point")
+            # Validate placement before FFT work. Map absolute frames in one pass,
+            # including the real end of a partial block, never its padded end.
+            if score is not None:
+                mapping = result["mapping"]
+                if mapping is None:
+                    raise ValueError("Selection has no pinned score mapping")
+                boundaries = [*range(start, end, step), end]
+                current, converted = _map_frames(score, mapping["frameZeroSourceTick"],
+                                                 result["sampleRate"], boundaries)
+                if current != mapping or any(ticks[k] != v for k, v in converted.items() if k in ticks):
+                    raise ValueError("Score or Source Tick mapping changed")
+                ticks = converted
             points = []
             report = _measure_bands(snapshot, start, end, splits_hz, True, step, points)
             report.update(blocksPerPoint=blocks_per_point, points=points)
+            if score is not None:
+                report["pointTickSource"] = "verified-score"
             for point in points:
-                # A pinned score may only provide the selection endpoints.
+                # Without the score, the saved selection may only cover the endpoints.
                 point["sourceTicks"] = (None if ticks is None else
                                         {str(f): ticks[str(f)].copy() for f in point["frames"]
                                          if str(f) in ticks})

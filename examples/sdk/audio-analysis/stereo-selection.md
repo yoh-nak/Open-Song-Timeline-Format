@@ -369,7 +369,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Whole selection / 選択範囲全体 / Selección completa / 整个选区
 
-`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None) -> dict`
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000), blocks_per_point=None, score=None) -> dict`
 
 - EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
 - JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
@@ -414,10 +414,10 @@ with tempfile.TemporaryDirectory() as tmp:
 
 ## Band history / 帯域別の時間変化 / Historial por banda / 频带时间序列
 
-- EN · For a time plot, set `blocks_per_point` to the number of consecutive FFT blocks per point. The default None keeps the original summary. Use actual source frames for the last point. Sum energies before computing ratios. Only stored boundary ticks are returned.
-- JA · 時系列を取得するには `blocks_per_point` に1点にまとめる連続FFTブロック数を指定します。既定の None では従来の集計結果だけを返します。末尾の表示には実際のフレーム範囲を使い、残存率の再集計では先にエネルギーを合計します。Source Tick は保存された境界だけを返します。
-- ES · Para una gráfica temporal, indique en `blocks_per_point` los bloques FFT consecutivos por punto. None conserva el resumen anterior. Use los cuadros reales del último punto. Sume energías antes de calcular proporciones. Solo se devuelven los ticks de límites guardados.
-- ZH · 用 `blocks_per_point` 指定每个时间点包含的连续FFT块数。默认 None 保持原汇总。末点使用实际帧范围。先累计能量再计算比例。仅返回已保存的边界时刻。
+- EN · For a time plot, set `blocks_per_point` to the number of consecutive FFT blocks per point. The default None keeps the original summary. Use actual source frames for the last point. Sum energies before computing ratios. Without score, only stored boundary ticks are returned.
+- JA · 時系列を取得するには `blocks_per_point` に1点にまとめる連続FFTブロック数を指定します。既定の None では従来の集計結果だけを返します。末尾の表示には実際のフレーム範囲を使い、残存率の再集計では先にエネルギーを合計します。スコアを省略すると、保存済みの境界だけに Source Tick を返します。
+- ES · Para una gráfica temporal, indique en `blocks_per_point` los bloques FFT consecutivos por punto. None conserva el resumen anterior. Use los cuadros reales del último punto. Sume energías antes de calcular proporciones. Sin el documento solo se devuelven los ticks de límites guardados.
+- ZH · 用 `blocks_per_point` 指定每个时间点包含的连续FFT块数。默认 None 保持原汇总。末点使用实际帧范围。先累计能量再计算比例。省略乐曲时仅返回已保存的边界时刻。
 
 ```text
 blocksPerPoint = 1         0            1024          2048  2049
@@ -431,7 +431,7 @@ paddedFrames                0             0             1023
 | blocks_per_point | integer 1…2147483647 · step = 1024 × blocksPerPoint frames |
 | points | 0…4096 · ceil((end − start) / step) |
 | points[i].frames | [start + i × step, min(end, start + (i + 1) × step)) |
-| points[i].sourceTicks | null without mapping · otherwise saved endpoint keys only · {} if neither is known |
+| points[i].sourceTicks | score=None → null without mapping, saved endpoint keys or {} · score supplied → both endpoint keys |
 | points[i].bands, lostEnergy, monoFoldDown, paddedFrames | mid-side-rect-fft/1 · FS^2 s · final padding excluded from frames |
 | ValueError | Invalid step or >4096 points / 指定不正または4096点超過 / Paso inválido o más de 4096 puntos / 步长无效或超过4096点 |
 
@@ -451,6 +451,56 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [r["monoFoldDown"]["status"] for r in rows] == ["measured", "silent", "cancelled"]
     assert rows[-1]["frames"] == [2048, 2049] and rows[-1]["paddedFrames"] == 1023
     assert rows[-1]["lostEnergy"] == report["lostEnergy"]
+```
+
+## Source Tick / 時系列とスコア / Historial y documento / 时间序列与乐曲
+
+- EN · To align every point with the written timeline, pass the same score file used by measure_stereo_selection and specify blocks_per_point. The saved frame-zero placement is reused. The host must invalidate the pinned result if placement changes.
+- JA · 各点の両端をスコアに合わせるには、measure_stereo_selection で使ったスコアと blocks_per_point を指定します。元音声のフレーム0に対応する保存済みの Source Tick を起点にします。配置変更時はホスト側で保存結果を無効化してください。
+- ES · Para situar ambos extremos de cada punto, indique blocks_per_point y el mismo archivo que en measure_stereo_selection. Se reutiliza la posición del cuadro cero. El anfitrión debe invalidar el resultado si cambia la posición.
+- ZH · 指定 blocks_per_point 和 measure_stereo_selection 使用的同一乐曲文件即可定位每个时间点的两端。沿用已保存的第0帧位置。若位置改变，宿主应使原结果失效。
+
+```text
+48000 Hz · PPQ 480 · frameZeroSourceTick 360
+frame          5120       6000        6144     6145
+tempo           120 BPM    | 60 BPM
+Source Tick    462.4       480        481.44   481.45
+points         [                     )[       )
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| score | optional Core path · same SHA-256 · written-unwarped · no rounding |
+| pointTickSource | verified-score when score supplied · otherwise omitted |
+| points[i].sourceTicks | absolute frame string → [numerator, denominator] · global PPQ |
+| sourceTicks | selection endpoints only / 選択範囲の両端のみ / extremos de selección / 仅选区两端 |
+| ValueError | Missing step or mapping, changed score / 間隔・対応情報なし、スコア変更 / Falta paso o correspondencia, archivo cambiado / 缺少步长或映射、乐曲变更 |
+
+```python
+import json, tempfile, wave
+from fractions import Fraction
+from pathlib import Path
+from fixture import generate
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    folder = Path(tmp)/"guide"
+    generate(folder, 48000)
+    score = folder/"guide.ostf"
+    core = json.loads(score.read_bytes())
+    core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))
+    score.write_text(json.dumps(core), encoding="utf8")
+    path = folder/"stereo.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(bytes(6145*4))
+    saved = measure_stereo_selection(path, start=5120, score=score, origin=360)
+    history = stereo_selection_bands(path, saved, expected_result_id=saved["resultId"],
+                                     blocks_per_point=1, score=score)
+    a, b = history["points"]
+    assert a["sourceTicks"]["6144"] == b["sourceTicks"]["6144"]
+    assert Fraction(*map(int, b["sourceTicks"]["6144"])) == Fraction("481.44")
+    assert Fraction(*map(int, b["sourceTicks"]["6145"])) == Fraction("481.45")
 ```
 
 ```sh
