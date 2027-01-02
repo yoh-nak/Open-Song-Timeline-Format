@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 import json
+import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -113,6 +114,79 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(first["windows"][0]["maxFrame"], [5120, 5120])
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
+
+    def test_stereo_metrics_against_raw_pcm(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw = fixture(self.wav, rate, width)
+                record, proposal = self.prepare()
+                candidate, = proposal["candidates"]
+                view, = markers.marker_stereo_metrics(
+                    self.wav, record, self.score, proposal, [candidate["id"]],
+                    origin=360, frames_per_window=4100, expected_proposal_id=proposal["proposalId"])
+                self.assertEqual(view["audition"], candidate["audition"])
+                self.assertEqual(view["measurement"], "stereo-rms-zero-lag-dc/1")
+                self.assertEqual([(w["startFrame"], w["frames"]) for w in view["windows"]],
+                                 [(1952, 4100), (6052, 634)])
+                for w in view["windows"]:
+                    a = w["startFrame"]
+                    b = a+w["frames"]
+                    samples = [int.from_bytes(raw[i:i+width], "little", signed=True)
+                               / (1 << (width*8-1)) for i in range(a*2*width, b*2*width, width)]
+                    pairs = list(zip(samples[::2], samples[1::2]))
+                    mid = [(l+r)/2 for l, r in pairs]
+                    side = [(l-r)/2 for l, r in pairs]
+                    for key, values in (("leftRms", samples[::2]), ("rightRms", samples[1::2]),
+                                        ("midRms", mid), ("sideRms", side)):
+                        power = math.fsum(v*v for v in values)/len(pairs)
+                        self.assertAlmostEqual(w[key], math.sqrt(power), places=14)
+                    dot = math.fsum(l*r for l, r in pairs)/len(pairs)
+                    self.assertAlmostEqual(w["correlation"], dot/(w["leftRms"]*w["rightRms"]))
+                    ratio = w["sideRms"]**2/(w["sideRms"]**2+w["midRms"]**2)
+                    self.assertAlmostEqual(w["sidePowerFraction"], ratio)
+
+    def test_stereo_metrics_silence_dc_and_low_bit(self):
+        raw = bytearray(fixture(self.wav, 48000, 3))
+        top = (1 << 23)-1
+        cases = [(0, 0), (top, 0), (0, top), (top, top), (top, -top), (top, top-1)]
+        values = [p for p in cases for _ in range(16)] + [(top, top), (top, -top)]*8
+        payload = b"".join(v.to_bytes(3, "little", signed=True) for p in values for v in p)
+        raw[1952*6:1952*6+len(payload)] = payload
+        with wave.open(str(self.wav), "wb") as w:
+            w.setparams((2, 3, 48000, 0, "NONE", ""))
+            w.writeframes(raw)
+        record, proposal = self.prepare()
+        view, = markers.marker_stereo_metrics(self.wav, record, self.score, proposal,
+                                              [proposal["candidates"][0]["id"]],
+                                              origin=360, frames_per_window=16)
+        rows = json.loads(json.dumps(view, allow_nan=False))["windows"]
+        self.assertEqual(rows[0]["startFrame"], 1952)
+        self.assertEqual([w["correlation"] for w in rows[:7]], [None, None, None, 1, -1, 1, 0])
+        self.assertEqual([w["sidePowerFraction"] for w in rows[:5]], [None, .5, .5, 0, 1])
+        self.assertEqual(rows[0]["midRms"], 0)
+        self.assertEqual(rows[5]["sideRms"], 2**-24)
+        self.assertEqual(rows[6]["sidePowerFraction"], .5)
+
+    def test_stereo_metrics_overlap_and_limits(self):
+        _, record, proposal = self.pair()
+        ids = [c["id"] for c in reversed(proposal["candidates"])]
+        args = self.wav, record, self.score, proposal, ids
+        with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay:
+            views = markers.marker_stereo_metrics(*args, origin=360, frames_per_window=8192)
+            replay.assert_called_once()
+        self.assertEqual([v["candidateId"] for v in views], ids)
+        for view in views:
+            window, = view["windows"]
+            self.assertEqual(window["frames"], 6144)
+            self.assertAlmostEqual(window["correlation"], -1/3)
+            self.assertAlmostEqual(window["sidePowerFraction"], 2/3)
+        with patch.object(markers, "_stereo_metrics") as measure:
+            for size in (True, 0, 2):
+                with self.assertRaises(ValueError):
+                    markers.marker_stereo_metrics(*args, origin=360, frames_per_window=size)
+            with self.assertRaises(ValueError):
+                markers.marker_stereo_metrics(*args, origin=361, frames_per_window=8192)
+            measure.assert_not_called()
 
     def test_scope_synchronous_impulses(self):
         for rate in (44100, 48000):

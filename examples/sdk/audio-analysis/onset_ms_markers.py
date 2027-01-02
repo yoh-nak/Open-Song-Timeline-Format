@@ -2,6 +2,7 @@
 """Read-only marker candidates derived from a replayed stereo review."""
 from contextlib import contextmanager
 from copy import deepcopy
+from math import sqrt
 
 from analysis import identity, integer
 from pcm16_wav import _read_pcm_blocks
@@ -122,6 +123,40 @@ def marker_waveforms(wav, record, score, proposal, candidate_ids, *, origin,
     """Summarize verified stereo auditions in request order without exporting PCM."""
     return _marker_windows(wav, record, score, proposal, candidate_ids, origin,
                            frames_per_window, expected_proposal_id, _window)
+
+
+def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin,
+                          frames_per_window, expected_proposal_id=None):
+    """Measure full-band L/R and M/S RMS and zero-lag correlation including DC."""
+    results = _marker_windows(wav, record, score, proposal, candidate_ids, origin,
+                              frames_per_window, expected_proposal_id, _stereo_metrics)
+    for result in results:
+        result["measurement"] = "stereo-rms-zero-lag-dc/1"
+    return results
+
+
+def _stereo_metrics(stream, width, start, count):
+    # PCM16/24 are exactly representable by the shared decoder. Accumulate in
+    # integer units to retain a one-bit side signal even under full-scale mid.
+    scale = 1 << (8*width-1)
+    ll = rr = lr = frames = 0
+    for block in _read_pcm_blocks(stream, count, width, 2, 4096):
+        for left, right in zip(block[::2], block[1::2], strict=True):
+            lval, rval = int(left*scale), int(right*scale)
+            ll += lval*lval
+            rr += rval*rval
+            lr += lval*rval
+        frames += len(block)//2
+    if frames != count:
+        raise ValueError("Incomplete stereo measurement window")
+    mid = ll + rr + 2*lr
+    side = ll + rr - 2*lr
+    total = mid + side
+    correlation = max(-1., min(1., lr / sqrt(ll*rr))) if ll and rr else None
+    return dict(startFrame=start, frames=count,
+                leftRms=sqrt(ll/count)/scale, rightRms=sqrt(rr/count)/scale,
+                midRms=sqrt(mid/count)/(2*scale), sideRms=sqrt(side/count)/(2*scale),
+                correlation=correlation, sidePowerFraction=side/total if total else None)
 
 
 def marker_scope_points(wav, record, score, proposal, candidate_ids, *, origin,

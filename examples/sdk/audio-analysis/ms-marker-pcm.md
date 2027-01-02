@@ -287,6 +287,69 @@ with TemporaryDirectory() as folder:
     assert [p["pairLinear"] for p in points] == [[x, x], [x, -x]]
 ```
 
+## Stereo metrics / ステレオ測定 / Medición estéreo / 立体声测量
+
+`marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> list[dict]`
+
+- EN · Check mono compatibility on every frame of each audition, including context. A scope point can show a same-polarity peak while the window has negative correlation.
+- JA · 試聴区間の前後の余白を含め、全フレームでモノラルにまとめたときの打ち消しを確認できます。表示用のピークが同極性でも、窓全体の相関が負になる場合があります。
+- ES · Compruebe la compatibilidad mono en todos los fotogramas, incluido el contexto. El pico mostrado puede tener la misma polaridad en ambos canales aunque la correlación de la ventana sea negativa.
+- ZH · 使用包含前后余量的全部帧检查单声道兼容性。显示的峰值可能左右同极性，但整个窗口的相关性仍为负。
+
+```text
+B [4096,10240)     5120     7168     9216       6144 frames
+L                    +x       +x       +x
+R                    +x       −x       −x
+scope                ↑
+correlation          (1 − 1 − 1) / 3 = −1/3
+sidePowerFraction    2 / 3
+```
+
+Same ordered requests, replay checks and source metadata as marker_waveforms. measurement = stereo-rms-zero-lag-dc/1. Nonoverlapping rectangular windows begin at the audition start. startFrame is absolute and frames is the actual count, including a short tail. Invalid width, stale selection or over 4096 windows per batch raises ValueError. Offline Python only.
+
+- leftRms, rightRms, midRms, sideRms are linear full-scale RMS using all samples. M = (L+R)/2 and S = (L−R)/2.
+- correlation = Σ(LR)/√(ΣL² × ΣR²), bounded to [−1,1], including DC and zero lag. null when either channel has no energy. Zero is a measured value.
+- sidePowerFraction = ΣS²/(ΣM²+ΣS²), dimensionless [0,1]. null for complete silence. A single active channel gives 0.5. This ratio alone does not identify the stereo image.
+
+| L/R | correlation | sidePowerFraction |
+|---|---:|---:|
+| 0 / 0 | null | null |
+| x / 0 | null | 0.5 |
+| x / x | 1 | 0 |
+| x / −x | −1 | 1 |
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, marker_stereo_metrics
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    views = marker_stereo_metrics(wav, record, score, proposal, [b["id"], a["id"]],
+                                  origin=360, frames_per_window=8192)
+    for view in views:
+        window, = view["windows"]
+        assert window["frames"] == 6144
+        assert abs(window["correlation"] + 1/3) < 1e-12
+        assert abs(window["sidePowerFraction"] - 2/3) < 1e-12
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_onset_ms_marker_pcm
