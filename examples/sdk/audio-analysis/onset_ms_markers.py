@@ -137,33 +137,56 @@ def marker_stereo_metrics(wav, record, score, proposal, candidate_ids, *, origin
 
 
 def aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin,
-                            expected_proposal_id=None):
-    """Measure the union of verified auditions, counting each source frame once."""
+                            expected_proposal_id=None, scope="audition"):
+    """Measure marker or audition unions, optionally comparing both in one replay."""
+    if scope not in ("marker", "audition", "both"):
+        raise ValueError("Expected marker, audition or both")
+    scopes = ("marker", "audition") if scope == "both" else (scope,)
     with _selected(wav, record, score, proposal, candidate_ids, origin,
                    expected_proposal_id) as (snapshot, _, current, selected):
         stream, digest, rate, width = snapshot
-        ranges = []
-        for start, end in sorted(c["audition"]["frames"] for c in selected):
-            if ranges and start <= ranges[-1][1]:
-                ranges[-1][1] = max(ranges[-1][1], end)
-            else:
-                ranges.append([start, end])
+        ranges = {name: _union_ranges(selected, name) for name in scopes}
+        # Each scope has disjoint ranges. Toggle membership at their endpoints,
+        # sharing the integer sums wherever both measurements need the same PCM.
+        events = {}
+        for name, spans in ranges.items():
+            for span in spans:
+                for frame in span:
+                    events.setdefault(frame, set()).add(name)
+        active = set()
+        sums = {name: (0, 0, 0) for name in scopes}
+        previous = 0
+        for frame in sorted(events):
+            if active:
+                stream.setpos(previous)
+                left, right, cross = _stereo_sums(stream, width, frame-previous)
+                for name in active:
+                    ll, rr, lr = sums[name]
+                    sums[name] = ll+left, rr+right, lr+cross
+            active.symmetric_difference_update(events[frame])
+            previous = frame
 
-        count = ll = rr = lr = 0
-        for start, end in ranges:
-            stream.setpos(start)
-            left, right, cross = _stereo_sums(stream, width, end-start)
-            ll += left
-            rr += right
-            lr += cross
-            count += end-start
-        ticks = current["sourceTicks"]
-        return dict(measurement="stereo-rms-zero-lag-dc/1", aggregation="audition-union",
-                    candidateIds=[c["id"] for c in selected], proposalId=current["proposalId"],
-                    mappingId=current["mappingId"], reviewId=current["reviewId"],
-                    sourceId=digest, sampleRate=rate, sampleBits=8*width, layout=["L", "R"],
-                    ranges=[_mapped_span(span, ticks) for span in ranges], frames=count,
-                    **_stereo_result(width, count, ll, rr, lr))
+        results = {}
+        for name, spans in ranges.items():
+            count = sum(end-start for start, end in spans)
+            results[name] = dict(
+                measurement="stereo-rms-zero-lag-dc/1", aggregation=name+"-union",
+                candidateIds=[c["id"] for c in selected], proposalId=current["proposalId"],
+                mappingId=current["mappingId"], reviewId=current["reviewId"],
+                sourceId=digest, sampleRate=rate, sampleBits=8*width, layout=["L", "R"],
+                ranges=[_mapped_span(span, current["sourceTicks"]) for span in spans],
+                frames=count, **_stereo_result(width, count, *sums[name]))
+        return results if scope == "both" else results[scope]
+
+
+def _union_ranges(selected, scope):
+    ranges = []
+    for start, end in sorted(c[scope]["frames"] for c in selected):
+        if ranges and start <= ranges[-1][1]:
+            ranges[-1][1] = max(ranges[-1][1], end)
+        else:
+            ranges.append([start, end])
+    return ranges
 
 
 def _stereo_metrics(stream, width, start, count):

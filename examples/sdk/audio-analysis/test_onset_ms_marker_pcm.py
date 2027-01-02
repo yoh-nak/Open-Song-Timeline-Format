@@ -115,6 +115,57 @@ class MarkerPcm(unittest.TestCase):
         self.assertEqual(second["windows"][0]["minFrame"], [0, 1024])
         self.assertEqual(second["windows"][0]["maxFrame"], [1024, 5120])
 
+    def test_compare_marker_with_context(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                raw, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                args = self.wav, record, self.score, proposal, ids
+                with patch.object(markers, "_recheck_snapshot", wraps=markers._recheck_snapshot) as replay, \
+                        patch.object(markers, "_stereo_sums", wraps=markers._stereo_sums) as sums:
+                    both = markers.aggregate_marker_stereo(
+                        *args, origin=360, scope="both", expected_proposal_id=proposal["proposalId"])
+                    replay.assert_called_once()
+                    self.assertEqual(sum(c.args[2] for c in sums.call_args_list), 10240)
+                self.assertEqual(both["audition"], markers.aggregate_marker_stereo(*args, origin=360))
+                self.assertEqual(both["marker"], markers.aggregate_marker_stereo(
+                    *args, origin=360, scope="marker"))
+                self.assertEqual(both["marker"]["aggregation"], "marker-union")
+                self.assertEqual(both["audition"]["aggregation"], "audition-union")
+                self.check_aggregate(both["marker"], raw, width, [(0, 4096), (6144, 10240)], proposal)
+                self.check_aggregate(both["audition"], raw, width, [(0, 10240)], proposal)
+                self.assertEqual(both["marker"]["correlation"], -1)
+                self.assertAlmostEqual(both["audition"]["correlation"], -3/5)
+
+    def test_compare_separated_and_equal_spans(self):
+        raw, _, _ = self.pair()
+        for pre, post in [(0, 0), (201, 101)]:
+            record = review_record(self.wav, 500, 2, windows=1, pre_frames=pre, post_frames=post)
+            proposal = markers.propose_markers(self.wav, record, self.score, origin=360)
+            ids = [c["id"] for c in proposal["candidates"]]
+            both = markers.aggregate_marker_stereo(self.wav, record, self.score, proposal,
+                                                    ids, origin=360, scope="both")
+            self.check_aggregate(both["marker"], raw, 2, [(0, 4096), (6144, 10240)], proposal)
+            self.check_aggregate(both["audition"], raw, 2,
+                                 [(0, 4096+post), (6144-pre, 10240)], proposal)
+            if pre == post == 0:
+                self.assertEqual(both["marker"], dict(both["audition"], aggregation="marker-union"))
+
+    def test_compare_nonzero_start_and_invalid_requests(self):
+        raw = fixture(self.wav, 44100, 3)
+        record, proposal = self.prepare()
+        args = self.wav, record, self.score, proposal, [proposal["candidates"][0]["id"]]
+        both = markers.aggregate_marker_stereo(*args, origin=360, scope="both")
+        self.check_aggregate(both["marker"], raw, 3, [(2079, 6175)], proposal)
+        self.check_aggregate(both["audition"], raw, 3, [(1952, 6686)], proposal)
+        with patch.object(markers, "_stereo_sums") as read:
+            for invalid in (None, False, "markers", "context"):
+                with self.assertRaises(ValueError):
+                    markers.aggregate_marker_stereo(*args, origin=360, scope=invalid)
+            with self.assertRaises(ValueError):
+                markers.aggregate_marker_stereo(*args, origin=361, scope="both")
+            read.assert_not_called()
+
     def test_aggregate_overlap_and_order(self):
         for rate in (44100, 48000):
             for width in (2, 3):

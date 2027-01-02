@@ -352,7 +352,7 @@ with TemporaryDirectory() as folder:
 
 ## Combined auditions / 複数区間の集計 / Medición conjunta / 多段合并测量
 
-`aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None) -> dict`
+`aggregate_marker_stereo(wav, record, score, proposal, candidate_ids, *, origin, expected_proposal_id=None, scope="audition") -> dict`
 
 - EN · Measure selected auditions together, including context. Count overlapping frames once and skip gaps. Combine sample energies and cross products before computing RMS and correlation.
 - JA · 選択した試聴区間を前後の余白込みでまとめて測定します。重複は1回だけ数え、区間の隙間は除外します。各サンプルの二乗和と左右の積和を集計してからRMSと相関を求めます。
@@ -367,7 +367,7 @@ A ∪ B        [---------------------------------) r = −3/5
              6144 + 6144 − 2048 = 10240 frames
 ```
 
-aggregation = audition-union. candidateIds retain request order. ranges lists the sorted, disjoint half-open source frames and exact sourceTicks of each merged span. Adjacent spans join. frames counts unique samples per channel, excluding gaps. The result retains sourceId, sampleRate, sampleBits, layout, reviewId, mappingId and proposalId. The six measurement fields and null rules follow stereo-rms-zero-lag-dc/1 above. No averaging of individual correlations. The same offline replay and placement checks apply. Empty, duplicate, unknown or stale selections raise ValueError. No timeline edits.
+Default aggregation = audition-union. candidateIds retain request order. ranges lists the sorted, disjoint half-open source frames and exact sourceTicks of each merged span. Adjacent spans join. frames counts unique samples per channel, excluding gaps. The result retains sourceId, sampleRate, sampleBits, layout, reviewId, mappingId and proposalId. The six measurement fields and null rules follow stereo-rms-zero-lag-dc/1 above. No averaging of individual correlations. The same offline replay and placement checks apply. Empty, duplicate, unknown or stale selections raise ValueError. No timeline edits.
 
 ```python
 from pathlib import Path
@@ -398,6 +398,60 @@ with TemporaryDirectory() as folder:
     assert [span["frames"] for span in result["ranges"]] == [[0, 10240]]
     assert abs(result["correlation"] + 3/5) < 1e-12
     assert abs(result["sidePowerFraction"] - 4/5) < 1e-12
+```
+
+## Compare context / 余白の影響 / Comparar el contexto / 比较上下文
+
+- EN · Use scope="marker" to measure only the warning spans. Use scope="both" to compare those spans with the full auditions from the same verified WAV snapshot.
+- JA · scope="marker" で警告区間だけを測定します。scope="both" では同じWAVを一度照合し、前後の余白を含む試聴区間と警告区間の両方を測定します。警告の境界は音の始まりや終わりを示すものではありません。
+- ES · Use scope="marker" para medir solo los avisos y scope="both" para compararlos con las escuchas completas de la misma copia verificada del WAV.
+- ZH · scope="marker" 只测量警告区间。scope="both" 使用同一份已复核的WAV快照，同时测量警告区间及包含前后余量的回听区间。
+
+| scope | Result | Frames in example | Correlation | Side power fraction |
+|---|---|---:|---:|---:|
+| marker | marker-union | 8192 | −1 | 1 |
+| audition (default) | audition-union | 10240 | −0.6 | 0.8 |
+| both | {marker, audition} | 8192 and 10240 | −1 and −0.6 | 1 and 0.8 |
+
+```text
+48 kHz      0          4096    6144         10240
+marker      [-----------)       [-------------)
+audition    [---------------------------------)
+                         +2048 in-phase frames
+```
+
+The default preserves the original call and result. Each entry in both has the same fields as its single-scope result, with independent ranges and frame counts. Shared frames contribute once to each result. A gap between markers may be covered by audition context. No extra frames are invented across uncovered gaps. Unknown scope raises ValueError. Use the returned ranges for placement.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, aggregate_marker_stereo
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    both = aggregate_marker_stereo(wav, record, score, proposal, [b["id"], a["id"]],
+                                   origin=360, scope="both")
+    assert [r["frames"] for r in both["marker"]["ranges"]] == [[0, 4096], [6144, 10240]]
+    assert both["marker"]["frames"] == 8192
+    assert both["marker"]["correlation"] == -1
+    assert both["audition"]["frames"] == 10240
+    assert abs(both["audition"]["correlation"] + 0.6) < 1e-12
 ```
 
 ```sh
