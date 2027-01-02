@@ -1,6 +1,6 @@
 # Stereo duration / ステレオ相関の時間指定 / Duración estéreo / 立体声相关时长
 
-[Rolling](ms-rolling.md) · [Blocks](ms-blocks.md) · [Measurement](ms-measurement.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_duration.py) · [Index](README.md)
+[Rolling](ms-rolling.md) · [Blocks](ms-blocks.md) · [Measurement](ms-measurement.md) · [Polarity response / 極性反転への応答 / Inversión de polaridad / 极性反转响应](ms-response.md) · [Source](onset_ms_correlation.py) · [Tests](test_onset_ms_duration.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

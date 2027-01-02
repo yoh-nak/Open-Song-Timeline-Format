@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Stereo history in ms at 44.1/48 kHz. Rounding and warm-up tested. No DAW. [Meter duration](../../examples/sdk/audio-analysis/ms-duration.md)"
+      "44.1/48 kHz sign and settling times in 48 synthetic cases. No DAW. [Polarity response](../../examples/sdk/audio-analysis/ms-response.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzの相関集計をミリ秒指定。丸めと開始時の測定時間を確認。実DAW未検証。 [集計時間の指定](../../examples/sdk/audio-analysis/ms-duration.md)"
+      "44.1/48 kHzで極性反転後の符号変化と整定時間を合成48条件で測定。実DAW未検証。 [極性反転への応答](../../examples/sdk/audio-analysis/ms-response.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Historial en ms a 44,1/48 kHz. Redondeo y arranque verificados. Sin DAW. [Duración del medidor](../../examples/sdk/audio-analysis/ms-duration.md)"
+      "Cambio de signo y estabilización a 44,1/48 kHz en 48 casos sintéticos. Sin DAW. [Inversión de polaridad](../../examples/sdk/audio-analysis/ms-response.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz下按毫秒指定统计时长，验证取整与启动。未测试实际宿主。 [统计时长](../../examples/sdk/audio-analysis/ms-duration.md)"
+      "44.1/48 kHz下48组合成测试测量符号变化和稳定时间。未测试实际宿主。 [极性反转响应](../../examples/sdk/audio-analysis/ms-response.md)"
     ]
   },
   "noise-reduction": {
