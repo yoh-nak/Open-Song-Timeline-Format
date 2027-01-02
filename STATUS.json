@@ -1,4 +1,13 @@
 {
+  "directStereoRefilter": {
+    "branch": "develop",
+    "verifiedSource": "caade8eb0365efa47ef0439d4cc0d451d09da790",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py refilter_stereo_selection, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference stereo-selection/1.",
+    "verified": "Windows x64 Python 3.12.16. 153 focused analysis tests, 13 catalog tests, links and three direct examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz for JSON round trip, repeated settings changes and replay identity. 44100 Hz PCM24 for saved ticks across tempo change. 48000 Hz PCM16 for stale IDs, modified evidence, empty selection and invalid settings.",
+    "limits": "Host supplies trusted result and current source IDs. Offline only, windowed result required, no file monitoring, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify synchronized stereo and mono PCM extraction from a loss interval in a saved direct selection without a prior marker.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "directStereoLoss": {
     "branch": "develop",
     "verifiedSource": "2cba147698bfb2019fef06bb96acdf33af95683a",

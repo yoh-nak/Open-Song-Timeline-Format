@@ -1,4 +1,16 @@
 {
+  "保存した任意区間の低下検出結果から、マーカーなしで原音と同期モノラルの試聴用PCMを取得し照合する。": {
+    "en": "Verify synchronized stereo and mono PCM extraction from a loss interval in a saved direct selection without a prior marker.",
+    "ja": "保存した任意区間の低下検出結果から、マーカーなしで原音と同期モノラルの試聴用PCMを取得し照合する。",
+    "es": "Verificar la extracción sincronizada de PCM estéreo y mono de un intervalo detectado en una selección guardada sin marcadores.",
+    "zh": "验证从已保存的任意选区损失区间提取同步立体声与单声道PCM，无需标记。"
+  },
+  "Offline refilter_stereo_selection reuses windowed results without file reads. Synthetic PCM16/24 at 44.1/48 kHz matched direct analysis including result IDs. Host invalidation required. No DAW.": {
+    "en": "Offline refilter_stereo_selection reuses windowed results without file reads. Synthetic PCM16/24 at 44.1/48 kHz matched direct analysis including result IDs. Host invalidation required. No DAW.",
+    "ja": "オフライン例 refilter_stereo_selection で保存済みの窓別測定値を再利用。44.1/48 kHzの合成PCM16/24で再解析と結果IDまで一致。変更時はホスト側で無効化。実DAW未検証。",
+    "es": "refilter_stereo_selection reutiliza mediciones sin leer archivos. Coincidencia con análisis directo e ID en PCM16/24 sintético a 44,1/48 kHz. El anfitrión debe invalidar datos obsoletos. Sin DAW.",
+    "zh": "离线示例 refilter_stereo_selection 复用分窗测量值，无需读取文件。44.1/48 kHz合成PCM16/24与直接分析结果及ID一致。宿主须使过期数据失效。未测试实际宿主。"
+  },
   "保存した任意区間の測定値から音声の再読込なしで判定条件を変更し、変更された根拠や古い選択IDを拒否できるか検証する。": {
     "en": "Verify repeatable threshold changes on saved direct stereo measurements without reading audio again. Reject modified evidence and stale selection IDs.",
     "ja": "保存した任意区間の測定値から音声の再読込なしで判定条件を変更し、変更された根拠や古い選択IDを拒否できるか検証する。",
