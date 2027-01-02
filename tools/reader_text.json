@@ -1,4 +1,16 @@
 {
+  "左右のレベル下限を指定し、測定値を保持したまま微弱な帯域の相関を識別できるか検証する。": {
+    "en": "Verify optional per-channel level floors for flagging weak band correlations while preserving measurements.",
+    "ja": "左右のレベル下限を指定し、測定値を保持したまま微弱な帯域の相関を識別できるか検証する。",
+    "es": "Verificar umbrales por canal para señalar correlaciones de bandas débiles conservando las mediciones.",
+    "zh": "验证按左右电平下限标记弱频带相关性并保留测量值。"
+  },
+  "Offline include_correlation=True reports zero-lag band correlation including DC. Six-band two-impulse checks on 44.1/48 kHz PCM16/24. No delay estimation.": {
+    "en": "Offline include_correlation=True reports zero-lag band correlation including DC. Six-band two-impulse checks on 44.1/48 kHz PCM16/24. No delay estimation.",
+    "ja": "オフライン例 include_correlation=True で直流を含む時間差ゼロの帯域別相関を取得。44.1/48 kHzのPCM16/24で2インパルスの6帯域理論値と照合。遅延推定は対象外。",
+    "es": "include_correlation=True mide correlación por banda sin retardo, incluida la continua. Dos impulsos en seis bandas a 44,1/48 kHz PCM16/24. Sin estimar retardos.",
+    "zh": "离线示例 include_correlation=True 返回含直流的零延迟频带相关性。44.1/48 kHz PCM16/24核对双脉冲六频带理论值。不估计延迟。"
+  },
   "帯域別の左右バランスと併せて時間差ゼロの左右相関を測り、同相・逆相・無音で検証する。": {
     "en": "Verify per-band zero-lag L/R correlation alongside energy balance for in-phase, inverted and silent channels.",
     "ja": "帯域別の左右バランスと併せて時間差ゼロの左右相関を測り、同相・逆相・無音で検証する。",

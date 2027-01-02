@@ -1,4 +1,13 @@
 {
+  "stereoBandCorrelation": {
+    "branch": "develop",
+    "verifiedSource": "78a4c4ad8defdf9a2a5351eaadc0d6acaea7849f",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands and stereo_loss_bands include_correlation, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 173 analysis tests, 13 catalog tests, links and fifteen examples. 44100/48000 Hz synthetic stereo PCM16/24 polarity, weighted totals, silent channels, interval parity, FFT count and six-band theory across 1024 and 73 frames. 48000 Hz PCM24 quadrature, extreme ratio and empty selection.",
+    "limits": "Offline zero-lag including DC. Weak bands susceptible to leakage. No delay estimate, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify optional per-channel level floors for flagging weak band correlations while preserving measurements.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "stereoChannelBalance": {
     "branch": "develop",
     "verifiedSource": "58eae9c00469a384d045d256a3a707895b89013c",

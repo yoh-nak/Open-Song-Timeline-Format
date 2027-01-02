@@ -2342,6 +2342,7 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 
 StereoAlertBlocks で帯域別の警告判定を元音声フレームに対応付け。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。
 オフライン例 marker_mono_loss_intervals で左右の平均パワーと最短継続時間による絞り込みに対応。短い末尾は44.1/48 kHz PCM16/24、入力下限の境界は48 kHz PCM16の合成音で検証。実DAW未検証。
+オフライン例 include_correlation=True で直流を含む時間差ゼロの帯域別相関を取得。44.1/48 kHzのPCM16/24で2インパルスの6帯域理論値と照合。遅延推定は対象外。
 オフライン例 include_balance=True で左右のエネルギーバランスと右から左を引いたdB差を取得。44.1/48 kHzのPCM16/24で2インパルスの6帯域理論値を照合。聴感上の定位は対象外。
 オフライン例 include_channels=True で左右別のエネルギー・RMS・dBFSを取得。44.1/48 kHzの合成PCM16/24で最大振幅と最小刻みを左右に分けて検証。
 オフライン例 include_levels=True で入力・Mid・SideのRMSとdBFSを取得。44.1/48 kHzの合成PCM16/24でFFTのゼロ埋めを測定時間から除外することを確認。

@@ -2342,6 +2342,7 @@ El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir 
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.
+include_correlation=True mide correlación por banda sin retardo, incluida la continua. Dos impulsos en seis bandas a 44,1/48 kHz PCM16/24. Sin estimar retardos.
 include_balance=True mide balance de energía y dB de derecha menos izquierda. Dos impulsos en seis bandas a 44,1/48 kHz PCM16/24. Sin localización perceptiva.
 include_channels=True mide energía, RMS y dBFS por canal. PCM16/24 sintético a 44,1/48 kHz con escala completa en un canal y un paso mínimo en el otro.
 include_levels=True mide RMS y dBFS de entrada, centro y lateral sin conexión. Verificado sin contar el relleno con PCM16/24 sintético a 44,1/48 kHz.
