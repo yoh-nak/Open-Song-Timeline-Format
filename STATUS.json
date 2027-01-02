@@ -1,4 +1,13 @@
 {
+  "onsetMarkerMonoLossFilters": {
+    "branch": "develop",
+    "verifiedSource": "44ac39e02eac77a72da1c16d23e039d5df7e94f7",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py marker_mono_loss_intervals min_input_power and min_duration_ms, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference half-sum/1.",
+    "verified": "Windows x64 Python 3.12.16. 127 focused analysis tests, 13 catalog tests, links and twelve examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz for 2144-frame tail vs 45 ms. PCM16 at 48000 Hz for exact power and duration boundaries, separated runs, fractional milliseconds, disabled defaults and invalid filters.",
+    "limits": "Offline per audition, 4096 windows per batch. No real recording detection accuracy, edits, DAW, GUI, realtime tests or SDK export.",
+    "next": "Re-evaluate mono loss thresholds on verified saved window measurements without repeating PCM analysis. Check parity with a fresh replay.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm -k loss"
+  },
   "onsetMarkerMonoLossIntervals": {
     "branch": "develop",
     "verifiedSource": "2306b60497c090b752e7c14e4de9ff61a625bd83",

@@ -1,4 +1,16 @@
 {
+  "検証済みの窓別測定値を使ってPCMを再解析せずにモノラル低下の判定条件を変更し、再解析との一致を確認する。": {
+    "en": "Re-evaluate mono loss thresholds on verified saved window measurements without repeating PCM analysis. Check parity with a fresh replay.",
+    "ja": "検証済みの窓別測定値を使ってPCMを再解析せずにモノラル低下の判定条件を変更し、再解析との一致を確認する。",
+    "es": "Reevaluar los umbrales de pérdida mono con ventanas verificadas sin repetir el análisis PCM y comparar con un análisis nuevo.",
+    "zh": "使用已验证的窗口测量值调整单声道损失阈值，无需重算PCM，并核对与重新分析的结果。"
+  },
+  "Offline marker_mono_loss_intervals filters by mean channel power and minimum elapsed source frames. Verified short tails at 44.1/48 kHz PCM16/24 and power boundaries at 48 kHz PCM16. No DAW.": {
+    "en": "Offline marker_mono_loss_intervals filters by mean channel power and minimum elapsed source frames. Verified short tails at 44.1/48 kHz PCM16/24 and power boundaries at 48 kHz PCM16. No DAW.",
+    "ja": "オフライン例 marker_mono_loss_intervals で左右の平均パワーと最短継続時間による絞り込みに対応。短い末尾は44.1/48 kHz PCM16/24、入力下限の境界は48 kHz PCM16の合成音で検証。実DAW未検証。",
+    "es": "marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.",
+    "zh": "离线示例 marker_mono_loss_intervals 按平均功率和最短持续时间筛选。44.1/48 kHz PCM16/24验证短尾窗，48 kHz PCM16验证功率下限。未测试实际宿主。"
+  },
   "モノラル合成時の低下区間に入力パワーの下限と最短継続時間を任意指定し、短い末尾や隙間の扱いを検証する。": {
     "en": "Check optional minimum input power and minimum run length for mono loss review, preserving short final windows and gaps.",
     "ja": "モノラル合成時の低下区間に入力パワーの下限と最短継続時間を任意指定し、短い末尾や隙間の扱いを検証する。",
