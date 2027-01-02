@@ -1,4 +1,13 @@
 {
+  "bandMarkerProposals": {
+    "branch": "develop",
+    "verifiedSource": "d8f2180c9b0a2f04ce96bcbf42bbf8ababd1afd2",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py propose_band_markers, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference stereo-band-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 190 analysis tests, 13 catalog tests, links and 22 examples. Synthetic stereo PCM16/24 44100/48000 Hz across 120 to 60 BPM, changing overlaps, one-frame tail, stale input rejection and empty results.",
+    "limits": "Read-only offline proposals, original pinned score and WAV required, no edits, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify saved band marker proposals before selecting candidates for audition by ID.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "bandRangeAudition": {
     "branch": "develop",
     "verifiedSource": "e415480979e0076f0943a54404c27f75ad3531a9",

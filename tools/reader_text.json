@@ -1,4 +1,16 @@
 {
+  "保存済みの帯域マーカー候補を試聴前に再照合し、候補IDで選べるか検証する。": {
+    "en": "Verify saved band marker proposals before selecting candidates for audition by ID.",
+    "ja": "保存済みの帯域マーカー候補を試聴前に再照合し、候補IDで選べるか検証する。",
+    "es": "Verificar propuestas de marcadores antes de escuchar por ID.",
+    "zh": "验证试听前核对频带标记候选并按标识选择。"
+  },
+  "Offline propose_band_markers maps simultaneous ranges to exact Source Tick positions. Synthetic 44.1/48 kHz PCM16/24 at 120 to 60 BPM verified. No edits.": {
+    "en": "Offline propose_band_markers maps simultaneous ranges to exact Source Tick positions. Synthetic 44.1/48 kHz PCM16/24 at 120 to 60 BPM verified. No edits.",
+    "ja": "オフライン例 propose_band_markers で同時検出区間のマーカー候補を生成。44.1/48 kHzの合成PCM16/24で120から60 BPMをまたぐ時刻を検証。編集なし。",
+    "es": "propose_band_markers crea propuestas sin editar. PCM16/24 sintético a 44,1/48 kHz de 120 a 60 BPM.",
+    "zh": "离线示例 propose_band_markers 生成标记候选。44.1/48 kHz合成PCM16/24验证120至60 BPM变速。无编辑。"
+  },
   "帯域別の検出根拠と正確なSource Tickを保持し、同時検出区間をマーカー候補として渡す処理を検証する。": {
     "en": "Verify read-only marker proposals for simultaneous ranges with exact Source Tick endpoints and band evidence.",
     "ja": "帯域別の検出根拠と正確なSource Tickを保持し、同時検出区間をマーカー候補として渡す処理を検証する。",
