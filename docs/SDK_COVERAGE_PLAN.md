@@ -2336,6 +2336,7 @@ The offline onset-ceiling-context/1 comparison found 104 octave conflicts in 643
 The offline onset-adjacent-period/1 example checked six centers. Requiring lower residuals on both sides retained one correction and reduced false drops from four to two. This gave 427 matches versus 428 at baseline.
 
 StereoAlertBlocks maps per-band decisions to source frames. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.
+The offline audition_pcm example returned byte-identical stereo PCM in 12 synthetic WAV selections at 44.1 and 48 kHz. A changed source was rejected. No playback or DAW tests.
 The offline group_auditions example bounds optional context by measured source ranges. Verified seek boundaries and pending tails at 44.1 and 48 kHz. No DAW tests.
 The offline group_auditions example combines overlapping stereo alerts while retaining per-band evidence. Verified staggered and touching ranges at 44.1 and 48 kHz. No DAW tests.
 StereoAlertReview returns read-only evidence intervals, excluding pending tails. Four block sizes matched whole inputs at 44.1 and 48 kHz. Synthetic offline tests only.

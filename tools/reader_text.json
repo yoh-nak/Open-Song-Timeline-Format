@@ -1,4 +1,16 @@
 {
+  "保存した警告の根拠を試聴前に照合できるよう、元WAVと解析条件から試聴区間を再計算して検証する。": {
+    "en": "Recompute stereo review groups from the bound WAV and settings to check saved evidence before audition.",
+    "ja": "保存した警告の根拠を試聴前に照合できるよう、元WAVと解析条件から試聴区間を再計算して検証する。",
+    "es": "Recalcular los intervalos desde el WAV y los ajustes para verificar la evidencia guardada antes de la escucha.",
+    "zh": "从源WAV与分析设置重新计算回听区间，验证已保存的警告依据。"
+  },
+  "The offline audition_pcm example returned byte-identical stereo PCM in 12 synthetic WAV selections at 44.1 and 48 kHz. A changed source was rejected. No playback or DAW tests.": {
+    "en": "The offline audition_pcm example returned byte-identical stereo PCM in 12 synthetic WAV selections at 44.1 and 48 kHz. A changed source was rejected. No playback or DAW tests.",
+    "ja": "オフライン例 audition_pcm で44.1/48 kHzの合成WAVから試聴用ステレオPCMを取得し、12条件で元バイトと一致。変更音源を拒否。再生・実DAW未検証。",
+    "es": "El ejemplo audition_pcm devolvió bytes estéreo idénticos en 12 selecciones WAV sintéticas a 44,1 y 48 kHz. Rechazó la fuente modificada. Sin pruebas de reproducción ni DAW.",
+    "zh": "离线示例 audition_pcm 在44.1/48 kHz的12组合成WAV片段中返回相同的立体声PCM字节并拒绝已更改音源。未测试播放或实际宿主。"
+  },
   "ステレオWAVの試験素材で試聴範囲と元のPCMフレームの一致を検証し、音源識別情報の不一致を拒否する。": {
     "en": "Verify bounded audition ranges against source PCM frames with stereo WAV fixtures and reject mismatched source identities.",
     "ja": "ステレオWAVの試験素材で試聴範囲と元のPCMフレームの一致を検証し、音源識別情報の不一致を拒否する。",
