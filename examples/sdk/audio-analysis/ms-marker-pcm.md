@@ -614,7 +614,7 @@ with TemporaryDirectory() as folder:
 
 `prepare_mono_loss_review(wav, record, score, proposal, candidate_ids, *, origin, frames_per_window, expected_proposal_id=None) -> dict`
 
-`refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0) -> list[dict]`
+`refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_retained, min_input_power=0.0, min_duration_ms=0, intervals_only=False) -> list[dict]`
 
 - EN · Prepare once to tune thresholds without reopening the files. Retain cacheId separately and supply the current proposalId from the host. Rebuild after source, score, placement, selection or window changes.
 - JA · 初回に窓別の測定値と全境界のSource Tickを保存すると、ファイルを読み直さずに判定条件を調整できます。cacheIdは保存データと別に保持し、現在のproposalIdはホストから渡します。音源・スコア・配置・選択・窓幅が変わったら再作成してください。
@@ -629,7 +629,7 @@ WAV + score + proposal → one replay → mono-loss-review/1
 
 Preparation uses the same verified audition selection and 4096-window batch limit. The JSON object binds contract, proposalId, ordered views and sourceTicks to cacheId. Keep the entire object and preserve numeric precision. The host must associate its independent cacheId with the active selection, order and window width. A content ID cannot authenticate a sender. If trusted IDs are unavailable, prepare again.
 
-Refiltering checks both supplied IDs and the saved content. It returns independent results in the marker_mono_loss_intervals format. Invalid thresholds, changed content or mismatched IDs raise ValueError. The host must invalidate the snapshot when inputs change. No file monitoring or automatic edit. Refiltering copies and checks the full batch, so keep it outside the audio callback.
+Refiltering checks both supplied IDs and the saved content. By default it returns independent results in the marker_mono_loss_intervals format. Invalid thresholds, changed content or mismatched IDs raise ValueError. The host must invalidate the snapshot when inputs change. No file monitoring or automatic edit. Refiltering copies and checks the full batch, so keep it outside the audio callback.
 
 ```python
 import json
@@ -665,6 +665,75 @@ with TemporaryDirectory() as folder:
     long, = refilter_mono_loss(saved, **options, min_duration_ms=45)
     assert short["intervals"][0]["frames"] == [8096, 10240]
     assert long["intervals"] == []
+```
+
+## Interval output / 区間のみの出力 / Solo intervalos / 仅输出区间
+
+- EN · Set intervals_only=True for a timeline overlay. Keep the original measurements locally for inspecting any interval.
+- JA · タイムラインに低下区間を表示する場合は intervals_only=True を指定します。根拠を確認できるよう、窓別の測定値を含む元の保存データも手元に残します。
+- ES · Use intervals_only=True para mostrar los intervalos en la línea de tiempo. Conserve las mediciones originales para consultar la evidencia.
+- ZH · 使用 intervals_only=True 在时间线上显示区间。保留本地原始测量值以便查看判定依据。
+
+The default False preserves the full response. Other types raise ValueError. True omits windows and adds cacheId and windowCount to each candidate. The list retains the request order, source and placement IDs, settings, frame and Source Tick ranges and minima. An empty intervals array still identifies the analyzed candidate. After checking the independent cache and current proposal IDs, match candidateId in the saved views. windowRange is a zero-based half-open slice of that candidate's windows. minWindow is also relative to the candidate, not the slice. Never resolve by display order alone.
+
+```text
+cacheId → candidateId → windows[first:stop] → monoFoldDown
+                      → windows[minWindow] → minRetained
+```
+
+### UTF-8 JSON / JSONサイズ / Tamaño JSON / JSON大小
+
+Windows x64 · Python 3.12.16 · synthetic 48 kHz stereo PCM16 · two overlapping auditions of 6144 frames each. Compact separators, no compression. Response bytes only. Both modes still validate and copy the saved measurements. These examples measure neither network traffic nor processing time.
+
+| Frames/window | Total windows | Intervals | Full bytes | Interval bytes | Reduction |
+|---:|---:|---:|---:|---:|---:|
+| 256 | 48 | 4 | 15013 | 2205 | 85.3% |
+| 4000 | 4 | 2 | 3172 | 1947 | 38.6% |
+
+```python
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import wave
+from fixture import generate
+from onset_ms_pcm import review_record
+from onset_ms_markers import propose_markers, prepare_mono_loss_review, refilter_mono_loss
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    generate(root/"guide", 44100)
+    score = root/"guide"/"guide.ostf"
+    wav = root/"pair.wav"
+    x = [0]*2048
+    x[1024] = 12345
+    raw = b"".join(v.to_bytes(2, "little", signed=True)
+                   for g in (-1, -1, 1, -1, -1) for a in x for v in (a, a*g))
+    with wave.open(str(wav), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(raw)
+    record = review_record(wav, 500, 2, windows=1, pre_frames=2048, post_frames=2048)
+    proposal = propose_markers(wav, record, score, origin=360)
+    a, b = proposal["candidates"]
+    ids = [b["id"], a["id"]]
+    for size in (256, 4000):
+        saved = prepare_mono_loss_review(wav, record, score, proposal, ids,
+                                         origin=360, frames_per_window=size)
+        options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                       below_retained=0.5, min_input_power=1e-12, min_duration_ms=1)
+        full = refilter_mono_loss(saved, **options)
+        short = refilter_mono_loss(saved, **options, intervals_only=True)
+        def byte_count(rows):
+            return len(json.dumps(rows, ensure_ascii=False, allow_nan=False,
+                                  separators=(",", ":")).encode("utf-8"))
+        print(size, sum(len(r["intervals"]) for r in short), byte_count(full), byte_count(short))
+        for row, original in zip(short, full, strict=True):
+            assert row["intervals"] == original["intervals"]
+            assert row["cacheId"] == saved["cacheId"]
+            source, = [v for v in saved["views"] if v["candidateId"] == row["candidateId"]]
+            for run in row["intervals"]:
+                first, stop = run["windowRange"]
+                evidence = source["windows"][first:stop]
+                assert min(w["monoFoldDown"]["retained"] for w in evidence) == run["minRetained"]
 ```
 
 ```sh

@@ -254,6 +254,61 @@ class MarkerPcm(unittest.TestCase):
                 markers.aggregate_marker_stereo(*args, [a, b], origin=360, expected_proposal_id="old")
             read.assert_not_called()
 
+    def test_refilter_intervals_only_preserves_evidence(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                _, record, proposal = self.pair(rate, width)
+                ids = [c["id"] for c in reversed(proposal["candidates"])]
+                saved = markers.prepare_mono_loss_review(
+                    self.wav, record, self.score, proposal, ids, origin=360, frames_per_window=256)
+                before = json.dumps(saved, allow_nan=False)
+                options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                               below_retained=.5, min_input_power=1e-12, min_duration_ms=1)
+                full = markers.refilter_mono_loss(saved, **options)
+                with patch.object(markers, "_snapshot", side_effect=AssertionError):
+                    short = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+                self.assertEqual([v["candidateId"] for v in short], ids)
+                self.assertEqual(json.loads(json.dumps(short, allow_nan=False)), short)
+                self.assertLess(len(json.dumps(short)), len(json.dumps(full)))
+                for row, original, source in zip(short, full, saved["views"], strict=True):
+                    self.assertEqual(row["cacheId"], saved["cacheId"])
+                    self.assertEqual(row["windowCount"], 24)
+                    self.assertNotIn("windows", row)
+                    self.assertEqual(len(row["intervals"]), 2)
+                    self.assertEqual({k: v for k, v in row.items() if k not in ("cacheId", "windowCount")},
+                                     {k: v for k, v in original.items() if k != "windows"})
+                    for run in row["intervals"]:
+                        a, b = run["windowRange"]
+                        first, last = source["windows"][a], source["windows"][b-1]
+                        self.assertEqual(run["frames"], [first["startFrame"], last["startFrame"]+last["frames"]])
+                        self.assertEqual(run["sourceTicks"], [saved["sourceTicks"][str(f)] for f in run["frames"]])
+                        self.assertEqual(source["windows"][run["minWindow"]]["monoFoldDown"]["retained"],
+                                         run["minRetained"])
+                short[0]["intervals"][0]["sourceTicks"][0][0] = "changed"
+                self.assertEqual(json.dumps(saved, allow_nan=False), before)
+
+    def test_refilter_intervals_only_empty_and_invalid(self):
+        _, record, proposal = self.pair()
+        saved = markers.prepare_mono_loss_review(self.wav, record, self.score, proposal,
+                                                [proposal["candidates"][1]["id"]],
+                                                origin=360, frames_per_window=4000)
+        options = dict(expected_cache_id=saved["cacheId"], current_proposal_id=proposal["proposalId"],
+                       below_retained=.5, min_duration_ms=45)
+        self.assertEqual(markers.refilter_mono_loss(saved, **options),
+                         markers.refilter_mono_loss(saved, **options, intervals_only=False))
+        empty, = markers.refilter_mono_loss(saved, **options, intervals_only=True)
+        self.assertEqual(empty["intervals"], [])
+        self.assertEqual(empty["windowCount"], 2)
+        for bad in (1, "yes", None):
+            with self.assertRaises(ValueError):
+                markers.refilter_mono_loss(saved, **options, intervals_only=bad)
+        with self.assertRaises(ValueError):
+            markers.refilter_mono_loss(saved, intervals_only=True,
+                                       **dict(options, current_proposal_id="stale"))
+        saved["views"][0]["windows"][0]["monoFoldDown"]["retained"] = 0
+        with self.assertRaises(ValueError):
+            markers.refilter_mono_loss(saved, **options, intervals_only=True)
+
     def test_refilter_matches_fresh_without_io(self):
         core = json.loads(self.score.read_bytes())
         core["timeline"]["tempoChanges"].append(dict(at=480, bpm=60))

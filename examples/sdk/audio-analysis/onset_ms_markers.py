@@ -170,8 +170,10 @@ def prepare_mono_loss_review(wav, record, score, proposal, candidate_ids, *, ori
 
 
 def refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_retained,
-                       min_input_power=0.0, min_duration_ms=0):
+                       min_input_power=0.0, min_duration_ms=0, intervals_only=False):
     """Apply new thresholds to a pinned JSON snapshot. No file access or DSP replay."""
+    if type(intervals_only) is not bool:
+        raise ValueError("Expected boolean intervals_only")
     _check_loss_settings(below_retained, min_input_power, min_duration_ms)
     if (type(review) is not dict or review.get("contract") != "mono-loss-review/1"
             or type(expected_cache_id) is not str or review.get("cacheId") != expected_cache_id
@@ -184,6 +186,11 @@ def refilter_mono_loss(review, *, expected_cache_id, current_proposal_id, below_
         views = body["views"]
         _loss_runs(views, below_retained, min_input_power, min_duration_ms)
         _map_loss_runs(views, body["sourceTicks"])
+        if intervals_only:
+            # windowRange and minWindow remain indices into the pinned candidate.
+            for view in views:
+                view["cacheId"] = expected_cache_id
+                view["windowCount"] = len(view.pop("windows"))
         return views
     except (KeyError, IndexError, TypeError, RecursionError) as exc:
         raise ValueError("Invalid mono loss review") from exc
