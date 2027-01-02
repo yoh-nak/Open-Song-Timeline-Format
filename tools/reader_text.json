@@ -1,4 +1,16 @@
 {
+  "保存した帯域別時系列を使い、音声の再読込なしで相関の検出条件を再判定できるか検証する。": {
+    "en": "Verify re-evaluation of band correlation thresholds from saved history without reading audio again.",
+    "ja": "保存した帯域別時系列を使い、音声の再読込なしで相関の検出条件を再判定できるか検証する。",
+    "es": "Verificar la reevaluación de umbrales de correlación con el historial guardado sin releer el audio.",
+    "zh": "验证使用已保存的频带时间序列重新判断相关阈值，无需再次读取音频。"
+  },
+  "Offline min_simultaneous_bands counts qualifying source frames once and reports continuous ranges. Synthetic 44.1/48 kHz PCM16/24 checks include changing membership and a one-frame tail.": {
+    "en": "Offline min_simultaneous_bands counts qualifying source frames once and reports continuous ranges. Synthetic 44.1/48 kHz PCM16/24 checks include changing membership and a one-frame tail.",
+    "ja": "オフライン例 min_simultaneous_bands で同時検出フレーム数と継続区間を集計。44.1/48 kHzの合成PCM16/24で帯域の入れ替わりと末尾1フレームを照合。",
+    "es": "min_simultaneous_bands cuenta cuadros únicos y tramos continuos. Verificados cambios de bandas y cola de un cuadro en PCM16/24 sintético a 44,1/48 kHz.",
+    "zh": "离线示例 min_simultaneous_bands 统计不重复的帧数和连续区间。44.1/48 kHz合成PCM16/24验证频带更替及末尾单帧。"
+  },
   "複数帯域で負の相関が同時に続いた時間を、帯域間の重複を二重計上せず元音声のフレーム数で検証する。": {
     "en": "Verify the duration of simultaneous negative correlation in source frames without double-counting overlapping bands.",
     "ja": "複数帯域で負の相関が同時に続いた時間を、帯域間の重複を二重計上せず元音声のフレーム数で検証する。",

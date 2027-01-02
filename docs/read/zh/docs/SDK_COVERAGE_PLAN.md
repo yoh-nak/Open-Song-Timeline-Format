@@ -2342,6 +2342,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
 离线示例 marker_mono_loss_intervals 按平均功率和最短持续时间筛选。44.1/48 kHz PCM16/24验证短尾窗，48 kHz PCM16验证功率下限。未测试实际宿主。
+离线示例 min_simultaneous_bands 统计不重复的帧数和连续区间。44.1/48 kHz合成PCM16/24验证频带更替及末尾单帧。
 离线示例 group_intervals=True 保留各频带依据，区分连通区间组和同时检出范围。44.1/48 kHz合成PCM16/24验证链式重叠及端点相接。
 离线示例 stereo_selection_bands 的 below_correlation 检出分频带负相关区间。44.1/48 kHz合成PCM16/24验证电平下限、中断及短尾。边界按测量点划分。
 离线示例 correlation_floor_dbfs 标记微弱声道并保留测量值。44.1/48 kHz合成PCM16/24验证最小量化步长信号及静音。不估算置信度。

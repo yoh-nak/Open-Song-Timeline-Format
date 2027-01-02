@@ -1,4 +1,13 @@
 {
+  "simultaneousBandDuration": {
+    "branch": "develop",
+    "verifiedSource": "3b6f873e2cb28e2142f980fa907e8db5aa5bfbca",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_selection_bands min_simultaneous_bands, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference mid-side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 183 analysis tests, 13 catalog tests, links and nineteen examples. 44100/48000 Hz synthetic stereo PCM16/24 changing band membership, 4097 frames at 2+ bands and 2049 at 3+ of 6145 frames, one-frame tail, group sums, filtering and exact endpoint ticks. 48000 Hz PCM16 empty and invalid options.",
+    "limits": "Offline only, point boundaries, no playback, edits, GUI, DAW, realtime tests or SDK export.",
+    "next": "Verify re-evaluation of band correlation thresholds from saved history without reading audio again.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "negativeBandGroups": {
     "branch": "develop",
     "verifiedSource": "8d79e1087fced0800782b0c6032f42d1177fe9db",
