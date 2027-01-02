@@ -1,4 +1,13 @@
 {
+  "directStereoBands": {
+    "branch": "develop",
+    "verifiedSource": "a29bea8feee5c527b2eea93aa09cd091ac2c4d49",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py stereo_loss_bands, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference side-rect-fft/1.",
+    "verified": "Windows x64 Python 3.12.16. 151 analysis tests, 13 catalog tests, links and seven examples. Synthetic 44100/48000 Hz stereo PCM16/24 DC, Nyquist, boundary tones, short clips vs rank at relative tolerance 1e-13. 44100 Hz PCM16 final impulse and invalid splits. 48000 Hz PCM16 1500 Hz example over 99.9 percent in middle band.",
+    "limits": "Pinned WAV and selection. Fixed 1024-frame rectangular FFT with spectral leakage. No perceptual assessment, DAW, realtime tests or SDK export.",
+    "next": "Compare input and retained mono energy within each frequency band, including silent bands.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection test_onset_compare"
+  },
   "directStereoRank": {
     "branch": "develop",
     "verifiedSource": "7621248b8b1fb84e98f4e6fb3d2ca159b86609cf",

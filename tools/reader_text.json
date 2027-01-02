@@ -1,4 +1,16 @@
 {
+  "無音帯域も含め、帯域ごとの入力エネルギーとモノラル化後に残るエネルギーを比較する。": {
+    "en": "Compare input and retained mono energy within each frequency band, including silent bands.",
+    "ja": "無音帯域も含め、帯域ごとの入力エネルギーとモノラル化後に残るエネルギーを比較する。",
+    "es": "Comparar energía de entrada y energía mono por banda, incluidas bandas silenciosas.",
+    "zh": "比较各频带输入能量与单声道保留能量，包括静音频带。"
+  },
+  "Offline stereo_loss_bands uses a 1024-frame rectangular FFT. Synthetic 44.1/48 kHz PCM16/24 side energy checked with DC, Nyquist and split tones. Short clips leak across bands.": {
+    "en": "Offline stereo_loss_bands uses a 1024-frame rectangular FFT. Synthetic 44.1/48 kHz PCM16/24 side energy checked with DC, Nyquist and split tones. Short clips leak across bands.",
+    "ja": "オフライン例 stereo_loss_bands は1024フレームの矩形窓FFTを使用。44.1/48 kHzの合成PCM16/24で直流・ナイキスト・境界周波数の損失を照合。短い音は帯域をまたぐ。",
+    "es": "stereo_loss_bands usa FFT rectangular de 1024 cuadros. Verificación con continua, Nyquist y tonos en límites en PCM16/24 sintético a 44,1/48 kHz. Hay fuga espectral.",
+    "zh": "离线示例 stereo_loss_bands 使用1024帧矩形窗FFT。44.1/48 kHz合成PCM16/24验证直流、奈奎斯特及边界频率损失。短音存在频谱泄漏。"
+  },
   "モノラル化で損失の大きい区間について、周波数帯別の損失量を独立した合成信号で検証する。": {
     "en": "Verify frequency-band evidence for high-energy mono losses against independent synthetic tones.",
     "ja": "モノラル化で損失の大きい区間について、周波数帯別の損失量を独立した合成信号で検証する。",

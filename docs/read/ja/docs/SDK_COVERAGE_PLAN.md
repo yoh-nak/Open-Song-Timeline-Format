@@ -2342,6 +2342,7 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 
 StereoAlertBlocks で帯域別の警告判定を元音声フレームに対応付け。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。
 オフライン例 marker_mono_loss_intervals で左右の平均パワーと最短継続時間による絞り込みに対応。短い末尾は44.1/48 kHz PCM16/24、入力下限の境界は48 kHz PCM16の合成音で検証。実DAW未検証。
+オフライン例 stereo_loss_bands は1024フレームの矩形窓FFTを使用。44.1/48 kHzの合成PCM16/24で直流・ナイキスト・境界周波数の損失を照合。短い音は帯域をまたぐ。
 オフライン例 rank_stereo_intervals は検出区間をサイド成分の積算エネルギー順に整理。保存値を44.1/48 kHzの合成PCM16/24と照合。聴感評価は対象外。
 オフライン例 audition_stereo_intervals はWAVを1回読み込み、44.1/48 kHzの合成PCM16/24で一括抽出と個別抽出が一致。出力PCM合計は128 MiBまで。
 オフライン例 audition_stereo_interval の前後余白を測定範囲内に制限。44.1/48 kHzの合成PCM16/24で原音とモノラルを照合。再生は対象外。
