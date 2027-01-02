@@ -367,6 +367,51 @@ with tempfile.TemporaryDirectory() as tmp:
     assert math.isclose(report["monoFoldDown"]["retained"], 1/9)
 ```
 
+## Whole selection / 選択範囲全体 / Selección completa / 整个选区
+
+`stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000)) -> dict`
+
+- EN · Check a passage before setting a loss threshold. Supply a saved measurement and its separately pinned ID. The host invalidates it on score or placement changes. This reopens the WAV and measures all selected frames, even when only a summary was saved. Use stereo_loss_bands for a single detection.
+- JA · 低下の閾値を決める前に、選択範囲全体の帯域別残存率を確認できます。保存した測定結果と別に保持したIDを渡します。スコアや配置を変更したらホスト側でIDを無効化してください。集計だけを保存した場合もWAVを再照合し、全選択フレームを測ります。検出区間単位の測定には stereo_loss_bands を使います。
+- ES · Compruebe la selección antes de fijar un umbral. Pase la medición y su ID guardado aparte. El anfitrión debe invalidarlo si cambia el documento o la posición. Se verifica el WAV y se mide toda la selección incluso con un resumen. Para una detección use stereo_loss_bands.
+- ZH · 无需设置损失阈值即可检查整个选区。传入保存的测量结果和单独保留的ID。乐曲或位置变更后由宿主使ID失效。即使只保存了汇总，也会重新核对WAV并测量整个选区。单个检出区间请用 stereo_loss_bands。
+
+```text
+source frames    0    1    2    3    4
+L                +    +    −    +
+R                −    +    −    −
+processedFrames       [---------)      [1, 3)
+retained              100%             0 dB
+```
+
+| Field / 項目 / Campo / 字段 | Contract / 仕様 / Contrato / 约定 |
+|---|---|
+| method, splits_hz, bands, monoFoldDown | mid-side-rect-fft/1 · same 1024-frame FFT, first block at processedFrames[0] |
+| resultId, sourceId, sampleRate, sampleBits, layout | saved selection ID, WAV SHA-256, Hz, 16 or 24, [L,R] |
+| requestedFrames, processedFrames, pendingFrames | [start, end), [start, end), null |
+| mapping, sourceTicks | saved mapping and endpoint ticks only, or null |
+| start = end | bands = [], lostEnergy = monoFoldDown = null, paddedFrames = 0 |
+| start < end, silent | lostEnergy = 0, monoFoldDown.status = silent |
+| ValueError | Stale WAV or result, invalid splits / 音源・結果の不一致、境界不正 / WAV o resultado obsoleto, límites inválidos / 音源或结果失效、分界无效 |
+
+```python
+import struct, tempfile, wave
+from pathlib import Path
+from stereo_selection import measure_stereo_selection, stereo_selection_bands
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp)/"center.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((2, 2, 48000, 0, "NONE", ""))
+        w.writeframes(struct.pack("<8h", 1, -1, 1, 1, -1, -1, 1, -1))
+    saved = measure_stereo_selection(path, start=1, end=3)
+    pin = saved["resultId"]
+    report = stereo_selection_bands(path, saved, expected_result_id=pin)
+    assert report["processedFrames"] == [1, 3]
+    assert report["monoFoldDown"]["retained"] == 1
+    assert all(b["monoFoldDown"]["changeDb"] == 0 for b in report["bands"])
+```
+
 ```sh
 cd examples/sdk/audio-analysis
 python -m unittest test_stereo_selection

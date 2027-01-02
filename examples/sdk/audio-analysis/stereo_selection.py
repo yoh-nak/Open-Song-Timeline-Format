@@ -80,13 +80,14 @@ def refilter_stereo_selection(saved, *, expected_result_id, current_source_id,
         raise ValueError("Invalid saved stereo selection") from exc
 
 
-def _checked_selection(saved, expected_result_id, current_source_id):
+def _checked_selection(saved, expected_result_id, current_source_id, *, require_windows=True):
     if (type(saved) is not dict or saved.get("contract") != "stereo-selection/1"
             or saved.get("measurement") != "stereo-rms-zero-lag-dc/1"
             or type(expected_result_id) is not str or saved.get("resultId") != expected_result_id
             or type(current_source_id) is not str or saved.get("sourceId") != current_source_id):
         raise ValueError("Unexpected stereo selection or stale source")
-    integer(saved.get("framesPerWindow"), 1, 2**31-1)
+    if require_windows or saved.get("framesPerWindow") is not None:
+        integer(saved.get("framesPerWindow"), 1, 2**31-1)
     if type(saved.get("windows")) is not list or len(saved["windows"]) > 4096:
         raise ValueError("Expected a windowed stereo selection")
     try:
@@ -117,15 +118,21 @@ def rank_stereo_intervals(saved, *, expected_result_id, current_source_id):
                 method="integrated-side-power/1", unit="FS^2 s", ranked=rows)
 
 
-def _verified_intervals(snapshot, saved, expected_result_id):
+def _verified_selection(snapshot, saved, expected_result_id, *, require_windows):
     stream, digest, rate, width = snapshot
-    result = _checked_selection(saved, expected_result_id, digest)
+    result = _checked_selection(saved, expected_result_id, digest, require_windows=require_windows)
+    lo, hi = result["processedFrames"]
+    if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
+            or result["sourceFrames"] != stream.getnframes() or not 0 <= lo <= hi <= stream.getnframes()):
+        raise ValueError("Selection does not match measured audio")
+    return result
+
+
+def _verified_intervals(snapshot, saved, expected_result_id):
+    result = _verified_selection(snapshot, saved, expected_result_id, require_windows=True)
     runs = result.get("intervals")
     if not isinstance(runs, list) or not runs:
         raise ValueError("No mono loss intervals to audition")
-    if (result["sampleRate"] != rate or result["sampleBits"] != 8*width
-            or result["sourceFrames"] != stream.getnframes()):
-        raise ValueError("Selection does not match measured audio")
     lo, hi = result["processedFrames"]
     return runs, lo, hi
 
@@ -155,55 +162,83 @@ def stereo_loss_bands(wav, saved, *, expected_result_id, interval_index, splits_
     """Partition side energy by FFT bin center and optionally measure retained mono energy."""
     if type(include_mono) is not bool:
         raise ValueError("Expected boolean include_mono")
-    if (type(splits_hz) not in (tuple, list) or not 1 <= len(splits_hz) <= 32
-            or any(type(hz) not in (int, float) or not 0 < hz < 24000 for hz in splits_hz)
-            or any(a >= b for a, b in zip(splits_hz, splits_hz[1:]))):
-        raise ValueError("Expected 1 to 32 increasing positive frequency splits")
+    _check_splits(splits_hz)
     with _snapshot(wav) as snapshot:
         runs, lo, hi = _verified_intervals(snapshot, saved, expected_result_id)
-        stream, digest, rate, width = snapshot
+        _, digest, rate, _ = snapshot
         integer(interval_index, 0, len(runs)-1)
         run = runs[interval_index]
         start, end = run["frames"]
         if not lo <= start < end <= hi:
             raise ValueError("Interval outside measured audio")
-        centers = [k*rate/SIZE for k in range(SIZE//2+1)]
-        cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
-        if splits_hz[-1] >= rate/2 or any(a == b for a, b in zip(cuts, cuts[1:])):
-            raise ValueError("Each band needs a bin and splits must be below Nyquist")
-        edges = [0, *splits_hz, rate/2]
-        # Rectangular, non-overlapping blocks preserve total energy, including the tail.
-        window = [1.0]*SIZE
-        sums = [0.0]*len(centers)
-        mid_sums = [0.0]*len(centers) if include_mono else None
-        stream.setpos(start)
-        count = 0
-        for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
-            side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
-            count += len(side)
-            _accumulate_spectrum(side, window, sums)
-            if include_mono:
-                mid = [(l+r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
-                _accumulate_spectrum(mid, window, mid_sums)
-        if count != end-start:
-            raise ValueError("Incomplete loss interval")
-        bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
-                      lostEnergy=fsum(sums[a:b])/(SIZE*rate))
-                 for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
-        report = dict(method="side-rect-fft/1", resultId=expected_result_id, sourceId=digest,
-                      sampleRate=rate, intervalIndex=interval_index, interval=run,
-                      fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
-                      unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
+        report = _measure_bands(snapshot, start, end, splits_hz, include_mono)
+        return dict(report, resultId=expected_result_id, sourceId=digest, sampleRate=rate,
+                    intervalIndex=interval_index, interval=run)
+
+
+def stereo_selection_bands(wav, saved, *, expected_result_id, splits_hz=(250, 4000)):
+    """Measure the entire pinned selection, even without windows or detected loss."""
+    _check_splits(splits_hz)
+    with _snapshot(wav) as snapshot:
+        result = _verified_selection(snapshot, saved, expected_result_id, require_windows=False)
+        start, end = result["processedFrames"]
+        report = _measure_bands(snapshot, start, end, splits_hz, True)
+        ticks = result["sourceTicks"]
+        return dict(report, resultId=expected_result_id, sourceId=result["sourceId"],
+                    sampleRate=result["sampleRate"], sampleBits=result["sampleBits"],
+                    layout=result["layout"], requestedFrames=result["requestedFrames"],
+                    processedFrames=[start, end], pendingFrames=None, mapping=result["mapping"],
+                    sourceTicks=None if ticks is None else {str(f): ticks[str(f)] for f in (start, end)})
+
+
+def _check_splits(splits_hz):
+    if (type(splits_hz) not in (tuple, list) or not 1 <= len(splits_hz) <= 32
+            or any(type(hz) not in (int, float) or not 0 < hz < 24000 for hz in splits_hz)
+            or any(a >= b for a, b in zip(splits_hz, splits_hz[1:]))):
+        raise ValueError("Expected 1 to 32 increasing positive frequency splits")
+
+
+def _measure_bands(snapshot, start, end, splits_hz, include_mono):
+    stream, _, rate, width = snapshot
+    centers = [k*rate/SIZE for k in range(SIZE//2+1)]
+    cuts = [0, *(bisect_left(centers, hz) for hz in splits_hz), len(centers)]
+    if splits_hz[-1] >= rate/2 or any(a == b for a, b in zip(cuts, cuts[1:])):
+        raise ValueError("Each band needs a bin and splits must be below Nyquist")
+    edges = [0, *splits_hz, rate/2]
+    if start == end:
+        return dict(method="mid-side-rect-fft/1", fftSize=SIZE, binHz=rate/SIZE, paddedFrames=0,
+                    unit="FS^2 s", bands=[], lostEnergy=None, monoFoldDown=None)
+    # Rectangular, non-overlapping blocks preserve total energy, including the tail.
+    window = [1.0]*SIZE
+    sums = [0.0]*len(centers)
+    mid_sums = [0.0]*len(centers) if include_mono else None
+    stream.setpos(start)
+    count = 0
+    for block in _read_pcm_blocks(stream, end-start, width, 2, SIZE):
+        side = [(l-r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+        count += len(side)
+        _accumulate_spectrum(side, window, sums)
         if include_mono:
-            report["method"] = "mid-side-rect-fft/1"
-            for band in bands:
-                a, b = band["binRange"]
-                mono = fsum(mid_sums[a:b])/(SIZE*rate)
-                band["monoFoldDown"] = _band_fold_down(mono, band["lostEnergy"])
-            # Compute the ratio of totals, never an average of ratios or dB.
-            mono = fsum(b["monoFoldDown"]["monoEnergy"] for b in bands)
-            report["monoFoldDown"] = _band_fold_down(mono, report["lostEnergy"])
-        return report
+            mid = [(l+r)/2 for l, r in zip(block[::2], block[1::2], strict=True)]
+            _accumulate_spectrum(mid, window, mid_sums)
+    if count != end-start:
+        raise ValueError("Incomplete band analysis")
+    bands = [dict(lowHz=edges[i], highHz=edges[i+1], binRange=[a, b],
+                  lostEnergy=fsum(sums[a:b])/(SIZE*rate))
+             for i, (a, b) in enumerate(zip(cuts, cuts[1:]))]
+    report = dict(method="side-rect-fft/1",
+                  fftSize=SIZE, binHz=rate/SIZE, paddedFrames=(-count) % SIZE,
+                  unit="FS^2 s", bands=bands, lostEnergy=fsum(b["lostEnergy"] for b in bands))
+    if include_mono:
+        report["method"] = "mid-side-rect-fft/1"
+        for band in bands:
+            a, b = band["binRange"]
+            mono = fsum(mid_sums[a:b])/(SIZE*rate)
+            band["monoFoldDown"] = _band_fold_down(mono, band["lostEnergy"])
+        # Compute the ratio of totals, never an average of ratios or dB.
+        mono = fsum(b["monoFoldDown"]["monoEnergy"] for b in bands)
+        report["monoFoldDown"] = _band_fold_down(mono, report["lostEnergy"])
+    return report
 
 
 def audition_stereo_interval(wav, saved, *, expected_result_id, interval_index,

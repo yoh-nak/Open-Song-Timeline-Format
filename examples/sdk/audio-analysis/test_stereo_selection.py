@@ -12,7 +12,7 @@ import wave
 
 from analysis import bounded
 from fixture import generate
-from stereo_selection import (stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
+from stereo_selection import (stereo_selection_bands, stereo_loss_bands, audition_stereo_interval, audition_stereo_intervals,
                               measure_stereo_selection, rank_stereo_intervals, refilter_stereo_selection)
 from test_onset_ms_pcm import fixture
 
@@ -89,7 +89,10 @@ class StereoSelection(unittest.TestCase):
             fixture(self.wav, rate, 3)
             result = measure_stereo_selection(self.wav, start=4701, end=7000, frames_per_window=1000,
                                               score=score, origin=360)
+            report = stereo_selection_bands(self.wav, result, expected_result_id=result["resultId"])
             ticks = result["sourceTicks"]
+            self.assertEqual(report["mapping"], result["mapping"])
+            self.assertEqual(report["sourceTicks"], {k: ticks[k] for k in ("4701", "7000")})
             self.assertEqual(set(ticks), {"4701", "5701", "6701", "7000"})
             for frame, tick in ticks.items():
                 seconds = Fraction(int(frame), rate)
@@ -198,6 +201,78 @@ class StereoSelection(unittest.TestCase):
                     self.assertTrue(math.isclose(row["lostEnergy"], expected, rel_tol=1e-14))
                 rows[0]["interval"]["frames"].clear()
                 self.assertEqual(saved, result)
+
+    def test_selection_bands_without_detection(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                fixture(self.wav, rate, width)
+                baseline = None
+                for settings in ({}, dict(frames_per_window=127),
+                                 dict(frames_per_window=4096, below_retained=0)):
+                    saved = measure_stereo_selection(self.wav, start=53, end=8591, **settings)
+                    report = stereo_selection_bands(self.wav, json.loads(json.dumps(saved)),
+                                                    expected_result_id=saved["resultId"])
+                    self.assertEqual(report["paddedFrames"], 9*1024-8538)
+                    self.assertEqual(report["processedFrames"], [53, 8591])
+                    for key in ("sourceId", "resultId", "sampleRate", "sampleBits", "layout",
+                                "requestedFrames", "pendingFrames", "mapping", "sourceTicks"):
+                        self.assertEqual(report[key], saved[key])
+                    self.assertNotIn("intervalIndex", report)
+                    if baseline is None:
+                        baseline = report["bands"]
+                    self.assertEqual(report["bands"], baseline)
+                    fold = report["monoFoldDown"]
+                    expected = saved["summary"]["monoFoldDown"]
+                    for name in ("channelMean", "mono"):
+                        self.assertTrue(math.isclose(fold[name+"Energy"], expected[name+"Power"]*8538/rate,
+                                                     rel_tol=1e-13))
+                    self.assertTrue(math.isclose(fold["retained"], expected["retained"], rel_tol=1e-13))
+
+    def test_selection_bands_silent_empty_and_center(self):
+        for rate in (44100, 48000):
+            for width in (2, 3):
+                with wave.open(str(self.wav), "wb") as w:
+                    w.setparams((2, width, rate, 0, "NONE", ""))
+                    w.writeframes(b"".join(x.to_bytes(width, "little", signed=True)
+                                           for x in (1, -1, 0, 0, 42, 42, 1, -1)))
+                def measure(start, end, splits=(250, 4000)):
+                    saved = measure_stereo_selection(self.wav, start=start, end=end)
+                    return stereo_selection_bands(self.wav, saved, expected_result_id=saved["resultId"],
+                                                  splits_hz=splits)
+                empty = measure(4, 4)
+                self.assertEqual(empty["bands"], [])
+                self.assertIsNone(empty["monoFoldDown"])
+                self.assertIsNone(empty["lostEnergy"])
+                self.assertEqual(empty["paddedFrames"], 0)
+                with self.assertRaises(ValueError):
+                    measure(4, 4, [rate/2])
+                silent = measure(1, 2)
+                self.assertEqual(silent["lostEnergy"], 0)
+                self.assertTrue(all(b["monoFoldDown"]["status"] == "silent" for b in silent["bands"]))
+                center = measure(2, 3, [rate/4])
+                self.assertEqual(len(center["bands"]), 2)
+                for b in center["bands"] + [center]:
+                    self.assertEqual(b["lostEnergy"], 0)
+                    self.assertEqual(b["monoFoldDown"]["retained"], 1)
+                    self.assertEqual(b["monoFoldDown"]["changeDb"], 0)
+
+    def test_selection_bands_match_interval_and_reject_stale(self):
+        self.loss_fixture(48000, 3)
+        saved = measure_stereo_selection(self.wav, start=3, end=11, frames_per_window=4,
+                                         below_retained=.5)
+        pin = saved["resultId"]
+        whole = stereo_selection_bands(self.wav, saved, expected_result_id=pin)
+        one = stereo_loss_bands(self.wav, saved, expected_result_id=pin, interval_index=0, include_mono=True)
+        for key in ("bands", "lostEnergy", "monoFoldDown", "method", "paddedFrames"):
+            self.assertEqual(whole[key], one[key])
+        with self.assertRaises(ValueError):
+            stereo_selection_bands(self.wav, saved, expected_result_id="stale")
+        with self.assertRaises(ValueError):
+            stereo_selection_bands(self.wav, dict(saved, processedFrames=[0, 11]), expected_result_id=pin)
+        raw = self.wav.read_bytes()
+        self.wav.write_bytes(raw[:-1]+bytes([raw[-1] ^ 1]))
+        with self.assertRaises(ValueError):
+            stereo_selection_bands(self.wav, saved, expected_result_id=pin)
 
     def test_band_tones_and_edges(self):
         for rate in (44100, 48000):
