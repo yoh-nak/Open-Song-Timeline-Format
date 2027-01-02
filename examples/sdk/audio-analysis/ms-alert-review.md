@@ -1,6 +1,6 @@
 # Alert review intervals / 警告の確認区間 / Intervalos de revisión / 警告检查区间
 
-[Transitions](ms-alert-frames.md) · [Source](onset_ms_alert_review.py) · [Tests](test_onset_ms_alert_review.py) · [Index](README.md)
+[Transitions](ms-alert-frames.md) · [Audition groups / 試聴区間の統合 / Grupos de escucha / 回听区间合并](ms-auditions.md) · [Source](onset_ms_alert_review.py) · [Tests](test_onset_ms_alert_review.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 

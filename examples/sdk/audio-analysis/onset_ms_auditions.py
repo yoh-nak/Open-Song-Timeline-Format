@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: MIT
+"""Group completed review intervals for audition without changing alert evidence."""
+from copy import deepcopy
+
+from onset_ms_correlation import LONG, ORDERS
+
+_SETTINGS = ("sourceId", "sampleRate", "candidateHz", "consecutive", "enter",
+             "release", "minPower", "windows", "durationMs")
+
+
+def _span(frames):
+    if (not isinstance(frames, (tuple, list)) or len(frames) != 2
+            or any(type(v) is not int for v in frames)
+            or not 0 <= frames[0] < frames[1]):
+        raise ValueError("Expected a nonempty source frame range")
+    return frames
+
+
+def _groups(settings, index, evidence):
+    # An interval can close after a later-starting one, even in a single block.
+    current = None
+    for item in sorted(evidence, key=lambda v: (*v["reviewFrames"], v["order"])):
+        start, end = item["reviewFrames"]
+        if current is None or start >= current["auditionFrames"][1]:
+            if current is not None:
+                yield current
+            current = dict(settings, passIndex=index, auditionFrames=[start, end], evidence=[])
+        else:
+            current["auditionFrames"][1] = max(current["auditionFrames"][1], end)
+        current["evidence"].append(item)
+    if current is not None:
+        yield current
+
+
+def group_auditions(rows):
+    """Consume ordered StereoAlertReview process/reset results, including empty resets."""
+    groups, evidence = [], []
+    settings = first = end = None
+    index = 0
+    for row in rows:
+        config = {key: row[key] for key in _SETTINGS}
+        reset = "interrupted" in row
+        processed = None if reset else row["processedFrames"]
+        if processed is not None:
+            start, stop = _span(processed)
+            if (stop - start) % LONG:
+                raise ValueError("Expected complete measurement windows")
+        if settings is not None and (settings != config or
+                (processed is not None and end is not None and start != end)):
+            groups.extend(_groups(settings, index, evidence))
+            index += 1
+            first = end = None
+            evidence = []
+        settings = config
+        if processed is not None:
+            if first is None:
+                first = start
+            end = stop
+        for item in row["intervals"]:
+            lo, hi = _span(item["reviewFrames"])
+            if (first is None or not first <= lo < hi <= end
+                    or (lo-first) % LONG or (hi-first) % LONG
+                    or item["order"] not in ORDERS
+                    or any(item[k] != settings[k] for k in ("sourceId", "sampleRate", "candidateHz"))):
+                raise ValueError("Review interval outside its measured source or pass")
+            evidence.append(deepcopy(item))
+        if reset:
+            groups.extend(_groups(settings, index, evidence))
+            index += 1
+            settings = first = end = None
+            evidence = []
+    groups.extend(_groups(settings, index, evidence))
+    return groups

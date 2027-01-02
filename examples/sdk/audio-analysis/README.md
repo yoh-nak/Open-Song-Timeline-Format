@@ -96,6 +96,8 @@
 
 [Review intervals / 警告の確認区間 / Intervalos de revisión / 警告检查区间](ms-alert-review.md)
 
+[Audition groups / 試聴区間の統合 / Grupos de escucha / 回听区间合并](ms-auditions.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)
