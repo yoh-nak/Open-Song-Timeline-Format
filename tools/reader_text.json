@@ -1,4 +1,16 @@
 {
+  "モノラル化で損失の大きい区間について、周波数帯別の損失量を独立した合成信号で検証する。": {
+    "en": "Verify frequency-band evidence for high-energy mono losses against independent synthetic tones.",
+    "ja": "モノラル化で損失の大きい区間について、周波数帯別の損失量を独立した合成信号で検証する。",
+    "es": "Verificar las pérdidas mono por banda de frecuencia con tonos sintéticos independientes.",
+    "zh": "使用独立合成信号验证高损失区间各频带的单声道损失。"
+  },
+  "Offline rank_stereo_intervals orders detections by integrated side energy. Saved results checked against synthetic 44.1/48 kHz PCM16/24. No perceptual rating.": {
+    "en": "Offline rank_stereo_intervals orders detections by integrated side energy. Saved results checked against synthetic 44.1/48 kHz PCM16/24. No perceptual rating.",
+    "ja": "オフライン例 rank_stereo_intervals は検出区間をサイド成分の積算エネルギー順に整理。保存値を44.1/48 kHzの合成PCM16/24と照合。聴感評価は対象外。",
+    "es": "rank_stereo_intervals ordena por energía lateral acumulada. Resultados guardados cotejados con PCM16/24 sintético a 44,1/48 kHz. Sin evaluación perceptiva.",
+    "zh": "离线示例 rank_stereo_intervals 按侧信号累计能量排序。保存值与44.1/48 kHz合成PCM16/24核对。无听感评价。"
+  },
   "モノラル化で失われたエネルギーの大きい区間から比較できるよう、順位付けを検証する。": {
     "en": "Check ranking of mono loss intervals by lost energy for prioritized comparison.",
     "ja": "モノラル化で失われたエネルギーの大きい区間から比較できるよう、順位付けを検証する。",

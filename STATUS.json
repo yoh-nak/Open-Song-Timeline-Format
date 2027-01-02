@@ -1,4 +1,13 @@
 {
+  "directStereoRank": {
+    "branch": "develop",
+    "verifiedSource": "7621248b8b1fb84e98f4e6fb3d2ca159b86609cf",
+    "scope": "examples/sdk/audio-analysis/stereo_selection.py rank_stereo_intervals, test_stereo_selection.py, stereo-selection.md, display-data.md. Python reference integrated-side-power/1.",
+    "verified": "Windows x64 Python 3.12.16. 144 analysis tests, 13 catalog tests, links and six examples. JSON vs synthetic 44100/48000 Hz stereo PCM16/24 including partial windows, relative tolerance 1e-14. Also checked ties, refilter, ticks, stale data and batch order.",
+    "limits": "Pinned saved results only, host tracks freshness. Floating point signal energy, no perceptual assessment, DAW, realtime tests or SDK export.",
+    "next": "Verify frequency-band evidence for high-energy mono losses against independent synthetic tones.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_stereo_selection"
+  },
   "directStereoBatch": {
     "branch": "develop",
     "verifiedSource": "f3d618be333a14634b2caf421c0b906985387c60",

@@ -2342,6 +2342,7 @@ El ejemplo sin conexión onset-adjacent-period/1 comprobó seis centros. Exigir 
 
 StereoAlertBlocks vincula avisos por banda a fotogramas originales. Cuatro tamaños coincidieron con la entrada completa a 44,1 y 48 kHz. Solo pruebas sintéticas sin conexión.
 marker_mono_loss_intervals filtra por potencia media y duración mínima. Colas breves verificadas a 44,1/48 kHz PCM16/24 y umbrales de potencia a 48 kHz PCM16. Sin DAW.
+rank_stereo_intervals ordena por energía lateral acumulada. Resultados guardados cotejados con PCM16/24 sintético a 44,1/48 kHz. Sin evaluación perceptiva.
 audition_stereo_intervals lee el WAV una vez. Lotes iguales a llamadas individuales en PCM16/24 sintético a 44,1/48 kHz. Máximo 128 MiB de PCM de salida.
 audition_stereo_interval limita los márgenes al tramo medido. Estéreo y mono verificados en PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.
 audition_stereo_interval verifica el resultado y el WAV sin conexión. Bytes originales y semisuma mono verificados en PCM16/24 sintético a 44,1/48 kHz. Sin reproducción.
