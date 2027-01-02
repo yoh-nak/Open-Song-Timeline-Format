@@ -2342,6 +2342,7 @@ audio-analysisの参照例で弦楽器の別区間を使い、弱い候補の追
 
 StereoAlertBlocks で帯域別の警告判定を元音声フレームに対応付け。44.1/48 kHzの4分割条件で一括入力と一致。合成信号のオフライン試験のみ。
 オフライン例 marker_mono_loss_intervals で左右の平均パワーと最短継続時間による絞り込みに対応。短い末尾は44.1/48 kHz PCM16/24、入力下限の境界は48 kHz PCM16の合成音で検証。実DAW未検証。
+オフライン例 prepare_mono_loss_review と refilter_mono_loss で測定値とSource Tickを再利用。44.1/48 kHzの合成PCM16/24で再解析と一致。変更時はホスト側で無効化。実DAW未検証。
 オフライン例 marker_mono_loss_intervals でモノラル合成時のパワー残存率が指定値を下回る試聴窓を連結。44.1/48 kHzの合成PCM16/24で元音声フレームとSource Tickを検証。実DAW未検証。
 オフライン例 marker_stereo_metrics と aggregate_marker_stereo の include_mono で左右の平均パワーとモノラル合成後のパワーを比較。44.1/48 kHzの合成ステレオPCM16/24で検証。実DAW未検証。
 オフライン例 aggregate_marker_stereo で警告区間と余白込みの試聴区間を1回の再解析で比較。44.1/48 kHzの合成ステレオPCM16/24と照合。実DAW未検証。

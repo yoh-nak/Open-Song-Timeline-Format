@@ -1,4 +1,16 @@
 {
+  "モノラル低下区間だけを返す場合と全測定値を返す場合で、フレーム範囲・Source Tick・判定根拠への参照を照合し、JSONサイズを比較する。": {
+    "en": "Compare interval-only output with full mono loss review, retaining frame ranges, Source Ticks and evidence links. Measure JSON size for both.",
+    "ja": "モノラル低下区間だけを返す場合と全測定値を返す場合で、フレーム範囲・Source Tick・判定根拠への参照を照合し、JSONサイズを比較する。",
+    "es": "Comparar intervalos y resultados completos de pérdida mono, conservando fotogramas, Source Tick y referencias a mediciones. Medir ambos tamaños JSON.",
+    "zh": "对比仅返回单声道损失区间与完整测量值的结果，核对帧范围、Source Tick和测量依据引用，并测量JSON大小。"
+  },
+  "Offline prepare_mono_loss_review and refilter_mono_loss reuse pinned measurements and Source Ticks. Synthetic PCM16/24 at 44.1/48 kHz matched direct replay. Host invalidation required. No DAW.": {
+    "en": "Offline prepare_mono_loss_review and refilter_mono_loss reuse pinned measurements and Source Ticks. Synthetic PCM16/24 at 44.1/48 kHz matched direct replay. Host invalidation required. No DAW.",
+    "ja": "オフライン例 prepare_mono_loss_review と refilter_mono_loss で測定値とSource Tickを再利用。44.1/48 kHzの合成PCM16/24で再解析と一致。変更時はホスト側で無効化。実DAW未検証。",
+    "es": "prepare_mono_loss_review y refilter_mono_loss reutilizan mediciones y Source Tick. Coincidencia con PCM16/24 sintético a 44,1/48 kHz. El anfitrión debe invalidar datos obsoletos. Sin DAW.",
+    "zh": "离线示例 prepare_mono_loss_review 与 refilter_mono_loss 复用测量值和Source Tick。44.1/48 kHz合成PCM16/24结果与重新分析一致。宿主须使过期数据失效。未测试实际宿主。"
+  },
   "検証済みの窓別測定値を使ってPCMを再解析せずにモノラル低下の判定条件を変更し、再解析との一致を確認する。": {
     "en": "Re-evaluate mono loss thresholds on verified saved window measurements without repeating PCM analysis. Check parity with a fresh replay.",
     "ja": "検証済みの窓別測定値を使ってPCMを再解析せずにモノラル低下の判定条件を変更し、再解析との一致を確認する。",
