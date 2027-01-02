@@ -2714,19 +2714,19 @@
     "target": "../../examples/sdk/audio-analysis/noise-covariance.md",
     "en": [
       "Pitch correction for correlated noise",
-      "Recomputed saved alerts on 44.1/48 kHz stereo PCM16/24. Altered evidence rejected. No DAW. [Recheck alerts](../../examples/sdk/audio-analysis/ms-recheck.md)"
+      "Unwarped stereo review ticks across tempo changes, 44.1/48 kHz PCM16/24. No DAW. [Review ticks](../../examples/sdk/audio-analysis/ms-ticks.md)"
     ],
     "ja": [
       "相関雑音下の推定音高の補正",
-      "44.1/48 kHzの合成ステレオPCM16/24で保存警告を再解析。根拠の変更を拒否。実DAW未検証。 [保存警告の再検証](../../examples/sdk/audio-analysis/ms-recheck.md)"
+      "44.1/48 kHzのPCM16/24でテンポ変更をまたぐ試聴区間のSource Tickを検証。ワープなし。実DAW未検証。 [試聴区間のSource Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
     ],
     "es": [
       "Corrección de tono estimado con ruido correlacionado",
-      "Avisos recalculados en PCM16/24 a 44,1/48 kHz. Evidencia alterada rechazada. Sin DAW. [Verificar avisos](../../examples/sdk/audio-analysis/ms-recheck.md)"
+      "Source Tick sin deformación con cambios de tempo a 44,1/48 kHz en PCM16/24. Sin DAW. [Posiciones Source Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
     ],
     "zh": [
       "相关噪声下的音高估计修正",
-      "44.1/48 kHz立体声PCM16/24重算已保存警告，拒绝被修改的依据。未测试实际宿主。 [重新验证警告](../../examples/sdk/audio-analysis/ms-recheck.md)"
+      "44.1/48 kHz的PCM16/24验证跨速度变化的回听区间Source Tick。无变速，未测试实际宿主。 [回听区间的Source Tick](../../examples/sdk/audio-analysis/ms-ticks.md)"
     ]
   },
   "noise-reduction": {

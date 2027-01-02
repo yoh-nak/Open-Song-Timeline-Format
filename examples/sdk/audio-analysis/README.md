@@ -104,6 +104,8 @@
 
 [Recheck alerts / 保存警告の再検証 / Verificar avisos / 重新验证警告](ms-recheck.md)
 
+[Review ticks / 試聴区間のSource Tick / Posiciones Source Tick / 回听区间的Source Tick](ms-ticks.md)
+
 [Octave probe / オクターブ候補の検証 / Prueba de octavas / 八度候选验证](octave-probe.md)
 
 [Octave context / 前後の窓とオクターブ判定 / Contexto de octava / 八度判断与相邻窗口](octave-context.md)

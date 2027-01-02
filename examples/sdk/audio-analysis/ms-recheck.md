@@ -1,6 +1,6 @@
 # Stereo review replay / 保存した警告の再検証 / Verificación de avisos / 重新验证警告
 
-[PCM](ms-pcm.md) · [Source](onset_ms_pcm.py) · [Tests](test_onset_ms_recheck.py) · [Index](README.md)
+[PCM](ms-pcm.md) · [Review ticks / 試聴区間のSource Tick / Posiciones Source Tick / 回听区间的Source Tick](ms-ticks.md) · [Source](onset_ms_pcm.py) · [Tests](test_onset_ms_recheck.py) · [Index](README.md)
 
 Machine-assisted translations / 機械翻訳支援 / Traducción asistida / 机器辅助翻译
 
