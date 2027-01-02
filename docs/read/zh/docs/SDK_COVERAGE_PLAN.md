@@ -2341,6 +2341,7 @@ audio-analysis 示例在其他弦乐片段上比较弱峰筛选、不添加和�
 离线示例 onset-adjacent-period/1 检查6例，要求前后两窗差值均较小后保留1个修正，误降从4例减少到2例。命中427例，原为428例。
 
 StereoAlertBlocks 将各频带警告对应到源帧。44.1/48 kHz四种分块与整段输入一致。仅离线合成测试。
+离线示例 coarsen_marker_waveform 无需重读PCM即可按整数倍合并窗口。44.1/48 kHz合成PCM16/24的极值和位置与直接计算一致。仅限可信输入。未测试GUI或实际宿主。
 离线示例 marker_waveforms 返回最多4096个窗口的左右声道带符号极值及原始帧位置。已验证44.1/48 kHz合成PCM16/24。未测试GUI或实际宿主。
 离线示例 audition_markers 一次复核按顺序提取两个重叠片段，验证44.1 kHz PCM24及48 kHz PCM16。拒绝重复、过期ID和超限请求。未测试实际宿主。
 离线示例 audition_marker 按候选ID从同一已验证WAV快照提取PCM。44.1/48 kHz合成立体声PCM16/24逐字节一致。未测试播放或实际宿主。

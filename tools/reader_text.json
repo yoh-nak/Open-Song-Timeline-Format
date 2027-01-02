@@ -1,4 +1,16 @@
 {
+  "保存した波形要約を現在の提案と照合し、再利用前に古い結果や内容の変更を検出する。": {
+    "en": "Check saved waveform views against the current proposal and detect stale or modified summaries before reuse.",
+    "ja": "保存した波形要約を現在の提案と照合し、再利用前に古い結果や内容の変更を検出する。",
+    "es": "Comparar las vistas guardadas con la propuesta actual y detectar cambios o resultados obsoletos antes de reutilizarlas.",
+    "zh": "对照当前提案检查保存的波形摘要，在复用前检测内容变更或过期结果。"
+  },
+  "Offline coarsen_marker_waveform merges aligned windows without PCM reads. Signed extrema and positions matched direct synthetic PCM16/24 analysis at 44.1/48 kHz. Trusted input only. No GUI or DAW.": {
+    "en": "Offline coarsen_marker_waveform merges aligned windows without PCM reads. Signed extrema and positions matched direct synthetic PCM16/24 analysis at 44.1/48 kHz. Trusted input only. No GUI or DAW.",
+    "ja": "オフライン例 coarsen_marker_waveform でPCMを再読込せず整数倍の窓幅に統合。44.1/48 kHzの合成PCM16/24で極値・位置が直接計算と一致。確認済みの入力に限定。GUI・実DAW未検証。",
+    "es": "coarsen_marker_waveform combina ventanas alineadas sin leer PCM. Extremos y posiciones coinciden con PCM16/24 sintético a 44,1/48 kHz. Solo datos fiables. Sin GUI ni DAW.",
+    "zh": "离线示例 coarsen_marker_waveform 无需重读PCM即可按整数倍合并窗口。44.1/48 kHz合成PCM16/24的极值和位置与直接计算一致。仅限可信输入。未测试GUI或实际宿主。"
+  },
   "波形の表示倍率を下げる際に窓を統合し、同値の極値や短い末尾を含めてPCMからの直接計算と照合する。": {
     "en": "Compare merged waveform windows with direct PCM at coarser resolutions, including ties and short tails.",
     "ja": "波形の表示倍率を下げる際に窓を統合し、同値の極値や短い末尾を含めてPCMからの直接計算と照合する。",

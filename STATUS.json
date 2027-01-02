@@ -1,4 +1,13 @@
 {
+  "onsetWaveformMerge": {
+    "branch": "develop",
+    "verifiedSource": "284002e230fa3e3cc8cb329489e751f77aa8d2a5",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py coarsen_marker_waveform, test_onset_ms_marker_pcm.py, ms-marker-pcm.md. Python reference stereo-review-markers/1.",
+    "verified": "Windows x64 Python 3.12.16. 101 focused analysis tests, 13 catalog tests, links and four examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz. JSON round trip, 41 to 410 to 4100 frames matched direct analysis, short tail, equal extrema, malformed coverage and overlapping selections.",
+    "limits": "One trusted view, positive integer multiples only. No source freshness check during merge, DAW, GUI, realtime tests or SDK export.",
+    "next": "Check saved waveform views against the current proposal and detect stale or modified summaries before reuse.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetMarkerWaveforms": {
     "branch": "develop",
     "verifiedSource": "a6d6fd68ac8bc632d825cd29a9865b78484d8ee1",

@@ -36,6 +36,7 @@ Compare mono cancellation and smoothed levels by band. Separate the cost of inge
 
 Develop Audio Analysis as a shared SDK component. Define PCM windows, clocks and missing estimates first. Develop pitch editing and source separation alongside their specialized analyses. Check source identity before reusing observations.
 
+Check saved waveform views against the current proposal and detect stale or modified summaries before reuse.
 Compare merged waveform windows with direct PCM at coarser resolutions, including ties and short tails.
 Check existing waveform summaries for selected clips and verify per-channel extrema against original frame ranges.
 Verify ordered batch retrieval of multiple marker IDs in one replay and reject duplicates.
