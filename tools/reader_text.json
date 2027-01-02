@@ -1,4 +1,16 @@
 {
+  "選択した複数の試聴区間の相関とMid/Sideをまとめて測定し、重複フレームの二重計上や区間外の混入がないか検証する。": {
+    "en": "Verify aggregate stereo measurements across selected auditions without counting overlapping frames twice or including gaps.",
+    "ja": "選択した複数の試聴区間の相関とMid/Sideをまとめて測定し、重複フレームの二重計上や区間外の混入がないか検証する。",
+    "es": "Verificar la medición estéreo conjunta de las selecciones sin duplicar fotogramas solapados ni incluir huecos.",
+    "zh": "验证多个选中回听区间的整体立体声测量，避免重复计入重叠帧或包含间隙。"
+  },
+  "Offline marker_stereo_metrics measures L/R and M/S RMS, DC-inclusive correlation and side power fraction on all audition samples. Verified synthetic PCM16/24 at 44.1/48 kHz, including silence. No DAW.": {
+    "en": "Offline marker_stereo_metrics measures L/R and M/S RMS, DC-inclusive correlation and side power fraction on all audition samples. Verified synthetic PCM16/24 at 44.1/48 kHz, including silence. No DAW.",
+    "ja": "オフライン例 marker_stereo_metrics で試聴窓内の全サンプルからL/R・M/SのRMS、直流成分を含む相関、Sideパワー比を測定。無音を含む44.1/48 kHzの合成PCM16/24で検証。実DAW未検証。",
+    "es": "marker_stereo_metrics mide RMS L/R y M/S, correlación con componente continua y fracción de potencia lateral en todas las muestras. Verificado en PCM16/24 sintético a 44,1/48 kHz con silencio. Sin DAW.",
+    "zh": "离线示例 marker_stereo_metrics 使用全部采样测量L/R和M/S均方根、含直流的相关性及Side功率比。44.1/48 kHz合成PCM16/24验证，包括静音。未测试实际宿主。"
+  },
   "試聴区間の窓内全サンプルを使う相関・Mid/Side測定について既存処理を確認し、無音や片側無音を含めて元PCMと照合する。": {
     "en": "Check existing stereo correlation and Mid/Side measurements for full audition windows against original PCM, including silence and one silent channel.",
     "ja": "試聴区間の窓内全サンプルを使う相関・Mid/Side測定について既存処理を確認し、無音や片側無音を含めて元PCMと照合する。",

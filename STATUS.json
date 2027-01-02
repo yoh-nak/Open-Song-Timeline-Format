@@ -1,4 +1,13 @@
 {
+  "onsetMarkerStereoMetrics": {
+    "branch": "develop",
+    "verifiedSource": "7cde59b7f9b11850df53dced23102743bbfcbf7c",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py marker_stereo_metrics, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference stereo-rms-zero-lag-dc/1.",
+    "verified": "Windows x64 Python 3.12.16. 109 focused analysis tests, 13 catalog tests, links and seven examples checked. Synthetic stereo PCM16/24 at 44100/48000 Hz against original samples. Silence, one channel silent, DC, opposite polarity, zero correlation, one-bit side signal, short tail and overlapping selections.",
+    "limits": "Offline full-band per audition, 4096 windows per batch. No native parity run, DAW, GUI, realtime tests or SDK export.",
+    "next": "Verify aggregate stereo measurements across selected auditions without counting overlapping frames twice or including gaps.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetMarkerScope": {
     "branch": "develop",
     "verifiedSource": "96387f4ab172e1f64a1065ccf06324cc7541d1e8",
