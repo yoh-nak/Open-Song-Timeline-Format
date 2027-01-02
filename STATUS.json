@@ -1,4 +1,13 @@
 {
+  "onsetStereoScopeComparison": {
+    "branch": "develop",
+    "verifiedSource": "04a254fedac76ab88d4dea9e771ea2be3f0187dc",
+    "scope": "examples/sdk/audio-analysis/onset_ms_markers.py aggregate_marker_stereo scope marker, audition or both, test_onset_ms_marker_pcm.py, ms-marker-pcm.md, display-data.md. Python reference stereo-rms-zero-lag-dc/1.",
+    "verified": "Windows x64 Python 3.12.16. 116 focused analysis tests, 13 catalog tests, links and nine examples checked. Synthetic PCM16/24 at 44100/48000 Hz for overlapping auditions, direct PCM and separate calls. Gaps, zero context, nonzero start, stale placement and invalid scope tested.",
+    "limits": "Offline full-band stereo. Default remains audition. No native parity run, DAW, GUI, realtime tests or SDK export.",
+    "next": "Check mono fold-down level change against direct half-sum PCM, distinguishing silence from complete cancellation.",
+    "command": "cd examples/sdk/audio-analysis && python -m unittest test_onset_ms_marker_pcm"
+  },
   "onsetStereoUnion": {
     "branch": "develop",
     "verifiedSource": "a91ecf22922c770bcc146f267f5522c6df26f79e",

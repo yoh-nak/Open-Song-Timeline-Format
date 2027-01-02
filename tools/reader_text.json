@@ -1,4 +1,16 @@
 {
+  "モノラル合成時のレベル変化を左右の和を半分にしたPCMと照合し、無音と完全な打ち消しを区別する。": {
+    "en": "Check mono fold-down level change against direct half-sum PCM, distinguishing silence from complete cancellation.",
+    "ja": "モノラル合成時のレベル変化を左右の和を半分にしたPCMと照合し、無音と完全な打ち消しを区別する。",
+    "es": "Verificar el cambio de nivel al mezclar a mono con la semisuma PCM y distinguir silencio de cancelación completa.",
+    "zh": "使用左右半和PCM验证单声道混合电平变化，区分静音和完全抵消。"
+  },
+  "Offline aggregate_marker_stereo compares marker and audition unions in one replay. Verified against original synthetic stereo PCM16/24 at 44.1/48 kHz. No DAW.": {
+    "en": "Offline aggregate_marker_stereo compares marker and audition unions in one replay. Verified against original synthetic stereo PCM16/24 at 44.1/48 kHz. No DAW.",
+    "ja": "オフライン例 aggregate_marker_stereo で警告区間と余白込みの試聴区間を1回の再解析で比較。44.1/48 kHzの合成ステレオPCM16/24と照合。実DAW未検証。",
+    "es": "aggregate_marker_stereo compara los avisos y las escuchas con contexto en un análisis. Verificado con PCM16/24 estéreo sintético a 44,1/48 kHz. Sin DAW.",
+    "zh": "离线示例 aggregate_marker_stereo 一次重算比较警告区间与含余量的回听区间。已核对44.1/48 kHz合成立体声PCM16/24。未测试实际宿主。"
+  },
   "警告マーカーだけの区間と前後の余白を含む試聴区間のステレオ測定を比較し、それぞれの対象範囲を元音声と照合する。": {
     "en": "Compare stereo measurements of marker spans alone with audition spans including context and verify their respective source ranges.",
     "ja": "警告マーカーだけの区間と前後の余白を含む試聴区間のステレオ測定を比較し、それぞれの対象範囲を元音声と照合する。",
